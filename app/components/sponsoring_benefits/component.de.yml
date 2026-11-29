@@ -1,5 +1,5 @@
 de:
-  intro: 'Die Basisfunktionen bleiben kostenfrei, als Sponsor erhältst du zusätzlich:'
+  intro: 'Die Grundfunktionen bleiben kostenfrei, als Sponsor erhältst du zusätzlich:'
   benefits:
     custom_consumers: Alle Verbraucher
     generators: Erzeuger inkl. BKW
@@ -9,6 +9,6 @@ de:
     trends: Trends & Vergleiche
     relative_timeframe: Flexible Zeiträume
     finance: Kosten & Ersparnis
-    amortization: Rendite-Rechner
+    amortization: Amortisation & Rendite
     balance: Strombilanz-Diagramm
-    mcp: KI-Auswertung (MCP)
+    mcp: KI-Anbindung (MCP)
