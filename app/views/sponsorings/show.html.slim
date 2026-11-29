@@ -4,7 +4,7 @@
 /
 / The surface is flat and warm. A gradient and a panel on top of it were two
 / layers that carried no meaning of their own.
-.relative.bg-amber-50.w-full
+.relative.bg-amber-50.dark:bg-slate-900.dark:text-slate-300.w-full
   / The corner of the surface is where a notice is closed. It repeats the
   / "maybe later" of the decision below as an icon, for the reader who looks
   / there first. Only an admin gets it: the skip is recorded for them alone,
@@ -12,7 +12,7 @@
   / page.
   - if admin?
     = link_to registration_path(status: 'skip'),
-              class: 'absolute right-4 top-4 inline-flex items-center rounded p-1 text-gray-500 hover:text-gray-900 focus-ring sm:right-6 sm:top-6 lg:right-8 click-animation',
+              class: 'absolute right-4 top-4 inline-flex items-center rounded p-1 text-gray-500 hover:text-gray-900 dark:hover:text-slate-200 focus-ring sm:right-6 sm:top-6 lg:right-8 click-animation',
               title: t('sponsoring.show.skip'),
               aria: { label: t('sponsoring.show.skip') },
               data: { turbo: false } do
@@ -30,7 +30,7 @@
     / One rhythm for the whole page: every part keeps the same distance to the
     / hairline that separates it from the next one. A phone gets the smaller of
     / the two distances, so the whole page can stay on one screen there.
-    .mt-6.md:mt-8.divide-y.divide-amber-200
+    .mt-6.md:mt-8.divide-y.divide-amber-200.dark:divide-amber-400/20
       .pb-6.md:pb-8
         / max-w-prose keeps the line under 65 characters. Without it the
         / paragraph runs the full width of the page on a wide screen.
