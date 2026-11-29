@@ -20,12 +20,6 @@ Keep every section, an empty one included.
 
 ## Improvements
 
-- A consumer that is excluded from the house consumption now has a lighter shade of the house color, the same in the balance sheet and in the charts. If several consumers are excluded, each one gets its own shade (#6243).
-
 ## Fixes
-
-- The map of the car locations now explains when the browser cannot display it, for example without hardware acceleration. Before, its box stayed empty.
-- The tooltip of the power balance chart now always lists the consumers that are excluded from the house consumption. Before, it left out such a consumer if it had used no power when the chart was loaded (#6243).
-- Every page is now readable in dark mode. Before, some pages showed white text on a light background.
 
 ## Maintenance
