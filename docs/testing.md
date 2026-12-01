@@ -8,6 +8,12 @@ Every test runner of this repository, and what each one is for. `docs/convention
 
 The specs tagged `:redis` need a Redis server on port 6379. `bin/redis-restart.sh` starts Redis 8 in the `redis_v8` container. HELIOS installs this version, and the GitHub workflow uses it too. `bin/ci` runs the script in its `Setup` step. Under `bin/ci`, a spec tagged `:redis` fails when it cannot reach Redis. A plain `bin/rspec` run without Redis skips it.
 
+## Lookbook and the styling ratchet
+
+`spec/components/previews_spec.rb` renders every scenario of every Lookbook preview, so a preview that no longer fits its component fails. It does not look at the result. To see the previews, open `/lookbook` in development. `spec/design_system/previews_spec.rb` fails when a `Ui::` component has no preview.
+
+`spec/design_system/styling_spec.rb` counts the classes that bypass the design tokens in each folder of `app/views`, `app/components` and `app/helpers`: colors of the Tailwind palette, `dark:` variants, text sizes of their own (`text-[…]`), corners outside the roles, focus rings of their own, and outside the `Ui::` kit and the helpers the look of a part built by hand (`own_look`: a corner, a ground or a shadow). It runs one example for each folder. It compares the counts with `spec/design_system/baseline.yml`. A count that goes up fails. A count that goes down fails too, until the baseline follows. Write the new baseline with `UPDATE_BASELINE=1 bin/rspec spec/design_system`.
+
 ## System specs
 
 System specs drive Playwright and they are slow. Run them only when the change affects UI behavior or JavaScript, and when a request spec cannot cover it.

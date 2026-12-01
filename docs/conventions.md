@@ -45,6 +45,11 @@ name of its model. The name of a member leaves out the name of the family:
 A component that another app could use as it is, like a button or a dialog,
 lives in `app/components/ui/` and in the namespace `Ui::`. A component that
 knows SOLECTRUS stays outside it. `docs/ui.md` lists the `Ui::` components.
+A part moves to `Ui::` when two features need it and it has no rule of the
+domain. A feature component then maps its domain to the `Ui::` part, like
+`CashFlow::CategoryPill` to `Ui::Badge`. The Lookbook page Building a
+component lists what a new `Ui::` component brings: a spec, a preview and a
+line in `docs/ui.md`.
 
 A module that the components of one family share lives in the directory of
 the family, like `ChartDropdown::Logic`. `app/components/concerns/` holds
@@ -85,36 +90,67 @@ For classes with `@` (container queries), use attribute syntax:
 
 ```slim
 / Good
-div class='text-base @c1:text-xl'
-div class=['text-base', dynamic_class]
+div class='text-body @c1:text-xl'
+div class=['text-body', dynamic_class]
 
 / Avoid
-.text-base.@c1:text-xl
+.text-body.@c1:text-xl
 ```
 
-### Color tokens
+### Design tokens
 
-A color token names the role of a color, not the color. Each token has a light and a dark value in `app/frontend/entrypoints/application.css`. Thus a class like `bg-fill` needs no `dark:` variant. The neutral tokens are all of slate.
+A token names the role of a color, a size or a corner, not its value. Each color token has a light and a dark value in `app/frontend/stylesheets/tokens.css`. Thus a class like `bg-fill` needs no `dark:` variant. The neutral tokens are all of slate. The sensors and the signals have their tokens in `app/frontend/stylesheets/sensor_colors.css`. Lookbook shows every token with its contrast in each theme and palette (`/lookbook/pages/colors`).
 
-| Token              | Role                                                        |
-| ------------------ | ----------------------------------------------------------- |
-| `canvas`           | The gray page behind cards on a phone                       |
-| `surface`          | A card, a cell of a grouped list, a tile of a phone         |
-| `fill`             | A fill on a card: a tile, a pill, a badge                   |
-| `fill-strong`      | The hover, the press or the selection of a fill or of a row |
-| `line`             | A separator or a border                                     |
-| `fg`               | The main text                                               |
-| `fg-secondary`     | A secondary text, like the label of a figure                |
-| `muted`            | Text of lower weight, like the subtitle of a cell           |
-| `faint`            | The faintest text, like a dash without a value or a chevron |
-| `attention`        | The fill of a badge or a pill for something to review       |
-| `on-attention`     | The text on the `attention` fill                            |
-| `attention-strong` | The text or the dot of something to review                  |
-| `attention-soft`   | The soft ground of a hint about something to review         |
+Grounds and text:
+
+| Token                 | Role                                                                                            |
+| --------------------- | ----------------------------------------------------------------------------------------------- |
+| `page`                | The page of figures on a phone and the page card on the desktop                                 |
+| `canvas`              | The gray page behind cards on a phone                                                           |
+| `backdrop`            | Behind the page card of the desktop                                                             |
+| `sidebar`             | The column of the pages beside the content on the desktop                                       |
+| `surface`             | A card, a cell of a grouped list                                                                |
+| `raised`              | A panel above the page: a menu, a dialog, a sheet, a tooltip                                    |
+| `field`, `field-line` | The ground and the border of a field of a form                                                  |
+| `fill`                | A light fill on a card or a page: a pill, a chip, a round button                                |
+| `tile`                | The solid ground of a tile: a figure with its label, a badge of the balance, a table of figures |
+| `segment-frame`       | The frame around the segments of the balance, a step darker than a tile in light mode           |
+| `fill-strong`         | The hover, the press or the selection of a fill or of a row                                     |
+| `line`                | A separator, a border, the empty part of a meter or of a switch that is off                     |
+| `fg`                  | The main text                                                                                   |
+| `fg-secondary`        | A secondary text, like the label of a figure                                                    |
+| `muted`               | Text of lower weight, like the subtitle of a cell                                               |
+| `faint`               | The faintest text, like a dash without a value or a chevron                                     |
+| `link`                | A text link                                                                                     |
+
+Fills come with the text that stands on them:
+
+| Token                                | Role                                                                                                      |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| `accent`, `on-accent`                | The primary button, `accent-strong` for its hover                                                         |
+| `selected`, `on-selected`            | The current chip or menu entry, with `selected-ring`                                                      |
+| `attention`, `on-attention`          | The fill of a badge for something to review                                                               |
+| `attention-soft`, `attention-strong` | A hint about something to review, its dot or its text                                                     |
+| `danger`, `on-danger`                | The fill of a button that removes something, and the count of new entries                                 |
+| `success`, `on-success`              | The solid fill of a good state, like an icon tile                                                         |
+| `chrome`, `on-chrome`                | The frame of the app, with `chrome-control` for a button and `chrome-current` for the current entry       |
+| `chrome-action`, `on-chrome-action`  | A raised part on the frame, like the save button or the current tab on a phone                            |
+| `chrome-pill`                        | The current tab of the sub navigation on a wide screen in landscape. A phone shows it as `chrome-action`. |
+| `on-vivid`, `vivid-shade`            | Text and overlays on a vivid ground of its own, like the card in the color of a car                       |
+| `neutral`, `neutral-soft`            | A strong ground without a color of its own, like the card of the charging or the icon of a place          |
+| `control-thumb`                      | The raised segment of a segmented control on its track of `fill`                                          |
+| `tag-<hue>`                          | The hue of a category (`Ui::Badge`). The utility `ui-tag` derives its fill, text and ring.                |
+| `sensor-*`, `on-sensor`              | A large area in a sensor color and the text on it. A segment picks dark or light text by the area itself. |
+
+`focus` is the ring of the keyboard focus, `scrim` dims the page behind a dialog. Red, amber and green text take `signal-negative`, `signal-warning` and `signal-positive`, which light mode darkens and dark mode lightens to 4.5:1. A bar, an arc, a dot or a border in these colors takes `signal-negative-mark`, `signal-warning-mark` and `signal-positive-mark`, the color of the sensor.
 
 A fill is translucent, like the system fill of iOS. It stands out the same on a card and on the page, and a badge on a row stays visible when the row has its hover.
 
-Use a token for a new surface or text. A color with its own meaning keeps its own token, like `chrome` for the frame of the app and `signal-positive` for a good value. The car page and the `Ui::` components use the tokens. Other pages still have colors with a `dark:` variant.
+The type scale names each size by its role: `text-title`, `text-title-2`, `text-headline`, `text-body` (the running text), `text-subhead`, `text-callout` (a hint, a button, a detail), `text-footnote`, `text-caption`, `text-micro` and `text-tab` (the name below an icon of the tab bar). Each size brings its line height, except `text-headline`, `text-subhead` and `text-tab`, which keep the line height around them. A size of Tailwind, like `text-sm` or `text-lg`, has no role, and the ratchet counts it (`off_scale_text`). A size in `em`, like the unit beside a value, is a ratio to the text around it. A `clamp()` size grows with its container. Both are allowed. Corners take `rounded-segment` (a segment inside the track of a control), `rounded-control` (a button, an input), `rounded-tile` (a tile, an icon tile) or `rounded-card` (a card, a list, a sheet). A small mark or the outline of a link keeps `rounded` or `rounded-sm`. The utility `ui-tile` builds a tile from them, `ui-segment-frame` the frame around the segments of the balance, `ui-card` a card on the gray page of a phone, and `ui-caption` the small label in capitals above a group or a figure. `ui-row-press` gives a row its hover, its press and its focus ring. `ui-list-card` makes a list a card of rows on a phone, and leaves the table of a wide screen on the page. `ui-list-head` is the head of its columns on a wide screen.
+
+An icon alone that warns follows its meaning. A problem of the data, like a gap or an uncertain projection, takes `triangle-exclamation` in amber: `text-attention` on the colored bar, `text-signal-warning` on a light ground. A state to know or an action to take, like an update, takes `circle-exclamation`.
+
+Use a token for every color and a size of the scale for every text. Do not write a color of the Tailwind palette, like `bg-gray-100`, and do not write a `dark:` variant. Do not write a corner like `rounded-lg`, and do not build a focus ring of your own: `focus-ring`, `focus-ring-inset` and `focus-ring-chrome` (on the colored bar) draw it. If another element draws the ring, like the row around a link, `focus-ring-elsewhere` removes the ring of the element itself. Outside `app/components/ui`, a part takes its look from a `Ui::` component: the ratchet counts each corner, ground and shadow there (`own_look`). A feature keeps the look of a picture of its own, like a chart, the balance, the timeline of a car or a calendar, in one place, and the count holds it. A pattern that a second feature needs moves to `Ui::`. A new role gets a new token, with its light and its dark value. `spec/design_system/styling_spec.rb` counts the classes and the values that bypass the tokens in each folder, also in `app/lib` and in the scripts, and the counts can only go down. It counts a color as a value too, like a hex color or `var(--color-slate-800)`, and a `.dark` block in CSS. Apart from `own_look`, the counts hold the definitions of the tokens, the colors of the map and of the charts, the large glyph of `Ui::Message` and the brightness of the logo in the side panel.
 
 ### Forms
 
