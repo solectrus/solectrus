@@ -93,7 +93,20 @@ class Car < ApplicationRecord
         cars = where(id: numbers).ordered.to_a
         missing = numbers - cars.map(&:id)
         if missing.any?
-          insert_all(missing.map { { id: it, short_name: it.to_s, active_from: Rails.configuration.x.installation_date } }, unique_by: :id) # rubocop:disable Rails/SkipsModelValidations
+          inserted = insert_all(missing.map { { id: it, short_name: it.to_s, active_from: Rails.configuration.x.installation_date } }, unique_by: :id) # rubocop:disable Rails/SkipsModelValidations
+          # The summaries were built without the new car, which is in use
+          # since the installation date. So the next build assigns the
+          # wallbox sessions without a car again, with the new car as a
+          # candidate. A new build keeps each other holder (see
+          # ChargingSession::Detection::Persistence), so only the days of
+          # these sessions change. A later change of the period rebuilds
+          # only the days that the change touches (see Car::PeriodChange).
+          # The daily values of a car with data come from the reset of an
+          # added sensor (see Sensor::SummaryInvalidator).
+          if inserted.rows.any?
+            dates = ChargingSession.unassigned.where(assigned_manually: false).map(&:date).uniq
+            Summary.where(date: dates).delete_all
+          end
           cars = where(id: numbers).ordered.to_a
         end
 

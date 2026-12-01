@@ -263,6 +263,39 @@ describe Car do
       expect(described_class.find(3).name).to eq('Wartburg')
     end
 
+    context 'with summaries and wallbox sessions' do
+      let(:open_day) { Date.new(2026, 3, 10) }
+      let(:assigned_day) { Date.new(2026, 3, 11) }
+      let(:manual_day) { Date.new(2026, 3, 12) }
+
+      before do
+        described_class.create!(id: 1)
+        [open_day, assigned_day, manual_day].each { Summary.create!(date: it, updated_at: Time.current) }
+        wallbox_session(open_day)
+        wallbox_session(assigned_day, car_id: 1)
+        wallbox_session(manual_day, assigned_manually: true)
+      end
+
+      def wallbox_session(date, **)
+        started_at = date.in_time_zone.change(hour: 12)
+        ChargingSession.create!(kind: 'wallbox', origin: 'detection', started_at:, ended_at: started_at + 1.hour, kwh: 10, **)
+      end
+
+      # The summaries were built without the new car, so the next build
+      # assigns the sessions without a car again
+      it 'removes the summaries of the days with an open session when it creates a car' do
+        described_class.configured
+
+        expect(Summary.pluck(:date)).to contain_exactly(assigned_day, manual_day)
+      end
+
+      it 'keeps the summaries without a new car' do
+        described_class.create!(id: 3)
+
+        expect { described_class.configured }.not_to change(Summary, :count)
+      end
+    end
+
     it 'gives no car to a number without a configuration' do
       described_class.create!(id: 2)
 

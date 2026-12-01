@@ -23,5 +23,6 @@ Keep every section, an empty one included.
 ## Fixes
 
 - The tables of the house consumption and of the generation now scroll when they have more rows than fit in the window, and the amortization page now fits in the window. Before, a short window, like a tablet in landscape, cut off their lower part (#6254).
+- A new car now gets the wallbox charges of its period of use. Before, a new car without past data got no charges from the time before it was added, so they stayed unassigned (#6256).
 
 ## Maintenance

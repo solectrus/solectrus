@@ -110,6 +110,9 @@ The table `cars` holds what the environment cannot:
 `Car.configured` gives the cars of the configured numbers. It creates a missing car on the
 first request that needs one, so a user with one car has nothing to do. It is not part of
 `Sensor::Config`, because a database write at configuration time couples the two layers.
+A new car removes the summaries of the days with a wallbox session that is not assigned,
+because the build made them without this car. The next build then assigns these sessions
+again, also for a car without data. Each other session keeps its holder anyway.
 
 The number of a car never changes, because the daily values store its history under the
 sensor name with the number. SOLECTRUS never removes a car, so a sold car keeps its number

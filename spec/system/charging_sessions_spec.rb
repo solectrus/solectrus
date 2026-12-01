@@ -269,6 +269,9 @@ describe 'Charging sessions' do
 
   context 'with a wallbox session that is not assigned' do
     before do
+      # The car comes first, because a new car rebuilds the days of the
+      # sessions without a car (see Car.configured)
+      car
       ChargingSession.create!(
         kind: :wallbox,
         origin: :detection,
