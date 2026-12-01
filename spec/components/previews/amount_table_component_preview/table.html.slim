@@ -1,0 +1,39 @@
+/ The cash flows of an installation, as CashFlow::List builds them: the date,
+  the category, the note and the amount. A phone puts the note over the date
+  and the category, with the amount at the right.
+ruby:
+  cash_flows = {
+    'gain' => [
+      [Date.new(2025, 6, 12), 'investment', 'Battery storage', -6400],
+      [Date.new(2025, 7, 1), 'subsidy', 'Grant of the town', 1500],
+      [Date.new(2025, 12, 31), 'compensation', 'Feed-in of the year', 5300],
+    ],
+    'loss' => [
+      [Date.new(2025, 3, 20), 'repair', 'Fan of the inverter', -240],
+      [Date.new(2025, 9, 2), 'operating_cost', 'Insurance', -95],
+    ],
+    'grouped' => [
+      [Date.new(2025, 3, 20), 'repair', 'Fan of the inverter', -240],
+      [Date.new(2025, 12, 31), 'compensation', 'Feed-in of the year', 5300],
+      [Date.new(2024, 5, 8), 'investment', 'Modules of the carport', -4800],
+      [Date.new(2024, 12, 31), 'compensation', 'Feed-in of the year', 2100],
+    ],
+  }[variant]
+  groups = variant == 'grouped' ? cash_flows.group_by { |date, *| date.year } : { nil => cash_flows }
+.min-h-full.p-4 class='lg:bg-page lg:p-8'
+  = render Ui::AmountTable::Component.new(grid_columns: 'grid-cols-[auto_auto_minmax(0,1fr)_auto]', total: cash_flows.sum(&:last), unit: Currency.symbol) do
+    - groups.each do |year, rows|
+      - if year
+        = render Ui::GroupHeader::Component.new(title: year.to_s)
+      - rows.each do |date, category, note, amount|
+        = render Ui::TableRow::Component.new(href: '#') do |row|
+          div class='flex items-center gap-1.5 whitespace-nowrap lg:p-2 lg:tabular-nums max-lg:col-start-1 max-lg:row-start-2 max-lg:min-w-0 max-lg:text-subhead max-lg:text-muted'
+            = row.link css_class: 'max-lg:truncate' do
+              time datetime=date.iso8601 = l(date)
+              span class='lg:hidden' = " · #{CashFlow.human_enum_name(:category, category)}"
+          div class='inline-flex items-center whitespace-nowrap p-2 max-lg:hidden'
+            = render CashFlow::CategoryPill::Component.new(category:)
+          div class='truncate lg:p-2 lg:text-callout lg:text-muted max-lg:col-start-1 max-lg:row-start-1 max-lg:text-headline max-lg:text-fg'
+            = note
+          div class=['whitespace-nowrap text-right tabular-nums lg:p-2 max-lg:col-start-2 max-lg:row-span-2 max-lg:row-start-1', (amount.negative? ? 'text-signal-negative' : 'text-signal-positive')]
+            = number_to_currency(amount, precision: 2, unit: Currency.symbol)

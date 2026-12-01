@@ -1,0 +1,13 @@
+/ Each text on both grounds, with its contrast. The floor is 4.5:1 for text,
+  3:1 for large text and marks.
+.flex.flex-col.divide-y.divide-line
+  - grounds = %w[surface canvas]
+  - tokens.each do |name, role|
+    div class='grid grid-cols-1 gap-3 py-3 sm:grid-cols-[12rem_1fr_1fr] sm:items-center'
+      div
+        .font-mono.text-footnote.text-fg = name
+        .text-footnote.text-muted = role
+      - grounds.each do |ground|
+        .flex.items-baseline.justify-between.gap-3.rounded-tile.px-4.py-3.ring-1.ring-line style="background: var(--color-#{ground})"
+          span.text-headline style="color: var(--color-#{name})" Aa 4,218 kWh
+          span class='font-mono text-caption text-muted data-[level=low]:text-signal-negative' data-contrast="#{name} #{ground}"

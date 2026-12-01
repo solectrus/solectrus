@@ -1,0 +1,21 @@
+---
+title: Forms
+---
+
+A form takes `TailwindFormBuilder` and the class `ui-form`. Each `f.group` is a card of cells on a phone and a row of fields on a desktop. `docs/conventions.md` describes the builder.
+
+The frame of a form:
+
+- A form of its own page takes `Ui::FormPage`. On a phone, the title bar names the page and holds the save button. On a desktop, the page has a heading and `Ui::SubmitButton` at the end.
+- A form in the modal of a list opens in `Ui::TurboModal` on a desktop and in a sheet on a phone.
+- A form of the settings with many tabs takes `Ui::SaveBar`. The bar shows when a field changes, and the other tabs dim until the form is saved.
+
+The save button stays disabled until a field changes (the `form-dirty` controller). A delete asks first, in `Ui::ConfirmDialog`.
+
+<%= embed FormPageComponentPreview, :phones %>
+
+<%= embed FormPageComponentPreview, :desktop %>
+
+<%= embed SaveBarComponentPreview, :desktop %>
+
+<%= embed SubmitButtonComponentPreview, :with_delete %>

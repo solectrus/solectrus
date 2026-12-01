@@ -1,5 +1,5 @@
 # @label Sponsoring teaser
-# @logical_path feedback
+# @logical_path frame
 # @display max_width 100%
 class DemoLinkComponentPreview < ViewComponent::Preview
   # In place of a page that needs a sponsorship

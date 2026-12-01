@@ -1,5 +1,5 @@
 # @label InfoIcon
-# @logical_path general
+# @logical_path components/content
 class InfoIconComponentPreview < ViewComponent::Preview
   # @!group Overview
 

@@ -1,0 +1,39 @@
+---
+title: Colors
+---
+
+Each color token names a role, not a hue. A token has a value for light and for dark mode, so a class like `bg-surface` needs no `dark:` variant. The values live in `app/frontend/stylesheets/tokens.css` and, for sensors and signals, in `app/frontend/stylesheets/sensor_colors.css`.
+
+The numbers beside a sample are the contrast (WCAG 2) in the current theme and palette. Text needs 4.5:1, large text and marks need 3:1. A value below 3:1 is red.
+
+## Grounds
+
+<%= embed FoundationsPreview, :grounds %>
+
+## Text
+
+All text is slate. No text is white in dark mode, because a large white figure glares on a dark page.
+
+<%= embed FoundationsPreview, :text %>
+
+## Text on a ground
+
+A fill with a text on it comes as a pair. Use the pair together.
+
+<%= embed FoundationsPreview, :pairs %>
+
+## Marks
+
+<%= embed FoundationsPreview, :marks %>
+
+## Signals
+
+A good, a middle and a bad value, like a trend or a signed amount. Any red text takes `signal-negative`. In dark mode the signals take a lighter value of the sensor hue, so they read on a dark ground.
+
+<%= embed FoundationsPreview, :signals %>
+
+## Sensors
+
+A sensor color names its sensor everywhere: in the power balance, in the charts, in the tooltips. Do not use it for another meaning. Dark mode takes deep colors for large areas.
+
+<%= embed FoundationsPreview, :sensors %>

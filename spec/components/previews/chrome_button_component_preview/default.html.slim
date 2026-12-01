@@ -1,0 +1,8 @@
+.flex.items-center.gap-3.bg-chrome.p-4
+  = render Ui::ChromeButton::Component.new(label: 'Back', href: '#') do
+    = icon 'chevron-left', class: 'fa-lg'
+  = render Ui::ChromeButton::Component.new(label: 'Settings', href: '#') do
+    = icon 'gear', class: 'fa-xl block'
+  = render Ui::ChromeButton::Component.new(label: 'News', href: '#', class: 'size-10') do
+    = icon 'message', class: 'text-xl'
+    = render Ui::CountBadge::Component.new(count: 3, class: 'absolute top-1 right-1')

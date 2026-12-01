@@ -1,0 +1,6 @@
+.h-48
+  = render Ui::Popover::Component.new(class: 'relative') do |popover|
+    - popover.with_trigger(class: 'rounded-control bg-fill-strong px-3 py-1.5 text-fg focus-ring') do
+      | Options
+    - popover.with_panel(class: 'absolute left-0 z-10 mt-2 w-56 rounded-control bg-raised p-4 shadow-lg ring-1 ring-line') do
+      p.text-subhead.text-fg-secondary A few controls without room on a phone.

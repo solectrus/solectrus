@@ -1,0 +1,7 @@
+/ The slot lets the title carry markup, like the mark of an entry that an AI
+  agent made
+= render Ui::TurboModal::Component.new do |modal|
+  - modal.with_title do
+    | Edit price
+    = icon 'robot', class: 'ml-2 text-body text-muted'
+  p.mt-4.text-fg-secondary An AI agent added this price from an invoice.

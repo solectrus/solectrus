@@ -1,0 +1,19 @@
+/ A list of prices: a table from lg up, every row a subgrid of the list, so
+  the columns line up. Below, the same cells form a grouped list: the date
+  over the note at the left, the price at the right.
+ruby:
+  prices = [
+    [Date.new(2026, 1, 1), 0.312, 'New contract'],
+    [Date.new(2025, 4, 1), 0.298, 'Price increase of the supplier'],
+    [Date.new(2024, 1, 1), 0.285, nil],
+  ]
+.min-h-full.p-4 class='lg:bg-page lg:p-8'
+  .grid.gap-x-4.text-fg.ui-list-card class='grid-cols-[auto_minmax(0,1fr)_auto] max-lg:block'
+    - prices.each do |date, amount, note|
+      = render Ui::TableRow::Component.new(href: ('#' if links), nav_title: 'Edit price', css_class: 'lg:p-2 lg:tabular-nums max-lg:gap-y-0.5') do |row|
+        = row.link css_class: 'whitespace-nowrap max-lg:col-start-1 max-lg:row-start-1 max-lg:text-headline max-lg:text-fg' do
+          time datetime=date.iso8601 = l(date)
+        div class='w-0 min-w-full truncate text-callout text-muted max-lg:col-start-1 max-lg:row-start-2 max-lg:text-subhead max-lg:empty:hidden'
+          = note
+        div class='whitespace-nowrap text-right tabular-nums max-lg:col-start-2 max-lg:row-span-2 max-lg:row-start-1 max-lg:self-center max-lg:text-muted'
+          = number_to_currency(amount, precision: 3, unit: Currency.symbol)

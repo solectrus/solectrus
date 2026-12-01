@@ -1,0 +1,6 @@
+.flex.flex-wrap.gap-6
+  - items.each do |label, sensor, data|
+    figure.flex.w-20.flex-col.items-center.gap-2.text-center
+      .text-fg-secondary
+        = render Sensor::Icon::Component.new(sensor, data:, class: 'fa-2xl')
+      figcaption.text-caption.text-muted = label

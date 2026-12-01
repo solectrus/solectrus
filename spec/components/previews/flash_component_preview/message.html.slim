@@ -1,0 +1,14 @@
+/ The template keeps a copy of the message, which the button adds to the page
+  again after the controller removed it
+.flex.h-full.items-center.justify-center.p-5
+  button.rounded-control.bg-fill.px-4.py-2.font-medium.text-fg-secondary.focus-ring[
+    type='button'
+    class='hover:bg-fill-strong'
+    onclick="document.body.append(document.getElementById('preview-flash').content.cloneNode(true))"
+  ]
+    | Show again
+
+template#preview-flash
+  = render Ui::Flash::Component.new(notice:, alert:)
+
+= render Ui::Flash::Component.new(notice:, alert:)

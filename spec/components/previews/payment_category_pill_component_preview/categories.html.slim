@@ -1,0 +1,7 @@
+.flex.flex-col.gap-5
+  - payment_classes.each do |payment_class|
+    div
+      .mb-2.text-caption.font-mono.text-muted = payment_class.name
+      .flex.flex-wrap.gap-2
+        - payment_class.categories.each_key do |category|
+          = render PaymentCategoryPill::Component.new(category:, payment_class:)

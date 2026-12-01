@@ -1,0 +1,3 @@
+ul.overflow-clip.rounded-card.bg-surface
+  - notifications.each do |notification|
+    = render Notification::Item::Component.new(notification:)

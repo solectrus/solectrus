@@ -1,0 +1,22 @@
+---
+title: Page frames
+---
+
+A page has the same frame on every screen: the colored bar (`chrome`) at the top, and the content below it. `docs/ui.md` describes the layout of a phone and a desktop in full.
+
+## Phone
+
+The bar holds the title of the page (`Ui::TitleBar`), with the way back at the left and up to two actions at the right. The tab bar at the bottom (`Nav::Bottom`) leads to the five main views. The content stands on one of two grounds:
+
+- A list or a form stands on the gray `canvas`, with white `surface` cards (`Ui::GroupedList`, `ui-list-card`).
+- A page of figures and charts stands on `surface`.
+
+<%= embed TitleBarComponentPreview, :phones %>
+
+<%= embed NavBottomComponentPreview, :phones %>
+
+## Desktop
+
+The bar holds the main navigation (`Nav::Top`) and the tabs of the page (`Ui::Tabs`). The content stands on a white page card (`page`) with large corners. A list in the card has a head on a light `fill` across its top.
+
+<%= embed NavTopComponentPreview, :overview %>

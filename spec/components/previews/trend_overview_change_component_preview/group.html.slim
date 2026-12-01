@@ -1,0 +1,7 @@
+.trend-overview
+  ul.trend-overview-group
+    - rows.each do |row|
+      li
+        .trend-overview-row
+          span.trend-overview-name = row.sensor.display_name
+          = render TrendOverview::Change::Component.new(row:)

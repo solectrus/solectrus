@@ -1,0 +1,6 @@
+- segments = Ui::ShareBar::Component.segments('bg-sensor-pv' => 62, 'bg-sensor-grid' => 38)
+.flex.flex-col.gap-6
+  - { small: 'Small, in a row of a list', medium: 'Medium, in a tooltip or a card', large: 'Large' }.each do |size, caption|
+    .flex.flex-col.gap-2
+      p.text-subhead.text-muted = caption
+      = render Ui::ShareBar::Component.new(size:, segments:, label: '62 % PV, 38 % grid')

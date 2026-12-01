@@ -1,0 +1,19 @@
+/ A form on a page of its own. On a phone the title bar names the page and
+  holds the save button, which the form-dirty controller enables once a
+  field changes. The app paints the band above the title bar with
+  Theme::Strip, which the preview leaves out.
+- title = 'Edit price'
+.flex.min-h-full.flex-col
+  .relative.bg-chrome.px-4.pt-3 class='lg:hidden' style='--theme-strip-height: 0px'
+    = render Ui::TitleBar::Component.new(title: subtitle || title, back_href: '#', back_label: 'Prices') do |bar|
+      - bar.with_save(form: 'preview_price_form')
+  .flex-1.p-4 class='lg:bg-page lg:p-8'
+    = render Ui::FormPage::Component.new(title:, subtitle:, form: 'preview_price_form') do
+      = form_with model: Price.new(name: 'electricity', starts_at: Date.new(2026, 1, 1), value: 0.312, note: 'New contract'), url: '#', id: 'preview_price_form', builder: TailwindFormBuilder, html: { class: 'ui-form', data: { controller: 'form-dirty' } } do |f|
+        = f.group do
+          = f.date_field :starts_at, label: 'Valid from'
+        = f.group do
+          = f.number_field :value, label: 'Price per kWh', step: '0.0001', suffix: Currency.symbol
+        = f.group do
+          = f.text_field :note, label: 'Note'
+        = render Ui::SubmitButton::Component.new

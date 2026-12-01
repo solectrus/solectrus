@@ -1,0 +1,4 @@
+= render Ui::Notice::Component.new(tone: :attention, banner: true) do |notice|
+  - notice.with_action do
+    = render Ui::Button::Component.new(style: :secondary, label: 'Register', href: '#')
+  | This installation is not registered yet.

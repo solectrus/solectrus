@@ -1,12 +1,7 @@
 # @label Banner
-# @logical_path feedback
+# @logical_path frame
 # @display max_width 100%
 class BannerComponentPreview < ViewComponent::Preview
-  # @!group Overview
-  def pending_non_admin
-    render Banner::Component.new registration_status: 'pending', admin: false
-  end
-
   def unregistered_non_admin
     render Banner::Component.new registration_status: 'unregistered',
                                  admin: false

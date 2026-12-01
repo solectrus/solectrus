@@ -1,5 +1,5 @@
 # @label GridCostsGraph
-# @logical_path data_visualization
+# @logical_path features/balance
 # @display max_width 32rem
 class GridCostsGraphComponentPreview < ViewComponent::Preview
   # @!group Overview
@@ -12,11 +12,6 @@ class GridCostsGraphComponentPreview < ViewComponent::Preview
   # @label Small Costs
   def small_costs
     render GridCosts::Graph::Component.new(costs: 10, revenue: 300)
-  end
-
-  # @label Small Revenue
-  def with_small_revenue
-    render GridCosts::Graph::Component.new(costs: 100, revenue: 5)
   end
 
   # @!endgroup

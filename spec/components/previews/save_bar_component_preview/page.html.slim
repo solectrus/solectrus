@@ -1,0 +1,18 @@
+/ A page form, like the system settings, as settings/_sub_nav builds its
+  head: the title bar with the save button on a phone, the tabs with the
+  save bar from lg up. While the form has changes, the other tabs dim. The
+  app paints the band above the head with Theme::Strip, which the preview
+  leaves out.
+.flex.min-h-full.flex-col
+  .relative.bg-chrome.px-4.pt-3 class='lg:py-5' style='--theme-strip-height: 0px'
+    = render Ui::TitleBar::Component.new(title: 'System', back_href: '#', back_label: 'Settings') do |bar|
+      - bar.with_save(form: 'preview_system_form')
+    .hidden.items-center.justify-between.gap-4 class=['lg:flex', Ui::SaveBar::Component::TABS_CLASS]
+      .flex-1.min-w-0
+        = render Ui::Tabs::Component.new(abbreviate: false) do |tabs|
+          - tabs.with_items([{ name: 'System', href: '#', current: true }, { name: 'Prices', href: '#' }, { name: 'Sensors', href: '#' }])
+      = render Ui::SaveBar::Component.new(form: 'preview_system_form')
+  .flex-1.p-4 class='lg:bg-page lg:p-8'
+    = form_with model: Price.new(note: 'Roof south'), scope: :system, url: '#', id: 'preview_system_form', builder: TailwindFormBuilder, html: { class: 'ui-form lg:max-w-2xl', data: { controller: 'form-dirty', form_dirty_unsaved_value: (true if changed) } } do |f|
+      = f.group do
+        = f.text_field :note, label: 'Name of the installation'

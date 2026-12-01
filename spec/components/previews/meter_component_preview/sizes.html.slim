@@ -1,0 +1,3 @@
+.flex.flex-col.gap-4
+  = render Ui::Meter::Component.new(value: 0.62, label: 'PV share', color: 'bg-sensor-pv')
+  = render Ui::Meter::Component.new(value: 0.8, label: 'Battery', color: 'bg-sensor-battery', size: :large)

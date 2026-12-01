@@ -1,0 +1,6 @@
+= render Ui::GroupedList::Component.new(header: 'Appearance') do |list|
+  - list.with_cell(name: 'Fullscreen', icon: 'expand') do |cell|
+    - cell.with_accessory do
+      input.ui-switch type='checkbox' checked=true aria-label='Fullscreen'
+  - list.with_cell(name: 'Sensor of the wallbox', icon: 'charging-station', detail: 'Not configured, so this view stays hidden')
+  - list.with_cell(name: 'State', icon: 'circle-check', icon_class: 'bg-signal-positive-soft text-signal-positive-strong')

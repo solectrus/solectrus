@@ -1,5 +1,5 @@
 # @label ConsumptionBadge
-# @logical_path data_display
+# @logical_path features/balance
 # @display max_width 10rem
 class ConsumptionBadgeComponentPreview < ViewComponent::Preview
   # The text box needs a heat pump or a wallbox, otherwise the radial badges

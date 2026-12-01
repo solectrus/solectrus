@@ -1,5 +1,5 @@
 # @label Message
-# @logical_path feedback
+# @logical_path components/feedback
 # @display max_width 100%
 class MessageComponentPreview < ViewComponent::Preview
   def generic
@@ -20,7 +20,7 @@ class MessageComponentPreview < ViewComponent::Preview
   # sits behind the text.
   def with_icon
     render Ui::Message::Component.new do |component|
-      component.with_icon { tag.i(class: 'fa fa-message text-6xl text-indigo-600') }
+      component.with_icon(name: 'message')
 
       component.with_title { 'This is the title' }
 
@@ -30,7 +30,7 @@ class MessageComponentPreview < ViewComponent::Preview
 
   def with_watermark
     render Ui::Message::Component.new do |component|
-      component.with_watermark { tag.i(class: 'fa fa-sack-dollar') }
+      component.with_watermark { ApplicationController.helpers.icon('sack-dollar') }
 
       component.with_title { 'This is the title' }
 

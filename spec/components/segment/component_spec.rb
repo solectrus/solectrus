@@ -49,6 +49,22 @@ describe Segment::Component, type: :component do
     expect(result.to_html).to include('data-value="1234.0"')
   end
 
+  # The icon grows with the value up to the peak of the sensor, and a value
+  # above the peak takes the largest icon
+  context 'with a peak below the value' do
+    subject(:component) do
+      described_class.new(
+        sensor,
+        peak: 1_000,
+        parent: Segment::Container::Component.new(tooltip_placement: 'right', data:, timeframe:),
+      )
+    end
+
+    it 'takes the largest icon' do
+      expect(render_inline(component).to_html).to include('--icon-scale: 1.5;')
+    end
+  end
+
   # The house carries the base fee in its grid costs, and its tooltip names it.
   context 'with a base fee' do
     let(:data) do

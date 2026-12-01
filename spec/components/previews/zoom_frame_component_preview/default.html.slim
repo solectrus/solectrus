@@ -1,0 +1,4 @@
+= render Ui::ZoomFrame::Component.new(title: 'Generation', subtitle: 'November 2026', class: 'relative h-64') do |frame|
+  - frame.with_controls do
+    = render Ui::InfoIcon::Component.new(text: 'A hint beside the zoom buttons', position: 'relative')
+  .mt-12.flex-1.ui-tile.flex.items-center.justify-center.text-muted Chart

@@ -1,0 +1,21 @@
+.flex.flex-col.gap-8
+  .grid.grid-cols-2.gap-4.sm:grid-cols-4
+    - radii.each do |css_class, role|
+      figure.flex.flex-col.gap-2
+        .h-20.bg-fill-strong class=css_class
+        figcaption
+          .font-mono.text-footnote.text-fg = css_class
+          .text-footnote.text-muted = role
+
+  / A card with tiles, on the gray page of a phone
+  .rounded-card.bg-canvas.p-4.sm:p-6
+    .flex.flex-col.gap-4.rounded-card.bg-surface.p-4
+      .flex.items-baseline.justify-between
+        h3.text-title-2 This month
+        span.text-footnote.text-muted rounded-card
+      .grid.grid-cols-2.gap-3.sm:grid-cols-3
+        - [['Generation', '612 kWh'], ['Autarky', '78 %'], ['Savings', '143 €']].each do |label, value|
+          .ui-tile.flex.flex-col.gap-1.px-3.py-3
+            span.text-caption.uppercase.text-muted = label
+            span.text-title-2.tabular-nums = value
+      span.text-footnote.text-muted ui-tile inside a card: the inner corner is smaller than the outer one.

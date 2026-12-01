@@ -1,0 +1,11 @@
+/ The tooltip controller shows the content of the template beside the
+  figure. The empty sheet is the one of the layout, which a long press fills
+  on a phone (see utils/tooltipSheet.ts).
+.flex.justify-center.py-16
+  .ui-tile.px-6.py-3.text-center data-controller='tooltip'
+    p.text-subhead.text-muted Photovoltaics
+    p.text-title.font-semibold 18.4 kWh
+    template data-tooltip-target='html'
+      = render 'tooltip_component_preview/values'
+
+= render Ui::BottomSheet::Component.new(id: 'tooltip-sheet')

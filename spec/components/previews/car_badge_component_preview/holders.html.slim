@@ -1,0 +1,3 @@
+.flex.flex-wrap.items-center.gap-2
+  - sessions.each do |charging_session|
+    = render Car::Badge::Component.new(charging_session:, short: true)

@@ -1,0 +1,6 @@
+.flex.flex-col.divide-y.divide-line
+  - rows.each do |label, price, previous|
+    .flex.items-center.justify-between.gap-4.py-2
+      span.text-callout.text-fg-secondary = label
+      span.text-callout.min-w-10.text-right
+        = render Price::List::Change::Component.new(price:, previous:)

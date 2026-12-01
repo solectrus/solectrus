@@ -1,0 +1,6 @@
+/ A column of the power balance takes the height of the stats
+.flex class='h-[28rem]'
+  = render Segment::Container::Component.new(tooltip_placement: 'right', data:, timeframe:) do |column|
+    - column.with_title { title }
+    - sensors.each do |sensor_name|
+      - column.with_segment sensor_name

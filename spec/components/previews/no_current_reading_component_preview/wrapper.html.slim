@@ -1,0 +1,6 @@
+/ The stats fill the height of their parent, as in the live view
+.flex.flex-col.h-64
+  = render component do
+    .grid.grid-cols-2.gap-3
+      = render Ui::StatTile::Component.new(label: 'Generation').with_content('2.4 kW')
+      = render Ui::StatTile::Component.new(label: 'Consumption').with_content('1.1 kW')

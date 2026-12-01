@@ -1,0 +1,12 @@
+/ The signals as text and as a mark: the dot takes `signal-*-mark` in the
+  sensor color, the text `signal-*`, which light mode darkens and dark mode
+  lightens (see sensor_colors.css).
+.grid.grid-cols-1.gap-4.sm:grid-cols-3
+  - tokens.each do |name|
+    figure.flex.flex-col.gap-2
+      .flex.items-center.justify-between.gap-3.rounded-tile.px-4.py-3.ring-1.ring-line
+        span.flex.items-center.gap-2
+          span.size-3.rounded-full style="background: var(--color-#{name}-mark)"
+          span.text-headline.font-medium style="color: var(--color-#{name})" +12.4 %
+        span class='font-mono text-caption text-muted data-[level=low]:text-signal-negative' data-contrast="#{name} surface"
+      figcaption.font-mono.text-footnote.text-fg = name

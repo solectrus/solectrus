@@ -1,0 +1,9 @@
+.grid.grid-cols-2.gap-4.sm:grid-cols-3.lg:grid-cols-5
+  - tokens.each do |name, (role, ground)|
+    figure.flex.flex-col.gap-2
+      .flex.h-20.items-center.justify-center.gap-3.rounded-tile.ring-1.ring-line
+        .size-8.rounded-full style="background: var(--color-#{name})"
+        span class='font-mono text-caption text-muted data-[level=low]:text-signal-negative' data-contrast="#{name} #{ground}"
+      figcaption
+        .font-mono.text-footnote.text-fg = name
+        .text-footnote.text-muted = role

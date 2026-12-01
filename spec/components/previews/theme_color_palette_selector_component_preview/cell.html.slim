@@ -1,0 +1,4 @@
+= render Ui::GroupedList::Component.new(header: 'Appearance') do |list|
+  - list.with_cell(name: 'Palette', icon: 'palette') do |cell|
+    - cell.with_accessory do
+      = render Theme::ColorPaletteSelector::Component.new(cell: true)

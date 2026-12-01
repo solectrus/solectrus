@@ -1,5 +1,5 @@
 # @label CashFlowCategoryPill
-# @logical_path data_display
+# @logical_path features/settings
 class CashFlowCategoryPillComponentPreview < ViewComponent::Preview
   # Every category side by side, so the color families can be compared:
   # investment (indigo), inflows (green), running costs (red/warm), other.

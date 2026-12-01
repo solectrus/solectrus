@@ -1,0 +1,22 @@
+---
+title: Sheets and dialogs
+---
+
+Content above the page opens in one of four ways:
+
+| Component | For |
+|---|---|
+| `Ui::BottomSheet` | Details or options on a phone. It slides up from the bottom and closes with a swipe. From md up, it is a dialog in the middle of the window. |
+| `Ui::TurboModal` | An entry of a list, like a form or a notification. A modal on a desktop, a sheet on a phone. |
+| `Ui::ConfirmDialog` | A question before an action, like a delete. `data-turbo-confirm` opens it. |
+| `Ui::Popover` | A small panel beside its trigger, like a menu of options |
+
+A tooltip (`Ui::Tooltip`) is not a dialog. It explains a figure beside it, and a phone shows it in a sheet after a long press.
+
+<%= embed BottomSheetComponentPreview, :phones %>
+
+<%= embed ConfirmDialogComponentPreview, :default %>
+
+<%= embed PopoverComponentPreview, :default %>
+
+<%= embed TooltipComponentPreview, :default %>

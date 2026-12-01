@@ -1,5 +1,5 @@
 # @label SocBadge
-# @logical_path data_display
+# @logical_path features/balance
 # @display max_width 6.5rem
 class SocBadgeComponentPreview < ViewComponent::Preview
   # Color thresholds are the same for both batteries:
@@ -14,16 +14,8 @@ class SocBadgeComponentPreview < ViewComponent::Preview
     soc_badge(battery_soc: 6, car_soc: 20)
   end
 
-  def good
-    soc_badge(battery_soc: 21, car_soc: 100)
-  end
-
   def mixed
     soc_badge(battery_soc: 75, car_soc: 12)
-  end
-
-  def car_connected
-    soc_badge(connected: true)
   end
 
   def car_disconnected

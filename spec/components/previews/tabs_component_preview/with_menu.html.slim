@@ -1,0 +1,11 @@
+/ The current tab opens a menu of the forms of its timeframe. A phone shows
+  a native select instead.
+ruby:
+  items = [
+    { name: I18n.t('data.day'), href: '#' },
+    { name: I18n.t('data.month'), href: '#', current: true, menu: [{ name: 'By day', href: '#', current: true }, { name: 'By hour of the day', href: '#' }] },
+    { name: I18n.t('data.year'), href: '#' },
+  ]
+.bg-chrome.p-4.pb-40.flex
+  = render Ui::Tabs::Component.new do |tabs|
+    - tabs.with_items(items)

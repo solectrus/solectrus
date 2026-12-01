@@ -1,0 +1,21 @@
+---
+title: Feedback
+---
+
+A page tells the reader about a state in one of five ways. Pick the one that fits the state:
+
+| State | Component | Example |
+|---|---|---|
+| A hint that belongs to the content | `Ui::Notice` | A charging session to review, a day only the admin sees |
+| The result of an action | `Ui::Flash` | A saved price |
+| A list or a chart without content | `Ui::EmptyState` | No charging sessions in this month |
+| A whole page instead of the content | `Ui::Message` | Login required, page not found |
+| Content that is on its way | `Ui::Loading` | A chart that loads |
+
+A notice has a tone. `info` informs, `attention` asks to review something, `danger` warns about a loss or an error. A red or a green text is a signal (`text-signal-negative`, `text-signal-positive`), not a notice.
+
+<%= embed NoticeComponentPreview, :tones %>
+
+<%= embed EmptyStateComponentPreview, :large %>
+
+<%= embed MessageComponentPreview, :with_icon %>

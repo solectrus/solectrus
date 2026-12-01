@@ -1,0 +1,11 @@
+/ The sheet of the layout, which utils/tooltipSheet.ts fills with the content
+  of a tooltip on a phone
+= render Ui::BottomSheet::Component.new(id: 'tooltip-sheet') do
+  = render "tooltip_component_preview/#{kind}"
+
+/ Without the tooltip controller, a small script opens the sheet
+javascript:
+  for (const sheet of document.querySelectorAll('#tooltip-sheet')) {
+    sheet.show();
+    sheet.classList.add('is-open');
+  }

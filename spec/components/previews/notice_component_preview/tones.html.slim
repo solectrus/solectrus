@@ -1,0 +1,6 @@
+.flex.flex-col.gap-3
+  = render Ui::Notice::Component.new.with_content('The request comes from this device.')
+  = render Ui::Notice::Component.new(tone: :attention).with_content('Only the admin sees this day.')
+  = render Ui::Notice::Component.new(tone: :danger).with_content('The connection to InfluxDB failed.')
+  = render Ui::Notice::Component.new(tone: :positive).with_content('The sponsorship is active.')
+  = render Ui::Notice::Component.new(tone: :neutral).with_content('The development mode has all features.')

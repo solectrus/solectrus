@@ -1,0 +1,37 @@
+---
+title: Building a component
+---
+
+## Where a part belongs
+
+A part goes to `app/components/ui` (namespace `Ui::`) when both of these are true:
+
+- Two features need it, or one feature needs it in two places.
+- It has no rule of the domain. It takes figures, texts and classes, not a car, a sensor or a payment.
+
+Everything else stays a component of its feature, like `Car::ListBox`. A feature keeps the look of a picture of its own, like a chart, the balance or a calendar, in one place. The ratchet counts these classes outside `Ui::` (`own_look`), and the count can only go down. A feature component builds on `Ui::` parts and maps its domain to them. For example, `CashFlow::CategoryPill` picks a color for a category and renders a `Ui::Badge`.
+
+## What a `Ui::` component brings
+
+1. The component in `app/components/ui/<name>/component.rb`, with a comment at its top: what it is for, its options and one example call.
+2. Tokens only: no color of the Tailwind palette, no `dark:` variant, a size of the type scale, a corner by role (see Rules).
+3. A spec in `spec/components/ui/<name>/component_spec.rb` for each option.
+4. A preview in `spec/components/previews/<name>_component_preview.rb` under `@logical_path components/<group>`. It shows the default first, then the variants and the states, like empty, long text or disabled. A scenario Playground takes the options as `@param`, so Lookbook shows them as switches. `spec/design_system/previews_spec.rb` fails when a `Ui::` component has no preview.
+5. A line in `docs/ui.md`.
+
+The groups of the components:
+
+| Group | For |
+|---|---|
+| actions | Buttons and links that do something |
+| navigation | Tabs, segments, lists of pages, menus, filters |
+| containers | Cards, lists, sheets, modals, popovers |
+| content | Headings, figures, bars, badges, rows |
+| feedback | Notices, empty states, loading, saving |
+
+## Options
+
+- A look is a keyword with a few values, like `style: :danger` or `size: :small`. Avoid a flag for each look.
+- A slot takes content that varies, like an action at the right. A plain option takes a text or a number.
+- `class:` adds classes to the outer element, for its place on the page (margin, width, grid). It does not change the look.
+- Tailwind sorts two classes of the same property by their name, not by their order in the list. A `class:` that must win over a class of the component needs a variant (like `lg:`), or the component must leave that property out.

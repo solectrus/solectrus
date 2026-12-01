@@ -1,0 +1,22 @@
+/ The costs of an electric car against a combustion car, as the car page
+  shows them: the cost of the car without a label, the savings with the
+  forms of their label from long to short. A wide part shows the long form,
+  a narrow part a short one or none.
+ruby:
+  bars = [[2100, 1240], [2900, 440], [3240, 100]].map do |cost, savings|
+    amount = number_to_currency(savings, precision: 0, unit: Currency.symbol)
+    [
+      "Electric car #{cost}, savings #{amount}",
+      [
+        Ui::ShareBar::Component::Segment.new(value: cost, css: 'bg-car-pv-card'),
+        Ui::ShareBar::Component::Segment.new(
+          value: savings,
+          css: 'px-3 text-body bg-signal-positive-soft text-signal-positive-strong',
+          labels: [safe_join([icon('piggy-bank'), "#{amount} saved"], ' '), amount],
+        ),
+      ],
+    ]
+  end
+.flex.flex-col.gap-4
+  - bars.each do |label, segments|
+    = render Ui::ShareBar::Component.new(label:, segments:)

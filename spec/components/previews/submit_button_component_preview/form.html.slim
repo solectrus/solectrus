@@ -1,0 +1,4 @@
+/ A form with changes (`unsaved`), so the form-dirty controller enables the
+  save button as in a form after an edit
+form data-controller='form-dirty' data-form-dirty-unsaved-value='true'
+  = render Ui::SubmitButton::Component.new(delete_path:)

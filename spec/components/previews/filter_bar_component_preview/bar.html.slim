@@ -1,0 +1,4 @@
+- singleton_class.include(PreviewFilterPath)
+= render Ui::FilterBar::Component.new(filter:, category_pill:) do |bar|
+  - if member
+    - bar.with_pill(icon: 'car', remove_path: '#') { member }

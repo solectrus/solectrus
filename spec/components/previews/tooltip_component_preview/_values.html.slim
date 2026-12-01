@@ -1,0 +1,8 @@
+.tooltip-layout
+  = render Ui::Tooltip::Header::Component.new(title: 'Photovoltaics', sensor_name: :inverter_power, value: 18_400, total: true) do |header|
+    - header.with_icon do
+      = icon 'solar-panel', class: 'tooltip-icon fa-2xl'
+  .tooltip-group
+    = render Ui::Tooltip::Row::Component.new(label: 'House', color_class: 'bg-sensor-house').with_content('9.1 kWh')
+    = render Ui::Tooltip::Row::Component.new(label: 'Wallbox', color_var: '--color-sensor-wallbox').with_content('5.6 kWh')
+    = render Ui::Tooltip::Row::Component.new(label: 'Feed-in', color_class: 'bg-sensor-grid').with_content('3.7 kWh')

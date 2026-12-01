@@ -1,0 +1,4 @@
+.flex.flex-wrap.items-center.gap-2
+  = render Ui::FilterBar::Pill::Component.new(icon: 'car', remove_path: '#').with_content('Family car')
+  = render Ui::FilterBar::Pill::Component.new(remove_path: '#').with_content('Roof south')
+  = render Ui::FilterBar::Pill::Component.new(icon: 'calendar').with_content('2025')

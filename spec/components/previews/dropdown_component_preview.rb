@@ -1,5 +1,5 @@
 # @label Dropdown
-# @logical_path navigation
+# @logical_path components/navigation
 class DropdownComponentPreview < ViewComponent::Preview
   def default
     render Ui::Dropdown::Component.new(

@@ -1,0 +1,6 @@
+/ The title bar lies on the top edge of the page. The app paints the band
+  above it with Theme::Strip, which the preview leaves out.
+.relative.bg-chrome.px-4.pt-3 style="--theme-strip-height: 0px"
+  = render Ui::TitleBar::Component.new(title: back ? 'Charging sessions' : 'Settings', back_href: ('#' if back), back_label: ('Car' if back)) do |bar|
+    - if back
+      - bar.with_action(href: '#', icon: 'plus', label: 'New charging session')

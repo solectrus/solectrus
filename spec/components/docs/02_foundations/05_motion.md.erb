@@ -1,0 +1,13 @@
+---
+title: Motion
+---
+
+Motion in SOLECTRUS answers a tap. It does not decorate. Three kinds exist:
+
+- Press: a tap scales the target to 95 % for 100 ms. Give a link or a button the class `click-animation`. On a touch screen, `setupTapFeedback.ts` marks the target at `pointerdown`, because `:active` comes too late there.
+- Slide: the marking of a segmented control, of the tabs and of the chips moves to the tapped item at once and slides there. `Ui::SegmentedControl`, `Ui::Tabs` and `Ui::Chips` bring it (see `Ui::OptimisticNav`).
+- Delay: a spinner fades in after a short delay (`delayed-fade-in`). A fast answer shows no spinner at all.
+
+If the system asks for reduced motion, every animation stops. A new animation must do the same, with `motion-reduce:` or `@media (prefers-reduced-motion)`.
+
+<%= embed FoundationsPreview, :motion %>

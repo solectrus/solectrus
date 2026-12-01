@@ -1,0 +1,26 @@
+/ The page behind the sheet, which the sheet dims
+.p-4.space-y-2.text-fg-secondary
+  p.text-title.text-fg Prices
+  p Electricity from the grid, per kWh
+
+= render Ui::BottomSheet::Component.new(id: 'preview-sheet', width:, tall: variant == 'tall') do |sheet|
+  - case variant
+  - when 'title'
+    - sheet.with_title_content('Edit price')
+    p.text-fg-secondary The new price applies from its start date. Older entries keep their price, so the costs of the past stay as they were.
+    .mt-6
+      = render Ui::Button::Component.new(label: 'Understood', href: '#', size: :large)
+  - when 'tall'
+    - sheet.with_title_content('Charging sessions')
+    = render Ui::GroupedList::Component.new(header: 'March 2026') do |list|
+      - [['Wallbox at home', '18.4 kWh'], ['Wallbox at home', '9.2 kWh'], ['Public charger', '31.0 kWh']].each do |name, detail|
+        - list.with_cell(name:, detail:, href: '#')
+  - else
+    p.text-center.text-fg-secondary Without a title, the head holds the grabber and the close button alone. The layout renders such a sheet empty, and a tooltip fills it on a phone.
+
+/ Without utils/bottomSheet.ts, a small script opens the sheet
+javascript:
+  for (const sheet of document.querySelectorAll('#preview-sheet')) {
+    sheet.show();
+    sheet.classList.add('is-open');
+  }

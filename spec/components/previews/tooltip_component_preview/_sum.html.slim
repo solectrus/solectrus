@@ -1,0 +1,6 @@
+.tooltip-layout
+  = render Ui::Tooltip::Header::Component.new(title: 'House', sensor_name: :house_power, value: 9_100, total: true)
+  .tooltip-group
+    = render Ui::Tooltip::Row::Component.new(label: 'From PV', color_class: 'bg-sensor-pv', operator: '').with_content('6.4 kWh')
+    = render Ui::Tooltip::Row::Component.new(label: 'From the battery', color_class: 'bg-sensor-battery', operator: '+').with_content('1.5 kWh')
+    = render Ui::Tooltip::Row::Component.new(label: 'From the grid', color_class: 'bg-sensor-grid', operator: '+').with_content('1.2 kWh')

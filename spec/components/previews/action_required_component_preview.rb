@@ -1,5 +1,5 @@
 # @label ActionRequired
-# @logical_path feedback
+# @logical_path frame
 class ActionRequiredComponentPreview < ViewComponent::Preview
   # @!group Overview
 
@@ -7,20 +7,6 @@ class ActionRequiredComponentPreview < ViewComponent::Preview
   def unregistered
     render ActionRequired::Component.new(
              registration_status: 'unregistered',
-           )
-  end
-
-  # @label Registration pending
-  def pending
-    render ActionRequired::Component.new(
-             registration_status: 'pending',
-           )
-  end
-
-  # @label Registered, but no sponsoring
-  def registered_not_sponsoring
-    render ActionRequired::Component.new(
-             registration_status: 'complete',
            )
   end
 

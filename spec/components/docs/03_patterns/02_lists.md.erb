@@ -1,0 +1,23 @@
+---
+title: Lists
+---
+
+A list is a table on a wide screen and a card of rows on a phone. Three components build it:
+
+| Component | For |
+|---|---|
+| `Ui::GroupedList` | A few cells that lead somewhere or hold a control, like the settings or the page More |
+| `Ui::TableRow` in a grid with `ui-list-card` | Records with columns, like the prices or the charging sessions |
+| `Ui::AmountTable` | Amounts with their total, like the cash flows |
+
+A row opens its entry with a tap anywhere in the row. A list that a visitor may only read has rows without a link: no hover and no chevron. `Ui::GroupHeader` names a group of rows, like a year. `Ui::FilterBar` above the list names the filter, and `Ui::FilterLink` in a cell sets it. An empty list shows `Ui::EmptyState` instead.
+
+<%= embed GroupedListComponentPreview, :default %>
+
+<%= embed TableRowComponentPreview, :phones %>
+
+<%= embed TableRowComponentPreview, :desktop %>
+
+<%= embed AmountTableComponentPreview, :phones %>
+
+<%= embed FilterBarComponentPreview, :default %>

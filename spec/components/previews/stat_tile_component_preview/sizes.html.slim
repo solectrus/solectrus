@@ -1,0 +1,13 @@
+/ A row of many small tiles: the label above the figure
+.grid.grid-cols-3.gap-3
+  = render Ui::StatTile::Component.new(label: 'Autarky', size: :small).with_content('78 %')
+  = render Ui::StatTile::Component.new(label: 'Savings', size: :small).with_content('143 €')
+  = render Ui::StatTile::Component.new(label: 'Payback', size: :small) do |tile|
+    - tile.with_note { 'in 7 years' }
+    | 2031
+
+/ A row that reads by its figures: the label below
+.mt-6.flex.gap-2
+  = render Ui::StatTile::Component.new(label: 'Outdoor', class: 'flex-1').with_content('4.2 °C')
+  = render Ui::StatTile::Component.new(label: 'Heat', class: 'flex-1').with_content('18.6 kWh')
+  = render Ui::StatTile::Component.new(label: 'Tank', class: 'flex-1').with_content('48 °C')

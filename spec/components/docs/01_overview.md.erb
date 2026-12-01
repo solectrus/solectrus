@@ -1,0 +1,27 @@
+---
+title: Overview
+landing: true
+---
+
+This is the design system of SOLECTRUS. It has four parts:
+
+- Foundations: the tokens for color, type, space, shape and motion. Each token names a role, like `surface` or `muted`, and has a value for light and dark mode. A page that uses tokens needs no `dark:` variant.
+- Patterns: how the parts make a page. A page frame on a phone and on a desktop, a list, a form, a sheet, the feedback of a page.
+- Guidelines: the rules for every page, and how to build a new component.
+- Components: the previews in the navigation below the pages.
+
+The previews have three groups:
+
+- `components`: the general building blocks in `app/components/ui` (namespace `Ui::`), by task: actions, navigation, containers, content and feedback. Every `Ui::` component has a preview there.
+- `frame`: the frame of the app, like the navigation on a phone and on a desktop, the banner and the status.
+- `features`: the parts of a feature, like the balance, the car or the heat pump.
+
+The switches above a preview:
+
+- `theme`: light or dark mode.
+- `palette`: the standard or the contrast palette of the sensor colors. A user picks it on the page More.
+- `ground`: the white `surface` of a card or the gray `canvas` of a list page on a phone.
+
+A component that changes at the `lg` breakpoint shows in the frame of a phone too, so the width of the pane does not decide the layout.
+
+Two specs keep the system complete. `spec/design_system/styling_spec.rb` counts the classes that bypass the tokens in each folder, and the counts can only go down. `spec/design_system/previews_spec.rb` fails when a `Ui::` component has no preview.

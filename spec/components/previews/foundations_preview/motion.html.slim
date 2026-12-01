@@ -1,0 +1,23 @@
+.flex.flex-col.gap-8
+  section
+    h3.text-caption.uppercase.text-muted Press
+    p.mt-1.text-footnote.text-muted
+      | A tap scales the target to 95 % for 100 ms (<code class="font-mono">click-animation</code>). Press the buttons.
+    .mt-3.flex.gap-3
+      = render Ui::Button::Component.new(href: '#', label: 'Primary')
+      = render Ui::Button::Component.new(href: '#', icon: 'gear', title: 'Settings')
+      = render Ui::CloseButton::Component.new(label: 'Close')
+
+  section
+    h3.text-caption.uppercase.text-muted Slide
+    p.mt-1.text-footnote.text-muted
+      | The marking of a segmented control or a tab slides to the tapped item (<code class="font-mono">segment-slide</code>, <code class="font-mono">optimistic-nav</code>).
+    .mt-3
+      = render Ui::SegmentedControl::Component.new(label: 'Lists', items: [{ name: 'Places', href: '#', current: true }, { name: 'Visits', href: '#' }])
+
+  section
+    h3.text-caption.uppercase.text-muted Delay
+    p.mt-1.text-footnote.text-muted
+      | A spinner fades in after a short delay (<code class="font-mono">delayed-fade-in</code>), so a fast answer shows no spinner at all.
+    .mt-3.h-24.flex
+      = render Ui::Loading::Component.new

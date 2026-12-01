@@ -1,0 +1,8 @@
+.flex.flex-col.divide-y.divide-line
+  - styles.each do |css_class, (size, role, sample)|
+    div class='grid grid-cols-1 gap-1 py-4 sm:grid-cols-[12rem_1fr] sm:items-baseline sm:gap-6'
+      div
+        .font-mono.text-footnote.text-fg = css_class
+        .text-footnote.text-muted = "#{size} · #{role}"
+      div class=[css_class, ('uppercase text-muted' if css_class == 'text-caption')]
+        = sample

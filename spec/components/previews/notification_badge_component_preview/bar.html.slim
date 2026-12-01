@@ -1,0 +1,3 @@
+.bg-chrome.p-4.flex.items-center.justify-end.gap-3
+  - counts.each do |unread_count|
+    = render Notification::Badge::Component.new(unread_count:)

@@ -1,0 +1,10 @@
+/ Each swatch lies on the gray canvas, so a translucent ground shows as it
+  does on a page
+.grid.grid-cols-2.gap-4.sm:grid-cols-3.lg:grid-cols-6
+  - tokens.each do |name, role|
+    figure.flex.flex-col.gap-2
+      .h-20.rounded-tile.bg-canvas.p-2
+        .size-full.rounded-control.ring-1.ring-line style="background: var(--color-#{name})"
+      figcaption
+        .font-mono.text-footnote.text-fg = name
+        .text-footnote.text-muted = role

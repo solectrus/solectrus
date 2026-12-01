@@ -1,0 +1,3 @@
+.bg-chrome.p-4.flex
+  = render Ui::Tabs::Component.new do |tabs|
+    - tabs.with_items(%w[now day week month year all].map { { name: I18n.t("data.#{it}"), href: '#', current: it == 'day' } })

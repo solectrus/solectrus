@@ -1,15 +1,11 @@
 # @label DonutChart
-# @logical_path data_visualization
+# @logical_path features/charts
 # @display max_width 20rem
 class DonutChartComponentPreview < ViewComponent::Preview
   # @!group Overview
 
   def three_segments
     donut_chart(segments: [env, pv(35), grid(25)], center: 'Center')
-  end
-
-  def two_segments
-    donut_chart(segments: [pv(70), grid(30)])
   end
 
   # Without segments, a gray ring stands in for the chart.

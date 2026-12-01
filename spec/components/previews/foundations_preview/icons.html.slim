@@ -1,0 +1,5 @@
+.grid.grid-cols-3.gap-2.sm:grid-cols-6.lg:grid-cols-9
+  - names.each do |name|
+    figure.ui-tile.flex.flex-col.items-center.gap-2.px-2.py-3.text-center
+      = icon name, class: 'text-xl text-fg-secondary'
+      figcaption.w-full.truncate.font-mono.text-caption.text-muted title=name = name

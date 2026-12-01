@@ -1,0 +1,9 @@
+.grid.grid-cols-1.gap-4.sm:grid-cols-2.lg:grid-cols-3
+  - pairs.each do |text, ground, role|
+    figure.flex.flex-col.gap-2
+      .flex.items-center.justify-between.gap-3.rounded-tile.px-4.py-4 style="background: var(--color-#{ground}); color: var(--color-#{text})"
+        span.text-headline.font-medium Aa 31.4 ct
+        span.font-mono.text-caption data-contrast="#{text} surface #{ground}"
+      figcaption
+        .font-mono.text-footnote.text-fg = "#{text} on #{ground}"
+        .text-footnote.text-muted = role

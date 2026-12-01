@@ -1,0 +1,10 @@
+---
+title: Rules
+---
+
+- Use a token for every color. Do not write a color of the Tailwind palette, like `bg-gray-100`, and do not write a `dark:` variant. A new role gets a new token in `tokens.css`, with its light and its dark value.
+- Use a size of the type scale for every text. A size outside the scale is for a figure that scales with its container (`cq` units) or with the figure beside it (`em`).
+- Use the corners by role: `rounded-control`, `rounded-tile`, `rounded-card`. An inner corner is smaller than the corner around it.
+- Use a `Ui::` component where one fits. If a pattern repeats on two pages, it becomes a component.
+- Write every text in German and in English. The interface never addresses the user.
+- `docs/conventions.md` lists every token with its role, `docs/ui.md` every component.

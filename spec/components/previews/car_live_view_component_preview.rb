@@ -1,5 +1,5 @@
 # @label Car live view
-# @logical_path data_visualization
+# @logical_path features/car
 # @display max_width 64rem
 class CarLiveViewComponentPreview < ViewComponent::Preview
   # Car::Live with fixed values instead of the latest values of InfluxDB
@@ -19,46 +19,6 @@ class CarLiveViewComponentPreview < ViewComponent::Preview
     private
 
     def range_estimate = Estimate.new(@estimates)
-  end
-
-  # One car, which charges at the wallbox
-  def one_car
-    live_view(
-      [car(1)],
-      car_battery_soc_1: 83,
-      car_range_1: 273,
-      car_max_range_1: 329,
-      car_odometer_1: 64_840,
-      car_connected_1: true,
-      car_latitude_1: 51.2277,
-      car_longitude_1: 6.7735,
-      wallbox_power: 7_400,
-      wallbox_car_connected: true,
-    )
-  end
-
-  # Two cars: the first charges at the wallbox, the second shows zero next
-  # to its plug
-  def two_cars
-    live_view(
-      [car(1), car(2)],
-      car_battery_soc_1: 45,
-      car_range_1: 190,
-      car_max_range_1: 420,
-      car_odometer_1: 23_456,
-      car_connected_1: true,
-      car_latitude_1: 51.2277,
-      car_longitude_1: 6.7735,
-      car_battery_soc_2: 15,
-      car_range_2: 48,
-      car_max_range_2: 320,
-      car_odometer_2: 98_765,
-      car_connected_2: false,
-      car_latitude_2: 50.9375,
-      car_longitude_2: 6.9603,
-      wallbox_power: 11_000,
-      wallbox_car_connected: true,
-    )
   end
 
   # Three cars, one for each color of the bar: the first charges at the

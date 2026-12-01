@@ -1,0 +1,5 @@
+.min-h-screen.bg-chrome.py-6
+  = render Ui::Card::Component.new(title: 'Allow access', subtitle: 'An AI agent asks for access to the data of this installation.', icon: 'plug') do
+    = render Ui::Notice::Component.new(class: 'mt-4').with_content('The request comes from this device.')
+    .mt-6
+      = render Ui::Button::Component.new(type: :submit, label: 'Allow', size: :large)

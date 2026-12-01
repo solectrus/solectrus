@@ -1,5 +1,5 @@
 # @label BalanceGap
-# @logical_path feedback
+# @logical_path features/balance
 class BalanceGapComponentPreview < ViewComponent::Preview
   # @!group Overview
 
@@ -12,11 +12,6 @@ class BalanceGapComponentPreview < ViewComponent::Preview
   # The opposite: the sinks record more than the sources deliver.
   def counted_twice
     render Balance::Gap::Component.new data: data(house_power: 11_000_000.0)
-  end
-
-  # Sources and sinks match, so the component renders nothing at all.
-  def balanced
-    render Balance::Gap::Component.new data: data
   end
 
   # @!endgroup

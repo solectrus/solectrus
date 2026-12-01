@@ -1,59 +1,6 @@
 # @label HeatmapTile
-# @logical_path data_visualization
+# @logical_path features/insights
 class HeatmapTileComponentPreview < ViewComponent::Preview # rubocop:disable Metrics/ClassLength
-  def default
-    data = {
-      2022 => {
-        1 => 150,
-        2 => 180,
-        3 => 220,
-        4 => 280,
-        5 => 350,
-        6 => 400,
-        7 => 420,
-        8 => 380,
-        9 => 300,
-        10 => 250,
-        11 => 180,
-        12 => 140,
-      },
-      2023 => {
-        1 => 160,
-        2 => 190,
-        3 => 240,
-        4 => 290,
-        5 => 380,
-        6 => 420,
-        7 => 450,
-        8 => 400,
-        9 => 320,
-        10 => 270,
-        11 => 200,
-        12 => 150,
-      },
-      2024 => {
-        1 => 170,
-        2 => 200,
-        3 => 250,
-        4 => 300,
-        5 => nil,
-        6 => nil,
-        7 => nil,
-        8 => nil,
-        9 => nil,
-        10 => nil,
-        11 => nil,
-        12 => nil,
-      },
-    }
-
-    render Insights::HeatmapTile::Component.new(
-             data:,
-             sensor: Sensor::Registry[:inverter_power],
-             timeframe: Timeframe.all,
-           )
-  end
-
   def with_missing_data
     data = {
       2023 => {

@@ -1,0 +1,7 @@
+.flex.flex-col.gap-4
+  - cars.each do |car|
+    .flex.flex-wrap.items-center.gap-2
+      = render Car::Badge::Component.new(car:)
+      = render Car::Badge::Component.new(car:, short: true)
+  .w-32
+    = render Car::Badge::Component.new(car: cars.last)

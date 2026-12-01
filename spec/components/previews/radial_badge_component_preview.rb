@@ -1,6 +1,10 @@
 # @label RadialBadge
-# @logical_path data_display
+# @logical_path features/balance
 # @display max_width 6.5rem
+#
+# The figure in the color of its threshold. The ring around it shows only in a
+# window from xl up and at least 860 px high (see badge.css), so the pane of
+# Lookbook shows the figure alone.
 class RadialBadgeComponentPreview < ViewComponent::Preview
   # Autarky: 0-33% negative, 34-66% warning, 67-100% positive
   # Battery SOC: 0-5% negative, 6-20% warning, 21-100% positive
@@ -18,18 +22,6 @@ class RadialBadgeComponentPreview < ViewComponent::Preview
     radial_badge(:autarky, 67)
   end
 
-  def autarky_max
-    radial_badge(:autarky, 100)
-  end
-
-  def autarky_without_value
-    radial_badge(:autarky, nil)
-  end
-
-  def battery_soc_min
-    radial_badge(:battery_soc, 0)
-  end
-
   def battery_soc_negative
     radial_badge(:battery_soc, 5)
   end
@@ -40,10 +32,6 @@ class RadialBadgeComponentPreview < ViewComponent::Preview
 
   def battery_soc_positive
     radial_badge(:battery_soc, 21)
-  end
-
-  def self_consumption_quote
-    radial_badge(:self_consumption_quote, 70)
   end
 
   def case_temp

@@ -1,0 +1,9 @@
+/ Large areas in a sensor color, as in the power balance. The palette switch
+  above the preview changes them.
+.grid.grid-cols-2.gap-4.sm:grid-cols-4.lg:grid-cols-5
+  - tokens.each do |name, role|
+    figure.flex.flex-col.gap-2
+      .h-16.rounded-tile style="background: var(--color-#{name})"
+      figcaption
+        .font-mono.text-footnote.text-fg = name.delete_prefix('sensor-')
+        .text-footnote.text-muted = role

@@ -1,0 +1,5 @@
+/ A part of the filter bar and the badge of a category, each with the x at
+  its end
+.flex.flex-wrap.items-center.gap-2
+  = render Ui::FilterBar::Pill::Component.new(icon: 'calendar', remove_path: '#').with_content('2025')
+  = render Ui::Badge::Component.new(color: :indigo, remove_path: '#').with_content('Investment')

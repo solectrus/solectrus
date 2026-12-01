@@ -1,0 +1,10 @@
+.tooltip-layout.tooltip-layout-table
+  = render Ui::Tooltip::Header::Component.new(title: 'Savings')
+  dl.tooltip-group
+    = render Ui::Tooltip::CalcRow::Component.new(label: 'Grid costs').with_content('45.00 €')
+    = render Ui::Tooltip::CalcRow::Component.new(label: 'Lost feed-in revenue', operator: :plus).with_content('15.00 €')
+    = render Ui::Tooltip::CalcRow::Component.new(label: 'Costs with PV', operator: :equals).with_content('60.00 €')
+  dl.tooltip-group
+    = render Ui::Tooltip::CalcRow::Component.new(label: 'Costs without PV').with_content('180.00 €')
+    = render Ui::Tooltip::CalcRow::Component.new(label: 'Costs with PV', operator: :minus).with_content('60.00 €')
+    = render Ui::Tooltip::CalcRow::Component.new(label: 'Savings', operator: :equals, total: true).with_content('120.00 €')

@@ -1,0 +1,15 @@
+.flex.flex-col.gap-4
+  .flex.items-center.gap-4.p-4
+    = render Ui::Dot::Component.new(tone: :attention)
+    = render Ui::Dot::Component.new(tone: :count)
+    = render Ui::Dot::Component.new(tone: :unread)
+    span
+      | Review
+      = render Ui::Dot::Component.new(tone: :attention, size: :small, inline: true, class: 'ml-1.5')
+  .flex.items-center.gap-6.bg-chrome.p-4.text-on-chrome
+    span.relative
+      = icon 'bars', class: 'fa-fw fa-lg'
+      = render Ui::Dot::Component.new(tone: :attention, cut_out: true, class: 'absolute -top-1 -right-1')
+    span.relative
+      = icon 'message', class: 'fa-fw fa-lg'
+      = render Ui::Dot::Component.new(tone: :count, cut_out: true, class: 'absolute -top-1 -right-1')

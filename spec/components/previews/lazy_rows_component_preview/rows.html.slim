@@ -1,0 +1,9 @@
+/ The rows take the columns of the grid of the list
+- first = (pagy.page - 1) * 3
+.grid.gap-x-4.rounded-card.bg-surface.px-4.py-2.text-fg.ring-1.ring-line class='grid-cols-[auto_minmax(0,1fr)_auto]'
+  = render Ui::LazyRows::Component.new(prefix: 'preview-rows-', pagy:, frame:) do
+    - 3.times do |index|
+      .col-span-full.grid.grid-cols-subgrid.py-2
+        span.tabular-nums.text-muted = "##{first + index + 1}"
+        span Charging session at home
+        span.tabular-nums.text-right = "#{index + 12}.4 kWh"

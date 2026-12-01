@@ -1,0 +1,5 @@
+.flex.h-full.items-center.justify-center.p-5
+  = form_with(url: '#', method: :get, data:) do
+    = render Ui::Button::Component.new(type: :submit, style:, label:, icon:)
+
+= render Ui::ConfirmDialog::Component.new

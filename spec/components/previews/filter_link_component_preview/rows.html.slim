@@ -1,0 +1,13 @@
+/ Each row has the class group, so the chevrons show while the pointer rests
+  on it
+- singleton_class.include(PreviewFilterPath)
+- rows = [[Date.new(2025, 4, 14), 'investment'], [Date.new(2024, 11, 2), 'repair']]
+.flex.flex-col.gap-1
+  - rows.each do |date, category|
+    .group.flex.items-center.gap-4.rounded-control.p-2 class='hover:bg-fill'
+      .flex.items-center.gap-1.5.tabular-nums
+        = l(date)
+        = render Ui::FilterLink::Component.new(filter:, narrowed: filter.with_year(date), label: 'Only this year')
+      .flex.items-center.gap-1.5
+        = render CashFlow::CategoryPill::Component.new(category:)
+        = render Ui::FilterLink::Component.new(filter:, narrowed: filter.with_category(category), label: 'Only this category')

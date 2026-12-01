@@ -2,7 +2,9 @@
   on, so theme, palette and ground follow the switches above the preview, and
   "bare" drops the padding of the layout.
 - display = params.dig(:lookbook, :display)&.slice(:theme, :palette, :ground)&.to_unsafe_h || {}
-.flex.flex-wrap.justify-center.gap-8
+/ justify-center-safe: a desktop frame wider than the pane starts at its left
+  edge and scrolls, instead of overflowing to the left out of reach
+.flex.flex-wrap.justify-center-safe.gap-8
   - frames.each do |label, frame|
     - query = frame[:params].merge(lookbook: { display: display.merge(bare: true) })
     figure.flex.flex-col.items-center.gap-2

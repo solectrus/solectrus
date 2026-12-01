@@ -1,0 +1,5 @@
+/ The inverters at night: one gray segment with a note instead of a value
+.flex class='h-[28rem]'
+  = render Segment::Container::Component.new(tooltip_placement: 'right', data:, timeframe:) do |column|
+    - column.with_segment :inverter_power, percent: 100, tooltip: false, color_class: 'bg-neutral' do
+      p.text-xl = t('data.inverter_no_production')

@@ -1,0 +1,7 @@
+/ The steps of 4px that the app uses, as gap-*, p-*, m-*
+.flex.flex-col.gap-3
+  - steps.each do |step, role|
+    div class='grid grid-cols-[4rem_1fr] items-center gap-4 sm:grid-cols-[4rem_8rem_1fr]'
+      .font-mono.text-footnote.text-fg = "#{step} · #{step.to_i * 4}px"
+      .h-4.rounded-sm.bg-accent style="width: #{step.to_i * 4}px"
+      .text-footnote.text-muted.max-sm:col-span-2 = role

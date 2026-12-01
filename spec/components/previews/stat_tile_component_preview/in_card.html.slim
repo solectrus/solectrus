@@ -1,0 +1,6 @@
+.flex.flex-col.gap-4.rounded-card.bg-surface.p-4
+  = render Ui::Heading::Component.new(level: :section).with_content('This month')
+  .grid.grid-cols-2.gap-3.sm:grid-cols-3
+    = render Ui::StatTile::Component.new(label: 'Generation').with_content('612 kWh')
+    = render Ui::StatTile::Component.new(label: 'Autarky').with_content('78 %')
+    = render Ui::StatTile::Component.new(label: 'Savings').with_content('143 €')
