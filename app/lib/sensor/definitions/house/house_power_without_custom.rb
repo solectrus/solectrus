@@ -1,8 +1,7 @@
 class Sensor::Definitions::HousePowerWithoutCustom < Sensor::Definitions::Base
   value unit: :watt, range: (0..), category: :consumer
 
-  color background: 'bg-sensor-consumer-other',
-        text: 'text-slate-700 dark:text-slate-400'
+  color background: 'bg-sensor-consumer-other'
 
   icon 'house'
 

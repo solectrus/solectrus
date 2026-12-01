@@ -11,7 +11,7 @@ class Sensor::Definitions::CarDistanceChart < Sensor::Definitions::Base
   value unit: :kilometer, category: :car
 
   # The color of a drive, like in the timeline of a day
-  color background: 'bg-car-drive', text: 'text-white dark:text-slate-400'
+  color background: 'bg-car-drive'
 
   chart { |timeframe, cars: nil, **| Sensor::Chart::CarDistance.new(timeframe:, cars:) }
 

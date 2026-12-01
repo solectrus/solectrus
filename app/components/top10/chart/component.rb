@@ -47,9 +47,9 @@ class Top10::Chart::Component < ViewComponent::Base # rubocop:disable Metrics/Cl
 
   def text_classes(record)
     if corresponding_date(record[:date]) == corresponding_date(Date.current)
-      'text-amber-700 dark:text-amber-300'
+      'text-attention-strong'
     else
-      'text-gray-700 dark:text-gray-400'
+      'text-fg-secondary'
     end
   end
 
@@ -58,7 +58,7 @@ class Top10::Chart::Component < ViewComponent::Base # rubocop:disable Metrics/Cl
   end
 
   def bar_outer_classes
-    'bar-gradient text-white dark:text-white/80'
+    'bar-gradient text-on-sensor'
   end
 
   def bar_gradient_bg_classes
@@ -70,16 +70,9 @@ class Top10::Chart::Component < ViewComponent::Base # rubocop:disable Metrics/Cl
 
   def bar_default_bg_classes
     # Use consistent color for all consumer sensors (house_power, custom_power, etc.)
-    return 'bg-slate-600 dark:bg-slate-700' if sensor.category == :consumer
+    return 'bg-neutral' if sensor.category == :consumer
 
     sensor.color_background
-  end
-
-  def bar_text_classes
-    # Use consistent color for all consumer sensors (house_power, custom_power, etc.)
-    return 'text-white dark:text-slate-400' if sensor.category == :consumer
-
-    sensor.color_text
   end
 
   # CSS classes to HIDE the value inside the bar when the bar is too small
@@ -126,41 +119,26 @@ class Top10::Chart::Component < ViewComponent::Base # rubocop:disable Metrics/Cl
     scale = sensor.color_scale
     return if scale.blank?
 
-    styles = []
     value = record[:value]
     return if value.nil?
 
-    from = gradient_from_color(scale, dark: false)
-    to = gradient_to_color(scale, value, dark: false)
-    from_dark = gradient_from_color(scale, dark: true)
-    to_dark = gradient_to_color(scale, value, dark: true)
+    from = gradient_from_color(scale)
+    to = gradient_to_color(scale, value)
 
-    styles << "--top10-gradient-from: #{from}" if from
-    styles << "--top10-gradient-to: #{to}" if to
-    styles << "--top10-gradient-from-dark: #{from_dark}" if from_dark
-    styles << "--top10-gradient-to-dark: #{to_dark}" if to_dark
-
-    styles.join('; ')
+    ["--top10-gradient-from: #{from}", ("--top10-gradient-to: #{to}" if to)].compact.join('; ')
   end
 
-  def gradient_color_var(classes, dark:)
-    return if classes.blank?
-
-    prefix = dark ? 'dark:bg-' : 'bg-'
-    color_class = classes.split.find { |css_class| css_class.start_with?(prefix) }
-    return if color_class.blank?
-
-    color_name = color_class.delete_prefix(prefix)
-    "var(--color-#{color_name})"
+  # The token of a stop, like bg-sensor-temp-cold. A token has its own value
+  # in dark mode, so one color serves both modes.
+  def gradient_color_var(classes)
+    color_class = classes.to_s.split.find { it.start_with?('bg-') }
+    "var(--color-#{color_class.delete_prefix('bg-')})" if color_class
   end
 
-  def gradient_from_color(scale, dark:)
-    low = scale.first[:colorClass]
-    gradient_color_var(low, dark:) || gradient_color_var(low, dark: false)
-  end
+  def gradient_from_color(scale) = gradient_color_var(scale.first[:colorClass])
 
-  def gradient_to_color(scale, value, dark:)
-    stops = gradient_stops(scale, dark:)
+  def gradient_to_color(scale, value)
+    stops = gradient_stops(scale)
     return if stops.empty?
 
     value = value.to_f
@@ -172,10 +150,9 @@ class Top10::Chart::Component < ViewComponent::Base # rubocop:disable Metrics/Cl
     mix_gradient_colors(lower, upper, value)
   end
 
-  def gradient_stops(scale, dark:)
+  def gradient_stops(scale)
     stops = scale.filter_map do |stop|
-      classes = stop[:colorClass]
-      color = gradient_color_var(classes, dark:) || gradient_color_var(classes, dark: false)
+      color = gradient_color_var(stop[:colorClass])
       next if color.blank?
 
       { value: stop[:value].to_f, color: }

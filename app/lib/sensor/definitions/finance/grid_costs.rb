@@ -12,8 +12,7 @@
 class Sensor::Definitions::GridCosts < Sensor::Definitions::FinanceBase
   value
 
-  color background: 'bg-sensor-costs',
-        text: 'text-white dark:text-red-200'
+  color background: 'bg-sensor-costs'
 
   depends_on %i[grid_energy_costs grid_base_fee]
 

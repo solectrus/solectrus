@@ -81,7 +81,7 @@ describe EssentialsTile::Component, type: :component do
     end
 
     it 'returns the correct background color' do
-      expect(component.background_color).to eq 'bg-gray-600 dark:bg-gray-700'
+      expect(component.background_color).to eq 'bg-neutral'
     end
   end
 
@@ -142,7 +142,7 @@ describe EssentialsTile::Component, type: :component do
     end
 
     it 'returns the correct background color' do
-      expect(component.background_color).to eq 'xl:tall:bg-slate-200 xl:tall:dark:bg-slate-800'
+      expect(component.background_color).to eq 'xl:tall:bg-tile'
     end
   end
 end

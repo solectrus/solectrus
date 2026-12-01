@@ -29,7 +29,7 @@ describe Top10::Chart::Component, type: :component do
 
   it 'ranks the days, none of them today' do
     expect(rows.size).to eq(7)
-    expect(rows.first.css('.text-gray-700').size).to eq(2)
+    expect(rows.first.css('.text-fg-secondary').size).to eq(2)
   end
 
   describe 'the color of a bar' do
@@ -46,9 +46,8 @@ describe Top10::Chart::Component, type: :component do
     end
 
     # 1 degree lies between two stops of the scale
-    it 'ends in a mix of two stops between them, in light and in dark mode' do
+    it 'ends in a mix of two stops between them' do
       expect(gradient(rows[5])).to match(/--top10-gradient-to: #{mix}/)
-      expect(gradient(rows[5])).to match(/--top10-gradient-to-dark: #{mix}/)
     end
   end
 

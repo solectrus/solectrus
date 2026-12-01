@@ -45,6 +45,7 @@ Keep every section, an empty one included.
 - Buttons and links now show the keyboard focus also in a high contrast mode, like the one of Windows. Before, the focus was invisible there.
 - The spinner of a loading part now stands still when the system asks for less motion, and a screen reader announces that the part loads. Before, it kept moving and said nothing.
 - The dot for a new version now stops its pulse when the system asks for less motion. Before, it kept pulsing.
+- The temperatures and the energy below the days of the forecast are now easier to read in dark mode. Before, they were dark gray on the dark ground.
 - The details of the grid power now show the amount beside a short bar of the costs or the feed-in in red or green, and name the balance in English too. Before, that amount was white on white and could not be seen, and the balance was always called "Saldo".
 - The fields of a form now sit in the card in dark mode, a step darker than the ground around them. Before, they were pure black and glared.
 

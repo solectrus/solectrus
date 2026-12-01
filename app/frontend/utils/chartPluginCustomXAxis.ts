@@ -10,6 +10,13 @@ const CHART_BOTTOM_MARGIN = 10;
 const DEFAULT_LINE_OFFSET_Y = 14;
 const DEFAULT_COLOR = '#6b7280';
 
+// A label without a color of its own takes the color of the axis, which
+// follows the light or dark mode
+const axisColor = (): string =>
+  getComputedStyle(document.documentElement)
+    .getPropertyValue('--chart-axis-color')
+    .trim() || DEFAULT_COLOR;
+
 interface LineConfig {
   text?: string;
   // Drawn right after the text, which alone is centered (e.g. a degree sign)
@@ -85,6 +92,7 @@ export function buildCustomXAxisPlugin(
 
         ctx.save();
         ctx.textAlign = 'center';
+        const defaultColor = axisColor();
 
         // Checked on each draw, so a resize switches the variant
         const isMediumOrLarger = chart.width >= WIDE_CHART;
@@ -103,7 +111,7 @@ export function buildCustomXAxisPlugin(
             const fontSize = document.fullscreenElement ? 18 : 14;
             const defaultFont = `${fontSize}px ${Chart.defaults.font.family}`;
             ctx.font = config.font || defaultFont;
-            ctx.fillStyle = config.color || DEFAULT_COLOR;
+            ctx.fillStyle = config.color || defaultColor;
             const yPos = yStart + (config.offsetY ?? DEFAULT_LINE_OFFSET_Y);
             ctx.fillText(config.text, xPos, yPos);
 

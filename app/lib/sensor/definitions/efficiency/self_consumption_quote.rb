@@ -1,8 +1,7 @@
 class Sensor::Definitions::SelfConsumptionQuote < Sensor::Definitions::Base
   value unit: :percent, range: (0..100)
 
-  color background: 'bg-sensor-autarky',
-        text: 'text-white dark:text-slate-400'
+  color background: 'bg-sensor-autarky'
 
   depends_on :self_consumption, :inverter_power
 

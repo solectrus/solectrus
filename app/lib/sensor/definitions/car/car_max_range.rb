@@ -7,7 +7,7 @@ class Sensor::Definitions::CarMaxRange < Sensor::Definitions::Base
   # their next reading
   state
 
-  color background: 'bg-sensor-car-range', text: 'text-white dark:text-slate-400'
+  color background: 'bg-sensor-car-range'
 
   icon 'road'
 

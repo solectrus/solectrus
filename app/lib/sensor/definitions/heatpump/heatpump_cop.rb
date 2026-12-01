@@ -1,8 +1,7 @@
 class Sensor::Definitions::HeatpumpCop < Sensor::Definitions::Base
   value unit: :unitless, range: (0..), category: :heatpump
 
-  color background: 'bg-sensor-heatpump-cop',
-        text: 'text-white dark:text-amber-200'
+  color background: 'bg-sensor-heatpump-cop'
 
   depends_on :heatpump_power, :heatpump_heating_power
 

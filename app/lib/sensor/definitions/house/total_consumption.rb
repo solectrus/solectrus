@@ -3,8 +3,7 @@ class Sensor::Definitions::TotalConsumption < Sensor::Definitions::Base
 
   # Neutral gray, shared with house_power: total consumption is dominated by
   # the house and reads as a generic "consumption" baseline in its own chart.
-  color background: 'bg-sensor-house',
-        text: 'text-white dark:text-slate-400'
+  color background: 'bg-sensor-house'
 
   icon 'plug'
 

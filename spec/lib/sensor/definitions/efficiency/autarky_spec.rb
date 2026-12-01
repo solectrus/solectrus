@@ -30,7 +30,7 @@ describe Sensor::Definitions::Autarky do # rubocop:disable RSpec/SpecFilePathFor
   describe 'colors' do
     it 'uses the identity color without a value' do
       expect(sensor.color_background).to eq('bg-sensor-autarky')
-      expect(sensor.color_text).to eq('text-white dark:text-slate-400')
+      expect(sensor.color_text).to be_nil
     end
 
     it 'colors the text by quality with a value' do

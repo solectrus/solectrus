@@ -9,8 +9,7 @@ class Sensor::Definitions::GridEnergyCosts < Sensor::Definitions::FinanceBase
 
   # The larger half of grid_costs, so it keeps the color of that sum: a bar
   # split into its two parts still reads as the grid costs it was before.
-  color background: 'bg-sensor-costs',
-        text: 'text-white dark:text-red-200'
+  color background: 'bg-sensor-costs'
 
   depends_on :grid_import_power
 

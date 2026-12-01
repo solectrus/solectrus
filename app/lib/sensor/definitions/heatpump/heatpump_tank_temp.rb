@@ -4,10 +4,9 @@ class Sensor::Definitions::HeatpumpTankTemp < Sensor::Definitions::Base
   color background: gradient(
           from: 30,
           to: 60,
-          start: 'bg-orange-400 dark:bg-orange-800',
-          stop: 'bg-red-700 dark:bg-red-900',
-        ),
-        text: 'text-white dark:text-red-100'
+          start: 'bg-sensor-tank-temp-cool',
+          stop: 'bg-sensor-tank-temp-hot',
+        )
 
   aggregations stored: %i[avg min max], top10: true
   # The hot water follows its set point, so it is neither better nor worse

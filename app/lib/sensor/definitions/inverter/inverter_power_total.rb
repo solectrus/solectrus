@@ -1,8 +1,7 @@
 class Sensor::Definitions::InverterPowerTotal < Sensor::Definitions::Base
   value unit: :watt, range: (0..)
 
-  color background: 'bg-sensor-pv',
-        text: 'text-white dark:text-slate-400'
+  color background: 'bg-sensor-pv'
 
   depends_on do
     (1..Sensor::Definitions::CustomInverterPower::MAX).filter_map do |number|

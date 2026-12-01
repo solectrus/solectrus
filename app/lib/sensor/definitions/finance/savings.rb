@@ -1,8 +1,7 @@
 class Sensor::Definitions::Savings < Sensor::Definitions::Base
   value unit: :money, category: :economic
 
-  color background: 'bg-sensor-savings',
-        text: 'text-white dark:text-slate-400'
+  color background: 'bg-sensor-savings'
 
   icon 'piggy-bank'
 

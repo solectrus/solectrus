@@ -1,8 +1,7 @@
 class Sensor::Definitions::WallboxPower < Sensor::Definitions::Base
   value unit: :watt, range: (0..), category: :consumer, nameable: true
 
-  color background: 'bg-sensor-wallbox',
-        text: 'text-white dark:text-slate-400'
+  color background: 'bg-sensor-wallbox'
 
   icon 'car'
 

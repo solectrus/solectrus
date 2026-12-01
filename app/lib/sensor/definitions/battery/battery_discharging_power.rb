@@ -1,8 +1,7 @@
 class Sensor::Definitions::BatteryDischargingPower < Sensor::Definitions::Base
   value unit: :watt, range: (0..), category: :battery, nameable: true
 
-  color background: 'bg-sensor-battery',
-        text: 'text-white dark:text-slate-400'
+  color background: 'bg-sensor-battery'
 
   icon do |data|
     value = data.respond_to?(:battery_soc) ? data.battery_soc : nil

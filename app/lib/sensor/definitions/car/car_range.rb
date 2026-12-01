@@ -3,7 +3,7 @@ class Sensor::Definitions::CarRange < Sensor::Definitions::Base
 
   value unit: :kilometer, range: (0..), category: :car
 
-  color background: 'bg-sensor-wallbox', text: 'text-white dark:text-slate-400'
+  color background: 'bg-sensor-wallbox'
 
   icon 'route'
 

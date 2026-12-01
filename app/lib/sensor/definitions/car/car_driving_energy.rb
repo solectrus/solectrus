@@ -3,7 +3,7 @@ class Sensor::Definitions::CarDrivingEnergy < Sensor::Definitions::Base
 
   value unit: :watt, category: :car
 
-  color background: 'bg-sensor-car-consumption', text: 'text-white dark:text-slate-400'
+  color background: 'bg-sensor-car-consumption'
 
   trend
 end

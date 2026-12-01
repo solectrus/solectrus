@@ -3,7 +3,7 @@ class Sensor::Definitions::BatterySoc < Sensor::Definitions::Base
 
   color do |percent|
     # Battery color scheme: always neutral background, arc color depends on value
-    background = 'xl:tall:bg-slate-200 xl:tall:dark:bg-slate-800'
+    background = 'xl:tall:bg-tile'
 
     text =
       if percent.nil? || percent > 20

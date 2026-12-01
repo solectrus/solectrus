@@ -1,8 +1,7 @@
 class Sensor::Definitions::GridPower < Sensor::Definitions::Base
   value unit: :watt, category: :grid
 
-  color background: 'bg-sensor-grid',
-        text: 'text-white dark:text-slate-400'
+  color background: 'bg-sensor-grid'
 
   icon 'bolt'
 

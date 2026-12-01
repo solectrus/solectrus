@@ -1,8 +1,7 @@
 class Sensor::Definitions::HeatpumpHeatingPower < Sensor::Definitions::Base
   value unit: :watt, range: (0..), category: :heatpump
 
-  color background: 'bg-sensor-heatpump-heating',
-        text: 'text-white dark:text-slate-400'
+  color background: 'bg-sensor-heatpump-heating'
 
   aggregations stored: [:sum], top10: true
 

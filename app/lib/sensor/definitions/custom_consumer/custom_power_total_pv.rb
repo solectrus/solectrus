@@ -1,8 +1,7 @@
 class Sensor::Definitions::CustomPowerTotalPv < Sensor::Definitions::Base
   value unit: :watt, range: (0..), category: :power_splitter
 
-  color background: 'bg-sensor-pv',
-        text: 'text-white dark:text-slate-400'
+  color background: 'bg-sensor-pv'
 
   depends_on do
     Sensor::Config.house_power_included_custom_sensors.map do |sensor|

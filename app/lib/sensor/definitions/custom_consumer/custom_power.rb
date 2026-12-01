@@ -16,10 +16,6 @@ class Sensor::Definitions::CustomPower < Sensor::Definitions::Base
   aggregations stored: [:sum], top10: true
   trend
 
-  # Consistent text color for all segments (works with light backgrounds)
-  COLOR_TEXT = 'text-slate-700 dark:text-slate-400'.freeze
-  private_constant :COLOR_TEXT
-
   # 10 consumer shades (every 2nd entry from the 20-shade scale)
   COLOR_BACKGROUNDS_10 = %w[
     bg-sensor-consumer-01
@@ -76,7 +72,7 @@ class Sensor::Definitions::CustomPower < Sensor::Definitions::Base
     # the power balance, so it takes a shade of the house color instead
     excluded = Sensor::Config.house_power_excluded_custom_sensors
     if (position = excluded.index { |s| s.name == name })
-      next { background: house_shade(position, excluded.length), text: COLOR_TEXT }
+      next { background: house_shade(position, excluded.length) }
     end
 
     # Choose color set based on total number of custom sensors
@@ -91,7 +87,7 @@ class Sensor::Definitions::CustomPower < Sensor::Definitions::Base
     position = sensors.index { |s| s.name == name }
     effective_index = index || (position ? position + 1 : 1)
 
-    { background: backgrounds[effective_index - 1], text: COLOR_TEXT }
+    { background: backgrounds[effective_index - 1] }
   end
 
   chart do |timeframe, variant: nil|

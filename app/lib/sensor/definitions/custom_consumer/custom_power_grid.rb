@@ -14,8 +14,7 @@ class Sensor::Definitions::CustomPowerGrid < Sensor::Definitions::Base
 
   value unit: :watt, range: (0..), category: :power_splitter
 
-  color background: 'bg-sensor-grid',
-        text: 'text-white dark:text-slate-400'
+  color background: 'bg-sensor-grid'
 
   aggregations stored: [:sum]
 

@@ -1,17 +1,16 @@
 module Sensor
   module Forecast
-    # Builds custom X-axis labels for forecast charts
+    # Builds custom X-axis labels for forecast charts. They name no color: the
+    # chart draws them in the color of its axis, for light and dark mode.
     class LabelBuilder
       LABEL_FONT = 'bold 14px Inter Variable, sans-serif'.freeze
       LABEL_FONT_LARGE = 'bold 20px Inter Variable, sans-serif'.freeze
-      LABEL_COLOR = '#475569'.freeze
       LABEL_FONT_UNIT = '12px Inter Variable, sans-serif'.freeze
       LABEL_FONT_MIN = '14px Inter Variable, sans-serif'.freeze
       LABEL_FONT_MIN_LARGE = '16px Inter Variable, sans-serif'.freeze
 
       private_constant :LABEL_FONT,
                        :LABEL_FONT_LARGE,
-                       :LABEL_COLOR,
                        :LABEL_FONT_UNIT,
                        :LABEL_FONT_MIN,
                        :LABEL_FONT_MIN_LARGE
@@ -84,7 +83,7 @@ module Sensor
       # The number alone is centered, the degree sign follows it as suffix.
       # Otherwise the number would sit left of the day name.
       def temp_label(value, font:, md_font:, offsets:)
-        line = { text: value.round.to_s, suffix: '°', color: LABEL_COLOR }
+        line = { text: value.round.to_s, suffix: '°' }
 
         line.merge(
           font:,
@@ -123,12 +122,10 @@ module Sensor
         {
           text:,
           font: LABEL_FONT,
-          color: LABEL_COLOR,
           offsetY: 38,
           md: {
             text:,
             font: LABEL_FONT_LARGE,
-            color: LABEL_COLOR,
             offsetY: 40,
           },
         }
@@ -143,11 +140,11 @@ module Sensor
       end
 
       def unit_label
-        { text: unit, font: LABEL_FONT_UNIT, color: LABEL_COLOR, offsetY: 56 }
+        { text: unit, font: LABEL_FONT_UNIT, offsetY: 56 }
       end
 
       def unit_label_responsive
-        { text: unit, font: LABEL_FONT_UNIT, color: LABEL_COLOR, offsetY: 56 }
+        { text: unit, font: LABEL_FONT_UNIT, offsetY: 56 }
       end
     end
   end

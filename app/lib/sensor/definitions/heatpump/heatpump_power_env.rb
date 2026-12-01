@@ -1,8 +1,7 @@
 class Sensor::Definitions::HeatpumpPowerEnv < Sensor::Definitions::Base
   value unit: :watt, range: (0..)
 
-  color background: 'bg-sensor-heatpump-env',
-        text: 'text-white dark:text-slate-400'
+  color background: 'bg-sensor-heatpump-env'
 
   depends_on :heatpump_heating_power, :heatpump_power
 

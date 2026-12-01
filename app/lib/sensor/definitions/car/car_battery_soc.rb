@@ -24,28 +24,17 @@ class Sensor::Definitions::CarBatterySoc < Sensor::Definitions::Base
     when nil
       # Default for nil - neutral/no data
       {
-        background: 'bg-sky-400 dark:bg-sky-600',
-        text: 'text-sky-100 dark:text-sky-400',
+        background: 'bg-soc',
         border: 'border-transparent',
       }
+    # A level colors the figure of the badge (Balance::SocBadge::Component).
+    # The area keeps the color of the state of charge.
     when :critical
-      {
-        background: 'xl:tall:bg-red-200 dark:xl:tall:bg-red-900',
-        text: 'text-signal-negative',
-        border: 'border-red-200 dark:border-red-900',
-      }
+      { background: 'bg-soc', text: 'text-signal-negative' }
     when :low
-      {
-        background: 'xl:tall:bg-orange-200 dark:xl:tall:bg-amber-900',
-        text: 'text-signal-warning',
-        border: 'border-orange-200 dark:border-amber-900',
-      }
+      { background: 'bg-soc', text: 'text-signal-warning' }
     else
-      {
-        background: 'xl:tall:bg-emerald-200 dark:xl:tall:bg-emerald-900',
-        text: 'text-signal-positive',
-        border: 'border-emerald-200 dark:border-emerald-900',
-      }
+      { background: 'bg-soc', text: 'text-signal-positive' }
     end
   end
 

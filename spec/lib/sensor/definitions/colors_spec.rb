@@ -20,7 +20,14 @@ describe Sensor::Definitions::Colors do
 
       it 'raises when bg or text are not strings' do
         expect { colors.color(background: :blue, text: 'text-white') }
-          .to raise_error(ArgumentError, /background and text as strings/)
+          .to raise_error(ArgumentError, /background as a string/)
+      end
+
+      # The text on the area picks itself by the lightness of the area
+      it 'takes a background alone' do
+        colors.color(background: 'bg-sensor-pv')
+
+        expect(meta_data).to eq(color_background: 'bg-sensor-pv')
       end
     end
 
@@ -80,10 +87,10 @@ describe Sensor::Definitions::Colors do
       end
     end
 
-    context 'without block, background or text' do
+    context 'without block or background' do
       it 'raises' do
-        expect { colors.color(background: 'bg-blue-500') }
-          .to raise_error(ArgumentError, /either a block or background and text/)
+        expect { colors.color(text: 'text-white') }
+          .to raise_error(ArgumentError, /either a block or a background/)
       end
     end
 

@@ -3,14 +3,13 @@ class Sensor::Definitions::OutdoorTemp < Sensor::Definitions::Base
 
   color background: gradient(
           stops: {
-            -15 => 'bg-indigo-900',
-            5 => 'bg-blue-700 dark:bg-blue-800',
-            18 => 'bg-slate-400 dark:bg-slate-600',
-            32 => 'bg-red-700 dark:bg-red-800',
-            40 => 'bg-rose-900',
+            -15 => 'bg-sensor-temp-frost',
+            5 => 'bg-sensor-temp-cold',
+            18 => 'bg-sensor-temp-mild',
+            32 => 'bg-sensor-temp-hot',
+            40 => 'bg-sensor-temp-scorching',
           },
-        ),
-        text: 'text-white dark:text-gray-100'
+        )
 
   aggregations stored: %i[avg min max], top10: true
 

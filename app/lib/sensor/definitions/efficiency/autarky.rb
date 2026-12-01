@@ -3,13 +3,14 @@ class Sensor::Definitions::Autarky < Sensor::Definitions::Base
 
   color do |percent|
     if percent.nil?
-      # No value context (legend, Top 10 bar): flat identity color.
+      # No value context (legend, Top 10 bar): flat identity color, with the
+      # text on it that the segment picks (see Segment::Component#bg_token)
       background = 'bg-sensor-autarky'
-      text = 'text-white dark:text-slate-400'
+      text = nil
     else
       # With a value (radial badge, stats): neutral background, value colored by
       # quality (red / orange / green).
-      background = 'xl:tall:bg-slate-200 xl:tall:dark:bg-slate-800'
+      background = 'xl:tall:bg-tile'
       text =
         if percent >= 67
           'text-signal-positive'

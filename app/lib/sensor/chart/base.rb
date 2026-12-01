@@ -554,14 +554,10 @@ class Sensor::Chart::Base # rubocop:disable Metrics/ClassLength
     'start'
   end
 
+  # The colors of the tooltip come from the CSS variables of the mode (see
+  # applyTooltipTheme in chart_loader/helpers/options.ts)
   def tooltip_options
     {
-      backgroundColor: 'rgba(255, 255, 255, 1.0)',
-      titleColor: '#222',
-      bodyColor: '#222',
-      footerColor: '#222',
-      borderColor: 'rgba(0, 8, 16, 0.6)',
-      borderWidth: 1,
       displayColors: false,
       titleFont: {
         size: 15,

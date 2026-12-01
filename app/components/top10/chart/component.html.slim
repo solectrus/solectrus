@@ -11,7 +11,7 @@
 - else
   .table.w-full id= "chart-#{period}"
     - top10_for_period.each_with_index do |record, index|
-      = link_to timeframe_path(record), class: 'table-row hover:bg-gray-100 dark:hover:bg-gray-900' do
+      = link_to timeframe_path(record), class: 'table-row hover:bg-fill' do
         .table-cell.align-middle.p-2.max-lg:pl-0.lg:portrait:p-3.tabular-nums.w-1.text-right.font-bold.lg:portrait:text-lg class= text_classes(record)
           = "#{index + 1}."
         .table-cell.align-middle.p-2.lg:portrait:p-3.tabular-nums.w-1.whitespace-nowrap.text-left.lg:portrait:text-lg class= text_classes(record)
@@ -24,13 +24,13 @@
                 = render Sensor::Value::Component.new(record[:value], sensor_name, context:, precision: sensor.exact_precision)
 
               .bar-gradient-bg class= "#{bar_gradient_bg_classes} #{bar_gradient_class}" style= bar_gradient_style(record)
-              span class= "#{value_classes_inside(record)} #{bar_text_classes} relative"
+              span class= "#{value_classes_inside(record)} relative"
                 = render Sensor::Value::Component.new(record[:value], sensor_name, context:)
 
             span class= value_classes_outside(record)
               = render Sensor::Value::Component.new(record[:value], sensor_name, context:)
 
   - if note.present?
-    p.mt-5.text-slate-400.text-right.text-sm
+    p.mt-5.text-faint.text-right.text-callout
       = icon 'circle-info', class: 'fa-lg mr-2'
       = note

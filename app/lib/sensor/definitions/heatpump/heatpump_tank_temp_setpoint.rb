@@ -3,6 +3,5 @@ class Sensor::Definitions::HeatpumpTankTempSetpoint < Sensor::Definitions::Base
 
   value unit: :celsius, category: :heatpump
 
-  color background: 'bg-gray-400',
-        text: 'text-white'
+  color background: 'bg-sensor-tank-temp-setpoint'
 end

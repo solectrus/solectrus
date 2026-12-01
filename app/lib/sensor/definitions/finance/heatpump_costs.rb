@@ -1,6 +1,5 @@
 class Sensor::Definitions::HeatpumpCosts < Sensor::Definitions::Base
-  color background: 'bg-sensor-costs',
-        text: 'text-white dark:text-red-200'
+  color background: 'bg-sensor-costs'
 
   value unit: :money, category: :economic
 
