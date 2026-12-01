@@ -1,0 +1,13 @@
+/ Each form of a label is hidden until the controller shows the one that fits.
+  The hook for specs is a data attribute: a content blocker hides an element
+  with the class share-bar as a bar of social links.
+div[class=bar_classes
+    role=('img' if label)
+    aria-label=label
+    aria-hidden=('true' unless label)
+    data-stacked-bar=''
+    data-controller=('ui--share-bar--component' if labels?)]
+  - segments.each do |segment|
+    span class=segment_classes(segment) style=segment_style(segment) data-ui--share-bar--component-target='segment'
+      - segment.labels.each do |form|
+        span class=label_classes hidden=true = form

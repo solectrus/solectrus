@@ -78,7 +78,7 @@ html:has(.ui-title-bar:not(.ui-title-bar-plain)) :is(main, .page-card),
 }
 
 .ui-title-bar-skeleton-page.ui-title-bar-skeleton-plain {
-  @apply max-lg:bg-white! dark:max-lg:bg-slate-900!;
+  @apply max-lg:bg-page!;
 }
 
 /* A logo in place of the title, no higher than the capitals of a title */
@@ -109,14 +109,14 @@ html:has(.ui-title-bar:not(.ui-title-bar-plain)) :is(main, .page-card),
 /* A round button of 36px, which takes the taps of a tap target (44px) */
 .ui-title-bar-back,
 .ui-title-bar-action {
-  @apply touch-target flex size-9 items-center justify-center rounded-full bg-white/15 text-white dark:bg-white/10 dark:text-gray-300;
-  @apply focus:ring-2 focus:ring-gray-300 focus:ring-offset-0 focus:outline-none dark:focus:ring-gray-400;
+  @apply touch-target bg-chrome-control text-on-chrome flex size-9 items-center justify-center rounded-full;
+  @apply focus-ring-chrome;
 }
 
 /* The save button stands out once there is something to save, and fades
    while there is nothing */
 .ui-title-bar-save {
-  @apply enabled:bg-white enabled:text-indigo-600 disabled:opacity-40 dark:enabled:bg-indigo-500 dark:enabled:text-white;
+  @apply enabled:bg-chrome-action enabled:text-on-chrome-action disabled:opacity-40;
 }
 
 /* Set by the controller from the render to turbo:load. Important, because the

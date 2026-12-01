@@ -1,4 +1,4 @@
-.text-gray-700.dark:text-gray-400
+.text-fg-secondary
   / A page that shows the select elsewhere on a phone leaves it out here
   - if native_select?
     div data-controller= 'ui--dropdown--select'
@@ -6,7 +6,7 @@
       / chevron right after it, so the gap stays constant for any selection.
       / The chevron uses currentColor, adapting to the surrounding text color.
       / The keyboard focus rings the whole shape, as the select has no frame.
-      .inline-flex.items-center.gap-1.lg:hidden class=['has-[select:focus-visible]:ring-2 has-[select:focus-visible]:ring-indigo-500', mobile_shape, button_class]
+      .inline-flex.items-center.gap-1.lg:hidden class=['has-[select:focus-visible]:ring-2 has-[select:focus-visible]:ring-focus', mobile_shape, button_class]
         / The leading visual of the selected item, like on the button of the
           desktop. An option of the select cannot show it.
         - if selected_item&.leading
@@ -17,7 +17,7 @@
         / A select renders no ::after, so it takes the 44px of a tap target itself.
         / The negative margin keeps the layout at the height of the text.
         / A disabled select keeps the color of the text around it
-        select.appearance-none.bg-none.border-0.bg-transparent.focus:ring-0.font-medium.text-base.px-0.min-h-11.-my-1.field-sizing-content.min-w-0.disabled:text-current.disabled:opacity-100[
+        select.appearance-none.bg-none.border-0.bg-transparent.focus-ring-elsewhere.font-medium.text-body.px-0.min-h-11.-my-1.field-sizing-content.min-w-0.disabled:text-current.disabled:opacity-100[
           data-ui--dropdown--select-target= 'select'
           disabled= disabled
           data-action= 'ui--dropdown--select#onChange'
@@ -35,7 +35,7 @@
         option
   = render Ui::Popover::Component.new(class: ['relative text-left', (choices ? 'inline-block' : 'hidden lg:inline-block')]) do |popover|
     / No id: a page can hold several dropdowns, like the Top 10
-    - popover.with_trigger(class: ['flex items-center font-medium focus:outline-none focus:ring-2 focus:ring-gray-700 dark:focus:ring-gray-400 focus:ring-offset-0 gap-2', button_shape, button_class, ('pointer-events-none' if disabled)], 'aria-label': (label if choices), disabled:) do
+    - popover.with_trigger(class: ['flex items-center font-medium focus-ring gap-2', button_shape, button_class, ('pointer-events-none' if disabled)], 'aria-label': (label if choices), disabled:) do
       / The leading visual of the selected item, like in the menu
       - if selected_item&.leading && !display_name
         span.flex.self-center = selected_item.leading
@@ -43,11 +43,11 @@
 
       = chevron_icon(class_names('h-5', 'opacity-50' => disabled))
 
-    - popover.with_panel(class: ['z-10 absolute w-max mt-2 ring-1 ring-black/5 overflow-hidden', menu_position_classes, menu_surface_class], pick: true) do
-      .whitespace-nowrap aria-label=label aria-orientation="vertical" role="menu"
+    - popover.with_panel(class: ['z-10 absolute w-max mt-2 ring-1 ring-line overflow-hidden', menu_position_classes, menu_surface_class], pick: true) do
+      .whitespace-nowrap aria-label=label role="group"
         - if top_item
-          .border-b.border-gray-200.dark:border-gray-600
-            = top_item.call(with_icon: icons?, css_extra: [extra_item_class, 'py-2 px-3 hover:bg-gray-100 dark:hover:bg-gray-700 dark:bg-gray-800', top_item.current ? 'font-bold' : nil])
+          .border-b.border-line
+            = top_item.call(with_icon: icons?, css_extra: [extra_item_class, 'py-2 px-3', *Ui::MenuItem::Component.menu_classes(top_item.current)])
 
         - if grouped? && stacked
           / The groups one below the other, each with a line below its name and
@@ -71,7 +71,7 @@
                           div class= spanning_border_class
                         = group[:name]
                     - else
-                      .px-3.pt-3.pb-2.text-xs.font-medium.mb-2.opacity-0 &nbsp;
+                      .px-3.pt-3.pb-2.text-caption.font-medium.mb-2.opacity-0 &nbsp;
                     - subgroup[:items].each do |item|
                       = menu_entry(item)
               - else
@@ -86,5 +86,5 @@
               = menu_entry(item)
 
         - if bottom_item
-          .border-t.border-gray-200.dark:border-gray-600
-            = bottom_item.call(with_icon: icons?, css_extra: [extra_item_class, 'py-2 px-3 hover:bg-gray-100 dark:hover:bg-gray-700 dark:bg-gray-800', bottom_item.current ? 'font-bold' : nil])
+          .border-t.border-line
+            = bottom_item.call(with_icon: icons?, css_extra: [extra_item_class, 'py-2 px-3 hover:bg-fill', bottom_item.current ? 'font-bold' : nil])

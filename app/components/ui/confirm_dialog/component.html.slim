@@ -20,17 +20,17 @@
       id="#{ID}-question"
       data-ui--confirm-dialog--component-target='question'
     ]
-    p.mt-2.text-gray-600.dark:text-gray-400.text-balance.empty:hidden[
+    p.mt-2.text-fg-secondary.text-balance.empty:hidden[
       id="#{ID}-detail"
       data-ui--confirm-dialog--component-target='detail'
     ]
     form.mt-6.flex.justify-end.gap-3 method='dialog'
-      button.whitespace-nowrap.rounded-lg.px-4.py-2.font-medium.text-gray-700.hover:bg-gray-100.dark:text-gray-300.dark:hover:bg-slate-700.focus:outline-none.focus-visible:ring-2.focus-visible:ring-indigo-500[
+      button.whitespace-nowrap.rounded-control.px-4.py-2.font-medium.text-fg-secondary.hover:bg-fill.focus-ring[
         value='cancel'
         autofocus=true
       ]
         = t('.cancel')
-      button.whitespace-nowrap.rounded-lg.px-4.py-2.font-semibold.text-white.bg-indigo-600.hover:bg-indigo-700.dark:bg-indigo-700.dark:hover:bg-indigo-600.group-data-destructive:bg-red-600.group-data-destructive:hover:bg-red-700.dark:group-data-destructive:bg-red-700.dark:group-data-destructive:hover:bg-red-600.click-animation.focus:outline-none.focus-visible:ring-2.focus-visible:ring-indigo-500.focus-visible:ring-offset-2.dark:focus-visible:ring-offset-slate-800[
+      button.whitespace-nowrap.rounded-control.px-4.py-2.font-semibold.bg-accent.text-on-accent.hover:bg-accent-strong.group-data-destructive:bg-danger.group-data-destructive:text-on-danger.group-data-destructive:hover:bg-danger-strong.click-animation.focus-ring[
         value='confirm'
         data-ui--confirm-dialog--component-target='accept'
       ]

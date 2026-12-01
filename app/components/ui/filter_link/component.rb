@@ -8,7 +8,7 @@
 # not change the filter does not show.
 class Ui::FilterLink::Component < ViewComponent::Base
   CSS_CLASS =
-    'text-gray-400 dark:text-gray-500 hover:text-indigo-600 dark:hover:text-indigo-400 ' \
+    'text-muted hover:text-link ' \
     'opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity'.freeze
   private_constant :CSS_CLASS
 
@@ -27,7 +27,7 @@ class Ui::FilterLink::Component < ViewComponent::Base
             data: { turbo_frame: '_top', controller: 'tooltip' },
             title: @label,
             'aria-label': @label do
-      helpers.icon('chevron-right', class: 'text-xs')
+      helpers.icon('chevron-right', class: 'text-caption')
     end
   end
 end

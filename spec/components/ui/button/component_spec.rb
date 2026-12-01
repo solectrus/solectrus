@@ -5,7 +5,7 @@ describe Ui::Button::Component, type: :component do
     link = page.find('a[href="/login"]', text: 'Log in')
     aggregate_failures do
       expect(link['data-turbo']).to eq('false')
-      expect(link[:class]).to include('bg-indigo-600')
+      expect(link[:class]).to include('bg-accent')
     end
   end
 
@@ -39,5 +39,47 @@ describe Ui::Button::Component, type: :component do
     render_inline(described_class.new(href: '/', label: 'More', style: :secondary))
 
     expect(page.find('a')[:class]).to include('underline')
+  end
+
+  it 'makes a primary icon alone a circle' do
+    render_inline(described_class.new(type: :submit, icon: 'check', title: 'Save'))
+
+    expect(page.find('button')[:class]).to include('rounded-full', 'bg-accent')
+  end
+
+  it 'makes a large primary button as wide as its container' do
+    render_inline(described_class.new(href: '/', label: 'Understood', size: :large))
+
+    expect(page.find('a')[:class]).to include('w-full', 'h-12')
+  end
+
+  it 'paints a danger button red' do
+    render_inline(described_class.new(type: :button, href: '/dismiss', label: 'Dismiss all', icon: 'xmark', style: :danger))
+
+    expect(page.find('button')[:class]).to include('text-signal-negative')
+  end
+
+  {
+    chart: 'bg-fill',
+  }.each do |style, css_class|
+    it "gives the style #{style} its look" do
+      render_inline(described_class.new(href: '/', icon: 'expand', style:, title: 'Zoom'))
+
+      expect(page.find('a')[:class]).to include(css_class)
+    end
+  end
+
+  # A caller that builds its own element takes the same look
+  describe '.classes' do
+    it 'gives the classes of a button with its look' do
+      classes = described_class.classes(style: :chart, icon_only: true).join(' ')
+
+      expect(classes).to include('touch-target', 'size-8', 'rounded-full', 'focus-ring')
+    end
+
+    it 'gives the look alone' do
+      expect(described_class.look(:chart)).to include('h-8', 'rounded-full')
+      expect(described_class.look(:chart)).not_to include('touch-target')
+    end
   end
 end

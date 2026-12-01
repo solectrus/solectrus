@@ -11,4 +11,11 @@ describe Ui::InfoIcon::Component, type: :component do
     expect(result.css('p').map(&:text)).to eq(['Intro.', 'Data needed:'])
     expect(result.css('ul li').map(&:text)).to eq(['Odometer', 'Fuel prices'])
   end
+
+  it 'is a button that a screen reader describes with the hint' do
+    result = render_inline(described_class.new(text: 'Each day at its own rate.'))
+
+    button = result.at_css('button[type="button"][aria-label="Note"]')
+    expect(result.at_css("##{button['aria-describedby']}").text.strip).to eq('Each day at its own rate.')
+  end
 end

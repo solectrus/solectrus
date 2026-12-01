@@ -5,19 +5,11 @@
 #
 #   = render Ui::Flash::Component.new(notice: 'Saved')
 class Ui::Flash::Component < ViewComponent::Base
+  # A notice takes the positive tone of Ui::Notice, an alert the danger tone,
+  # with a line in the color of the sign above it
   KINDS = {
-    notice: {
-      role: 'status',
-      icon: 'circle-check',
-      background: 'bg-emerald-50 dark:bg-emerald-800 border-emerald-500 dark:border-emerald-600',
-      text: 'text-emerald-800 dark:text-emerald-300',
-    },
-    alert: {
-      role: 'alert',
-      icon: 'circle-exclamation',
-      background: 'bg-red-50 dark:bg-red-800 border-red-500 dark:border-red-600',
-      text: 'text-red-700 dark:text-red-200',
-    },
+    notice: { role: 'status', tone: :positive, line: 'border-signal-positive-mark' },
+    alert: { role: 'alert', tone: :danger, line: 'border-signal-negative-mark' },
   }.freeze
   private_constant :KINDS
 
@@ -33,9 +25,7 @@ class Ui::Flash::Component < ViewComponent::Base
 
   def role = @kind[:role]
 
-  def icon_name = @kind[:icon]
+  def icon_name = Ui::Notice::Component.tone_icon(@kind[:tone])
 
-  def background_class = @kind[:background]
-
-  def text_class = @kind[:text]
+  def background_class = [Ui::Notice::Component.tone_classes(@kind[:tone]), @kind[:line]]
 end

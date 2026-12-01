@@ -10,14 +10,14 @@ class Ui::EmptyState::Component < ViewComponent::Base
       circle: 'mb-2 size-24 md:size-32',
       icon: 'text-5xl md:text-6xl',
       title: 'text-xl font-semibold md:text-2xl',
-      text: 'text-base md:text-lg',
+      text: 'text-body md:text-lg',
     },
     small: {
       root: 'gap-2 md:gap-3',
       circle: 'mb-1 size-16 md:size-20',
       icon: 'text-3xl md:text-4xl',
-      title: 'text-base font-medium md:text-lg',
-      text: 'text-sm md:text-base',
+      title: 'text-body font-medium md:text-lg',
+      text: 'text-callout md:text-body',
     },
   }.freeze
   private_constant :SIZES

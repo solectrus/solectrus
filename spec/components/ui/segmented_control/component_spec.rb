@@ -19,4 +19,18 @@ describe Ui::SegmentedControl::Component, type: :component do
       expect(page.find_link('Offsite')['aria-current']).to be_nil
     end
   end
+
+  it 'renders an item with params as a button of a form' do
+    items = [
+      { name: 'DE', href: '/locale', params: { locale: :de }, current: true },
+      { name: 'EN', href: '/locale', params: { locale: :en } },
+    ]
+    render_inline(described_class.new(label: 'Language', size: :small, items:))
+
+    aggregate_failures do
+      expect(page).to have_css('nav[data-controller="segment-slide"] form[action="/locale"] input[name="_method"][value="patch"]', visible: :all)
+      expect(page).to have_button('DE', disabled: true)
+      expect(page).to have_css('input[name="locale"][value="en"]', visible: :all)
+    end
+  end
 end

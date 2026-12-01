@@ -69,9 +69,9 @@ describe Ui::Dropdown::Component, type: :component do
     end
 
     it 'marks the current entry of each group with a check, not in bold' do
-      sum = page.find('[role="menu"] a', text: 'Sum', visible: :all)
-      descending = page.find('[role="menu"] a', text: 'Descending', visible: :all)
-      maximum = page.find('[role="menu"] a', text: 'Maximum', visible: :all)
+      sum = page.find('[role="group"] a', text: 'Sum', visible: :all)
+      descending = page.find('[role="group"] a', text: 'Descending', visible: :all)
+      maximum = page.find('[role="group"] a', text: 'Maximum', visible: :all)
 
       aggregate_failures do
         expect(sum).to have_css('.fa-check', visible: :all)
@@ -85,7 +85,7 @@ describe Ui::Dropdown::Component, type: :component do
   # A long menu spreads into two columns, and the top item then stands
   # centered above them
   describe 'the columns of a menu' do
-    subject(:menu) { page.find('[role="menu"]', visible: :all) }
+    subject(:menu) { page.find('[role="group"]', visible: :all) }
 
     before do
       render_inline(
@@ -149,10 +149,10 @@ describe Ui::Dropdown::Component, type: :component do
     end
 
     it 'puts the groups in a grid and leaves the top item at its start' do
-      top = page.find('[role="menu"] a', text: 'Top', visible: :all)
+      top = page.find('[role="group"] a', text: 'Top', visible: :all)
 
       aggregate_failures do
-        expect(page).to have_css('[role="menu"] div.grid', visible: :all)
+        expect(page).to have_css('[role="group"] div.grid', visible: :all)
         expect(top[:class]).not_to include('justify-center')
       end
     end
@@ -174,7 +174,7 @@ describe Ui::Dropdown::Component, type: :component do
     end
 
     it 'leaves the space of the icon empty' do
-      other = page.find('[role="menu"] a', text: 'Other', visible: :all)
+      other = page.find('[role="group"] a', text: 'Other', visible: :all)
 
       expect(other).to have_css('span.w-6.block', visible: :all)
     end

@@ -73,6 +73,11 @@ class Ui::MenuItem::Component < ViewComponent::Base
   CSS_CLASSES = %w[block w-full].freeze
   private_constant :CSS_CLASSES
 
+  # The look of an entry of a menu on a light ground: a light hover, a focus
+  # ring inside the entry, as the panel clips what lies outside, and the
+  # current entry in bold (see Ui::Dropdown, Ui::Tabs::Menu and the side panel)
+  def self.menu_classes(current) = ['hover:bg-fill focus-ring-inset', ('font-bold' if current)]
+
   # `with_check: true` puts a check before a current item and the same space
   # before any other, so the names stand in one column
   def call(with_icon: false, with_check: false, css_extra: nil)
@@ -128,7 +133,7 @@ class Ui::MenuItem::Component < ViewComponent::Base
 
   def render_check
     tag.span(class: 'flex w-4 shrink-0 justify-center') do
-      icon('check', class: 'text-sm') if current
+      icon('check', class: 'text-callout') if current
     end
   end
 
@@ -155,19 +160,14 @@ class Ui::MenuItem::Component < ViewComponent::Base
   end
 
   def render_badge
+    # The dropdown calls this item outside of a render, so it cannot render
+    # Ui::CountBadge::Component, only take its look
     tag.span(
       badge_count,
-      class:
-        'bg-red-500 dark:bg-red-700 text-white dark:text-gray-300 ' \
-          'text-xs font-bold rounded-full min-w-5 h-5 flex items-center justify-center px-1.5',
+      class: Ui::CountBadge::Component.classes(:medium),
       data: badge_data,
     )
   end
 
-  def render_dot
-    tag.span(
-      class: 'block size-2.5 rounded-full bg-attention-strong',
-      'aria-hidden': true,
-    )
-  end
+  def render_dot = tag.span(class: Ui::Dot::Component.classes(tone: :attention), aria: { hidden: true })
 end

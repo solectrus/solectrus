@@ -19,7 +19,7 @@
 
   &.is-open,
   &.is-instant {
-    @apply bg-black/40 dark:bg-black/60;
+    @apply bg-scrim;
   }
 
   &.is-instant {
@@ -28,9 +28,8 @@
 }
 
 .bottom-sheet-panel {
-  @apply relative flex max-h-[90dvh] w-full flex-col overflow-clip rounded-t-4xl bg-white text-gray-800 shadow-2xl select-none;
-  @apply dark:bg-slate-800 dark:text-gray-300;
-  @apply md:rounded-3xl;
+  @apply bg-raised text-fg relative flex max-h-[90dvh] w-full flex-col overflow-clip rounded-t-4xl shadow-2xl select-none;
+  @apply md:rounded-card;
   /* It takes the focus on open instead of the close button, see
      utils/bottomSheet.ts */
   @apply outline-none;
@@ -72,7 +71,7 @@
   height: calc(100dvh - env(safe-area-inset-top) - 0.75rem);
 
   @variant md {
-    @apply dark:ring-1 dark:ring-white/10;
+    @apply ring-raised-ring ring-1;
     height: min(85dvh, 46rem);
   }
 
@@ -151,7 +150,7 @@
 }
 
 .bottom-sheet-grabber {
-  @apply absolute top-2 left-1/2 h-1.5 w-10 -translate-x-1/2 rounded-full bg-gray-300 md:hidden dark:bg-slate-600;
+  @apply bg-fill-strong absolute top-2 left-1/2 h-1.5 w-10 -translate-x-1/2 rounded-full md:hidden;
 }
 
 .bottom-sheet-heading {
@@ -181,7 +180,7 @@
 }
 
 .bottom-sheet-title {
-  @apply text-xl leading-tight font-bold sm:text-2xl;
+  @apply text-title;
 }
 
 /* On a phone, a swipe down closes the sheet, and the button only
@@ -190,7 +189,7 @@
 .bottom-sheet-close {
   @apply -mt-1 -mr-3 ml-auto flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full;
   @apply max-md:sr-only;
-  @apply text-muted bg-gray-100 dark:bg-slate-700;
+  @apply text-muted bg-fill;
   @apply focus-ring;
 }
 

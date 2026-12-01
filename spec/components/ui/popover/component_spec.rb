@@ -19,7 +19,7 @@ describe Ui::Popover::Component, type: :component do
     render_popover
 
     aggregate_failures do
-      expect(page).to have_css('button[type="button"][aria-haspopup="true"][aria-expanded="false"]')
+      expect(page).to have_css('button[type="button"][aria-expanded="false"]:not([aria-haspopup])')
       expect(page).to have_css('button[data-action="click->ui--popover--component#toggle"]')
       expect(page).to have_css('div.hidden.panel[data-ui--popover--component-target="panel"]', text: 'Inside', visible: :all)
     end

@@ -35,7 +35,10 @@ Keep every section, an empty one included.
 - The pages with a chart, like the balance, now scroll on a phone in landscape and show the figures and the chart in full. Before, the chart and the lower figures were cut off, and the lower tiles of the single values could not be reached.
 - The button of the banner for the registration now keeps its label on one line. Before, a narrow screen broke it in two.
 - The charts of the last hour now show a consumer that is taken out of the house consumption, like a wallbox, in full when its source sends a value only on a change, like Home Assistant. Before, the consumer showed only as short peaks every 5 minutes, and the house consumption dropped at the same moments (#6260).
+- The info icons now open their hint with the keyboard, and a screen reader reads the hint. Before, only a mouse or a tap opened it.
+- The entries of a menu now show the keyboard focus, and a screen reader announces the menu as a list of links. Before, the focus on an entry was cut off or invisible, and the screen reader expected keys that the menu did not support.
 - Buttons and links now show the keyboard focus also in a high contrast mode, like the one of Windows. Before, the focus was invisible there.
+- The spinner of a loading part now stands still when the system asks for less motion, and a screen reader announces that the part loads. Before, it kept moving and said nothing.
 - The fields of a form now sit in the card in dark mode, a step darker than the ground around them. Before, they were pure black and glared.
 
 ## Maintenance

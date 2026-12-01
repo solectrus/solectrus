@@ -253,6 +253,11 @@ export default class TooltipController extends Controller {
       });
     }
 
+    // The keyboard focus opens the tooltip as the pointer does, so a hint
+    // needs no mouse. A click with the mouse focuses too, but not visibly.
+    this.element.addEventListener('focusin', this.showOnFocus);
+    this.element.addEventListener('focusout', this.hideOnBlur);
+
     // Add touch-specific events if configured and device supports touch
     if (isTouchEnabled()) {
       if (this.touchValue === 'true') {
@@ -285,6 +290,8 @@ export default class TooltipController extends Controller {
   private removeEventListeners(): void {
     this.element.removeEventListener('pointerenter', this.showOnPointer);
     this.element.removeEventListener('pointerleave', this.hideOnPointer);
+    this.element.removeEventListener('focusin', this.showOnFocus);
+    this.element.removeEventListener('focusout', this.hideOnBlur);
     this.element.removeEventListener('click', this.handleClick);
     this.element.removeEventListener('touchstart', this.handleTouchStart);
     this.element.removeEventListener('touchmove', this.handleTouchMove);
@@ -309,6 +316,18 @@ export default class TooltipController extends Controller {
     if (event instanceof PointerEvent && event.pointerType === 'mouse') {
       this.hide();
     }
+  };
+
+  private readonly showOnFocus = (event: Event): void => {
+    if (!(event.target instanceof Element)) return;
+    if (!event.target.matches(':focus-visible')) return;
+
+    this.openedByTouch = false;
+    void this.show();
+  };
+
+  private readonly hideOnBlur = (): void => {
+    if (!this.openedByTouch) this.hide();
   };
 
   private readonly handleClick = (event: Event): void => {

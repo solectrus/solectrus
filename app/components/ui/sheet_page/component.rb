@@ -39,8 +39,8 @@ class Ui::SheetPage::Component < ViewComponent::Base
   # Round buttons without text, as in Ui::TitleBar::Component, so the title
   # keeps the middle
   SHAPE_CLASS = 'flex size-9 items-center justify-center rounded-full click-animation focus-ring'.freeze
-  BUTTON_CLASS = "#{SHAPE_CLASS} bg-fill text-indigo-600 dark:text-indigo-400".freeze
-  SAVE_CLASS = "#{SHAPE_CLASS} bg-indigo-600 text-white disabled:opacity-40".freeze
+  BUTTON_CLASS = "#{SHAPE_CLASS} bg-fill text-link".freeze
+  SAVE_CLASS = "#{SHAPE_CLASS} bg-accent text-on-accent disabled:opacity-40".freeze
   WRAPPER_CLASS = 'flex-1 flex flex-col'.freeze
   # The way back and the close button in gray, like the close button of
   # every other sheet (Ui::BottomSheet::Component), so they stand apart from

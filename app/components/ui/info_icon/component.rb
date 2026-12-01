@@ -7,11 +7,14 @@
 # replaces the <i> with an <svg> and discards its children, so the hidden
 # html-target must be a sibling of the icon. The wrapper also carries the
 # positioning, so it has a real bounding box for the tooltip to anchor to.
+#
+# The icon is a button, so the keyboard reaches it and its focus opens the
+# tooltip. A screen reader reads the hint as the description of the button.
 class Ui::InfoIcon::Component < ViewComponent::Base
   # Muted, unobtrusive - right for a corner of a stat tile, where the icon must
-  # not compete with the figure. Callers placing it among real controls pass
+  # not compete with the figure, but at 3:1 as a control needs it. Callers placing it among real controls pass
   # their own so it carries the same weight as its neighbours.
-  DEFAULT_ICON_CLASS = 'text-gray-400 dark:text-gray-500'.freeze
+  DEFAULT_ICON_CLASS = 'text-muted'.freeze
   public_constant :DEFAULT_ICON_CLASS
 
   def initialize(
@@ -32,6 +35,8 @@ class Ui::InfoIcon::Component < ViewComponent::Base
   def wrapper_class
     "#{position} cursor-help touch-target"
   end
+
+  def hint_id = @hint_id ||= "info-#{SecureRandom.hex(4)}"
 
   def full_icon_class
     "font-normal normal-case #{icon_class}"

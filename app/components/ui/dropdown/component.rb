@@ -1,6 +1,6 @@
 # A menu that opens below its button (see Ui::Popover::Component). Each item
 # is a Ui::MenuItem::Component, a link or a button. On a phone the dropdown
-# shows a native select of the links instead, unless `mobile: false`.
+# shows a native select of the links instead.
 #
 # `items` is a list of items, or a list of groups: hashes with a `:name` and
 # `:items`, or with `:subgroups` that split a long group into columns. The
@@ -22,28 +22,26 @@ class Ui::Dropdown::Component < ViewComponent::Base # rubocop:disable Metrics/Cl
   # the button of choices) and the colors of the button of each look
   LOOKS = {
     default: {
-      shape: 'rounded px-2',
-      button: 'bg-gray-200 hover:bg-white dark:bg-gray-400 dark:hover:bg-gray-300 dark:text-gray-800',
+      shape: 'rounded-control px-2',
+      button: 'bg-fill-strong text-fg hover:bg-fill',
     },
     # On the colored bar of the page header. Its text takes the color of the
-    # tabs beside it (see Nav::TabLook).
+    # tabs beside it (see Ui::Tabs::Look).
     header: {
-      shape: 'rounded px-2',
-      button: 'bg-white/10 text-white hover:bg-white/20 dark:bg-white/5 dark:text-gray-300 dark:hover:bg-white/10 ' \
-              'dark:lg:landscape:text-gray-400 dark:lg:landscape:hover:text-gray-300',
+      shape: 'rounded-control px-2',
+      button: 'bg-chrome-control text-on-chrome hover:bg-on-chrome/25',
     },
     # In a card, like the selection of a chart
     plain: {
-      shape: 'rounded px-2',
-      button: 'bg-transparent hover:bg-gray-100 dark:hover:bg-gray-900',
+      shape: 'rounded-control px-2',
+      button: 'bg-transparent hover:bg-fill',
     },
     # Above a list on the gray page of a grouped list, like the filter of the
     # charging sessions: white, like the cards below it. From lg up, where the
     # page is white, it takes the look of the default.
     pill: {
-      shape: 'max-w-full rounded-lg px-3',
-      button: 'bg-white text-slate-700 dark:bg-slate-800 dark:text-slate-300 ' \
-              'lg:bg-gray-200 lg:hover:bg-white lg:text-current lg:dark:bg-gray-400 lg:dark:hover:bg-gray-300 lg:dark:text-gray-800',
+      shape: 'max-w-full rounded-control px-3',
+      button: 'bg-surface text-fg-secondary lg:bg-fill-strong lg:text-fg lg:hover:bg-fill',
     },
   }.freeze
   private_constant :LOOKS
@@ -61,7 +59,6 @@ class Ui::Dropdown::Component < ViewComponent::Base # rubocop:disable Metrics/Cl
     display_name: nil,
     menu_position: :right,
     disabled: false,
-    mobile: true,
     look: :default,
     choices: false,
     stacked: false,
@@ -76,7 +73,6 @@ class Ui::Dropdown::Component < ViewComponent::Base # rubocop:disable Metrics/Cl
     @display_name = display_name
     @menu_position = menu_position.to_sym
     @disabled = disabled
-    @mobile = mobile
     @look = LOOKS[look]
     @choices = choices
     @stacked = stacked
@@ -100,7 +96,6 @@ class Ui::Dropdown::Component < ViewComponent::Base # rubocop:disable Metrics/Cl
               :display_name,
               :menu_position,
               :disabled,
-              :mobile,
               :choices,
               :stacked,
               :label
@@ -234,14 +229,14 @@ class Ui::Dropdown::Component < ViewComponent::Base # rubocop:disable Metrics/Cl
 
   # A phone has the native select, unless the dropdown holds choices
   def native_select?
-    mobile && !choices
+    !choices
   end
 
   def button_shape
     if choices
-      "#{mobile_shape} relative touch-target h-9 text-base lg:h-auto lg:rounded-md lg:px-4 lg:py-2 lg:text-sm"
+      "#{mobile_shape} relative touch-target h-9 text-body lg:h-auto lg:rounded-control lg:px-4 lg:py-2 lg:text-callout"
     else
-      'rounded-md px-2 sm:px-4 py-2 text-sm'
+      'rounded-control px-2 sm:px-4 py-2 text-callout'
     end
   end
 
@@ -249,9 +244,9 @@ class Ui::Dropdown::Component < ViewComponent::Base # rubocop:disable Metrics/Cl
   # menu of iOS. Its items therefore have no background of their own.
   def menu_surface_class
     if choices
-      'rounded-2xl shadow-xl bg-white/80 backdrop-blur-xl dark:bg-slate-800/80'
+      'rounded-card shadow-xl bg-raised/80 backdrop-blur-xl'
     else
-      'rounded-md shadow-lg bg-white dark:bg-gray-800'
+      'rounded-control shadow-lg bg-raised'
     end
   end
 
@@ -264,18 +259,11 @@ class Ui::Dropdown::Component < ViewComponent::Base # rubocop:disable Metrics/Cl
   end
 
   def menu_item_classes(item)
-    classes = [
-      if choices
-        'py-2 px-3 hover:bg-black/5 dark:hover:bg-white/10'
-      else
-        'py-2 px-3 hover:bg-gray-100 dark:hover:bg-gray-700 dark:bg-gray-800'
-      end,
-    ]
-    classes << 'font-bold' if item.current && !choices
+    classes = ['py-2 px-3', *Ui::MenuItem::Component.menu_classes(item.current && !choices)]
 
     # In a stacked menu, the names of the groups divide the items
     if item.separator_before && !stacked
-      classes << 'border-t border-gray-200 dark:border-gray-600'
+      classes << 'border-t border-line'
     end
 
     classes
@@ -283,14 +271,14 @@ class Ui::Dropdown::Component < ViewComponent::Base # rubocop:disable Metrics/Cl
 
   def group_header_class(group)
     if subgroups?(group)
-      'relative px-3 pt-3 pb-2 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2'
+      'relative px-3 pt-3 pb-2 ui-caption mb-2'
     else
-      'px-3 pt-3 pb-2 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider border-b border-gray-200 dark:border-gray-600 mb-2'
+      'px-3 pt-3 pb-2 ui-caption border-b border-line mb-2'
     end
   end
 
   def spanning_border_class
-    'absolute inset-x-0 bottom-0 h-px bg-gray-200 dark:bg-gray-600 w-[calc(200%+1rem)]'
+    'absolute inset-x-0 bottom-0 h-px bg-line w-[calc(200%+1rem)]'
   end
 
   def subgroups?(group)

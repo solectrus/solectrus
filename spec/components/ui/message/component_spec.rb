@@ -18,4 +18,13 @@ describe Ui::Message::Component, type: :component do
 
     expect(page).to have_no_css('.mt-10')
   end
+
+  it 'draws a named icon in a circle, with the content of its block' do
+    render_inline(described_class.new) do |c|
+      c.with_icon(name: 'lock') { '<span class="count">3</span>'.html_safe }
+      c.with_title { 'Locked' }
+    end
+
+    expect(page).to have_css('.relative > .rounded-full.bg-selected:has(svg) + .count', text: '3')
+  end
 end

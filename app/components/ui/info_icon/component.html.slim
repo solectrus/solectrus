@@ -1,6 +1,7 @@
 span class=wrapper_class data-controller='tooltip' data-tooltip-touch-value='true'
-  = icon 'circle-info', class: full_icon_class
-  span.hidden data-tooltip-target='html'
+  button.rounded-full.cursor-help.focus-ring type='button' aria-label=t('.label') aria-describedby=hint_id
+    = icon 'circle-info', class: full_icon_class
+  span.hidden id=hint_id data-tooltip-target='html'
     - paragraphs.each_with_index do |(lead, items), index|
       - if lead.present?
         p class=('mt-2' if index.nonzero?)

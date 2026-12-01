@@ -9,10 +9,10 @@ class Ui::FilterBar::Pill::Component < ViewComponent::Base
   end
 
   def call
-    tag.span(class: 'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-sm whitespace-nowrap bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 ring-1 ring-inset ring-gray-200 dark:ring-gray-700') do
+    tag.span(class: 'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-callout whitespace-nowrap bg-surface text-fg-secondary ring-1 ring-inset ring-line') do
       safe_join(
         [
-          (helpers.icon(@icon, class: 'text-xs text-gray-400 dark:text-gray-500') if @icon),
+          (helpers.icon(@icon, class: 'text-caption text-faint') if @icon),
           content,
           (render Ui::RemoveLink::Component.new(href: @remove_path) if @remove_path),
         ].compact,

@@ -33,7 +33,7 @@ describe Ui::SubmitButton::Component, type: :component do
       expect(buttons.first['title']).to eq('Delete')
       expect(buttons.first.text).to be_empty
       expect(buttons.last).to have_text('Delete')
-      expect(page).to have_css('.lg\:hidden button[formaction="/prices/1"].w-full')
+      expect(page).to have_css('.lg\:hidden button[formaction="/prices/1"].max-lg\:w-full')
     end
   end
 

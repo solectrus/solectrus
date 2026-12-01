@@ -20,14 +20,12 @@ class Ui::SideNav::Component < ViewComponent::Base
   # Each page is a tab that reaches to the border of the column. The current
   # one covers the border and merges into the content beside it.
   def link_class(item)
-    base = 'flex py-2 px-3 border-y border-l rounded-l-lg'
+    base = 'flex py-2 px-3 border-y border-l rounded-l-control'
 
     if current?(item)
-      "#{base} -mr-px font-semibold bg-white text-indigo-700 border-gray-200 " \
-        'dark:bg-slate-900 dark:text-indigo-300 dark:border-slate-800'
+      "#{base} -mr-px font-semibold bg-page text-on-selected border-line"
     else
-      "#{base} font-medium border-transparent text-gray-600 hover:bg-gray-200/70 hover:text-gray-900 " \
-        'dark:text-gray-400 dark:hover:bg-slate-900/50 dark:hover:text-gray-200'
+      "#{base} font-medium border-transparent text-fg-secondary hover:bg-fill-strong hover:text-fg"
     end
   end
 end

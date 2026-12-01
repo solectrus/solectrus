@@ -9,9 +9,9 @@
 # until the next page renders (see setupSamePageVisits.ts).
 class Ui::Chips::Component < ViewComponent::Base
   ITEM_CLASS =
-    'relative flex shrink-0 items-center gap-1.5 h-8 rounded-full px-3 text-sm font-medium whitespace-nowrap touch-target click-animation focus-ring'.freeze
+    'relative flex shrink-0 items-center gap-1.5 h-8 rounded-full px-3 text-callout font-medium whitespace-nowrap touch-target click-animation focus-ring'.freeze
 
-  CURRENT_CLASS = 'bg-indigo-50 text-indigo-700 ring-1 ring-inset ring-indigo-200 dark:bg-indigo-400/15 dark:text-indigo-200 dark:ring-indigo-400/30'.freeze
+  CURRENT_CLASS = 'bg-selected text-on-selected ring-1 ring-inset ring-selected-ring'.freeze
 
   OTHER_CLASS = 'bg-fill text-fg'.freeze
   private_constant :ITEM_CLASS, :CURRENT_CLASS, :OTHER_CLASS

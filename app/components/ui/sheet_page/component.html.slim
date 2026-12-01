@@ -20,7 +20,8 @@
           ]
             = icon 'xmark'
       .min-w-0.text-center
-        h2.text-headline.font-semibold.truncate = title
+        = render Ui::Heading::Component.new(level: :subsection, tag: :h2, class: 'truncate') do
+          = title
         - if subtitle
           p.text-subhead.text-muted.truncate = subtitle
       .flex.justify-end.gap-2

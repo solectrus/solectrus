@@ -10,7 +10,7 @@
  * before it and the background of a pressed cell at the corners.
  */
 .ui-group-header {
-  @apply [--page:var(--color-canvas)] [--radius:var(--radius-xl)];
+  @apply [--page:var(--color-canvas)] [--radius:var(--radius-card)];
 
   @variant max-lg {
     @apply relative z-1 bg-(--page);

@@ -646,7 +646,6 @@ de:
       no_cash_flows_title: Noch keine Zahlungen erfasst
       no_cash_flows_body: Die Amortisationsrechnung zeigt, ab wann sich die PV-Anlage bezahlt macht. Dafür muss der Administrator zunächst die Investitionen und Kosten der PV-Anlage als Zahlungen erfassen.
       manage_cash_flows: Zahlungen erfassen
-      login: Als Admin anmelden
       restricted_title: Nur für Admin verfügbar
       restricted_body: Die Amortisationsrechnung zeigt, ab wann sich die PV-Anlage bezahlt macht. Bitte melde dich als Admin an, um sie zu sehen.
       parameters: Parameter anpassen
@@ -672,7 +671,6 @@ de:
         <br><br>
         <code>docker compose logs dashboard</code>
     back_to_home: ← Zurück zur Startseite
-    login: Als Admin anmelden
 
   activemodel:
     attributes:

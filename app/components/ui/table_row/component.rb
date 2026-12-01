@@ -15,6 +15,11 @@
 # themselves in the grid of the cell with max-lg: classes, see
 # ChargingSession::Row::Component.
 #
+# On the desktop the row spans the columns of the table and takes them over
+# (subgrid). On a phone it is a cell of two lines, with a column for the text,
+# one for the figures and one for the chevron. `leading: true` adds a column
+# before them, like the ring of the PV share or an icon.
+#
 # A row without `href` opens nothing, like a row that a visitor may only read.
 # It has no hover and no chevron, and `row.link` is its plain content.
 #
@@ -30,11 +35,11 @@ class Ui::TableRow::Component < ViewComponent::Base
   # the link opens. An outline lies above the cells, a ring would lie below
   # their backgrounds.
   BASE_CLASS =
-    'cursor-pointer lg:rounded-lg ' \
+    'cursor-pointer lg:rounded-control ' \
     'hover:not-has-[a:not([data-ui--table-row--component-target]):hover]:bg-fill ' \
     'has-[[data-ui--table-row--component-target]:focus-visible]:outline-2 ' \
     'has-[[data-ui--table-row--component-target]:focus-visible]:-outline-offset-2 ' \
-    'has-[[data-ui--table-row--component-target]:focus-visible]:outline-indigo-500'.freeze
+    'has-[[data-ui--table-row--component-target]:focus-visible]:outline-focus'.freeze
   private_constant :BASE_CLASS
 
   # The cell of a grouped list: the separator below it starts where the text
@@ -47,22 +52,32 @@ class Ui::TableRow::Component < ViewComponent::Base
     'max-lg:after:bg-line'.freeze
   private_constant :CELL_CLASS
 
-  LINK_CLASS = 'rounded-sm focus:outline-none'.freeze
+  GRID_CLASS = 'grid items-center lg:col-span-full lg:grid-cols-subgrid max-lg:grid-rows-[auto_auto]'.freeze
+  private_constant :GRID_CLASS
+
+  PHONE_COLUMNS = {
+    false => 'max-lg:grid-cols-[minmax(0,1fr)_auto_auto]',
+    true => 'max-lg:grid-cols-[auto_minmax(0,1fr)_auto_auto]',
+  }.freeze
+  private_constant :PHONE_COLUMNS
+
+  LINK_CLASS = 'rounded-sm focus-ring-elsewhere'.freeze
   private_constant :LINK_CLASS
 
-  def initialize(href:, nav_title: nil, css_class: nil, form_sheet: false)
+  def initialize(href:, nav_title: nil, css_class: nil, form_sheet: false, leading: false)
     super()
     @href = href
     @nav_title = nav_title
     @css_class = css_class
     @form_sheet = form_sheet
+    @leading = leading
   end
 
   def call
-    return tag.div(content, class: [@css_class, CELL_CLASS]) unless @href
+    return tag.div(content, class: [@css_class, grid_class, CELL_CLASS]) unless @href
 
     tag.div safe_join([content, chevron]),
-            class: [@css_class, BASE_CLASS, CELL_CLASS],
+            class: [@css_class, grid_class, BASE_CLASS, CELL_CLASS],
             data: {
               controller: 'ui--table-row--component',
               action: 'click->ui--table-row--component#open',
@@ -86,10 +101,12 @@ class Ui::TableRow::Component < ViewComponent::Base
 
   private
 
+  def grid_class = [GRID_CLASS, PHONE_COLUMNS[@leading]]
+
   # The chevron says that the row leads one level down, as in a Ui::NavList. It
   # takes the last column over all rows, so the grid of the cell names its
   # columns and rows.
   def chevron
-    icon('chevron-right', class: 'lg:hidden col-end-[-1] row-span-full self-center text-sm text-faint')
+    icon('chevron-right', class: 'lg:hidden col-end-[-1] row-span-full self-center text-callout text-faint')
   end
 end

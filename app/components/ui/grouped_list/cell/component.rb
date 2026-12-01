@@ -21,7 +21,7 @@ class Ui::GroupedList::Cell::Component < ViewComponent::Base
 
   ROW_CLASS = 'flex w-full items-center gap-3 pl-4 text-left'.freeze
   TAP_CLASS =
-    'active:bg-fill-strong pointer-fine:hover:bg-fill focus-ring-inset cursor-pointer'.freeze
+    'ui-row-press cursor-pointer'.freeze
   ICON_CLASS = 'bg-fill-strong text-muted'.freeze
   private_constant :ROW_CLASS, :TAP_CLASS, :ICON_CLASS
 
@@ -99,7 +99,7 @@ class Ui::GroupedList::Cell::Component < ViewComponent::Base
   # shows as a slide. A wide screen with a mouse has the hover instead. A
   # tablet of the same width has no hover, so it keeps the chevron.
   def trailing_icon_class
-    ['text-sm text-faint', ('lg:pointer-fine:hidden' unless leaves_app?)]
+    ['text-callout text-faint', ('lg:pointer-fine:hidden' unless leaves_app?)]
   end
 
   private

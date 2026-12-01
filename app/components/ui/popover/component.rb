@@ -10,7 +10,7 @@
 # (see `choose` in the controller).
 #
 #   = render Ui::Popover::Component.new(class: 'relative') do |popover|
-#     - popover.with_trigger(class: 'rounded-md p-2', 'aria-label': 'Options') do
+#     - popover.with_trigger(class: 'rounded-control p-2', 'aria-label': 'Options') do
 #       = icon 'sliders'
 #     - popover.with_panel(class: 'absolute right-0 mt-2 w-96') do
 #       = render Options::Component.new
@@ -33,7 +33,6 @@ class Ui::Popover::Component < ViewComponent::Base
   renders_one :trigger,
               lambda { |data: {}, **options, &block|
                 tag.button type: 'button',
-                           'aria-haspopup': 'true',
                            'aria-expanded': 'false',
                            data: merge_data(data, ui__popover__component_target: 'button', action: "click->#{CONTROLLER}#toggle"),
                            **options,

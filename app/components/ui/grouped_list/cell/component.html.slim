@@ -4,22 +4,19 @@
 li.-mb-px data=row_data
   = content_tag tag_name, **tag_options do
     - if icon_name
-      span.flex.size-8.shrink-0.items-center.justify-center.rounded-lg class=icon_class
-        = icon(icon_name, class: 'text-base')
+      span.flex.size-8.shrink-0.items-center.justify-center.rounded-control class=icon_class
+        = icon(icon_name, class: 'text-body')
     .flex.min-h-14.min-w-0.flex-1.items-center.gap-3.border-b.border-line.py-2.5.pr-4
       - if detail
         .min-w-0.flex-1
           .truncate.text-headline class=name_class = name
-          .text-sm.text-muted = detail
+          .text-callout.text-muted = detail
       - else
         .min-w-0.flex-1.truncate.text-headline class=name_class = name
       - if badge_count&.positive?
-        span.flex.h-5.min-w-5.items-center.justify-center.rounded-full.bg-red-500.px-1.5.text-xs.font-bold.text-white.dark:bg-red-700.dark:text-gray-300[
-          data-notification-badge=true
-        ]
-          = badge_count
+        = render Ui::CountBadge::Component.new(count: badge_count, size: :medium, data: { notification_badge: true })
       - if dot
-        span.block.size-2.5.rounded-full.bg-attention-strong aria-hidden='true'
+        = render Ui::Dot::Component.new(tone: :attention)
       = accessory
       - if trailing_icon
         = icon(trailing_icon, class: trailing_icon_class)

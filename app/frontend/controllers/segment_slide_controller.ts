@@ -6,9 +6,8 @@ import { EASE_GLIDE } from '@/utils/motion';
 // tapped one, as the tab bar does (see optimistic_nav_controller).
 //
 // The segments are the elements that wear the marking: a label around a
-// radio, the tile after a radio, or a button. A segment is selected when its
-// radio is checked, or when it is a disabled button, like the current
-// language. The classes of the template keep the look of the marking. This
+// radio, or a button. A segment is selected when its radio is checked, or
+// when it is a disabled button, like the current language. The classes of the template keep the look of the marking. This
 // copies the look onto an element of its own, which moves below the
 // segments, while the two segments show no marking themselves.
 //
@@ -21,7 +20,7 @@ import { EASE_GLIDE } from '@/utils/motion';
 // The element needs `relative isolate`, so the marking lies inside it and
 // below its content.
 const DURATION = 250;
-const SELECTED = ':has(> input:checked), input:checked ~ *, :disabled';
+const SELECTED = ':has(> input:checked), :disabled';
 
 type BeforeFetchRequestEvent = CustomEvent<{ resume: () => void }>;
 

@@ -1,7 +1,7 @@
 # A navigation whose marking moves to the tapped item at once, see
 # optimistic_nav_controller.ts. With `slide: true`, the marking slides there.
 # Ui::Chips::Component, Ui::SegmentedControl::Component and
-# Nav::Sub::Component use it.
+# Ui::Tabs::Component use it.
 #
 #   = tag.nav data: Ui::OptimisticNav.data(slide: true) do
 module Ui::OptimisticNav
