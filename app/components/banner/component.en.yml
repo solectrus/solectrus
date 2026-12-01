@@ -1,5 +1,5 @@
 en:
-  pending: Your registration is not yet complete. Please click on the link in the email you received.
+  pending: The registration is not yet complete. The link in the email confirms it.
   unregistered: This SOLECTRUS installation is not registered yet.
-  login_to_register: Not registered. Please log in to register this installation.
+  login_to_register: Not registered. The registration of this installation requires the admin login.
   button_to_register: Register now

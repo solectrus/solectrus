@@ -87,7 +87,7 @@ describe ActionRequired::Component, type: :component do
       # that is really behind the click.
       it 'names the login' do
         expect(page).to have_css(
-          "div[title='Registration required – please log in as admin']",
+          "div[title='Registration required – admin login needed']",
         )
       end
     end

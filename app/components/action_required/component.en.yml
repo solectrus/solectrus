@@ -3,4 +3,4 @@ en:
   unregistered: Registration required
   unknown: Registration status unknown
   prompt: Sponsorship required!
-  login_required: please log in as admin
+  login_required: admin login needed

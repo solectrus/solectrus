@@ -17,7 +17,7 @@ en:
   profit_nominal: Undiscounted surplus
   profit_nominal_hint: 'Expected profit after %{years} years: all savings minus all costs, without interest.'
   irr: Return p.a.
-  irr_hint: "The annual return on the invested money – directly comparable with the interest rate of a financial investment. It follows solely from the investment and the returns and is independent of the discount rate you set.\n\nIt is based on the actually measured savings of each past year."
+  irr_hint: "The annual return on the invested money – directly comparable with the interest rate of a financial investment. It follows solely from the investment and the returns and is independent of the configured discount rate.\n\nIt is based on the actually measured savings of each past year."
   percent: '%{value} %'
   savings_per_year: Current savings p.a.
   savings_per_year_hint: Measured savings of the last 365 days (%{per_day} per day on average) – basis for projecting future years.

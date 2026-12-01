@@ -49,13 +49,13 @@ de:
     version_outdated: Neue Version <strong>%{latest_version}</strong> verfügbar!
     version_uptodate: Dies ist die neueste Version
     incomplete_custom_consumers: Selbstdefinierte Stromverbraucher
-    missing_custom_consumers: Hier könnten bis zu 20 zusätzliche Stromverbraucher visualisiert werden. Ergänze deine Konfiguration um zusätzliche Sensoren (<code>INFLUX_SENSOR_CUSTOM_POWER_01</code> bis <code>_20</code>).
+    missing_custom_consumers: Hier könnten bis zu 20 zusätzliche Stromverbraucher visualisiert werden. Dafür braucht die Konfiguration zusätzliche Sensoren (<code>INFLUX_SENSOR_CUSTOM_POWER_01</code> bis <code>_20</code>).
     incomplete_multi_inverter: Mehrere Stromerzeuger
-    missing_multi_inverter: Hier könnten mehrere Erzeuger visualisiert werden. Ergänze deine Konfiguration um zusätzliche Sensoren (<code>INFLUX_SENSOR_INVERTER_POWER_1</code> bis <code>_5</code>).
+    missing_multi_inverter: Hier könnten mehrere Erzeuger visualisiert werden. Dafür braucht die Konfiguration zusätzliche Sensoren (<code>INFLUX_SENSOR_INVERTER_POWER_1</code> bis <code>_5</code>).
     incomplete_heatpump: Wärmepumpe
-    missing_heatpump: Hier könnten Arbeitszahl, erzeugte Wärme und weitere interessante Messwerte deiner Wärmepumpe visualisiert werden. Ergänze deine Konfiguration um zusätzliche Sensoren (<code>INFLUX_SENSOR_HEATPUMP_HEATING_POWER</code> etc).
+    missing_heatpump: Hier könnten Arbeitszahl, erzeugte Wärme und weitere interessante Messwerte der Wärmepumpe visualisiert werden. Dafür braucht die Konfiguration zusätzliche Sensoren (<code>INFLUX_SENSOR_HEATPUMP_HEATING_POWER</code> etc).
     incomplete_car: E-Auto
-    missing_car: Hier könnten Kilometerstand, Reichweite und Ladekosten deines E-Autos visualisiert werden. Ergänze deine Konfiguration um den Kilometerstand des Autos (<code>INFLUX_SENSOR_CAR_ODOMETER_1</code>) und für das Laden zu Hause um die Wallbox (<code>INFLUX_SENSOR_WALLBOX_POWER</code>).
+    missing_car: Hier könnten Kilometerstand, Reichweite und Ladekosten des E-Autos visualisiert werden. Dafür braucht die Konfiguration den Kilometerstand des Autos (<code>INFLUX_SENSOR_CAR_ODOMETER_1</code>) und für das Laden zu Hause die Wallbox (<code>INFLUX_SENSOR_WALLBOX_POWER</code>).
   more:
     show:
       appearance: Darstellung
@@ -371,13 +371,13 @@ de:
     missing_password_error: Eine Anmeldung ist nicht möglich, da kein Passwort konfiguriert worden ist.
     missing_password_hint: Um einen Administrator-Login zu ermöglichen, muss in den Umgebungsvariablen ein Eintrag für <code>ADMIN_PASSWORD</code> ergänzt werden.
     missing_password_hint_helios: Um einen Administrator-Login zu ermöglichen, muss das Admin-Passwort in HELIOS unter <em>Grundeinstellungen &rsaquo; Zugriffsschutz</em> gesetzt werden.
-    password_hint: Das Passwort befindet sich als <code>ADMIN_PASSWORD</code> in der <code>.env</code>-Datei auf deinem Docker-Host.
-    password_hint_helios: HELIOS verwaltet das Passwort. Ändern kannst du es dort unter <em>Grundeinstellungen &rsaquo; Zugriffsschutz</em>.
+    password_hint: Das Passwort befindet sich als <code>ADMIN_PASSWORD</code> in der <code>.env</code>-Datei auf dem Docker-Host.
+    password_hint_helios: Das Passwort wird in HELIOS verwaltet, unter <em>Grundeinstellungen &rsaquo; Zugriffsschutz</em>.
     submit: Anmelden
-    throttled: Zu viele Anmeldeversuche von dieser Adresse. Bitte warte einige Minuten.
+    throttled: Zu viele Anmeldeversuche von dieser Adresse. Ein neuer Versuch ist in einigen Minuten möglich.
     cancel: Abbrechen
     welcome: Angemeldet als Admin.
-    bye: Du wurdest abgemeldet.
+    bye: Abgemeldet.
   oauth:
     authorize:
       title: KI-Agenten verbinden
@@ -404,7 +404,7 @@ de:
     headline: Geschützter Zugang
     description: Diese SOLECTRUS-Instanz ist nicht öffentlich.
     wrong: Nicht korrekt!
-    throttled: Zu viele Versuche von dieser Adresse. Bitte warte einige Minuten.
+    throttled: Zu viele Versuche von dieser Adresse. Ein neuer Versuch ist in einigen Minuten möglich.
     placeholder: Codewort
     submit: Weiter
   sponsoring:
@@ -422,7 +422,7 @@ de:
       p1: Die Grundfunktionen von SOLECTRUS sind kostenfrei, die Nutzung erfordert jedoch eine Registrierung.
       p2: Die Registrierung hilft dabei, die Verbreitung der Software besser einzuschätzen und die Weiterentwicklung gezielt zu priorisieren.
       continue: Jetzt registrieren
-      login_required: Um die Registrierung vorzunehmen, melde dich bitte als Admin an.
+      login_required: Die Registrierung erfordert die Anmeldung als Admin.
   charging_sessions:
     # The sessions to review of a list (see ChargingSession::Review)
     open:
@@ -474,7 +474,7 @@ de:
       one: Ladevorgang
       other: Ladevorgänge
     description:
-      wallbox: Laden an deiner eigenen Wallbox, automatisch erkannt.
+      wallbox: Laden an der eigenen Wallbox, automatisch erkannt.
       offsite: Laden an öffentlichen Ladesäulen oder fremden Wallboxen.
       guest: Laden an der eigenen Wallbox, einem Gast zugeordnet.
     empty:
@@ -484,7 +484,7 @@ de:
       offsite_of: Keine Auswärtsladungen von %{car}
       guest: Keine Gastladungen
     form:
-      assigned_manually: Von dir gewählt. Eine neue Erkennung behält deine Wahl.
+      assigned_manually: Manuell gewählt. Eine neue Erkennung behält die Wahl.
       assigned_by_detection: Automatisch erkannt. Kann korrigiert werden.
   confirm:
     dismiss: Ja, verwerfen
@@ -505,7 +505,7 @@ de:
       generators: Erzeugung und Prognose
       consumers: Verbraucher im Haus
       battery: Batteriespeicher
-      vehicles: Deine Elektroautos
+      vehicles: Elektroautos
       car_payments: Laufende Kosten und Einnahmen der Elektroautos
       places: Von den Elektroautos besuchte Orte
       heatpump_heating: Fossile Heizung zum Vergleich
@@ -553,7 +553,7 @@ de:
       vehicles: Fahrzeuge
       edit: Auto %{number} bearbeiten
       empty_title: Kein Auto konfiguriert
-      empty: Ergänze deine Konfiguration um die Variablen eines Autos, zum Beispiel <code>INFLUX_SENSOR_CAR_ODOMETER_1</code>. Bis zu %{max} Autos sind möglich.
+      empty: Dafür braucht die Konfiguration die Variablen eines Autos, zum Beispiel <code>INFLUX_SENSOR_CAR_ODOMETER_1</code>. Bis zu %{max} Autos sind möglich.
       period: Zeitraum
       active_sensors: Aktive Sensoren
       today: heute
@@ -647,7 +647,7 @@ de:
       no_cash_flows_body: Die Amortisationsrechnung zeigt, ab wann sich die PV-Anlage bezahlt macht. Dafür muss der Administrator zunächst die Investitionen und Kosten der PV-Anlage als Zahlungen erfassen.
       manage_cash_flows: Zahlungen erfassen
       restricted_title: Nur für Admin verfügbar
-      restricted_body: Die Amortisationsrechnung zeigt, ab wann sich die PV-Anlage bezahlt macht. Bitte melde dich als Admin an, um sie zu sehen.
+      restricted_body: Die Amortisationsrechnung zeigt, ab wann sich die PV-Anlage bezahlt macht. Sie ist nach der Anmeldung als Admin sichtbar.
       parameters: Parameter anpassen
       uncertain_prognosis: Prognose noch unsicher – weniger als ein Jahr Messdaten vorhanden
   timeframe_select:
@@ -657,7 +657,7 @@ de:
     title: Fehler
     403:
       title: Anmeldung erforderlich
-      description: Diese Funktion steht nur dem Administrator zur Verfügung. Bitte melde dich an.
+      description: Diese Funktion steht nur dem Administrator zur Verfügung, nach der Anmeldung.
     404:
       title: Nicht gefunden
       description: Die angeforderte Seite konnte nicht gefunden werden.

@@ -49,13 +49,13 @@ en:
     version_outdated: New version <strong>%{latest_version}</strong> available!
     version_uptodate: This is the latest version
     incomplete_custom_consumers: Custom power consumers
-    missing_custom_consumers: Here you could visualize up to 20 additional power consumers. Add additional sensors to your configuration (<code>INFLUX_SENSOR_CUSTOM_POWER_01</code> to <code>_20</code>).
+    missing_custom_consumers: Up to 20 additional power consumers could be shown here. This needs additional sensors in the configuration (<code>INFLUX_SENSOR_CUSTOM_POWER_01</code> to <code>_20</code>).
     incomplete_multi_inverter: Multiple inverters
-    missing_multi_inverter: Here you could visualize multiple inverters. Add additional sensors to your configuration (<code>INFLUX_SENSOR_INVERTER_POWER_1</code> to <code>_5</code>).
+    missing_multi_inverter: Multiple inverters could be shown here. This needs additional sensors in the configuration (<code>INFLUX_SENSOR_INVERTER_POWER_1</code> to <code>_5</code>).
     incomplete_heatpump: Heat pump
-    missing_heatpump: Here you could visualize COP, heat generated, and other interesting metrics of your heat pump. Add additional sensors to your configuration (<code>INFLUX_SENSOR_HEATPUMP_HEATING_POWER</code> etc).
+    missing_heatpump: The COP, the heat generated and other interesting metrics of the heat pump could be shown here. This needs additional sensors in the configuration (<code>INFLUX_SENSOR_HEATPUMP_HEATING_POWER</code> etc).
     incomplete_car: Electric vehicle
-    missing_car: Here you could visualize the distance driven, remaining range and charging costs of your electric vehicle. Add the odometer of the car to your configuration (<code>INFLUX_SENSOR_CAR_ODOMETER_1</code>), and for charging at home the wallbox (<code>INFLUX_SENSOR_WALLBOX_POWER</code>).
+    missing_car: The distance driven, the remaining range and the charging costs of the electric vehicle could be shown here. This needs the odometer of the car in the configuration (<code>INFLUX_SENSOR_CAR_ODOMETER_1</code>), and for charging at home the wallbox (<code>INFLUX_SENSOR_WALLBOX_POWER</code>).
   more:
     show:
       appearance: Appearance
@@ -371,13 +371,13 @@ en:
     missing_password_error: Unable to log in because no password has been configured.
     missing_password_hint: To enable administrator login, an entry for <code>ADMIN_PASSWORD</code> must be added to the environment variables.
     missing_password_hint_helios: To enable administrator login, set the admin password in HELIOS, under <em>Basic Settings &rsaquo; Access protection</em>.
-    password_hint: The password is stored as <code>ADMIN_PASSWORD</code> in the <code>.env</code> file on your Docker host.
-    password_hint_helios: HELIOS manages the password. You can change it there, under <em>Basic Settings &rsaquo; Access protection</em>.
+    password_hint: The password is stored as <code>ADMIN_PASSWORD</code> in the <code>.env</code> file on the Docker host.
+    password_hint_helios: The password is managed in HELIOS, under <em>Basic Settings &rsaquo; Access protection</em>.
     submit: Log in
-    throttled: Too many login attempts from this address. Please wait a few minutes.
+    throttled: Too many login attempts from this address. A new attempt is possible in a few minutes.
     cancel: Cancel
     welcome: Logged in as administrator.
-    bye: You have been logged out.
+    bye: Logged out.
   oauth:
     authorize:
       title: Connect AI agent
@@ -404,7 +404,7 @@ en:
     headline: Protected access
     description: This SOLECTRUS instance is not public.
     wrong: Incorrect!
-    throttled: Too many attempts from this address. Please wait a few minutes.
+    throttled: Too many attempts from this address. A new attempt is possible in a few minutes.
     placeholder: Code word
     submit: Continue
   sponsoring:
@@ -422,7 +422,7 @@ en:
       p1: The basic features of SOLECTRUS are free, but using it requires registration.
       p2: Registration helps to gauge how widely the software is used and to prioritize future development.
       continue: Register now
-      login_required: Please log in as an administrator to complete the registration.
+      login_required: The registration requires the login as an administrator.
   charging_sessions:
     # The sessions to review of a list (see ChargingSession::Review)
     open:
@@ -474,7 +474,7 @@ en:
       one: charging session
       other: charging sessions
     description:
-      wallbox: Charging sessions at your own wallbox, detected automatically.
+      wallbox: Charging sessions at the home wallbox, detected automatically.
       offsite: Charging sessions at public charging stations or on other people's wallboxes.
       guest: Charging sessions at the home wallbox, assigned to a guest.
     empty:
@@ -484,8 +484,8 @@ en:
       offsite_of: No offsite charging sessions of %{car}
       guest: No guest charging sessions
     form:
-      assigned_manually: You chose this. A new detection keeps your choice.
-      assigned_by_detection: Detected automatically. You can correct it.
+      assigned_manually: Chosen manually. A new detection keeps the choice.
+      assigned_by_detection: Detected automatically. It can be corrected.
   confirm:
     dismiss: Yes, dismiss
     dismiss_all: Yes, dismiss all
@@ -505,7 +505,7 @@ en:
       generators: Generation and forecast
       consumers: Consumers in the house
       battery: Home battery
-      vehicles: Your electric vehicles
+      vehicles: Electric vehicles
       car_payments: Running costs and incomes of the electric vehicles
       places: Places visited by the electric vehicles
       heatpump_heating: Fossil heating for the comparison
@@ -553,7 +553,7 @@ en:
       vehicles: Vehicles
       edit: Edit car %{number}
       empty_title: No car configured
-      empty: Add the variables of a car to your configuration, for example <code>INFLUX_SENSOR_CAR_ODOMETER_1</code>. Up to %{max} cars are possible.
+      empty: This needs the variables of a car in the configuration, for example <code>INFLUX_SENSOR_CAR_ODOMETER_1</code>. Up to %{max} cars are possible.
       period: Period of use
       active_sensors: Active sensors
       today: today
@@ -647,7 +647,7 @@ en:
       no_cash_flows_body: The amortization calculation shows when the PV system pays for itself. For this, the administrator first needs to record the PV system's investments and costs as cash flows.
       manage_cash_flows: Manage cash flows
       restricted_title: Only visible to administrators
-      restricted_body: The amortization calculation shows when the PV system pays for itself. Please log in as an administrator to see it.
+      restricted_body: The amortization calculation shows when the PV system pays for itself. It shows after the login as an administrator.
       parameters: Adjust parameters
       uncertain_prognosis: Prognosis still uncertain – less than a year of measured data available
   timeframe_select:
@@ -657,7 +657,7 @@ en:
     title: Error
     403:
       title: Login required
-      description: This feature is only available to the administrator. Please log in.
+      description: This feature is only available to the administrator, after the login.
     404:
       title: Not Found
       description: The requested page could not be found.
