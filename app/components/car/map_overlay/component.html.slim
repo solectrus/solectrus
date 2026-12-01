@@ -4,7 +4,7 @@
     over a part with a stacking context of its own, like the head of a phone.
     It takes the focus itself, so the close button shows no ring.
   dialog[
-    class='fixed inset-0 m-0 size-full max-w-none max-h-none border-0 pt-4 sm:p-6 open:flex flex-col gap-4 bg-white dark:bg-slate-900'
+    class='fixed inset-0 m-0 size-full max-w-none max-h-none border-0 pt-4 sm:p-6 open:flex flex-col gap-4 bg-page'
     aria-label=title
     autofocus=true
     data-controller='car--map-overlay--component'
@@ -14,17 +14,10 @@
       - if head?
         = head
       - else
-        h2.text-base.sm:text-lg.font-semibold.truncate.text-fg = title
+        h2.text-headline.font-semibold.truncate.text-fg = title
 
-      button[
-        class='absolute right-0 top-0 flex items-center justify-center size-10 rounded-full cursor-pointer bg-fill hover:bg-fill-strong text-fg-secondary focus-ring'
-        type='button'
-        data-action='car--map-overlay--component#close'
-        data-controller='tooltip'
-        title=t('.close')
-        aria-label=t('.close')
-      ]
-        = helpers.icon 'xmark', class: 'fa-lg'
+      .absolute.right-0.top-0
+        = render Ui::CloseButton::Component.new(label: t('.close'), data: { action: 'car--map-overlay--component#close', controller: 'tooltip' })
 
     .flex-1.min-h-0.flex.flex-col class='max-sm:*:rounded-none'
       = content

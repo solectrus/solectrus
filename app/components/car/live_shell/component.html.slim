@@ -2,9 +2,9 @@
   height on each tab
 section class=[CARD, css_class, 'sm:flex-1 max-lg:gap-2 max-lg:py-4'] aria-label=label data=data
   div class='box-content flex items-center justify-between gap-3 min-h-8 max-lg:px-1 lg:min-h-9 lg:pb-3'
-    span class='flex items-center gap-2 min-w-0 text-xl font-semibold text-fg'
+    span class='flex items-center gap-2 min-w-0 text-title-2 text-fg'
       = title
     - if time
-      span.shrink-0.text-sm.lg:text-base.text-muted.tabular-nums
+      span.shrink-0.text-callout.lg:text-body.text-muted.tabular-nums
         = time
   = content

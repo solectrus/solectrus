@@ -61,11 +61,11 @@ module Car::PeriodOverview::Driving::Savings
   # in light mode, and in dark mode the darker green of the cards, because
   # the green of a dark text glares on a large area.
   def comparison_bar
-    return Car::ShareBar::Component.new(segments: []) unless amounts
+    return Ui::ShareBar::Component.new(segments: []) unless amounts
 
     base = gain? ? amounts.car_cost : amounts.combustion_cost
-    base_part = Car::ShareBar::Component::Segment.new(value: [base, 0].max, css: gain? ? 'bg-car-pv-card' : Car::ComparisonFormat::COLORS[:combustion])
-    Car::ShareBar::Component.new(segments: [base_part, savings_segment], label: savings_label, press: true)
+    base_part = Ui::ShareBar::Component::Segment.new(value: [base, 0].max, css: gain? ? 'bg-car-pv-card' : Car::ComparisonFormat::COLORS[:combustion])
+    Ui::ShareBar::Component.new(segments: [base_part, savings_segment], label: savings_label, press: true)
   end
 
   def gain? = !amounts.savings.negative?
@@ -74,9 +74,9 @@ module Car::PeriodOverview::Driving::Savings
   # the width beside the cost of a car
   def savings_segment
     savings = amount(amounts.savings.abs)
-    Car::ShareBar::Component::Segment.new(
+    Ui::ShareBar::Component::Segment.new(
       value: amounts.savings.abs,
-      css: ['px-3 text-base', gain? ? 'bg-signal-positive-soft text-signal-positive-strong' : 'bg-signal-negative-soft text-signal-negative-strong'],
+      css: ['px-3 text-body', gain? ? 'bg-signal-positive-soft text-signal-positive-strong' : 'bg-signal-negative-soft text-signal-negative-strong'],
       labels: [safe_join([icon(gain? ? 'piggy-bank' : 'circle-exclamation'), t(gain? ? '.saved' : '.extra', amount: savings)], ' '), savings],
     )
   end

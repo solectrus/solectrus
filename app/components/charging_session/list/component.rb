@@ -119,7 +119,7 @@ class ChargingSession::List::Component < ViewComponent::Base
     safe_join([tag.span(number, class: 'font-bold'), text.delete_prefix(number)])
   end
 
-  REVIEW_CLASS = 'inline-flex items-center gap-1.5 h-7 rounded-full text-sm lg:text-base whitespace-nowrap tabular-nums focus-ring click-animation'.freeze
+  REVIEW_CLASS = 'inline-flex items-center gap-1.5 h-7 rounded-full text-callout lg:text-body whitespace-nowrap tabular-nums focus-ring click-animation'.freeze
   REVIEW_OFF_CLASS = 'px-1 text-attention-strong hover:underline underline-offset-4'.freeze
   REVIEW_ON_CLASS = 'px-2.5 bg-attention text-on-attention hover:brightness-110'.freeze
   private_constant :REVIEW_CLASS, :REVIEW_OFF_CLASS, :REVIEW_ON_CLASS

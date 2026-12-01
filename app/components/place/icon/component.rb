@@ -17,11 +17,11 @@ class Place::Icon::Component < ViewComponent::Base
 
   def classes
     class_names(
-      'flex shrink-0 items-center justify-center text-white',
-      @round ? 'size-7 rounded-full text-xs' : 'size-8 rounded-lg text-sm',
-      if @place&.home? then 'bg-indigo-600 dark:bg-indigo-500'
-      elsif @place&.name then 'bg-slate-500'
-      else 'bg-slate-400 dark:bg-slate-600'
+      'flex shrink-0 items-center justify-center text-on-sensor',
+      @round ? 'size-7 rounded-full text-caption' : 'size-8 rounded-control text-callout',
+      if @place&.home? then 'bg-accent'
+      elsif @place&.name then 'bg-neutral-soft'
+      else 'bg-neutral-soft/60'
       end,
     )
   end

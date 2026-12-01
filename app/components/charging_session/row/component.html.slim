@@ -3,7 +3,7 @@
   of the place. Below lg the same cells form a cell of a grouped list in two
   lines: the day, then the car and the place, with the energy and the cost at
   the right. A wallbox session starts with a ring of its PV share there.
-= render Ui::TableRow::Component.new(href: edit_path, nav_title:, css_class: ['grid items-center lg:col-span-full lg:grid-cols-subgrid max-lg:grid-rows-[auto_auto] max-lg:gap-y-0.5', phone_columns[:grid]]) do |row|
+= render Ui::TableRow::Component.new(href: edit_path, nav_title:, css_class: 'max-lg:gap-y-0.5', leading: charging_session.wallbox?) do |row|
   - if charging_session.wallbox?
     .lg:hidden.row-span-2
       = render ChargingSession::PvRing::Component.new(percent: pv_percent)
@@ -44,7 +44,7 @@
   / The state of charge before and after the session, on the desktop alone.
     A state of charge that contradicts the energy is dimmed and explained. A
     session without it leaves its cell empty, so a list without it has no gap.
-  div class=['hidden lg:flex items-center text-sm tabular-nums whitespace-nowrap', ('p-2' if soc_range), soc_mismatch? ? 'text-faint' : 'text-muted']
+  div class=['hidden lg:flex items-center text-callout tabular-nums whitespace-nowrap', ('p-2' if soc_range), soc_mismatch? ? 'text-faint' : 'text-muted']
     - if soc_range
       = soc_range
       - if soc_mismatch?

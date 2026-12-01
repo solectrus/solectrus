@@ -4,7 +4,7 @@
 # of the wallbox for a charge of no car.
 class Car::LiveShell::Component < ViewComponent::Base
   # A card stands on the white page without a ground or a frame of its own
-  CARD = 'flex flex-col min-w-0 min-h-0 rounded-2xl'.freeze
+  CARD = 'flex flex-col min-w-0 min-h-0 rounded-card'.freeze
   public_constant :CARD
 
   # The title of the head, like the name of a car in its color

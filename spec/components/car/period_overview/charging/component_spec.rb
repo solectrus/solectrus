@@ -6,7 +6,7 @@ describe Car::PeriodOverview::Charging::Component, type: :component do
   def card = html.at_css(%(section[aria-label="Charging"]))
 
   # The forms of the label of each source, an icon as its name
-  def source_labels = card.css(%([data-car--share-bar--component-target="segment"])).map { |source| source.css('> span').map { [it.at_css('svg')&.[]('data-icon'), it.text.squish].compact.join(' ').strip } }
+  def source_labels = card.css(%([data-ui--share-bar--component-target="segment"])).map { |source| source.css('> span').map { [it.at_css('svg')&.[]('data-icon'), it.text.squish].compact.join(' ').strip } }
 
   # The tooltip of the cost
   def cost_tooltip = card.at_css('[data-stats-with-chart--component-sensor-name-param="car_charging_costs"] [data-tooltip-target="html"]').text.squish
@@ -38,11 +38,11 @@ describe Car::PeriodOverview::Charging::Component, type: :component do
     expect(card.at_css('a[href*="/charging_sessions/"]').text.squish).to eq('Charging sessions')
   end
 
-  # A source shows what fits (see car/share_bar/component_controller.ts),
+  # A source shows what fits (see ui/share_bar/component_controller.ts),
   # its share stands in its tooltip
   it 'shows each source as wide as its energy, with its icon and its energy or its icon alone' do
     expect(source_labels).to eq([['sun 1,157 kWh', 'sun'], ['bolt 767 kWh', 'bolt'], ['charging-station 154 kWh', 'charging-station']])
-    expect(card.css(%([data-car--share-bar--component-target="segment"])).map { it.parent['style'] }).to eq(['flex: 55.679 1 0%', 'flex: 36.91 1 0%', 'flex: 7.411 1 0%'])
+    expect(card.css(%([data-ui--share-bar--component-target="segment"])).map { it.parent['style'] }).to eq(['flex: 55.679 1 0%', 'flex: 36.91 1 0%', 'flex: 7.411 1 0%'])
   end
 
   # Flex grows with a sum below 1 would leave a part of the bar empty
@@ -51,12 +51,12 @@ describe Car::PeriodOverview::Charging::Component, type: :component do
     let(:offsite) { sums }
 
     it 'fills the bar with the sources' do
-      expect(card.css(%([data-car--share-bar--component-target="segment"])).map { it.parent['style'] }).to eq(['flex: 84.906 1 0%', 'flex: 15.094 1 0%'])
+      expect(card.css(%([data-ui--share-bar--component-target="segment"])).map { it.parent['style'] }).to eq(['flex: 84.906 1 0%', 'flex: 15.094 1 0%'])
     end
   end
 
   it 'names the energy, the share and the cost of each source in its own tooltip' do
-    tooltips = card.css(%([data-car--share-bar--component-target="segment"])).map { it.parent.at_css('[data-tooltip-target="html"]').text.squish }
+    tooltips = card.css(%([data-ui--share-bar--component-target="segment"])).map { it.parent.at_css('[data-tooltip-target="html"]').text.squish }
 
     expect(tooltips).to eq(
 [
@@ -91,7 +91,7 @@ describe Car::PeriodOverview::Charging::Component, type: :component do
   it 'shows the link alone and the icons of the sources alone on a phone' do
     expect(card.css('> div.lg\:hidden > *').map { it.text.squish }).to eq(['Charging sessions'])
     expect(card.css('> div.max-lg\:hidden > *').map { it.text.squish }).to match([start_with('372 €Energy cost'), 'Charging sessions'])
-    expect(card.css('[data-car--share-bar--component-target="segment"] > span:first-child > span.max-lg\:hidden').size).to eq(3)
+    expect(card.css('[data-ui--share-bar--component-target="segment"] > span:first-child > span.max-lg\:hidden').size).to eq(3)
   end
 
   it 'loads the chart of each figure' do

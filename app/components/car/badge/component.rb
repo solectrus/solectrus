@@ -35,8 +35,4 @@ class Car::Badge::Component < ViewComponent::Base
   def title
     car.display_name if short? && state == :car
   end
-
-  def css_class
-    'inline-flex items-center max-w-full rounded-full gap-1.5 px-2 py-0.5 text-xs sm:text-sm bg-fill text-fg-secondary'
-  end
 end

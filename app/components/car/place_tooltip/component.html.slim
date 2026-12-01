@@ -2,7 +2,7 @@ div
   div class='flex items-center gap-1.5 font-semibold'
     = name
     - label_icons.each do |label, icon_name|
-      = icon icon_name, class: 'shrink-0 font-normal text-slate-500', title: Place.human_label(label)
+      = icon icon_name, class: 'shrink-0 font-normal text-muted', title: Place.human_label(label)
 
   - if facts.any?
     / The line breaks only between the facts, not inside "3 visits"
@@ -14,20 +14,20 @@ div
     modal.
   .mt-2.pt-2.flex.flex-col.gap-1.border-t.border-line
     = link_to helpers.edit_settings_place_path(place),
-              class: 'flex items-center gap-2 text-indigo-600 dark:text-indigo-400 hover:underline underline-offset-4 focus-ring rounded',
+              class: 'flex items-center gap-2 text-link hover:underline underline-offset-4 focus-ring rounded',
               data: Ui::TurboModal::Component.link_data(action: 'car--map--component#closeTooltip') do
-      span.flex.w-4.justify-center = icon 'pencil', class: 'text-xs'
+      span.flex.w-4.justify-center = icon 'pencil', class: 'text-caption'
       = t('.edit')
     = link_to google_maps_url,
-              class: 'flex items-center gap-2 text-indigo-600 dark:text-indigo-400 hover:underline underline-offset-4 focus-ring rounded',
+              class: 'flex items-center gap-2 text-link hover:underline underline-offset-4 focus-ring rounded',
               target: '_blank',
               rel: 'noopener noreferrer' do
-      span.flex.w-4.justify-center = icon 'map-location-dot', class: 'text-xs'
+      span.flex.w-4.justify-center = icon 'map-location-dot', class: 'text-caption'
       = t('.google_maps')
 
   - if cars.any?
     .mt-2.pt-2.flex.flex-col.gap-1.border-t.border-line.text-muted
       - cars.each do |car|
         span.flex.items-center.gap-2
-          span class='size-2.5 shrink-0 rounded-full car-color bg-current ring-1 ring-black/10 dark:ring-white/20' style="--car-color: #{car.display_color}"
+          = render Car::ColorDot::Component.new(car:)
           = car.display_name

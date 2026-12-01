@@ -14,7 +14,7 @@
     - if charging_session.found_address
       .mt-3.label-hint.flex.flex-wrap.items-center.gap-x-2.gap-y-1 data-address-lookup-target='suggestion'
         span = t('charging_sessions.suggested_address', address: charging_session.found_address)
-        button.touch-target.relative.cursor-pointer.rounded.border.border-current.px-2.text-xs.hover:bg-fill.focus-ring type='button' data-action='address-lookup#adopt' data-address-lookup-address-param=charging_session.found_address
+        button.touch-target.relative.cursor-pointer.rounded.border.border-current.px-2.text-caption.hover:bg-fill.focus-ring type='button' data-action='address-lookup#adopt' data-address-lookup-address-param=charging_session.found_address
           = t('charging_sessions.adopt_address')
   = f.hidden_field :address_of_position, data: { address_lookup_target: 'addressOfPosition' }
   = f.hidden_field :latitude, data: { address_lookup_target: 'latitude' }

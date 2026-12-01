@@ -21,9 +21,9 @@ class Car::LiveCard::Component < ViewComponent::Base
   # the battery. The yellow has dark text for contrast. The class names stay
   # literal, so Tailwind finds them.
   FILL_CLASSES = {
-    critical: 'bg-signal-negative text-white',
-    low: 'bg-amber-400 text-slate-900',
-    good: 'bg-car-battery text-white',
+    critical: 'bg-danger text-on-danger',
+    low: 'bg-attention text-on-attention',
+    good: 'bg-car-battery text-on-success',
   }.freeze
   private_constant :FILL_CLASSES
 
@@ -45,7 +45,7 @@ class Car::LiveCard::Component < ViewComponent::Base
   # The ground of the card and of the list. The dark page of the desktop has
   # the color of the canvas, so the card takes the surface and a fine edge
   # there.
-  GROUND = 'bg-surface lg:bg-canvas dark:lg:bg-surface dark:lg:ring-1 dark:lg:ring-white/10'.freeze
+  GROUND = 'bg-surface lg:bg-fill lg:ring-1 lg:ring-raised-ring'.freeze
   public_constant :GROUND
 
   # The class names stay literal, so Tailwind finds them
@@ -54,7 +54,7 @@ class Car::LiveCard::Component < ViewComponent::Base
   # The bar with its percent, a step larger for a lone card, which has the
   # room for it
   def bar_height_class = compact ? 'h-9' : 'h-10'
-  def percent_size_class = compact ? 'text-base' : 'text-xl'
+  def percent_size_class = compact ? 'text-body' : 'text-xl'
 
   delegate :car, to: :state
 
@@ -158,7 +158,7 @@ class Car::LiveCard::Component < ViewComponent::Base
   end
 
   # A cell of the list: its name at the left, its value at the right
-  CELL = 'flex items-center justify-between gap-3 min-h-12 px-4 py-2.5 text-base text-fg lg:px-6'.freeze
+  CELL = 'flex items-center justify-between gap-3 min-h-12 px-4 py-2.5 text-body text-fg lg:px-6'.freeze
   private_constant :CELL
 
   # The place at the position of the car, or nil on the road

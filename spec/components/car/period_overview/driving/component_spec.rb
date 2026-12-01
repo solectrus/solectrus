@@ -12,7 +12,7 @@ describe Car::PeriodOverview::Driving::Component, type: :component do
   # The text of the tooltip of the figure of a sensor
   def tooltip(sensor_name) = card.at_css(%([data-stats-with-chart--component-sensor-name-param="#{sensor_name}"] [data-tooltip-target="html"])).text.squish
 
-  def comparison_bar = html.at_css('section + * [data-controller="car--share-bar--component"]')
+  def comparison_bar = html.at_css('section + * [data-stacked-bar]')
 
   def comparison_tooltip = comparison_bar.parent.at_css('[data-tooltip-target="html"]').text.squish
 
@@ -105,7 +105,7 @@ describe Car::PeriodOverview::Driving::Component, type: :component do
 
   # Without fuel prices or a combustion car, there is nothing to compare
   it 'keeps the comparison as an empty track without a comparison' do
-    expect(comparison_bar.css('[data-car--share-bar--component-target]')).to be_empty
+    expect(comparison_bar.css('[data-ui--share-bar--component-target]')).to be_empty
     expect(html.at_css('a[href*="/savings"]')).to be_nil
   end
 
@@ -161,7 +161,7 @@ describe Car::PeriodOverview::Driving::Component, type: :component do
       let(:amounts) { nil }
 
       it 'keeps the bar as an empty track, which links to the comparison' do
-        expect(comparison_bar.css('[data-car--share-bar--component-target]')).to be_empty
+        expect(comparison_bar.css('[data-ui--share-bar--component-target]')).to be_empty
         expect(comparison_bar.parent['href']).to eq('/cars/savings/2025')
       end
 

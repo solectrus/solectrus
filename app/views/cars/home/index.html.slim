@@ -38,11 +38,11 @@
     / A recent day shows when the cars drove and charged, so a visitor gets a
       note in its place (see Car::AdminOnlyDays)
     - elsif admin_only_day?
-      .flex-1.flex.items-center.justify-center.rounded-2xl.bg-surface.px-4
+      .flex-1.flex.items-center.justify-center.ui-card.px-4
         = render Car::AdminOnlyDay::Component.new
 
     - elsif cars.empty? && !car_selection.guest?
-      .flex-1.flex.items-center.justify-center.rounded-2xl.bg-surface.px-4
+      .flex-1.flex.items-center.justify-center.ui-card.px-4
         = render Car::NoneInUse::Component.new(text: t('data.car_none_in_use'))
 
     / The figures of the charging and of the driving, and one chart. The

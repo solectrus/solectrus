@@ -8,17 +8,16 @@ div class=['flex flex-col gap-6 lg:gap-8', fill_class]
         the name of its car
       - if named_lanes?
         div class='flex min-h-8 items-center max-lg:px-1'
-          h2 id="car-day-timeline-#{index}" class='text-xl font-semibold text-fg'
-            = lane_name(lane)
+          = render Ui::Heading::Component.new(level: :section, id: "car-day-timeline-#{index}").with_content(lane_name(lane))
 
       - if lane.nil?
         / The rows of a car with drives and a state of charge, and the axis, in
           the heights of the timeline, so the page keeps its height when it
           comes
         div class=['flex flex-col animate-pulse motion-reduce:animate-none', row_gap_class, fill_class] aria-hidden='true'
-          div class=['rounded-lg bg-fill', row_height_class]
-          div class=['rounded-lg bg-fill', row_height_class]
-          div class=['rounded-lg bg-fill', growing_height_class]
+          div class=['rounded-control bg-fill', row_height_class]
+          div class=['rounded-control bg-fill', row_height_class]
+          div class=['rounded-control bg-fill', growing_height_class]
         div class='h-5' aria-hidden='true'
       - else
         / The rows of the day like a chart: the charging and the drives, each
@@ -31,11 +30,11 @@ div class=['flex flex-col gap-6 lg:gap-8', fill_class]
             div class=grid_classes(tick) style="left: #{tick.position}%" aria-hidden='true'
           / The charges, and in grey the times in which the car was plugged in
             but did not charge
-          div class=['relative rounded-lg bg-fill/50', charging_height_class(lane)]
+          div class=['relative rounded-control bg-fill/50', charging_height_class(lane)]
             - [*plugged_bars(lane), *charge_bars(lane)].each do |bar|
               = render Car::TimelineBar::Component.new(bar:)
           - if lane.driving?
-            div class=['relative rounded-lg bg-fill/50', row_height_class]
+            div class=['relative rounded-control bg-fill/50', row_height_class]
               - drive_bars(lane).each do |bar|
                 = render Car::TimelineBar::Component.new(bar:)
           - if lane.soc?
@@ -45,7 +44,7 @@ div class=['flex flex-col gap-6 lg:gap-8', fill_class]
               tooltips one after the other, so a swipe there does not turn
               the page.
             div[
-              class=['relative touch-pan-y rounded-lg bg-fill/50', growing_height_class]
+              class=['relative touch-pan-y rounded-control bg-fill/50', growing_height_class]
               role='img'
               aria-label=soc_label(lane)
               data-swipe-ignore=true
@@ -56,7 +55,7 @@ div class=['flex flex-col gap-6 lg:gap-8', fill_class]
               - known, unknown = soc_paths(lane)
               / In the color of the chart of the state of charge (see
                 Sensor::Definitions::CarBatterySoc)
-              svg class='absolute inset-0 size-full overflow-visible text-sky-400 dark:text-sky-600' viewBox='0 0 1000 100' preserveAspectRatio='none' aria-hidden='true'
+              svg class='absolute inset-0 size-full overflow-visible text-soc' viewBox='0 0 1000 100' preserveAspectRatio='none' aria-hidden='true'
                 defs
                   lineargradient id="car-day-soc-#{index}" x1='0' y1='0' x2='0' y2='1'
                     stop offset='0' stop-color='currentColor' stop-opacity='0.16'
@@ -75,7 +74,7 @@ div class=['flex flex-col gap-6 lg:gap-8', fill_class]
             div class='pointer-events-none absolute inset-y-0 border-l border-dashed border-muted' style="left: #{now}%"
 
         / The axis of the day below the rows
-        div class='relative h-5 text-xs tabular-nums text-muted'
+        div class='relative h-5 text-caption tabular-nums text-muted'
           - ticks.each_with_index do |tick, tick_index|
             span class=tick_classes(tick, tick_index) style="left: #{tick.position}%"
               = tick.label

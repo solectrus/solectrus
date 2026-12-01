@@ -2,26 +2,23 @@
   = render Ui::EmptyState::Component.new(icon: 'car', title: t('settings.cars.empty_title'), text: raw(t('settings.cars.empty', max: Sensor::Cars::MAX)))
 - else
   / A phone names the group above the list, the desktop has the header row
-  h2.px-4.text-xs.font-medium.uppercase.tracking-wide.text-muted.lg:hidden class='pb-1.5'
-    = t('settings.cars.vehicles')
+  = render Ui::Heading::Component.new(level: :label, tag: :h2, class: 'px-4 pb-1.5 lg:hidden').with_content(t('settings.cars.vehicles'))
 
   / A table from lg up, the free fifth column puts the space before the
     period. Below, the same cells form a grouped list: the name
     over the period, the short name at the right.
-  .grid.w-full.gap-x-4.max-lg:block.max-lg:overflow-hidden.max-lg:rounded-xl.max-lg:bg-surface class="grid-cols-[auto_auto_auto_auto_1fr_auto]"
-    / The header sticks to the top while the list scrolls. It has the
-      background of the page, so no row shows through.
-    .col-span-full.grid.grid-cols-subgrid.sticky.top-0.z-10.bg-white.dark:bg-slate-900.text-gray-800.dark:text-gray-400.font-bold.max-lg:hidden
+  .grid.w-full.gap-x-4.max-lg:block.ui-list-card class="grid-cols-[auto_auto_auto_auto_1fr_auto]"
+    .ui-list-head
       .p-2 = Car.human_attribute_name(:id)
       .p-2 = Car.human_attribute_name(:name)
       .p-2 = Car.human_attribute_name(:short_name)
       .p-2.text-right = Car.human_attribute_name(:battery_kwh)
       .col-start-6.p-2 = t('settings.cars.period')
     - cars.each do |car|
-      = render Ui::TableRow::Component.new(href: edit_settings_car_path(car), form_sheet: true, css_class: 'grid items-center lg:col-span-full lg:grid-cols-subgrid max-lg:grid-cols-[minmax(0,1fr)_auto_auto] max-lg:grid-rows-[auto_auto]') do |row|
+      = render Ui::TableRow::Component.new(href: edit_settings_car_path(car), form_sheet: true) do |row|
         .p-2.tabular-nums.max-lg:hidden = car.id
         .min-w-0.lg:p-2.max-lg:col-start-1.max-lg:row-start-1
-          = row.link css_class: 'flex items-center gap-2 max-lg:text-headline max-lg:text-gray-800 dark:max-lg:text-slate-300' do
+          = row.link css_class: 'flex items-center gap-2 max-lg:text-headline max-lg:text-fg' do
             = helpers.car_icon(car.display_color)
             span.truncate = car.display_name
         .whitespace-nowrap.lg:p-2.max-lg:col-start-2.max-lg:row-span-2.max-lg:row-start-1.max-lg:text-muted
@@ -30,6 +27,6 @@
           - if car.battery_kwh
             = "#{number_with_precision(car.battery_kwh, precision: 1, strip_insignificant_zeros: true)} kWh"
           - else
-            span.text-gray-400 –
+            span.text-faint –
         .whitespace-nowrap.lg:col-start-6.lg:p-2.lg:tabular-nums.max-lg:col-start-1.max-lg:row-start-2.max-lg:truncate.max-lg:text-subhead.max-lg:text-muted
           = period(car)

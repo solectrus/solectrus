@@ -60,6 +60,6 @@ class Car::PlaceTooltip::Component < ViewComponent::Base
     link_to label, visits_path, class: LINK_CLASS, data: { turbo_frame: '_top' }
   end
 
-  LINK_CLASS = 'text-indigo-600 dark:text-indigo-400 hover:underline underline-offset-4 focus-ring rounded'.freeze
+  LINK_CLASS = 'text-link hover:underline underline-offset-4 focus-ring rounded'.freeze
   private_constant :LINK_CLASS
 end

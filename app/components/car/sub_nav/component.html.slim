@@ -6,10 +6,10 @@
   .flex.items-center.gap-2
     = render Car::BackLink::Component.new(path: desktop_back, label: desktop_back_label)
     - if tabs.any?
-      = render Nav::Sub::Component.new(abbreviate: false) do |c|
+      = render Ui::Tabs::Component.new(abbreviate: false) do |c|
         - c.with_items tabs
     - else
-      h1.px-2.text-lg.font-medium.uppercase.tracking-wider.text-white.dark:text-gray-300
+      h1.px-2.text-lg.font-medium.uppercase.tracking-wider.text-on-chrome
         = title
 
   / The button for a new entry and the select of the car stand before the

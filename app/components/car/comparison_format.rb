@@ -8,7 +8,7 @@ module Car::ComparisonFormat
   # A card of the page. A phone has a gray page, so its cards are white, like
   # a grouped list. A desktop has a white page, and the sections stand on it
   # without a card, apart by space.
-  CARD = 'max-lg:rounded-2xl max-lg:bg-white dark:max-lg:bg-slate-800/60'.freeze
+  CARD = 'max-lg:ui-card'.freeze
   public_constant :CARD
 
   # The color of each column of the comparison: the car, the car without PV
@@ -16,7 +16,7 @@ module Car::ComparisonFormat
   # above, and the car without PV has a dark green beside it. The combustion
   # car has a muted red of its own (sensor_colors.css).
   COLORS = {
-    car: 'bg-signal-positive',
+    car: 'bg-signal-positive-mark',
     without_pv: 'bg-ev-without-pv',
     combustion: 'bg-combustion',
   }.freeze
@@ -33,17 +33,18 @@ module Car::ComparisonFormat
   public_constant :WITHOUT_PV_FADE
 
   # The label of a figure
-  FIGURE_LABEL = 'font-semibold text-slate-500 dark:text-slate-400'.freeze
+  FIGURE_LABEL = 'font-semibold text-muted'.freeze
   public_constant :FIGURE_LABEL
 
   # The buttons below the columns: the details of the calculation, and the
-  # column without PV
-  PILL_BUTTON = 'inline-flex items-center gap-2 cursor-pointer rounded-full border border-slate-300 dark:border-slate-600 px-4 py-1.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors focus-ring'.freeze
+  # column without PV. Each label swaps with its state, so the button is
+  # built here, in the look of the buttons beside a chart.
+  PILL_BUTTON = Ui::Button::Component.classes(style: :chart).compact.join(' ').freeze
   public_constant :PILL_BUTTON
 
   # A link in the text of the page: a dotted line in the color of the text,
   # because a blue link everywhere would be restless
-  LINK = 'border-b border-dotted border-slate-400 hover:border-solid dark:border-slate-500 rounded-sm focus-ring'.freeze
+  LINK = 'border-b border-dotted border-faint hover:border-solid rounded-sm focus-ring'.freeze
   public_constant :LINK
 
   # The title of a column. Beside the car without PV, the car names its PV
@@ -76,12 +77,10 @@ module Car::ComparisonFormat
   # column. The cost has the decimals of the `amounts` of the page.
   def bar(column)
     tag = helpers.tag
-    head = tag.div(class: 'flex items-baseline justify-between gap-3 text-sm md:text-base') do
+    head = tag.div(class: 'flex items-baseline justify-between gap-3 text-callout md:text-body') do
       tag.span(column_title(column)) + tag.span(amount(column.total), class: 'font-semibold tabular-nums')
     end
-    track = tag.div(class: 'mt-1 h-3 rounded-full bg-slate-200 dark:bg-slate-700') do
-      tag.div(class: "h-3 rounded-full #{column.color}", style: "width: #{bar_width(column)}%")
-    end
+    track = render Ui::Meter::Component.new(value: bar_width(column) / 100.0, label: helpers.strip_tags(column_title(column)), color: column.color, size: :large, class: 'mt-1')
     head + track
   end
 
@@ -99,7 +98,7 @@ module Car::ComparisonFormat
     helpers.tag.div do
       helpers.safe_join(
         [
-          helpers.tag.div(label, class: "#{FIGURE_LABEL} text-xs md:text-sm"),
+          helpers.tag.div(label, class: "#{FIGURE_LABEL} text-caption md:text-callout"),
           helpers.tag.div(value, class: "mt-0.5 text-lg md:text-xl font-semibold tabular-nums #{color}"),
         ],
       )

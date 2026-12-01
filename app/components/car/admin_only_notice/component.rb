@@ -10,14 +10,16 @@ class Car::AdminOnlyNotice::Component < ViewComponent::Base
     @banner = banner
   end
 
-  attr_reader :text
+  def call
+    render Ui::Notice::Component.new(tone: :attention, icon: 'lock', banner: (@banner ? :desktop : false), role: 'note') do |notice|
+      notice.with_action { login_link }
+      @text
+    end
+  end
 
-  def login_path = helpers.new_session_path(return_to: helpers.request.fullpath)
+  private
 
-  def classes
-    class_names(
-      'flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-100 px-3 py-2.5 text-sm text-attention-strong dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-300',
-      @banner && 'lg:rounded-none lg:border-x-0 lg:px-6 lg:py-4',
-    )
+  def login_link
+    link_to t('login.submit'), helpers.new_session_path(return_to: helpers.request.fullpath), data: { turbo: false }, class: 'font-semibold underline underline-offset-4 focus-ring'
   end
 end

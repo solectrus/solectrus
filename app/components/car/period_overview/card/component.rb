@@ -96,5 +96,5 @@ class Car::PeriodOverview::Card::Component < ViewComponent::Base
   end
 
   # A part of the card, which brightens on hover
-  def link_class = 'active:bg-white/10 lg:hover:bg-white/10'
+  def link_class = 'active:bg-on-vivid/10 lg:hover:bg-on-vivid/10'
 end

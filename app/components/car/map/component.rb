@@ -42,7 +42,7 @@ class Car::Map::Component < ViewComponent::Base
   # stands inside its box and fades in from the background of the box.
   def root_classes
     class_names(
-      'flex flex-1 flex-col overflow-hidden rounded-lg',
+      'flex flex-1 flex-col overflow-hidden rounded-control',
       live? ? 'size-full min-h-20' : 'relative min-h-80 bg-fill',
     )
   end

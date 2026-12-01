@@ -7,7 +7,7 @@
       = link_to review.href, role: 'switch', aria: { checked: review.on }, class: [REVIEW_CLASS, review.on ? REVIEW_ON_CLASS : REVIEW_OFF_CLASS] do
         span = review_label
         - if review.on
-          = icon 'xmark', class: 'text-xs'
+          = icon 'xmark', class: 'text-caption'
 
   - if admin_only_note?
     - box.with_banner do
@@ -18,16 +18,20 @@
     proposal of a later build, which the admin did not see.
   - if review_only? && sessions.any?
     - box.with_note do
-      .flex.items-center.justify-between.gap-4.text-sm.max-lg:flex-col.max-lg:items-start.max-lg:gap-2
+      .flex.items-center.justify-between.gap-4.text-callout.max-lg:flex-col.max-lg:items-start.max-lg:gap-2
         p.text-fg-secondary = t(".review_hint.#{kind}")
         - if dismiss_all?
-          = button_to helpers.dismiss_cars_charging_sessions_path,
-                      method: :patch,
-                      params: { return_to: helpers.list_address, listed_at: Time.current.iso8601(6) },
-                      form: { data: { turbo_frame: 'list', **Ui::ConfirmDialog::Component.data(t('charging_sessions.proposal.confirm_dismiss_all', count: review.number), button: t('confirm.dismiss_all'), destructive: true) } },
-                      class: 'shrink-0 flex items-center gap-2 whitespace-nowrap cursor-pointer text-signal-negative lg:hover:underline underline-offset-4 max-lg:active:opacity-60' do
-            = icon 'xmark'
-            = t('charging_sessions.proposal.dismiss_all')
+          = render Ui::Button::Component.new( \
+              type: :button,
+              href: helpers.dismiss_cars_charging_sessions_path,
+              label: t('charging_sessions.proposal.dismiss_all'),
+              icon: 'xmark',
+              style: :danger,
+              method: :patch,
+              params: { return_to: helpers.list_address, listed_at: Time.current.iso8601(6) },
+              form: { data: { turbo_frame: 'list', **Ui::ConfirmDialog::Component.data(t('charging_sessions.proposal.confirm_dismiss_all', count: review.number), button: t('confirm.dismiss_all'), destructive: true) } },
+              class: 'shrink-0 whitespace-nowrap',
+            )
 
   - if sessions.empty? && review_only?
     = render Ui::EmptyState::Component.new(icon: 'check', title: t(".reviewed.#{kind}"))
@@ -35,5 +39,5 @@
     = render Ui::EmptyState::Component.new(icon: 'charging-station', title: empty_title, text: empty_text)
   - else
     .grid.w-full.lg:select-text.lg:px-3.lg:pb-2 class=GRID_COLUMNS
-      .lg:contents.max-lg:overflow-hidden.max-lg:rounded-xl.max-lg:bg-surface
+      .lg:contents.ui-list-card
         = render ChargingSession::Rows::Component.new(sessions:, pagy:, timeframe:)

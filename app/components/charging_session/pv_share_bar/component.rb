@@ -7,9 +7,7 @@ class ChargingSession::PvShareBar::Component < ViewComponent::Base
 
   attr_reader :percent
 
-  def grid_percent
-    100 - percent
-  end
+  def segments = Ui::ShareBar::Component.segments('bg-car-pv' => percent, 'bg-car-grid' => 100 - percent)
 
   # The list has no header, so a screen reader hears what the bar shows
   def label

@@ -4,9 +4,9 @@
 - if state == :unassigned
   = render ChargingSession::ReviewBadge::Component.new(label:)
 - else
-  span class=css_class title=title
+  = render Ui::Pill::Component.new(title:) do |pill|
     - if color
-      = car_icon(color)
+      - pill.with_leading { car_icon(color) }
     - elsif state == :guest
-      = helpers.icon 'user', class: 'shrink-0 w-[1.25em] opacity-60'
-    span.truncate = label
+      - pill.with_leading { helpers.icon('user', class: 'shrink-0 w-[1.25em] opacity-60') }
+    = label

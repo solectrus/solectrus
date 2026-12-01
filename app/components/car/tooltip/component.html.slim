@@ -4,7 +4,7 @@ template data-tooltip-target='html'
   - if title || parts.any?
     .tooltip-layout.tooltip-layout-table
       - if title
-        = render Tooltip::Header::Component.new(title:) do |header|
+        = render Ui::Tooltip::Header::Component.new(title:) do |header|
           - if icon
             - header.with_icon do
               = helpers.icon icon, class: 'tooltip-icon fa-2xl'
@@ -12,7 +12,7 @@ template data-tooltip-target='html'
             time of a bar, stands on its own line, apart from the others, like
             an address.
           - if lines.any?
-            span class='flex max-w-72 flex-col justify-self-center text-center text-sm font-normal'
+            span class='flex max-w-72 flex-col justify-self-center text-center text-callout font-normal'
               span.tabular-nums.text-fg-secondary = lines.first
               - if lines.many?
                 span.mt-2.flex.flex-col.gap-0.5
@@ -21,7 +21,7 @@ template data-tooltip-target='html'
       - if colored.any?
         .tooltip-group
           - colored.each do |part|
-            = render Tooltip::Row::Component.new(label: part.label, color: part.color) do
+            = render Ui::Tooltip::Row::Component.new(label: part.label, color: part.color) do
               = part.value
               - if part.percent
                 span.inline-block.w-14.text-right.font-normal.text-muted = "#{part.percent} %"
@@ -36,7 +36,7 @@ template data-tooltip-target='html'
         does not widen the tooltip
       - if notes.any?
         .tooltip-group
-          div class='w-0 min-w-[max(100%,14rem)] space-y-2 text-left text-sm font-normal text-muted'
+          div class='w-0 min-w-[max(100%,14rem)] space-y-2 text-left text-callout font-normal text-muted'
             - notes.each do |note|
               p = note
   - else

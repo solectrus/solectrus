@@ -120,9 +120,9 @@ class Car::ComparisonColumns::Component < ViewComponent::Base
   # of the energy cost shows only with the details.
   def cell_class(slot, step)
     return unless columns.any? { steps_of(it)[slot]&.result }
-    return 'group-data-expanded/details:border-t group-data-expanded/details:pt-1.5 border-slate-300 dark:border-slate-600' if slot == :energy_cost
+    return 'group-data-expanded/details:border-t group-data-expanded/details:pt-1.5 border-line' if slot == :energy_cost
 
-    "border-t pt-1.5 #{step&.result ? 'border-slate-300 dark:border-slate-600' : 'border-transparent'}"
+    "border-t pt-1.5 #{step&.result ? 'border-line' : 'border-transparent'}"
   end
 
   private

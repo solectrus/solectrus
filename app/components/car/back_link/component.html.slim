@@ -1,2 +1,2 @@
-= link_to path, class: classes, title: label, 'aria-label': label, data: { controller: 'tooltip' } do
+= render Ui::ChromeButton::Component.new(label:, href: path, class: css_class) do
   = icon 'chevron-left', class: 'fa-lg'

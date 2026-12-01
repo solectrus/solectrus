@@ -2,10 +2,10 @@
 .grid.gap-2.text-center class=(items.many? ? 'grid-cols-2' : 'grid-cols-1')
   - items.each do |label, value, date|
     div
-      .text-xs.text-slate-500.dark:text-slate-400 = label
-      .font-semibold.tabular-nums.text-slate-800.dark:text-slate-200 = value
+      .text-caption.text-muted = label
+      .font-semibold.tabular-nums.text-fg = value
       - if date
-        .text-xs.text-slate-500.dark:text-slate-400 = date
+        .text-caption.text-muted = date
 
 / The text color is the color of the line, the red of the combustion car
   or of the fossil heating

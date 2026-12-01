@@ -9,18 +9,9 @@ class Car::NoneInUse::Component < ViewComponent::Base
 
   attr_reader :text
 
-  LINK_CLASS =
-    'inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium ' \
-    'bg-indigo-50 text-indigo-700 hover:bg-indigo-100 ' \
-    'dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-indigo-900/60 ' \
-    'transition-colors click-animation'.freeze
-  private_constant :LINK_CLASS
-
   def edit_link
     return unless helpers.admin?
 
-    link_to helpers.settings_cars_path, class: LINK_CLASS, data: { turbo_frame: '_top' } do
-      safe_join([helpers.icon('pencil', class: 'text-xs'), t('data.car_edit_periods')])
-    end
+    render Ui::Button::Component.new(href: helpers.settings_cars_path, label: t('data.car_edit_periods'), icon: 'pencil', data: { turbo_frame: '_top' })
   end
 end

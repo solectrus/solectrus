@@ -120,7 +120,7 @@ describe 'Cars Savings' do
       expect(sheet_page.at_css('h2').text.squish).to eq('EV vs. combustion car')
       expect(sheet_page.text.squish).to include('2026')
       expect(sheet_page.at_css('turbo-frame#comparison')['src']).to eq("/cars/#{car.id}/savings/2026?sheet=1")
-      expect(response.parsed_body.at_css('nav[aria-label="Tabs"]')).to be_nil
+      expect(response.parsed_body.at_css('nav[data-tabs]')).to be_nil
     end
 
     it 'offers each timeframe but the last hours in the timeframe select' do
@@ -137,7 +137,7 @@ describe 'Cars Savings' do
     it 'shows the savings as the current tab beside the charging sessions' do
       get cars_savings_path(timeframe: '2026')
 
-      tabs = response.parsed_body.css('nav[aria-label="Tabs"] a')
+      tabs = response.parsed_body.css('nav[data-tabs] a')
       expect(tabs.pluck('href')).to eq(%w[/cars/charging_sessions/2026 /cars/savings/2026])
       expect(tabs.last['aria-current']).to eq('location')
       expect(response.parsed_body.at_css('title').text).to include('EV vs. combustion car')
@@ -153,7 +153,7 @@ describe 'Cars Savings' do
 
       expect(response).to have_http_status(:ok)
 
-      expect(response.parsed_body.css('nav[aria-label="Tabs"] a').pluck('href')).to include('/cars/savings/2026-W03')
+      expect(response.parsed_body.css('nav[data-tabs] a').pluck('href')).to include('/cars/savings/2026-W03')
     end
 
     # The comparison takes the time, so the page comes without it first
@@ -326,7 +326,7 @@ describe 'Cars Savings' do
           get_comparison cars_savings_path(timeframe: '2026')
 
           expect(details['data-expanded']).to be_nil
-          expect(details.at_css('button')['aria-expanded']).to eq('false')
+          expect(details.at_css('button[aria-controls="comparison-columns"]')['aria-expanded']).to eq('false')
           expect(row('× Distance 150 km')['class']).to include('hidden')
           expect(row('= Fuel cost 24 €')['class']).not_to include('hidden')
         end
@@ -337,7 +337,7 @@ describe 'Cars Savings' do
           get_comparison cars_savings_path(timeframe: '2026')
 
           expect(details['data-expanded']).not_to be_nil
-          expect(details.at_css('button')['aria-expanded']).to eq('true')
+          expect(details.at_css('button[aria-controls="comparison-columns"]')['aria-expanded']).to eq('true')
         end
 
         # 730 EUR of insurance and 365 EUR of GHG quota are 532 EUR and 266 EUR

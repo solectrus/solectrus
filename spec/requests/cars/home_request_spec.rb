@@ -143,7 +143,7 @@ describe 'Car Home' do
           get cars_home_path(timeframe: Date.current.year.to_s)
 
           frame = response.parsed_body.at_css('[data-stats-with-chart--component-target=stats]')
-          expect(frame.css('[data-controller="car--share-bar--component"].animate-pulse').size).to eq(1)
+          expect(frame.css('[data-stacked-bar].animate-pulse').size).to eq(1)
         end
       end
     end

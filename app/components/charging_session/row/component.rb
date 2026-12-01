@@ -37,8 +37,8 @@ class ChargingSession::Row::Component < ViewComponent::Base
   def ongoing_dot
     label = t('charging_sessions.ongoing')
     tag.span(class: 'relative flex size-2 shrink-0', role: 'img', title: label, aria: { label: }, data: { controller: 'tooltip' }) do
-      tag.span(class: 'absolute inline-flex size-full rounded-full bg-signal-positive opacity-75 animate-ping motion-reduce:animate-none') +
-        tag.span(class: 'relative inline-flex size-2 rounded-full bg-signal-positive')
+      tag.span(class: 'absolute inline-flex size-full rounded-full bg-signal-positive-mark opacity-75 animate-ping motion-reduce:animate-none') +
+        tag.span(class: 'relative inline-flex size-2 rounded-full bg-signal-positive-mark')
     end
   end
 
@@ -84,13 +84,14 @@ class ChargingSession::Row::Component < ViewComponent::Base
   # An offsite session has no PV share
   def pv_percent = (charging_session.pv_percent&.round&.clamp(0, 100) if charging_session.wallbox?)
 
-  # The columns of the cell on a phone. A wallbox session starts with the
-  # ring of its PV share, an offsite session with its text.
+  # The columns of the cells on a phone. A wallbox session starts with the
+  # ring of its PV share (see Ui::TableRow leading:), an offsite session with
+  # its text.
   def phone_columns
     if charging_session.wallbox?
-      { grid: 'max-lg:grid-cols-[auto_minmax(0,1fr)_auto_auto]', text: 'max-lg:col-start-2', value: 'max-lg:col-start-3' }
+      { text: 'max-lg:col-start-2', value: 'max-lg:col-start-3' }
     else
-      { grid: 'max-lg:grid-cols-[minmax(0,1fr)_auto_auto]', text: 'max-lg:col-start-1', value: 'max-lg:col-start-2' }
+      { text: 'max-lg:col-start-1', value: 'max-lg:col-start-2' }
     end
   end
 end

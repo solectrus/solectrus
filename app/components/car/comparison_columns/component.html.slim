@@ -10,7 +10,7 @@ div class=GRID
         section.p-4.md:p-5.lg:p-0 class=[CARD, ('max-md:mt-4' if index.positive?), (WITHOUT_PV_WIDTH if without_pv)]
           / A bold line in the color of the column underlines its title
           .flex.items-center.gap-2.pb-2
-            h3.font-semibold = column_title(column)
+            h3.text-headline.font-semibold = column_title(column)
             = render info_icon(notes_of(column), position: 'ml-auto')
           div class="h-1 mb-3 rounded-full #{COLORS[column.key]}"
           / A result stands below a line, the top border of its cells. An empty
@@ -24,13 +24,13 @@ div class=GRID
               - line = cell_class(slot, step)
               - if step
                 tr class=row_class(slot, step) data-details=visibility(slot)
-                  td.w-5.text-slate-500.dark:text-slate-400 class=line
+                  td.w-5.text-muted class=line
                     span class=operator_class(slot) = step.operator
-                  td.text-sm.md:text-base class=line = step.label
+                  td.text-callout.md:text-body class=line = step.label
                   td.text-right.whitespace-nowrap.tabular-nums class=line = step.number
                   td.w-px.pl-1.whitespace-nowrap class=line
                     small.font-light = step.unit
               - else
                 tr class=row_class(slot, step) data-details=visibility(slot) aria-hidden='true'
-                  td.text-sm.md:text-base colspan=4 class=line
+                  td.text-callout.md:text-body colspan=4 class=line
                     | &nbsp;

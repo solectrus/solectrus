@@ -13,5 +13,5 @@ div
     .mt-2.pt-2.flex.flex-col.gap-1.border-t.border-line.text-muted
       - cars.each do |car|
         span.flex.items-center.gap-2
-          span class='size-2.5 shrink-0 rounded-full car-color bg-current ring-1 ring-black/10 dark:ring-white/20' style="--car-color: #{car.display_color}"
+          = render Car::ColorDot::Component.new(car:)
           = car.display_name

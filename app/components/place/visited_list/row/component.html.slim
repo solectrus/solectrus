@@ -2,7 +2,7 @@
   cars, the visits and the latest visit. Below lg a cell of a grouped list:
   the icon, the place in the first line, and its cars with the visits at the
   right in the second. The place takes the whole width up to the chevron.
-= render Ui::TableRow::Component.new(href:, nav_title: t('settings.places.edit'), css_class: 'grid items-center lg:col-span-full lg:grid-cols-subgrid max-lg:grid-cols-[auto_minmax(0,1fr)_auto_auto] max-lg:grid-rows-[auto_auto] max-lg:gap-y-0.5') do |row|
+= render Ui::TableRow::Component.new(href:, nav_title: t('settings.places.edit'), css_class: 'max-lg:gap-y-0.5', leading: true) do |row|
   .lg:p-2.max-lg:row-span-2
     = render Place::Icon::Component.new(place:)
   .min-w-0.lg:p-2.max-lg:col-span-2.max-lg:col-start-2.max-lg:row-start-1

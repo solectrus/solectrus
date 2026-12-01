@@ -5,12 +5,12 @@
     span.truncate = car.display_name
 
   / The card of the range and the list below it form one box
-  div class=['flex flex-col rounded-2xl overflow-hidden', GROUND, ('max-lg:flex-1' if fill?), ('lg:flex-1' if grow?)] data-car--live-card--component-target=('box' if fold?)
+  div class=['flex flex-col rounded-card overflow-hidden', GROUND, ('max-lg:flex-1' if fill?), ('lg:flex-1' if grow?)] data-car--live-card--component-target=('box' if fold?)
     div class='flex flex-col gap-4 p-4 lg:gap-5 lg:p-6'
       / The range, and without one the state of charge, with its name below.
         At the right, the time of the latest reading of the car.
       .flex.items-start.justify-between.gap-3
-        = value_tag(range? ? :range : :soc, class: 'inline-flex flex-col items-start gap-1 lg:gap-0 min-w-0 rounded-md') do
+        = value_tag(range? ? :range : :soc, class: 'inline-flex flex-col items-start gap-1 lg:gap-0 min-w-0 rounded-control') do
           span.font-semibold.leading-none.tabular-nums.whitespace-nowrap.text-fg class=range_size_class
             - if range?
               = render Sensor::Value::Component.new(range, sensor_name(:car_range))
@@ -19,13 +19,13 @@
             - else
               | –
           / An estimate names itself, and its tooltip tells where it comes from
-          span.truncate.text-sm.lg:text-base.text-muted title=(t('cars.battery.estimated_note') if estimated?) data-controller=('tooltip' if estimated?)
+          span.truncate.text-callout.lg:text-body.text-muted title=(t('cars.battery.estimated_note') if estimated?) data-controller=('tooltip' if estimated?)
             - if range?
               = estimated? ? t('cars.battery.estimated') : t('sensors.car_range_short')
             - else
               = t('sensors.car_battery_soc_short')
         - if state.time
-          span.shrink-0.text-sm.lg:text-base.text-muted.tabular-nums title=time_title data-controller='tooltip' data-tooltip-touch-value='true'
+          span.shrink-0.text-callout.lg:text-body.text-muted.tabular-nums title=time_title data-controller='tooltip' data-tooltip-touch-value='true'
             = time_ago
 
       / The state of charge as a bar, gray without one, with the percent at the
@@ -44,14 +44,14 @@
               span.absolute.inset-y-0.flex.items-center.lg:text-2xl.font-bold.tabular-nums class=[percent_classes, percent_size_class, press_class(:soc)] style=percent_style aria-hidden='true'
                 = percent
         - if scale?
-          div class='mt-1.5 lg:mt-2 flex justify-between gap-3 text-base tabular-nums text-muted'
+          div class='mt-1.5 lg:mt-2 flex justify-between gap-3 text-body tabular-nums text-muted'
             span = render Sensor::Value::Component.new(0, sensor_name(:car_range))
             - if max_range
               span title=t('sensors.car_max_range_short') data-controller='tooltip'
                 = render Sensor::Value::Component.new(max_range, sensor_name(:car_max_range))
 
       - if stale?
-        div class='self-start rounded-full px-3 py-0.5 text-sm bg-fill text-muted'
+        = render Ui::Pill::Component.new(class: 'self-start') do
           = t('cars.battery.stale')
 
     / The map of the place, the plug and the odometer as the cells of a
@@ -66,7 +66,7 @@
           span.shrink-0 = plug_state
         span.ml-auto.flex.min-w-0.items-center.gap-2
           = place_tag
-          = helpers.icon 'chevron-down', class: 'shrink-0 text-xs text-faint'
+          = helpers.icon 'chevron-down', class: 'shrink-0 text-caption text-faint'
 
     - if details?
       div id=details_id class=['flex flex-col divide-y divide-line border-t', ((map? || teaser?) ? 'border-fg/15' : 'border-line'), ('max-lg:flex-1' if fill?), ('lg:flex-1' if grow?), ('max-lg:group-data-[open=false]/live-card:hidden' if fold?)]
@@ -91,7 +91,7 @@
             - if odometer?
               div class=cell_classes
                 span class=cell_label_class = t('sensors.car_roles.car_odometer')
-                = value_tag(:odometer, class: 'flex items-center gap-1.5 rounded-md tabular-nums text-fg-secondary', title: t('sensors.car_roles.car_odometer'), data: { controller: 'tooltip' }) do
+                = value_tag(:odometer, class: 'flex items-center gap-1.5 rounded-control tabular-nums text-fg-secondary', title: t('sensors.car_roles.car_odometer'), data: { controller: 'tooltip' }) do
                   - unless compact
                     = helpers.icon 'gauge', class: 'max-lg:hidden text-muted'
                   - if state.odometer
@@ -101,4 +101,4 @@
 
     - if fold?
       button class=['hidden max-lg:group-data-[open=true]/live-card:flex items-center justify-center min-h-11 border-t border-line', TOGGLE_CLASSES] aria-label=t('.fold') *toggle_options
-        = helpers.icon 'chevron-down', class: 'rotate-180 text-xs text-faint'
+        = helpers.icon 'chevron-down', class: 'rotate-180 text-caption text-faint'

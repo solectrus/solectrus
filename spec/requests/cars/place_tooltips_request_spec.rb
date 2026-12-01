@@ -50,7 +50,7 @@ describe 'Place tooltips' do
       expect(response.body).to match(/2 (visits|Besuche)/)
       expect(response.body).to include(%(href="/settings/places/#{place.id}/edit"), 'google.com/maps/search/')
       # A single car names its car, too
-      expect(response.body).to include(Car.configured.first.display_name, 'class="size-2.5 shrink-0')
+      expect(response.body).to include(Car.configured.first.display_name, 'car-color')
     end
 
     it 'names the day of a single visit' do
@@ -98,7 +98,7 @@ describe 'Place tooltips' do
         expect(response.body).to match(/2 (visits|Besuche)/)
         expect(response.body).to include('3:00 h', %(href="/cars/places/#{place.id}/visits"))
         expect(response.body.index('Wartburg')).to be < response.body.index('Trabant')
-        expect(response.body).to include('class="size-2.5 shrink-0')
+        expect(response.body).to include('car-color')
       end
 
       it 'counts the visits of the selected car, and names it' do
