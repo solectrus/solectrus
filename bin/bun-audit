@@ -4,11 +4,21 @@
 # GHSA-rj75-hqrm-r3gf: postcss-selector-parser below 6.1.5, pinned by
 # @tailwindcss/typography. It only parses our own CSS at build time.
 # Remove the ignore when the plugin moves to 6.1.5.
-#
-# GHSA-g3hv-75wg-m249: minimatch below 11.0.1, required by eslint and
-# typescript-eslint. It only matches our own lint globs.
-# Remove the ignore when both allow minimatch 11.0.1.
-exec bun audit \
-  --ignore=GHSA-rj75-hqrm-r3gf \
-  --ignore=GHSA-g3hv-75wg-m249 \
-  "$@"
+set -eu
+
+IGNORED='GHSA-rj75-hqrm-r3gf'
+
+# An ignore that no package needs any more fails the audit, so it does not
+# stay behind unnoticed. The check reads the advisories without the ignores.
+# shellcheck disable=SC2016 # the single quotes hold JavaScript
+bun audit --json | IGNORED="$IGNORED" bun -e '
+  const report = JSON.parse(await Bun.stdin.text())
+  const found = Object.values(report).flat().map((advisory) => advisory.url.split("/").pop())
+  const stale = process.env.IGNORED.split(" ").filter((id) => !found.includes(id))
+  for (const id of stale) console.error(`${id} is ignored, but no package has it any more. Remove the ignore in bin/bun-audit.`)
+  process.exit(stale.length ? 1 : 0)
+'
+
+# The ignores go before the arguments of the caller
+for id in $IGNORED; do set -- "--ignore=$id" "$@"; done
+exec bun audit "$@"
