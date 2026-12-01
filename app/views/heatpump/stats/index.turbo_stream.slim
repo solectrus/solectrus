@@ -8,8 +8,8 @@
 
 = turbo_stream.update frame_id('stats'), method: :morph do
   ruby:
-    focus_ring_classes = 'focus:outline-none focus:ring-2 focus:ring-gray-700 dark:focus:ring-gray-400 focus:ring-offset-0'
-    card_base_classes = "click-animation block min-w-0 rounded-xl #{focus_ring_classes}"
+    focus_ring_classes = 'focus-ring'
+    card_base_classes = "click-animation block min-w-0 rounded-tile #{focus_ring_classes}"
     kpi_link_classes = "#{card_base_classes} min-w-0 basis-auto grow [&>div]:w-full"
 
   .h-full.w-full.flex.flex-col.gap-3.lg:gap-4.xl:gap-5 id= "stats-#{timeframe.id}"
@@ -29,7 +29,7 @@
         }
 
       - if data.heatpump_power
-        .flex.w-full.items-stretch.gap-1.md:gap-2.text-slate-700.dark:text-slate-400
+        .flex.w-full.items-stretch.gap-1.md:gap-2.text-fg-secondary
           = render Heatpump::PowerCard::Component.new(data:, timeframe:, css_class: card_base_classes)
 
           / The savings share their amounts between the badge of the desktop and
@@ -39,7 +39,7 @@
           - if !timeframe.now? && data.heatpump_costs
             .group.flex.shrink-0.flex-col.gap-1
               = link_to url_for(controller: 'home', sensor_name: 'heatpump_costs', timeframe:),
-                        class: "click-animation block flex-1 rounded-xl rounded-l-none #{focus_ring_classes}",
+                        class: "click-animation block flex-1 rounded-tile rounded-l-none #{focus_ring_classes}",
                         data: { \
                           controller: 'tooltip',
                           tooltip_placement_value: 'bottom',
@@ -55,7 +55,7 @@
                           stats_with_chart__component_sensor_name_param: 'heatpump_costs',
                           stats_with_chart__component_chart_url_param: heatpump_charts_path(sensor_name: 'heatpump_costs', timeframe:),
                         } do
-                = render RectBadge::Component.new(title: t('sensors.heatpump_costs_short'), css_class: 'h-full rounded-l-none justify-center px-3 md:px-4 max-lg:group-has-[.savings-compact]:rounded-br-none') do
+                = render Ui::StatTile::Component.new(label: t('sensors.heatpump_costs_short'), class: 'h-full rounded-l-none justify-center px-3 md:px-4 max-lg:group-has-[.savings-compact]:rounded-br-none') do
                   = render Sensor::Value::Component.new(data.heatpump_costs, :total_costs, sign: :negative)
                 #tooltip-content-heatpump_costs.hidden data-tooltip-target= 'html'
                   .tooltip-layout.tooltip-layout-table
@@ -69,7 +69,7 @@
 
               = render Heatpump::SavingsBadge::Component.new(timeframe:, savings:, compact: true, css_class: "lg:hidden #{focus_ring_classes}")
 
-          = render Heatpump::SavingsBadge::Component.new(timeframe:, savings:, css_class: "click-animation block shrink-0 h-full rounded-xl max-lg:hidden #{focus_ring_classes}")
+          = render Heatpump::SavingsBadge::Component.new(timeframe:, savings:, css_class: "click-animation block shrink-0 h-full rounded-tile max-lg:hidden #{focus_ring_classes}")
 
       ruby:
         donut_heating_url = heatpump_home_path(sensor_name: 'heatpump_heating_power', timeframe:)
@@ -78,7 +78,7 @@
       - if data.heatpump_heating_power.nil? || data.heatpump_heating_power.zero?
         = render DonutChart::Component.new do |chart|
           - chart.with_center do
-            p class="text-slate-500 dark:text-slate-400 leading-tight text-[clamp(0.75rem,8cqmin,1.25rem)]"
+            p class="text-muted leading-tight text-[clamp(0.75rem,8cqmin,1.25rem)]"
               = t('data.heatpump_no_heating')
 
       - elsif data.heatpump_power && data.heatpump_heating_power >= data.heatpump_power
@@ -151,7 +151,7 @@
         = render DonutChart::Component.new(segments: donut_segments, url: donut_heating_url, chart_url: donut_chart_url, tooltip_placement: 'bottom', title: Sensor::Registry[:heatpump_heating_power].display_name) do |chart|
           - chart.with_center do
             .flex.flex-col.items-center
-              p class="hidden md:block text-slate-500 dark:text-slate-400 text-center leading-tight text-[clamp(0.6rem,6cqmin,0.875rem)]"
+              p class="hidden md:block text-muted text-center leading-tight text-[clamp(0.6rem,6cqmin,0.875rem)]"
                 = t('data.heatpump_cop_below_one')
               = render Heatpump::CopBadge::Component.new(data:, timeframe:, css_class: 'mt-1')
 

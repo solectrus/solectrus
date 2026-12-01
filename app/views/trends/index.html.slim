@@ -14,7 +14,7 @@
     - if bases.many?
       - sheet.with_accessory do
         .flex.flex-col.items-center.gap-1
-          = render Ui::SegmentedControl::Component.new(label: t('.base'), small: true, items: bases.map { |kind| { name: t(".#{kind}"), href: trends_path(timeframe:, **@overview.link_params, base: TrendOverview.base_param(kind)), current: kind == @overview.base } })
-          p.text-muted.whitespace-nowrap.tabular-nums class='text-[0.6875rem]' = compared_with
+          = render Ui::SegmentedControl::Component.new(label: t('.base'), size: :small, items: bases.map { |kind| { name: t(".#{kind}"), href: trends_path(timeframe:, **@overview.link_params, base: TrendOverview.base_param(kind)), current: kind == @overview.base } })
+          p.text-muted.whitespace-nowrap.tabular-nums class='text-micro' = compared_with
 
     = render TrendOverview::Component.new(overview: @overview)

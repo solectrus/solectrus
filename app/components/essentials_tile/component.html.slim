@@ -8,10 +8,10 @@
             essentials_tile__component_interval_value: refresh_interval,
           } do
   div class='click-animation flex flex-col justify-around gap-[clamp(0.25rem,2cqw,0.75rem)] h-full'
-    = render Sensor::Icon::Component.new(sensor, class: 'mx-auto size-[clamp(2rem,20cqw,5.5rem)] text-white/90 dark:text-white/50')
+    = render Sensor::Icon::Component.new(sensor, class: 'mx-auto size-[clamp(2rem,20cqw,5.5rem)] text-on-sensor/90')
 
-    div class= 'font-medium leading-none whitespace-nowrap text-[clamp(1.5rem,16cqw,6rem)] text-white dark:opacity-75 scale-pop'
+    div class= 'font-medium leading-none whitespace-nowrap text-[clamp(1.5rem,16cqw,6rem)] text-on-sensor scale-pop'
       = formatted_value
 
-    div class= 'leading-none whitespace-nowrap text-[clamp(0.875rem,8cqw,2.25rem)] px-5 w-full flex items-center justify-center text-white/90 dark:text-white/50'
+    div class= 'leading-none whitespace-nowrap text-[clamp(0.875rem,8cqw,2.25rem)] px-5 w-full flex items-center justify-center text-on-sensor/90'
       = timeframe_label

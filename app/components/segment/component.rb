@@ -43,7 +43,7 @@ class Segment::Component < ViewComponent::Base # rubocop:disable Metrics/ClassLe
   def peak = options[:peak]
   def inline = options[:inline]
   def color_index = options[:color_index]
-  def color_class = options[:color_class] || default_color_class
+  def color_class = @color_class ||= options[:color_class] || default_color_class
   def value = options[:value] || default_value
   def percent = options[:percent] || default_percent
   def hidden = options[:hidden]
@@ -216,20 +216,22 @@ class Segment::Component < ViewComponent::Base # rubocop:disable Metrics/ClassLe
         )
   end
 
+  # The token of the background color. Its lightness picks the text of the
+  # segment (see .segment-auto-text in application.css).
+  def bg_token
+    return @bg_token if defined?(@bg_token)
+
+    @bg_token = color_class.to_s[%r{(?<![\w:-])bg-([a-z0-9-]+)(?![\w/-])}, 1]
+  end
+
+  def text_style = ("--segment-bg: var(--color-#{bg_token})" if bg_token)
+
+  # The area of the sensor. The text on it follows its lightness (see
+  # bg_token), or else takes on-sensor. House sensors (custom_power_*) use a
+  # dynamic index for the shade.
   def default_color_class
-    # House sensors (custom_power_*) use dynamic index for color intensity
-    if house? && color_index
-      [
-        sensor.color_background(index: color_index),
-        sensor.color_text(index: color_index),
-      ].join(' ')
-    else
-      # All other sensors use static colors
-      [
-        sensor.color_background,
-        sensor.color_text,
-      ].join(' ')
-    end
+    index = color_index if house?
+    [sensor.color_background(index:), sensor.color_text(index:) || 'text-on-sensor'].join(' ')
   end
 
   private

@@ -20,7 +20,7 @@ describe 'Top 10 of the cars' do
 
   # The cars are a group of the options, below the name of the group
   def car_choices
-    header = html.css('[role="menu"] div').find { it.text.squish == 'Car' }
+    header = html.css('[role="group"] div').find { it.text.squish == 'Car' }
     header ? header.parent.css('a').to_h { [it.text.squish, it['href']] } : {}
   end
 

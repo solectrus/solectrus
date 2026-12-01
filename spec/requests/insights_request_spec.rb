@@ -104,7 +104,7 @@ describe 'Insights' do
       create_summary(date: Date.new(2025, 1, 2), values: [[:grid_import_power, :sum, 3_000], [:grid_export_power, :sum, 5_000]])
       get_insights('grid_power')
 
-      expect(page).to have_css('.text-sm', text: 'Saldo')
+      expect(page).to have_css('.text-callout', text: 'Balance')
     end
 
     it 'shows the grid share of a consumer' do

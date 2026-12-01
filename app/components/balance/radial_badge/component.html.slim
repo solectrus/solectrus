@@ -7,7 +7,7 @@
       .inside
         .value
           - if percent?
-            = "#{value}%"
+            = render Sensor::Value::Component.new(value, sensor.name)
           - else
             = content
 

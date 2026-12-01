@@ -5,15 +5,7 @@
         div
           = render Sensor::Value::Component.new(power_pv_ratio, :autarky)
           =< t('.generated')
-        .w-full.flex.gap-px.rounded.overflow-hidden.mt-1
-          - if power_pv_ratio.positive?
-            .h-3.bg-sensor-pv[
-              style= "width: #{power_pv_ratio}%;"
-            ]
-          - if power_grid_ratio.positive?
-            .h-3.bg-sensor-grid[
-              style= "width: #{power_grid_ratio}%;"
-            ]
+        = render Ui::ShareBar::Component.new(size: :medium, segments: Ui::ShareBar::Component.segments('bg-sensor-pv' => power_pv_ratio, 'bg-sensor-grid' => power_grid_ratio), class: 'mt-1')
 
   / What the caller adds, like the energy by source, stands below the share
   - if content.present?

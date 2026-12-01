@@ -12,7 +12,7 @@
             = chart_frame("flex-1 min-h-20 max-lg:landscape:min-h-56 flex relative #{HIDDEN_WITHOUT_CHART}")
       - else
         .flex-1.flex.items-center.justify-center
-          = render EmptyState::Component.new
+          = render WaitingForData::Component.new
 - else
   = render DemoLink::Component.new feature: 'relative_timeframe',
                                    url: { **controller.__send__(:permitted_params) }

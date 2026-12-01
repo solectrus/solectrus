@@ -205,7 +205,7 @@ de:
   splitter:
     grid: Energie aus Netzbezug
     pv: Energie aus Photovoltaik
-    pv_percent: '%{percent}% aus Photovoltaik'
+    pv_percent: '%{percent} % aus Photovoltaik'
     total: Stromverbrauch
     costs_note:
       battery_charging_power: Netzstrom wird den Verbrauchern zugerechnet.
@@ -534,7 +534,7 @@ de:
         title: Tageszusammenfassungen
         description: Es wird für jeden Tag eine Zusammenfassung berechnet, um effiziente Analysen zu ermöglichen. In seltenen Fällen (wie nach einem Import historischer Messwerte) kann es nötig sein, diese Zusammenfassungen zurückzusetzen.
         zero: Es sind keine Zusammenfassungen vorhanden.
-        fresh_percentage: Es sind %{value}% der benötigten Zusammenfassungen vorhanden.
+        fresh_percentage: Es sind %{value} % der benötigten Zusammenfassungen vorhanden.
         reset:
           title: Zurücksetzen
           confirmation: Das Neuberechnen der Zusammenfassungen wird einige Zeit dauern. Wirklich fortfahren?

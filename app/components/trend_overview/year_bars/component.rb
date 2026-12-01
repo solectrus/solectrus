@@ -24,7 +24,7 @@ class TrendOverview::YearBars::Component < ViewComponent::Base
   def bar_class(year)
     [
       'trend-overview-year',
-      year == best_year ? 'bg-signal-positive' : 'bg-slate-400/70',
+      year == best_year ? 'bg-signal-positive-mark' : 'bg-faint/70',
       ('is-partial' if row.partial?(year)),
     ]
   end

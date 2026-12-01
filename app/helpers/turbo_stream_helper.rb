@@ -45,7 +45,7 @@ module TurboStreamHelper
 
   def turbo_stream_update_second_nav
     turbo_stream.update(frame_id('second-nav')) do
-      render Nav::Sub::Component.new do |c|
+      render Ui::Tabs::Component.new do |c|
         c.with_items nav_items
       end
     end

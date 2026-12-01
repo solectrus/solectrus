@@ -20,7 +20,7 @@ class Heatpump::PowerCard::Component < ViewComponent::Base
     class_names(
       css_class,
       'grow min-w-0',
-      'bg-slate-200 dark:bg-slate-800 px-3 py-2.5 md:px-4' => !timeframe.now?,
+      'bg-tile px-3 py-3 md:px-4' => !timeframe.now?,
       'rounded-r-none' => !timeframe.now? && data.heatpump_costs,
     )
   end

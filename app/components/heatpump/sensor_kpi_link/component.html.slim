@@ -2,7 +2,7 @@
           class: css_class,
           data: link_data do
   / Centered, so all tiles of the row keep their value in line
-  = render RectBadge::Component.new(title:, css_class: 'h-full justify-center') do
+  = render Ui::StatTile::Component.new(label: title, class: 'h-full justify-center') do
     - if values?
       = values
     - else

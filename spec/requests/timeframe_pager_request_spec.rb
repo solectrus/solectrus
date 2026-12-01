@@ -96,7 +96,7 @@ describe 'Timeframe pager' do
       allow(Sensor::Query::ForecastAvailability).to receive(:new).and_return(instance_double(Sensor::Query::ForecastAvailability, call: Date.current + 6.days))
     end
 
-    def tabs = response.parsed_body.css('nav[aria-label="Tabs"] a').map { URI(it['href']).path }
+    def tabs = response.parsed_body.css('nav[data-tabs] a').map { URI(it['href']).path }
 
     it 'names the days of the forecast' do
       get '/forecast'

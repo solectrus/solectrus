@@ -7,7 +7,7 @@ describe Balance::SocBadge::Component, type: :component do
   let(:car_icon_classes) { html.css('.soc-icon').last[:class].split }
 
   it 'shows both states of charge in the color of their level' do
-    expect(html.css('.soc-value').map { it.text.strip }).to eq(%w[75% 12%])
+    expect(html.css('.soc-value').map { it.text.squish }).to eq(['75 %', '12 %'])
     expect(html.css('.soc-value').last[:class]).to include('text-signal-warning')
   end
 
@@ -20,7 +20,7 @@ describe Balance::SocBadge::Component, type: :component do
 
   context 'with the car at the plug' do
     it 'shows the car icon in full color' do
-      expect(car_icon_classes).to include('text-slate-500')
+      expect(car_icon_classes).to include('text-muted')
     end
   end
 
@@ -28,7 +28,7 @@ describe Balance::SocBadge::Component, type: :component do
     let(:car_connected) { false }
 
     it 'fades the car icon' do
-      expect(car_icon_classes).to include('text-slate-400')
+      expect(car_icon_classes).to include('text-faint')
     end
   end
 end

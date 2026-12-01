@@ -205,7 +205,7 @@ en:
   splitter:
     grid: Energy from grid
     pv: Energy from PV
-    pv_percent: '%{percent}% from PV'
+    pv_percent: '%{percent} % from PV'
     total: Power consumption
     costs_note:
       battery_charging_power: Grid electricity is attributed to the consumers.
@@ -534,7 +534,7 @@ en:
         title: Daily summaries
         description: A summary is calculated for each day to allow efficient analyses. In rare cases (such as after an import of historical measurements) it may be necessary to reset these summaries.
         zero: There are no summaries available.
-        fresh_percentage: '%{value}% of the required summaries are available.'
+        fresh_percentage: '%{value} % of the required summaries are available.'
         reset:
           title: Reset
           confirmation: Rebuilding the summaries will take some time. Continue?

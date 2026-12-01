@@ -31,8 +31,8 @@ class Timeframe::Select::RelativePicker::Component < ViewComponent::Base
   GROUPS = GROUPED_DEFINITIONS.keys.freeze
   public_constant :GROUPS
 
-  BASE_CLASSES = 'flex-1 whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium text-center ' \
-                 'focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer transition-colors'.freeze
+  BASE_CLASSES = 'flex-1 whitespace-nowrap px-4 py-2 rounded-control text-callout font-medium text-center ' \
+                 'focus-ring cursor-pointer transition-colors'.freeze
   SELECTED_BUTTON_CLASSES = "#{BASE_CLASSES} #{Timeframe::Select::Component::SELECTED_COLORS}".freeze
   UNSELECTED_BUTTON_CLASSES = "#{BASE_CLASSES} #{Timeframe::Select::Component::UNSELECTED_COLORS}".freeze
   private_constant :BASE_CLASSES
@@ -85,8 +85,8 @@ class Timeframe::Select::RelativePicker::Component < ViewComponent::Base
     ]
   end
 
-  COMPACT_CLASSES = 'truncate px-1 max-lg:px-0.5 py-2 max-lg:py-3 rounded-lg text-sm max-lg:text-subhead max-lg:leading-6 text-center ' \
-                    'focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer transition-colors'.freeze
+  COMPACT_CLASSES = 'truncate px-1 max-lg:px-0.5 py-2 max-lg:py-3 rounded-control text-callout max-lg:text-subhead max-lg:leading-6 text-center ' \
+                    'focus-ring cursor-pointer transition-colors'.freeze
   public_constant :COMPACT_CLASSES
 
   private

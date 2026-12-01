@@ -187,7 +187,7 @@ describe 'Trends' do
             headers: { 'Turbo-Frame' => 'sheet-page', 'Referer' => 'http://www.example.com/2026' }
 
         expect(page).to have_css('.insights-month', text: /Jan\s*\+2\.0 kWh/)
-        expect(page).to have_css('.insights-month .trend-overview-bar.bg-signal-positive')
+        expect(page).to have_css('.insights-month .trend-overview-bar.bg-signal-positive-mark')
       end
 
       # The tooltip of a month names both values behind its change

@@ -8,9 +8,9 @@
 # the anchor of a tooltip, which then points to the zero in its middle.
 class TrendOverview::Bar::Component < ViewComponent::Base
   CLASSES = {
-    better: 'bg-signal-positive',
-    worse: 'bg-signal-negative',
-    neutral: 'bg-slate-400/70',
+    better: 'bg-signal-positive-mark',
+    worse: 'bg-signal-negative-mark',
+    neutral: 'bg-faint/70',
   }.freeze
   private_constant :CLASSES
 

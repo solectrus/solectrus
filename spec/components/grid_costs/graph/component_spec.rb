@@ -1,4 +1,4 @@
-describe GridCosts::Graph::Component do
+describe GridCosts::Graph::Component, type: :component do
   subject(:component) { described_class.new(costs:, revenue:) }
 
   let(:costs) { 100 }
@@ -62,6 +62,24 @@ describe GridCosts::Graph::Component do
         expect(amounts.parts).to eq([-1.25, 0.99])
         expect(amounts.sum).to eq(-0.26)
       end
+    end
+  end
+
+  # A short bar has no room for its amount, so the amount stands beside it on
+  # the ground of the sheet
+  describe 'an amount beside its bar' do
+    let(:costs) { 3.62 }
+    let(:revenue) { 0.47 }
+
+    before { render_inline(component) }
+
+    it 'takes the color of its sign' do
+      expect(page).to have_css('.text-signal-positive', text: '0.47')
+      expect(page).to have_no_css('.text-white')
+    end
+
+    it 'names the balance' do
+      expect(page).to have_text('Balance')
     end
   end
 end

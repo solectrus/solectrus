@@ -56,7 +56,7 @@
     / Date range. Without the forecast beside it, it fills the row of a phone.
     - if offers?(:range)
       / Spacer with divider
-      .hidden.lg:landscape:block.col-span-2.border-t.border-gray-400.dark:border-gray-600
+      .hidden.lg:landscape:block.col-span-2.border-t.border-faint
 
       div class=[TILE_CLASSES, ('col-span-2' if forecast_items.empty?)]
         span[
@@ -74,7 +74,7 @@
         = link_to item[:name], item[:href], class: forecast_classes(item), 'aria-current': ('page' if item[:current])
 
     / Spacer with divider
-    .hidden.lg:landscape:block.col-span-2.border-t.border-gray-400.dark:border-gray-600
+    .hidden.lg:landscape:block.col-span-2.border-t.border-faint
 
     / Relative picker (spans full width, grouped by hours/days/months)
     .col-span-2.mt-2.lg:landscape:mt-0

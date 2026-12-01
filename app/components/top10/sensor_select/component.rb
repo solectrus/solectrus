@@ -7,7 +7,8 @@ class Top10::SensorSelect::Component < ViewComponent::Base
   }.freeze
   private_constant :CAR_ROLE_NAMES
 
-  # `phone: true` for the phone, above the list on the gray page
+  # `phone: true` for the phone, above the list on the gray page. Else the
+  # button sits on the colored bar of the header.
   def initialize(current_sensor:, permitted_params:, phone: false)
     super()
     @current_sensor = current_sensor
@@ -17,7 +18,7 @@ class Top10::SensorSelect::Component < ViewComponent::Base
 
   attr_reader :current_sensor, :permitted_params
 
-  def look = @phone ? :pill : :default
+  def look = @phone ? :pill : :header
 
   def sensor_groups
     @sensor_groups ||= build_grouped_sensor_items

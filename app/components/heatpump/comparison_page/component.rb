@@ -128,7 +128,7 @@ class Heatpump::ComparisonPage::Component < ViewComponent::Base
   def line_class(slot, step)
     return unless columns.any? { it.steps[slot]&.result }
 
-    "border-t pt-1.5 #{step&.result ? 'border-slate-300 dark:border-slate-600' : 'border-transparent'}"
+    "border-t pt-1.5 #{step&.result ? 'border-line' : 'border-transparent'}"
   end
 
   # The info tooltip of the savings: how they come about, and the data they

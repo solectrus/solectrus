@@ -49,9 +49,9 @@ class Timeframe::Select::Field::Component < ViewComponent::Base
   # button, 48px high, a bit more than a tap target.
   def button_classes
     [
-      'flex-1 min-w-0 px-3 py-2 max-lg:py-3 rounded-lg text-left text-sm max-lg:text-subhead max-lg:leading-6 cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500',
-      'max-[22.5rem]:px-2.5 lg:landscape:px-4 lg:landscape:text-base',
-      ('rounded-r-none lg:landscape:rounded-r-lg' if choosable?),
+      'flex-1 min-w-0 px-3 py-2 max-lg:py-3 rounded-control text-left text-callout max-lg:text-subhead max-lg:leading-6 cursor-pointer transition-colors focus-ring',
+      'max-[22.5rem]:px-2.5 lg:landscape:px-4 lg:landscape:text-body',
+      ('rounded-r-none lg:landscape:rounded-r-control' if choosable?),
       @selected ? Timeframe::Select::Component::SELECTED_COLORS : Timeframe::Select::Component::UNSELECTED_COLORS,
     ]
   end
@@ -60,15 +60,15 @@ class Timeframe::Select::Field::Component < ViewComponent::Base
   # split button reads as one
   def chevron_colors
     if @selected
-      'bg-indigo-100 text-indigo-600 hover:bg-indigo-200 dark:bg-indigo-600/40 dark:text-indigo-100 dark:hover:bg-indigo-600/60'
+      'bg-selected text-on-selected ring-1 ring-inset ring-selected-ring'
     else
-      'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-300 hover:bg-indigo-100 dark:hover:bg-indigo-900'
+      'bg-fill text-muted hover:bg-selected'
     end
   end
 
   CHEVRON_CLASSES =
-    'flex w-10 items-center justify-center rounded-lg rounded-l-none ' \
-    'max-[22.5rem]:w-8 lg:landscape:w-12 lg:landscape:rounded-l-lg ' \
-    'cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500'.freeze
+    'flex w-10 items-center justify-center rounded-control rounded-l-none ' \
+    'max-[22.5rem]:w-8 lg:landscape:w-12 lg:landscape:rounded-l-control ' \
+    'cursor-pointer transition-colors focus-ring'.freeze
   private_constant :CHEVRON_CLASSES
 end

@@ -8,7 +8,7 @@
     span.inline-flex.items-center.gap-2
       = t("heatpump_comparison.fuel_prices.#{heating.fuel_type}")
       - if note
-        = render Ui::InfoIcon::Component.new(text: note, position: 'relative text-base')
+        = render Ui::InfoIcon::Component.new(text: note, position: 'relative text-body')
   = render Car::FuelPriceChart::Component.new( \
       lines: { heating.human_fuel_type => @comparison.fuel_series },
       extremes: @comparison.fuel_price_extremes,

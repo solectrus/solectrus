@@ -16,7 +16,7 @@ describe Balance::RadialBadge::Component, type: :component do
       before { render_inline(component) }
 
       it 'renders component with text' do
-        expect(page).to have_css '.badge', text: '0%'
+        expect(page).to have_css '.badge', text: '0 %'
       end
 
       it 'renders no arc' do
@@ -31,7 +31,7 @@ describe Balance::RadialBadge::Component, type: :component do
       before { render_inline(component) }
 
       it 'renders component with text' do
-        expect(page).to have_css '.badge', text: '18%'
+        expect(page).to have_css '.badge', text: '18 %'
       end
 
       it 'renders an arc' do
@@ -46,7 +46,7 @@ describe Balance::RadialBadge::Component, type: :component do
       before { render_inline(component) }
 
       it 'renders component with text' do
-        expect(page).to have_css '.badge', text: '50%'
+        expect(page).to have_css '.badge', text: '50 %'
       end
     end
 
@@ -57,7 +57,7 @@ describe Balance::RadialBadge::Component, type: :component do
       before { render_inline(component) }
 
       it 'renders component with text' do
-        expect(page).to have_css '.badge', text: '80%'
+        expect(page).to have_css '.badge', text: '80 %'
       end
     end
 
@@ -68,7 +68,7 @@ describe Balance::RadialBadge::Component, type: :component do
       before { render_inline(component) }
 
       it 'renders component with neutral border' do
-        expect(page).to have_css '.badge.border-slate-200'
+        expect(page).to have_css '.badge.border-tile'
       end
     end
   end
@@ -83,7 +83,7 @@ describe Balance::RadialBadge::Component, type: :component do
       before { render_inline(component) }
 
       it 'renders component with negative signal color' do
-        expect(page).to have_css '.badge.text-signal-negative', text: '0%'
+        expect(page).to have_css '.badge.text-signal-negative', text: '0 %'
       end
     end
 
@@ -94,7 +94,7 @@ describe Balance::RadialBadge::Component, type: :component do
       before { render_inline(component) }
 
       it 'renders component with negative signal color' do
-        expect(page).to have_css '.badge.text-signal-negative', text: '4%'
+        expect(page).to have_css '.badge.text-signal-negative', text: '4 %'
       end
     end
 
@@ -105,7 +105,7 @@ describe Balance::RadialBadge::Component, type: :component do
       before { render_inline(component) }
 
       it 'renders component with warning signal color' do
-        expect(page).to have_css '.badge.text-signal-warning', text: '10%'
+        expect(page).to have_css '.badge.text-signal-warning', text: '10 %'
       end
     end
 
@@ -116,7 +116,7 @@ describe Balance::RadialBadge::Component, type: :component do
       before { render_inline(component) }
 
       it 'renders component with positive signal color' do
-        expect(page).to have_css '.badge.text-signal-positive', text: '50%'
+        expect(page).to have_css '.badge.text-signal-positive', text: '50 %'
       end
     end
   end

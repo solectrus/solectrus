@@ -3,7 +3,7 @@
     = l(date, format: date_format)
 
   - if grid_power?
-    .text-xs.mt-1
+    .text-caption.mt-1
       - GRID_FIELDS.each do |field, options|
         .label-value-row
           span = t("sensors.#{options[:label]}")

@@ -2,22 +2,21 @@ class Timeframe::Select::Component < ViewComponent::Base
   # The name of a field: a caption above it on a phone, as the headings of
   # the groups below, and a label before it on a wide screen
   LABEL_CLASSES =
-    'text-xs uppercase tracking-wider text-gray-500 dark:text-gray-400 ' \
-    'lg:landscape:text-sm lg:landscape:normal-case lg:landscape:tracking-normal lg:landscape:font-medium ' \
-    'lg:landscape:text-gray-700 dark:lg:landscape:text-gray-300'.freeze
+    'ui-caption ' \
+    'lg:landscape:text-callout lg:landscape:normal-case lg:landscape:tracking-normal ' \
+    'lg:landscape:text-fg-secondary'.freeze
 
   # A field with its name, as a tile on a phone (see the template)
   TILE_CLASSES = 'flex flex-col gap-1 min-w-0 lg:landscape:contents'.freeze
 
   # Shared CSS classes for form elements
-  INPUT_CLASSES = 'w-full px-4 py-2.5 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 appearance-none cursor-pointer transition-colors hover:border-gray-400 dark:hover:border-gray-500'.freeze
-  BACK_BUTTON_CLASSES = 'absolute left-4 top-1/2 -translate-y-1/2 flex items-center gap-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-gray-400 cursor-pointer transition-colors uppercase text-xs tracking-wider'.freeze
+  BACK_BUTTON_CLASSES = 'absolute left-4 top-1/2 -translate-y-1/2 flex items-center gap-2 text-fg-secondary hover:bg-fill rounded-control px-3 py-1.5 focus-ring cursor-pointer transition-colors text-caption font-medium tracking-wide uppercase'.freeze
 
   # The colors of a button of the select, with its period selected or not
-  SELECTED_COLORS = 'bg-indigo-600 text-white hover:bg-indigo-700'.freeze
-  UNSELECTED_COLORS = 'bg-gray-100 text-gray-900 dark:bg-gray-700 dark:text-white hover:bg-indigo-100 dark:hover:bg-indigo-900'.freeze
+  SELECTED_COLORS = 'bg-accent text-on-accent hover:bg-accent-strong'.freeze
+  UNSELECTED_COLORS = 'bg-fill text-fg hover:bg-selected'.freeze
 
-  public_constant :LABEL_CLASSES, :TILE_CLASSES, :INPUT_CLASSES, :BACK_BUTTON_CLASSES, :SELECTED_COLORS, :UNSELECTED_COLORS
+  public_constant :LABEL_CLASSES, :TILE_CLASSES, :BACK_BUTTON_CLASSES, :SELECTED_COLORS, :UNSELECTED_COLORS
 
   # The kinds of timeframes that the select can offer: a picker for a day, a
   # week, a month, a year or a range, and a group of the relative picker (see
@@ -50,7 +49,7 @@ class Timeframe::Select::Component < ViewComponent::Base
   # The forecast looks like the period of a field
   def forecast_classes(item)
     [
-      'flex items-center px-3 py-2 max-lg:py-3 rounded-lg text-sm max-lg:text-subhead max-lg:leading-6 cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500',
+      'flex items-center px-3 py-2 max-lg:py-3 rounded-control text-callout max-lg:text-subhead max-lg:leading-6 cursor-pointer transition-colors focus-ring',
       item[:current] ? SELECTED_COLORS : UNSELECTED_COLORS,
     ]
   end

@@ -2,19 +2,11 @@
           class: link_classes,
           data: link_data do
   - if show_ratio_bar?
-    .text-center.text-sm
+    .text-center.text-callout
       = t('splitter.pv_percent', percent: power_pv_ratio.round)
-      .w-full.flex.gap-px.rounded.overflow-hidden.mt-1
-        - if power_pv_ratio.positive?
-          .h-3.bg-sensor-pv[
-            style= "width: #{power_pv_ratio}%;"
-          ]
-        - if grid_ratio.positive?
-          .h-3.bg-sensor-grid[
-            style= "width: #{grid_ratio}%;"
-          ]
+      = render Ui::ShareBar::Component.new(size: :medium, segments: Ui::ShareBar::Component.segments('bg-sensor-pv' => power_pv_ratio, 'bg-sensor-grid' => grid_ratio), class: 'mt-1')
   - if timeframe.now?
-    = render RectBadge::Component.new(title: t('sensors.heatpump_power_short')) do
+    = render Ui::StatTile::Component.new(label: t('sensors.heatpump_power_short')) do
       = render Sensor::Value::Component.new(data, :heatpump_power, context: :rate)
   - else
     .text-center class=("#{'mt-3' if grid_ratio}")
@@ -24,7 +16,7 @@
       .tooltip-layout.tooltip-layout-table
         .tooltip-group
           - tooltip_rows.zip(tooltip_values.parts).each_with_index do |(row, value), index|
-            = render Tooltip::Row::Component.new(label: row[:label], color_class: row[:bg], operator: index.zero? ? '' : '+') do
+            = render Ui::Tooltip::Row::Component.new(label: row[:label], color_class: row[:bg], operator: index.zero? ? '' : '+') do
               = render Sensor::Value::Component.new(value, row[:sensor], **tooltip_values.options)
 
           .label-value-row.tooltip-result.tooltip-total

@@ -10,7 +10,7 @@ describe ChargingSession::PvShareBar::Component, type: :component do
   it 'says what it shows' do
     result = render_inline(described_class.new(percent: 75))
 
-    expect(result.css('.sr-only').text.strip).to eq('75% from PV')
+    expect(result.css('.sr-only').text.strip).to eq('75 % from PV')
   end
 
   it 'leaves out the empty part' do

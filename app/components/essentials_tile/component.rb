@@ -20,7 +20,7 @@ class EssentialsTile::Component < ViewComponent::Base
   end
 
   def background_color
-    return 'bg-gray-600 dark:bg-gray-700' if value.nil? || value.round.zero?
+    return 'bg-neutral' if value.nil? || value.round.zero?
 
     sensor.color_background
   end

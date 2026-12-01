@@ -21,6 +21,6 @@ class Heatpump::CopBadge::Component < ViewComponent::Base
   end
 
   def link_class
-    class_names('block focus:outline-none', css_class)
+    class_names('block rounded-sm focus-ring', css_class)
   end
 end

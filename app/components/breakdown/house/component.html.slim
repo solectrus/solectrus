@@ -4,9 +4,9 @@
 ]
   // Clip
   .flex.gap-10.items-end.px-3.md:px-5.py-2.md:py-3.xl:py-4
-    .w-5.border-b-2.border-t-2.border-slate-500.h-full.flex.justify-center
-      .flex.h-full.flex-col.items-center.justify-center.text-sm.md:text-lg.-ml-5.text-slate-500.dark:text-slate-400
-        .w-0.flex-1.border-l-2.border-slate-500.mb-2
+    .w-5.border-b-2.border-t-2.border-faint.h-full.flex.justify-center
+      .flex.h-full.flex-col.items-center.justify-center.text-callout.md:text-lg.-ml-5.text-muted
+        .w-0.flex-1.border-l-2.border-faint.mb-2
 
         - unless data.house_power_valid?
           div[
@@ -15,10 +15,10 @@
             data-tooltip-placement-value= 'right'
             data-tooltip-touch-value= 'true'
           ]
-            = icon 'circle-exclamation', class: 'fa-sm'
+            = icon 'triangle-exclamation', class: 'fa-sm text-signal-warning'
 
         = link_to house_home_path(sensor_name: 'house_power', timeframe:),
-                  class: 'relative touch-target bg-white dark:bg-slate-900 pb-2 md:pb-4 pl-3',
+                  class: 'relative touch-target bg-page pb-2 md:pb-4 pl-3',
                   title: Sensor::Registry[:house_power].display_name,
                   data: { \
                     controller: 'tooltip',
@@ -36,7 +36,7 @@
           - if !timeframe.now? && data.house_costs&.positive?
             .hidden id="tooltip-content-house_power" data-tooltip-target="html"
               .tooltip-layout
-                = render Tooltip::Header::Component.new(title: Sensor::Registry[:house_power].display_name, sensor_name: :house_power, value: data.house_power || 0, total: true)
+                = render Ui::Tooltip::Header::Component.new(title: Sensor::Registry[:house_power].display_name, sensor_name: :house_power, value: data.house_power || 0, total: true)
                 = render SplittedCosts::Component.new( \
                     costs: data.house_costs,
                     power_grid_ratio: data.house_power_grid_ratio,
@@ -45,7 +45,8 @@
                     base_fee: (data.try(:grid_base_fee) if Sensor::Registry[:house_power].costs_carry_base_fee?),
                   )
 
-        button.mt-0.mb-3.relative.touch-target.flex.items-center.justify-center.size-8.rounded-full.border.border-gray-300.dark:border-gray-600.bg-gray-100.dark:bg-gray-800.hover:bg-gray-200.dark:hover:bg-gray-700.text-slate-500.dark:text-slate-400.cursor-pointer.transition-colors[
+        button.mb-3[
+          class=Ui::Button::Component.classes(style: :chart, icon_only: true)
           data-controller="tooltip"
           data-tooltip-placement-value="right"
           data-tooltip-force-tap-to-close-value="false"
@@ -58,7 +59,7 @@
           = icon 'table-list', data: { view_toggle_target: 'icon' }
           = icon 'chart-bar', class: 'hidden', data: { view_toggle_target: 'icon' }
 
-        .w-0.flex-1.border-l-2.border-slate-500
+        .w-0.flex-1.border-l-2.border-faint
 
   // Inner content
   .flex-1.flex.flex-col.min-h-0
@@ -72,8 +73,8 @@
         - balance.with_segment :house_power_without_custom, inline: true
 
     .flex-1.min-h-0.hidden.overflow-hidden data-view-toggle-target="table"
-      .w-full.h-full.flex.flex-col.min-h-0.bg-slate-200.dark:bg-slate-800.rounded-lg.p-2.md:p-3.xl:p-4
-        .flex-1.flex.flex-col.overflow-y-auto.text-sm.md:text-base
+      .w-full.h-full.flex.flex-col.min-h-0.ui-tile.p-2.md:p-3.xl:p-4
+        .flex-1.flex.flex-col.overflow-y-auto.text-callout.md:text-body
           - table_rows.each do |row|
             = render Breakdown::House::TableRow::Component.new(sensor: row[:sensor], percent: row[:percent], data:, timeframe:, scaling: common_scaling)
 

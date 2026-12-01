@@ -83,7 +83,7 @@ describe TrendOverview::Component, type: :component do
     let(:groups) { { heat: [row(:heatpump_heating_power, percent: 20.0)] } }
 
     it 'shows its change in gray' do
-      expect(page.at_css('.trend-overview-bar')[:class]).to include('bg-slate-400/70')
+      expect(page.at_css('.trend-overview-bar')[:class]).to include('bg-faint/70')
       expect(page.at_css('.trend-overview-value')[:class]).not_to include('text-signal')
     end
   end

@@ -1,6 +1,6 @@
 # The period of a phone, at the top of the content of its page: its name
 # between two arrows. The tabs in the header pick the kind of period (see
-# Nav::Sub::Component), this row turns it. A tap on the name opens the
+# Ui::Tabs::Component), this row turns it. A tap on the name opens the
 # timeframe select in the sheet. The arrows turn the page, and so does a swipe
 # (see swipe_controller.ts).
 #
@@ -35,7 +35,7 @@ class Timeframe::Pager::Component < ViewComponent::Base
     href = arrows[direction]
     return tag.span(icon, class: [classes, 'opacity-30'], 'aria-hidden': true) unless href
 
-    link_to icon, href, class: [classes, 'click-animation'], 'aria-label': t(".#{direction}"), data: { nav: direction }
+    link_to icon, href, class: [classes, 'rounded-full focus-ring click-animation'], 'aria-label': t(".#{direction}"), data: { nav: direction }
   end
 
   def select_href = TimeframeSelectModal.path(period[:href])

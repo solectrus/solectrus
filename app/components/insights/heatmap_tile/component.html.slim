@@ -3,10 +3,10 @@
   / sheet of a 375px phone. The page of the insights on a phone turns the grid
   / upright (UPRIGHT_GRID): each month and its 31 days are one column of 32
   / cells.
-  .heatmap-year.w-full.grid.text-xs.sm:text-sm class= ['grid-cols-[minmax(2rem,1fr)_repeat(31,minmax(0,1fr))] gap-px sm:gap-0.5 items-center', UPRIGHT_GRID] data-controller= 'tooltip' data-tooltip-delegate-value= 'true'
+  .heatmap-year.w-full.grid.text-caption.sm:text-callout class= ['grid-cols-[minmax(2rem,1fr)_repeat(31,minmax(0,1fr))] gap-px sm:gap-0.5 items-center', UPRIGHT_GRID] data-controller= 'tooltip' data-tooltip-delegate-value= 'true'
     - months.reverse_each do |month|
       / Upright, only every other month has room for its name
-      .text-right.pr-1.flex.items-center.justify-end.tabular-nums.sm:pr-2.text-xs.leading-none class= [UPRIGHT_MONTH, ('upright:invisible' if month.even?), month_class(month)]
+      .text-right.pr-1.flex.items-center.justify-end.tabular-nums.sm:pr-2.text-caption.leading-none class= [UPRIGHT_MONTH, ('upright:invisible' if month.even?), month_class(month)]
         = t('date.abbr_month_names')[month]
 
       - (1..31).each do |day|
@@ -26,11 +26,11 @@
     / Empty cell for month column alignment
     div
     - (1..31).each do |day|
-      .text-center.text-xs.sm:text-sm.sm:mt-1 class= UPRIGHT_DAY
+      .text-center.text-caption.sm:text-callout.sm:mt-1 class= UPRIGHT_DAY
         = day.odd? ? day : ''
 
 - elsif timeframe.all?
-  .w-full.grid.text-xs.sm:text-sm class= 'grid-cols-[minmax(2rem,1fr)_repeat(12,minmax(1rem,1fr))] gap-0.5 sm:gap-1' data-controller= 'tooltip' data-tooltip-delegate-value= 'true'
+  .w-full.grid.text-caption.sm:text-callout class= 'grid-cols-[minmax(2rem,1fr)_repeat(12,minmax(1rem,1fr))] gap-0.5 sm:gap-1' data-controller= 'tooltip' data-tooltip-delegate-value= 'true'
     - years.reverse_each do |year|
       .text-right.pr-1.flex.items-center.justify-end.tabular-nums.sm:pr-2
         = year
@@ -49,5 +49,5 @@
           .aspect-square
     div
     - (1..12).each do |month|
-      .text-center.text-xs.sm:text-sm.sm:mt-1
+      .text-center.text-caption.sm:text-callout.sm:mt-1
         = t('date.abbr_month_names')[month]

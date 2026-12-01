@@ -8,7 +8,7 @@ describe 'Missing checkVisibility' do
       errors =
         without_check_visibility('/house_power/all') do |old|
           old.wait_for_selector('#stats-all')
-          old.click('nav[aria-label="Tabs"]:visible > a:has(span:text-is("Jahr"))')
+          old.click('nav[data-tabs]:visible > a:has(span:text-is("Jahr"))')
           old.wait_for_url(%r{/house_power/\d{4}\z})
         end
 

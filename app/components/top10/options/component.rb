@@ -8,7 +8,8 @@ class Top10::Options::Component < ViewComponent::Base
   private_constant :ORDER_ICONS
 
   # `calc` is nil for a sensor without a choice of the calculation.
-  # `phone: true` for the phone, above the list on the gray page.
+  # `phone: true` for the phone, above the list on the gray page. Else the
+  # button sits on the colored bar of the header.
   def initialize(sensor:, calc:, permitted_params:, phone: false)
     super()
     @phone = phone
@@ -22,7 +23,7 @@ class Top10::Options::Component < ViewComponent::Base
     [car_group, calc_group, order_group].compact
   end
 
-  def look = @phone ? :pill : :default
+  def look = @phone ? :pill : :header
 
   def display
     helpers.icon('sliders', class: 'fa-fw')

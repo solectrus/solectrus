@@ -69,8 +69,8 @@ describe ChartDropdown::Selector::Component, type: :component do
     it 'draws a line above that sensor alone' do
       render_selector
 
-      house = page.find('[role="menu"] a[href*="house_power"]', visible: :all)
-      inverter = page.find('[role="menu"] a[href*="inverter_power"]', visible: :all)
+      house = page.find('[role="group"] a[href*="house_power"]', visible: :all)
+      inverter = page.find('[role="group"] a[href*="inverter_power"]', visible: :all)
 
       aggregate_failures do
         expect(house[:class]).to include('border-t')

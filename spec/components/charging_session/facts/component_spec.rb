@@ -18,7 +18,7 @@ describe ChargingSession::Facts::Component, type: :component do
   end
 
   it 'shows the energy, the cost and the PV share' do
-    expect(html.text.squish).to include('10.9 kWh', '2.83', '10% from PV')
+    expect(html.text.squish).to include('10.9 kWh', '2.83', '10 % from PV')
   end
 
   context 'without the power splitter' do

@@ -209,11 +209,11 @@ describe 'Home' do
         allow(Summary).to receive(:missing_or_stale_days_for).and_return([])
       end
 
-      # The entries of the menu of the current tab, found by their roles and
+      # The entries of the menu of the current tab, found by their role and
       # not by the classes of the layout
       def menu_entries
         response.parsed_body
-          .css('nav[aria-label="Tabs"] [role="menu"] a[role="menuitem"]')
+          .css('nav[data-tabs] [role="group"] a')
           .map { { name: it.text.strip, classes: it['class'] } }
       end
 

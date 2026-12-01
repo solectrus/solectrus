@@ -1,33 +1,33 @@
 / The way to the insights of a home page stands left of its timeframe
 = render Timeframe::TrendsButton::Component.new(timeframe:, variant: :bar) unless forecast_mode?
 
-.flex-auto.max-w-full.grid.items-center.gap-4.text-gray-300.dark:text-gray-400.tracking-wider.whitespace-nowrap.text-base class=(can_navigate? ? 'grid-cols-[1fr_auto_1fr]' : 'grid-cols-1') data-timeframe-label=period_name data-timeframe-dates=period_dates
+.flex-auto.max-w-full.grid.items-center.gap-4.text-on-chrome/85.tracking-wider.whitespace-nowrap.text-body class=(can_navigate? ? 'grid-cols-[1fr_auto_1fr]' : 'grid-cols-1') data-timeframe-label=period_name data-timeframe-dates=period_dates
   - if can_navigate?
     div
       - if can_navigate_backward?
-        = link_to prev_path, class: paginate_button_classes, 'aria-label': t('.previous'), data: { nav: 'prev' } do
+        = render Ui::ChromeButton::Component.new(label: t('.previous'), href: prev_path, tooltip: false, class: PAGINATE_CLASS, data: { nav: 'prev' }) do
           = icon 'chevron-left', class: 'fa-lg'
       - else
         .lg:landscape:px-2.py-1
           = icon 'chevron-left', class: 'fa-lg opacity-50'
 
   - if forecast_mode?
-    div class= timeframe_link_classes(label_classes)
+    div class=['px-2 py-2 leading-5', label_classes]
       = period_name
 
   - elsif timeframe.all?
-    = link_to timeframe_select_path, class: timeframe_link_classes('text-center'), data: Ui::TurboModal::Component.link_data(tooltip: true), title: t('.select_hint') do
+    = render Ui::ChromeButton::Component.new(href: timeframe_select_path, class: 'leading-5 text-center', data: Ui::TurboModal::Component.link_data(tooltip: true), title: t('.select_hint')) do
       == label_for_all || timeframe.localized
 
   - elsif !timeframe.now?
-    = link_to timeframe_select_path, class: timeframe_link_classes(label_classes), data: Ui::TurboModal::Component.link_data(tooltip: true), title: t('.select_hint') do
+    = render Ui::ChromeButton::Component.new(href: timeframe_select_path, class: ['leading-5', label_classes], data: Ui::TurboModal::Component.link_data(tooltip: true), title: t('.select_hint')) do
       time datetime= timeframe.iso8601
         = timeframe.localized
 
   - if can_navigate?
     .justify-self-end
       - if can_navigate_forward?
-        = link_to next_path, class: paginate_button_classes, 'aria-label': t('.next'), data: { nav: 'next' } do
+        = render Ui::ChromeButton::Component.new(label: t('.next'), href: next_path, tooltip: false, class: PAGINATE_CLASS, data: { nav: 'next' }) do
           = icon 'chevron-right', class: 'fa-lg'
       - else
         .lg:landscape:px-2.py-1

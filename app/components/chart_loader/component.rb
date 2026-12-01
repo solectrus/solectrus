@@ -31,21 +31,6 @@ class ChartLoader::Component < ViewComponent::Base
            :permitted_feature_name,
            to: :chart
 
-  ICON_BUTTON_CLASS = 'flex items-center justify-center p-2 font-medium focus:outline-none focus:ring-2 focus:ring-gray-700 dark:focus:ring-gray-400 text-sm gap-2 hover:bg-gray-200 dark:hover:bg-gray-700 bg-gray-100 dark:bg-gray-800 rounded-full size-8 border border-gray-300 dark:border-gray-600 cursor-pointer relative touch-target'
-    .freeze
-  private_constant :ICON_BUTTON_CLASS
-
-  # A zoomed chart fills the window (see chart_zoom_controller.ts)
-  ZOOM_CLASSES = 'min-h-20 flex flex-col group/zoom group-data-zoomed/zoom:fixed group-data-zoomed/zoom:inset-0 group-data-zoomed/zoom:z-45 group-data-zoomed/zoom:p-6 group-data-zoomed/zoom:bg-white dark:group-data-zoomed/zoom:bg-slate-900'
-    .freeze
-  private_constant :ZOOM_CLASSES
-
-  # z-6, not z-10: above the canvas and the loading overlay (z-5), but below
-  # the header, whose own stacking context is z-10. At the same level these
-  # buttons would cover a menu opened from the navigation above them.
-  CONTROLS_CLASS = 'absolute right-0 top-0 flex gap-3 z-6 group-data-zoomed/zoom:right-4 group-data-zoomed/zoom:top-4'.freeze
-  private_constant :CONTROLS_CLASS
-
   # A chart that is empty as a normal state, like a day without a drive,
   # draws its grid and its time axis with the line of zero at the foot.
   # Without a value, Chart.js would place zero in the middle of a scale from

@@ -64,7 +64,10 @@ describe 'Stats' do
               'Turbo-Frame' => 'random-turbo-frame',
             }
 
-        expect(response.body).to include('soc-badge', '64%', '78%', balance_charts_path(sensor_name: 'car_battery_soc_1', timeframe: 'now'))
+        expect(response.body).to include('soc-badge', balance_charts_path(sensor_name: 'car_battery_soc_1', timeframe: 'now'))
+        # The badge lies in a template of the stream, so the markup counts
+        expect(response.body).to match(%r{>64</strong>\s*</span>\s*<small class="sensor-value-unit">\u00A0%})
+        expect(response.body).to match(%r{>78</strong>\s*</span>\s*<small class="sensor-value-unit">\u00A0%})
       end
     end
 

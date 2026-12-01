@@ -4,10 +4,10 @@ div data-controller="timeframe--select--relative-picker--component"
     - grouped_options.each do |group|
       div
         - if group[:heading].present?
-          .text-xs.text-gray-500.dark:text-gray-400.mb-1.uppercase.tracking-wider
+          .ui-caption.mb-1
             = group[:heading]
         - else
-          .text-xs.mb-1.invisible &nbsp;
+          .text-caption.mb-1.invisible &nbsp;
         .flex.gap-2
           - group[:options].each do |option|
             button type="button" class=option_classes(option[:value]) data-action="timeframe--select--relative-picker--component#selectOption" data-timeframe--select--relative-picker--component-target="optionCell" data-value=option[:value]
@@ -19,7 +19,7 @@ div data-controller="timeframe--select--relative-picker--component"
     - [[t('.recent'), recent_options, 'grid-cols-4 max-[22.5rem]:grid-cols-3'], [t('data.all'), whole_options, 'grid-cols-2']].each do |heading, options, columns|
       - if options.any?
         div
-          .text-xs.text-gray-500.dark:text-gray-400.mb-1.uppercase.tracking-wider
+          .ui-caption.mb-1
             = heading
           .grid.gap-2 class=columns
             - options.each do |option|

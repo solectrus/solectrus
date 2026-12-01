@@ -4,10 +4,10 @@ div(
   data-timeframe--select--year-picker--component-min-year-value=min_year
   data-timeframe--select--year-picker--component-max-year-value=max_year
   data-timeframe--select--year-picker--component-name-value=name
-  data-timeframe--select--year-picker--component-base-classes-value="text-base rounded-lg text-center focus:outline-none focus:ring-2 focus:ring-indigo-500 flex items-center justify-center"
-  data-timeframe--select--year-picker--component-hover-classes-value="hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer"
-  data-timeframe--select--year-picker--component-selected-classes-value="bg-indigo-600 text-white hover:bg-indigo-700 dark:hover:bg-indigo-700"
-  data-timeframe--select--year-picker--component-unselected-classes-value="bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white"
+  data-timeframe--select--year-picker--component-base-classes-value="text-body rounded-control text-center focus-ring flex items-center justify-center"
+  data-timeframe--select--year-picker--component-hover-classes-value="cursor-pointer"
+  data-timeframe--select--year-picker--component-selected-classes-value="#{Timeframe::Select::Component::SELECTED_COLORS} cursor-pointer"
+  data-timeframe--select--year-picker--component-unselected-classes-value="#{Timeframe::Select::Component::UNSELECTED_COLORS} cursor-pointer"
 )
   / Hidden input that holds the actual value (YYYY format)
   input type="hidden" name=name data-timeframe--select--year-picker--component-target="hiddenInput"
@@ -16,14 +16,14 @@ div(
   = render Timeframe::Select::Field::Component.new(controller: 'timeframe--select--year-picker--component', id: button_id, value:, selected: selected_value.present?) do |field|
     - field.with_panel do
       / Year picker panel (replaces modal content)
-      .absolute.inset-0.bg-white.dark:bg-slate-800.z-50 data-timeframe--select--year-picker--component-target="modal"
+      .absolute.inset-0.bg-surface.z-50 data-timeframe--select--year-picker--component-target="modal"
         .flex.flex-col.h-full
           / Header with back button and centered title
-          .relative.p-4.border-b.border-gray-200.dark:border-gray-700
+          .relative.p-4.border-b.border-line
             button type="button" class=Timeframe::Select::Component::BACK_BUTTON_CLASSES data-action="timeframe--select--year-picker--component#close"
               = icon 'arrow-left'
               span.hidden.sm:inline = t('.back')
-            div class='text-lg font-medium text-gray-900 dark:text-white text-center'
+            div class='text-headline font-semibold text-fg text-center'
               = t('.select_year')
 
           / Content area with year grid. A year is as high as a month: at
@@ -32,6 +32,6 @@ div(
           .flex-1.min-h-0.p-4.pb-18
             .grid.grid-cols-3.grid-rows-4.auto-rows-fr.gap-3.h-full
               - (min_year..max_year).each do |year|
-                button.text-base.rounded-lg.text-center.hover:bg-indigo-100.dark:hover:bg-indigo-900.focus:outline-none.focus:ring-2.focus:ring-indigo-500.cursor-pointer type="button" data-action="timeframe--select--year-picker--component#selectYear" data-timeframe--select--year-picker--component-target="yearCell" data-year=year = year
+                button.text-body.rounded-control.text-center.focus-ring.cursor-pointer type="button" data-action="timeframe--select--year-picker--component#selectYear" data-timeframe--select--year-picker--component-target="yearCell" data-year=year = year
 
     = value.presence || t('.select_year')

@@ -15,8 +15,7 @@
             - insights.inverter_sensor_values.reverse_each do |sensor_data|
               - inverter_sensor = Sensor::Registry[sensor_data[:name]]
               span.truncate = inverter_sensor.display_name
-              .insights-bar-track aria-hidden= 'true'
-                .insights-bar class= inverter_sensor.color_background style= "width: #{sensor_data[:percentage]}%"
+              = render Ui::Meter::Component.new(value: sensor_data[:percentage] / 100.0, label: inverter_sensor.display_name, color: inverter_sensor.color_background)
               .insights-row-value
                 = render Sensor::Value::Component.new(sensor_data[:value], sensor_data[:name], context: :total, scaling: :kilo, precision: inverter_precision)
 

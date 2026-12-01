@@ -43,7 +43,7 @@ shared_examples_for 'balance navigation' do |paths|
   # contains a tab label (e.g. "Gesamtverbrauch" vs the "Gesamt" tab) makes
   # click_on ambiguous against the chart dropdown title.
   def select_timeframe(label)
-    within('nav[aria-label="Tabs"]') { click_on label }
+    within('nav[data-tabs]') { click_on label }
   end
 
   def navigate_day(path)
@@ -66,7 +66,7 @@ shared_examples_for 'balance navigation' do |paths|
   # click on it picks from that menu instead of walking on to the next one.
   def select_reading(tab, reading)
     select_timeframe(tab)
-    within('nav[aria-label="Tabs"]') { click_on reading }
+    within('nav[data-tabs]') { click_on reading }
   end
 
   def navigate_24_hours(path)

@@ -98,9 +98,10 @@ class Timeframe::Component < ViewComponent::Base
     TimeframeSelectModal.path(page.path(timeframe)) unless forecast_mode?
   end
 
-  def paginate_button_classes
-    interactive_button_classes(padding_x: 'lg:landscape:px-2 relative touch-target')
-  end
+  # The arrows lie flush with the edge of the bar on a phone, and the touch
+  # target keeps them easy to hit there
+  PAGINATE_CLASS = 'px-0 lg:landscape:px-2 touch-target'.freeze
+  private_constant :PAGINATE_CLASS
 
   # A minimum width keeps the arrows in place while one paginates. A longer
   # label grows, so it stays in the middle. The forecast follows the day, so
@@ -110,20 +111,5 @@ class Timeframe::Component < ViewComponent::Base
 
   def label_classes
     "text-center #{LABEL_WIDTHS[forecast_mode? ? :day : timeframe.id]}"
-  end
-
-  def timeframe_link_classes(additional_classes = nil)
-    interactive_button_classes(additional_classes: "leading-5 #{additional_classes}")
-  end
-
-  private
-
-  def interactive_button_classes(additional_classes: nil, padding_x: 'px-2')
-    [
-      "#{padding_x} py-2 rounded-sm",
-      'hover:bg-indigo-500 hover:text-gray-200 dark:hover:bg-indigo-950/50 dark:hover:text-gray-300',
-      'focus:ring-2 focus:ring-gray-300 focus:ring-offset-0 focus:outline-none dark:focus:ring-gray-400',
-      additional_classes,
-    ]
   end
 end

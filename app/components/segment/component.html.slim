@@ -1,7 +1,7 @@
 - if block
   = tag.div id: "segment-#{sensor.name}",
-            class: ['segment', color_class, ('border-0!' if tiny?), ('hidden' if hidden), ('segment-inline' if inline)],
-            style: "height: #{percent.round(1)}%; --icon-scale: #{icon_scale / 100.0}",
+            class: ['segment', color_class, ('border-0!' if tiny?), ('hidden' if hidden), ('segment-inline' if inline), ('segment-auto-text' if bg_token)],
+            style: "height: #{percent.round(1)}%; --icon-scale: #{icon_scale / 100.0}; #{text_style}",
             title:,
             data: { \
               controller: tooltip ? 'tooltip' : nil,
@@ -14,8 +14,8 @@
 - else
   = link_to_or_div url,
             id: "segment-#{sensor.name}",
-            class: ['segment', color_class, ('border-0!' if tiny?), ('hidden' if hidden), ('segment-inline' if inline), ('group' if url)],
-            style: "height: #{percent.round(1)}%; --icon-scale: #{icon_scale / 100.0}",
+            class: ['segment', color_class, ('border-0!' if tiny?), ('hidden' if hidden), ('segment-inline' if inline), ('group' if url), ('segment-auto-text' if bg_token)],
+            style: "height: #{percent.round(1)}%; --icon-scale: #{icon_scale / 100.0}; #{text_style}",
             title:,
             data: { \
               controller: tooltip ? 'tooltip' : nil,
@@ -43,7 +43,7 @@
 
       .hidden id="tooltip-content-#{sensor.name}" data-tooltip-target="html"
         .tooltip-layout.label-value-stacked
-          = render Tooltip::Header::Component.new(title:, sensor_name: sensor.name, value: data, total: !now?) do |header|
+          = render Ui::Tooltip::Header::Component.new(title:, sensor_name: sensor.name, value: data, total: !now?) do |header|
             - unless inline
               - header.with_icon do
                 = render Sensor::Icon::Component.new(sensor, data:, class: 'tooltip-icon fa-2xl')

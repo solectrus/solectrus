@@ -29,7 +29,7 @@ class Heatpump::SavingsBadge::Component < ViewComponent::Base
   # result
   delegate :amounts, :heating, to: :@savings
 
-  def value_class = amounts ? savings_color_of(amounts.savings) : 'text-slate-500 dark:text-slate-400'
+  def value_class = amounts ? savings_color_of(amounts.savings) : 'text-muted'
 
   def value = amounts ? amount(amounts.savings) : '–'
 

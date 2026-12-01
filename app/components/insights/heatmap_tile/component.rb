@@ -31,11 +31,11 @@ class Insights::HeatmapTile::Component < ViewComponent::Base
   # The name of a month heads its column. A column is too narrow for a name in
   # a readable size, so only every other month shows its name, and the name
   # reaches into the empty head of its neighbors.
-  UPRIGHT_MONTH = 'upright:justify-center upright:p-0 upright:pb-1 upright:text-sm upright:whitespace-nowrap'.freeze
+  UPRIGHT_MONTH = 'upright:justify-center upright:p-0 upright:pb-1 upright:text-callout upright:whitespace-nowrap'.freeze
   private_constant :UPRIGHT_MONTH
 
   # The numbers of the days
-  UPRIGHT_DAY = 'upright:flex upright:items-center upright:justify-end upright:m-0 upright:pr-1 upright:text-sm'.freeze
+  UPRIGHT_DAY = 'upright:flex upright:items-center upright:justify-end upright:m-0 upright:pr-1 upright:text-callout'.freeze
   private_constant :UPRIGHT_DAY
 
   private

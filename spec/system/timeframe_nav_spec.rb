@@ -5,7 +5,7 @@ describe 'Timeframe navigation' do
   # tab bar that the chart frame has replaced in the meantime.
   def tab_bar_height
     page.evaluate_script(
-      %(document.querySelector('nav[aria-label="Tabs"]').getBoundingClientRect().height),
+      %(document.querySelector('nav[data-tabs]').getBoundingClientRect().height),
     )
   end
 
@@ -16,7 +16,7 @@ describe 'Timeframe navigation' do
     expect(page).to have_css("#stats-#{stats_id}")
   end
 
-  def within_tabs(&) = within('nav[aria-label="Tabs"]', &)
+  def within_tabs(&) = within('nav[data-tabs]', &)
 
   # optimistic-nav moves the marking to the tapped tab before the page it
   # points to arrives. A tab that opens a menu holds links of its own, and

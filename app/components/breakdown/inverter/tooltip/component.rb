@@ -10,7 +10,7 @@ class Breakdown::Inverter::Tooltip::Component < ViewComponent::Base
 
   def call
     tag.div class: 'tooltip-layout' do
-      render(Tooltip::Header::Component.new(title: sensor.display_name, sensor_name: sensor.name, value: data, total: !timeframe.now?))
+      render(Ui::Tooltip::Header::Component.new(title: sensor.display_name, sensor_name: sensor.name, value: data, total: !timeframe.now?))
     end
   end
 end

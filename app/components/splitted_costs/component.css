@@ -4,11 +4,11 @@
  * tooltip and on the insights page.
  */
 .splitted-costs {
-  @apply text-center text-sm;
+  @apply text-callout text-center;
 }
 
 .splitted-costs-note {
-  @apply mt-2 text-xs opacity-75;
+  @apply text-caption mt-2 opacity-75;
 }
 
 .splitted-costs-list {
@@ -35,7 +35,7 @@
  * stands below the share.
  */
 .bottom-sheet .tooltip-layout .splitted-costs {
-  @apply flex flex-col gap-5 text-left text-base;
+  @apply text-body flex flex-col gap-5 text-left;
 
   .tooltip-group:has(.splitted-costs-ratio) {
     @apply bg-transparent px-0;

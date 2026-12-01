@@ -11,8 +11,8 @@ class Timeframe::TrendsButton::Component < ViewComponent::Base
   # beside the name. Its round area keeps a tap easy.
   CLASSES = {
     bar: [
-      'flex size-9 items-center justify-center rounded-md',
-      'focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-700 dark:focus-visible:ring-gray-400',
+      'flex size-9 items-center justify-center rounded-control',
+      'focus-ring-chrome',
       Ui::Dropdown::Component.button_class(:header),
     ].join(' ').freeze,
     pager: 'flex size-9 shrink-0 items-center justify-center rounded-full click-animation focus-ring',

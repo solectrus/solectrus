@@ -32,7 +32,7 @@ class Breakdown::Inverter::TableRow::Component < ViewComponent::Base
         # flex-1 lets rows grow to fill the available height, while min-h-10
         # keeps a floor so many rows overflow into a scroll instead of shrinking.
         'relative flex items-center min-h-10 cursor-pointer transition-colors px-2',
-        'border-t border-slate-200 dark:border-black first:border-t-0',
+        'border-t border-backdrop first:border-t-0',
         'flex-1',
       ],
       id: "table-row-#{sensor.name}",
@@ -68,18 +68,18 @@ class Breakdown::Inverter::TableRow::Component < ViewComponent::Base
 
   def name_column
     tag.span sensor.display_name,
-             class: 'relative flex-1 w-0 pl-1 md:pl-2 font-light text-slate-700 dark:text-slate-300 truncate'
+             class: 'relative flex-1 w-0 pl-1 md:pl-2 font-light text-fg-secondary truncate'
   end
 
   def value_column
-    tag.span class: 'relative shrink-0 text-right tabular-nums font-light [&_strong]:font-normal text-slate-700 dark:text-slate-300 ml-1 md:ml-2 min-w-16 md:min-w-24' do
+    tag.span class: 'relative shrink-0 text-right tabular-nums font-light [&_strong]:font-normal text-fg-secondary ml-1 md:ml-2 min-w-16 md:min-w-24' do
       render Sensor::Value::Component.new(data, sensor.name, context: timeframe.now? ? :rate : :total, scaling:)
     end
   end
 
   def percent_column
     tag.span "#{percent.round} %",
-             class: 'relative shrink-0 text-right tabular-nums text-slate-500 dark:text-slate-400 ml-1 md:ml-4 whitespace-nowrap w-14 md:w-20'
+             class: 'relative shrink-0 text-right tabular-nums text-muted ml-1 md:ml-4 whitespace-nowrap w-14 md:w-20'
   end
 
   def tooltip_content

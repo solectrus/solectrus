@@ -8,7 +8,8 @@
                                            selected: selected_id,
                                            display_name: display_name,
                                            menu_position:,
-                                           look: :plain
+                                           look: :plain,
+                                           label: t('.label')
 - elsif sensor_items.any?
   .justify-center.flex.items-center
     = render Ui::Dropdown::Component.new name: 'sensor-selector',
@@ -18,4 +19,5 @@
                                          selected: selected_id,
                                          display_name: display_name,
                                          menu_position:,
-                                         look: :plain
+                                         look: :plain,
+                                         label: t('.label')

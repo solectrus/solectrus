@@ -18,7 +18,7 @@ class Balance::SocBadge::Component < ViewComponent::Base
 
   # The icon of the car fades without a car at the wallbox
   def car_icon_class
-    car_connected == false ? 'text-slate-400 dark:text-slate-500' : 'text-slate-500 dark:text-slate-400'
+    car_connected == false ? 'text-faint' : 'text-muted'
   end
 
   def car_sensor_name = car.sensor_name(:car_battery_soc)
@@ -40,6 +40,6 @@ class Balance::SocBadge::Component < ViewComponent::Base
 
   def color_class(sensor_name, value)
     sensor = Sensor::Registry[sensor_name]
-    sensor.color_text(value: value.round) || 'text-slate-500 dark:text-slate-400'
+    sensor.color_text(value: value.round) || 'text-muted'
   end
 end

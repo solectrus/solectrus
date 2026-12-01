@@ -6,12 +6,12 @@ div[
   data-timeframe--select--day-picker--component-max-date-value= max_date
   data-timeframe--select--day-picker--component-name-value= name
   data-timeframe--select--day-picker--component-range-value= range
-  data-timeframe--select--day-picker--component-base-classes-value= 'w-full h-full rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-indigo-500 tabular-nums flex items-center justify-center'
-  data-timeframe--select--day-picker--component-selected-classes-value= 'bg-indigo-600 text-white font-semibold hover:bg-indigo-700 dark:hover:bg-indigo-700 cursor-pointer'
-  data-timeframe--select--day-picker--component-in-range-classes-value= 'bg-indigo-100 text-indigo-900 dark:bg-indigo-800 dark:text-indigo-100 hover:bg-indigo-200 dark:hover:bg-indigo-700 cursor-pointer'
-  data-timeframe--select--day-picker--component-current-month-classes-value= 'bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer'
-  data-timeframe--select--day-picker--component-other-month-classes-value= 'text-gray-400 dark:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer'
-  data-timeframe--select--day-picker--component-disabled-classes-value= 'text-gray-300 dark:text-gray-600 cursor-not-allowed'
+  data-timeframe--select--day-picker--component-base-classes-value= 'w-full h-full rounded-control text-body focus-ring tabular-nums flex items-center justify-center'
+  data-timeframe--select--day-picker--component-selected-classes-value= "#{Timeframe::Select::Component::SELECTED_COLORS} cursor-pointer"
+  data-timeframe--select--day-picker--component-in-range-classes-value= 'bg-selected text-on-selected cursor-pointer'
+  data-timeframe--select--day-picker--component-current-month-classes-value= "#{Timeframe::Select::Component::UNSELECTED_COLORS} cursor-pointer"
+  data-timeframe--select--day-picker--component-other-month-classes-value= 'text-faint hover:bg-fill cursor-pointer'
+  data-timeframe--select--day-picker--component-disabled-classes-value= 'text-faint/60 cursor-not-allowed'
 ]
   / Hidden input that holds the actual value (YYYY-MM-DD format or YYYY-MM-DD..YYYY-MM-DD for range)
   input[
@@ -24,14 +24,14 @@ div[
   = render Timeframe::Select::Field::Component.new(controller: 'timeframe--select--day-picker--component', id: button_id, value: (value unless range), selected: (range ? timeframe.range? : selected_value.present?)) do |field|
     - field.with_panel do
       / Day picker panel (replaces modal content)
-      .absolute.inset-0.bg-white.dark:bg-slate-800.z-50 data-timeframe--select--day-picker--component-target='modal'
+      .absolute.inset-0.bg-surface.z-50 data-timeframe--select--day-picker--component-target='modal'
         .flex.flex-col.h-full
           / Header with back button and centered title
-          .relative.p-4.border-b.border-gray-200.dark:border-gray-700
+          .relative.p-4.border-b.border-line
             button type='button' class=Timeframe::Select::Component::BACK_BUTTON_CLASSES data-action='timeframe--select--day-picker--component#close'
               = icon 'arrow-left'
               span.hidden.sm:inline = t('.back')
-            div class='text-lg font-medium text-gray-900 dark:text-white text-center'
+            div class='text-headline font-semibold text-fg text-center'
               - if range
                 = t('.select_date_range')
               - else
@@ -41,16 +41,16 @@ div[
           .flex-1.overflow-hidden.min-h-0.p-4.flex.flex-col
             / Month/Year navigation
             .flex.justify-between.items-center.mb-3.flex-shrink-0
-              button.text-gray-600.dark:text-gray-400.hover:text-gray-900.dark:hover:text-white.p-2.rounded.focus:outline-none.focus:ring-2.focus:ring-gray-400.cursor-pointer type='button' data-action='timeframe--select--day-picker--component#previousMonth' data-timeframe--select--day-picker--component-target='prevMonthButton' aria-label=t('.previous_month')
+              button.text-fg-secondary.hover:text-fg.p-2.rounded.focus-ring.cursor-pointer type='button' data-action='timeframe--select--day-picker--component#previousMonth' data-timeframe--select--day-picker--component-target='prevMonthButton' aria-label=t('.previous_month')
                 = icon 'chevron-left'
-              .text-lg.font-medium.text-gray-900.dark:text-white data-timeframe--select--day-picker--component-target='monthYearDisplay'
-              button.text-gray-600.dark:text-gray-400.hover:text-gray-900.dark:hover:text-white.p-2.rounded.focus:outline-none.focus:ring-2.focus:ring-gray-400.cursor-pointer type='button' data-action='timeframe--select--day-picker--component#nextMonth' data-timeframe--select--day-picker--component-target='nextMonthButton' aria-label=t('.next_month')
+              .text-headline.font-semibold.text-fg data-timeframe--select--day-picker--component-target='monthYearDisplay'
+              button.text-fg-secondary.hover:text-fg.p-2.rounded.focus-ring.cursor-pointer type='button' data-action='timeframe--select--day-picker--component#nextMonth' data-timeframe--select--day-picker--component-target='nextMonthButton' aria-label=t('.next_month')
                 = icon 'chevron-right'
 
             / Weekday headers
             .grid.grid-cols-7.gap-2.mb-2.flex-shrink-0 data-timeframe--select--day-picker--component-target='weekdayHeader'
               - 7.times do
-                .text-center.text-xs.font-semibold.text-gray-600.dark:text-gray-400.py-1
+                .text-center.text-caption.font-semibold.text-fg-secondary.py-1
 
             / Calendar grid (days will be populated by JavaScript)
             / Using explicit rows to ensure proper fitting

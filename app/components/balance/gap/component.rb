@@ -46,7 +46,7 @@ class Balance::Gap::Component < ViewComponent::Base
   end
 
   def difference_label
-    safe_join([t('.difference'), tag.span("(#{percent})", class: 'ml-1 text-gray-400')])
+    safe_join([t('.difference'), tag.span("(#{percent})", class: 'ml-1 text-faint')])
   end
 
   private

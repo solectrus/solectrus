@@ -15,9 +15,9 @@ class OriginNote::Component < ViewComponent::Base
   def call
     content = safe_join([icon('robot'), t('.text')])
     if @inline
-      tag.span(content, class: 'ms-3 inline-flex items-center gap-1.5 align-middle text-sm font-normal text-muted')
+      tag.span(content, class: 'ms-3 inline-flex items-center gap-1.5 align-middle text-callout font-normal text-muted')
     else
-      tag.p(content, class: 'mb-4 flex items-center gap-2 text-sm text-muted')
+      tag.p(content, class: 'mb-4 flex items-center gap-2 text-callout text-muted')
     end
   end
 end

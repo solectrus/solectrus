@@ -85,7 +85,7 @@ describe 'Top 10' do
     expect(page).to have_current_path('/top10/year/inverter_power/sum/asc')
 
     find('button[aria-label="Optionen"]').click
-    expect(page).to have_css('[role="menu"] a[aria-current="page"]', text: 'Aufsteigend')
+    expect(page).to have_css('[role="group"] a[aria-current="page"]', text: 'Aufsteigend')
   end
 
   # The bar label is rounded, so the exact value lives in a tooltip

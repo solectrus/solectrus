@@ -28,21 +28,21 @@ class Balance::RadialBadge::Component < ViewComponent::Base
   end
 
   def border_color
-    return 'border-slate-200 dark:border-slate-800' if neutral?
+    return 'border-tile' if neutral?
 
     sensor_color_border
   end
 
   def background_color
-    return 'xl:tall:bg-slate-200 xl:tall:dark:bg-slate-800' if neutral?
+    return 'xl:tall:bg-tile' if neutral?
 
-    sensor.color_background(value:) || 'xl:tall:bg-slate-200 xl:tall:dark:bg-slate-800'
+    sensor.color_background(value:) || 'xl:tall:bg-tile'
   end
 
   def text_color
-    return 'text-slate-500 dark:text-slate-400' if neutral?
+    return 'text-muted' if neutral?
 
-    sensor.color_text(value:) || 'text-slate-500 dark:text-slate-400'
+    sensor.color_text(value:) || 'text-muted'
   end
 
   def sensor_color_border

@@ -2,13 +2,13 @@
 - content_for :full_height, true
 
 - if Setting.plant_name.present? || Setting.operator_name.present?
-  .flex.items-baseline.justify-between.pb-4.text-gray-500
+  .flex.items-baseline.justify-between.pb-4.text-muted
     - if Setting.plant_name.present?
-      h1 class="text-base sm:text-lg md:text-xl lg:text-2xl"
+      h1.font-normal class="text-headline md:text-title-2 lg:text-title"
         = Setting.plant_name
 
     - if Setting.operator_name.present?
-      h2 class="text-sm sm:text-base md:text-lg lg:text-xl"
+      h2.font-normal class="text-subhead md:text-headline lg:text-title-2"
         = Setting.operator_name
 
 - if @missing_or_stale_summary_days.present?
@@ -19,6 +19,6 @@
     - tiles.each do |tile|
       = render Ui::LazyFrame::Component.new id: "tile-#{tile[:sensor_name]}-#{tile[:timeframe]}",
                                             src: tiles_path(sensor_name: tile[:sensor_name], timeframe: tile[:timeframe]),
-                                            class: 'flex-1 flex items-center justify-center bg-gray-200 dark:bg-slate-700 rounded-lg overflow-hidden',
+                                            class: 'flex-1 flex items-center justify-center bg-fill-strong rounded-control overflow-hidden',
                                             target: '_top',
                                             data: { turbo_permanent: true }
