@@ -57,25 +57,14 @@ class Amortization::Stats::Component < ViewComponent::Base
   end
 
   def signed_color(value)
-    return 'text-gray-800 dark:text-gray-300' unless value
+    return 'text-fg' unless value
 
     value.negative? ? 'text-signal-negative' : 'text-signal-positive'
   end
 
-  # Compact tiles for the secondary KPI rail below the chart (the headline
-  # figures now live as annotations on the curve).
-  def stat_tile_class
-    'relative flex flex-col justify-center rounded-lg ' \
-      'bg-slate-200 dark:bg-slate-800 px-2.5 py-2'
-  end
-
-  def stat_label_class
-    'flex items-center justify-center gap-1 px-2 text-[11px] md:text-xs xl:text-sm ' \
-      'uppercase tracking-wide font-semibold text-gray-500 dark:text-gray-400'
-  end
-
-  def stat_value_class
-    'mt-0.5 text-base md:text-lg font-bold tabular-nums'
+  # The label of a tile, with its hint behind an InfoIcon in the corner
+  def stat_label(label, hint)
+    safe_join([label, info_icon(hint)])
   end
 
   # Info icon in the tile's bottom-right corner, carrying the hint as a tooltip.

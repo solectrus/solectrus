@@ -8,7 +8,7 @@
 /! pushed the row up by 4px.
 .flex.items-center.gap-4.py-2.lg:landscape:py-5
   .flex-1.min-w-0
-    = render Nav::Sub::Component.new(abbreviate: false) do |c|
+    = render Ui::Tabs::Component.new(abbreviate: false) do |c|
       - c.with_items nav_items
 
   /! Amber warning next to the parameters it qualifies: the projection they feed
@@ -17,7 +17,7 @@
   /! title bar has a dot on its button instead.
   - if projection_uncertain
     span[
-      class=['shrink-0 cursor-help text-amber-300 dark:text-amber-400', phone_class]
+      class=['shrink-0 cursor-help text-attention', phone_class]
       data-controller='tooltip'
       data-tooltip-touch-value='true'
       title=t('amortization.index.uncertain_prognosis')
@@ -36,11 +36,7 @@
   /! in. Sits at the far right on desktop (after the inline sliders). A phone
   /! with a title bar has it there instead, for an admin alone (see
   /! AmortizationController#title_bar_action).
-  = link_to helpers.settings_cash_flows_path,
-            class: [phone_class, 'shrink-0 rounded-md p-2 text-gray-300 hover:bg-indigo-500 dark:text-gray-400 dark:hover:bg-indigo-950/50 focus:outline-none focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-400 focus:ring-offset-0'],
-            data: { controller: 'tooltip' },
-            title: t('amortization.index.manage_cash_flows'),
-            'aria-label': t('amortization.index.manage_cash_flows') do
+  = render Ui::ChromeButton::Component.new(label: t('amortization.index.manage_cash_flows'), href: helpers.settings_cash_flows_path, class: phone_class) do
     = icon 'gear', class: 'fa-xl block'
 
   /! Mobile: the same sliders behind a button that opens a sheet - no room

@@ -356,7 +356,7 @@ describe 'Settings' do
       it 'offers no delete' do
         get "/settings/prices/#{price.id}/edit"
 
-        expect(response.body).not_to include('>Delete</button>')
+        expect(response.parsed_body.css('button').map { it.text.strip }).not_to include('Delete')
       end
     end
 
@@ -368,7 +368,7 @@ describe 'Settings' do
       it 'offers to delete it' do
         get "/settings/prices/#{price.id}/edit"
 
-        expect(response.body).to include('>Delete</button>')
+        expect(response.parsed_body.css('button').map { it.text.strip }).to include('Delete')
       end
     end
   end

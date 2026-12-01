@@ -74,7 +74,7 @@ class Amortization::Table::Component < ViewComponent::Base
   # no desktop reset needed; the solid background matches the table's full-width
   # backdrop so the scrolling cells pass cleanly behind the pinned column.
   def year_column_class
-    'max-md:sticky max-md:left-0 max-md:z-10 max-md:bg-white dark:max-md:bg-gray-900'
+    'max-md:sticky max-md:left-0 max-md:z-10 max-md:bg-page'
   end
 
   # Phones only: the heading row stays pinned to the top of the table's (capped)
@@ -83,7 +83,7 @@ class Amortization::Table::Component < ViewComponent::Base
   # the pinned column, so it sits above both the other headings and the pinned
   # year cells scrolling up beneath it. Desktop keeps its plain, scrolling table.
   def header_cell_class(key)
-    base = 'max-md:sticky max-md:top-0 max-md:bg-white dark:max-md:bg-gray-900'
+    base = 'max-md:sticky max-md:top-0 max-md:bg-page'
     key == :year ? "#{base} max-md:left-0 max-md:z-30" : "#{base} max-md:z-20"
   end
 
@@ -107,7 +107,7 @@ class Amortization::Table::Component < ViewComponent::Base
     return unless rows[index][:projected] &&
       index.positive? && !rows[index - 1][:projected]
 
-    'border-t-2 border-dashed border-gray-300 dark:border-gray-600'
+    'border-t-2 border-dashed border-line'
   end
 
   # The row's exact date range (localized), shown as a tooltip on the year
@@ -171,7 +171,7 @@ class Amortization::Table::Component < ViewComponent::Base
   end
 
   def signed_color(value)
-    return 'text-gray-500 dark:text-gray-400' if value.nil? || value.zero?
+    return 'text-muted' if value.nil? || value.zero?
 
     value.negative? ? 'text-signal-negative' : 'text-signal-positive'
   end

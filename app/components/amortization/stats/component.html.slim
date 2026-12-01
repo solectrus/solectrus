@@ -14,39 +14,24 @@
   / Secondary KPI rail: the figures that are not on the chart. On very short
   / viewports the whole rail is hidden by the parent (tiny:sr-only). Equal-width
   / tiles: two columns on phones, five in one row from md on.
-  .grid.grid-cols-2.md:grid-cols-5.gap-2.md:gap-3.text-center
+  .grid.grid-cols-2.md:grid-cols-5.gap-2.md:gap-3
     /! Net investment - the base that has to be earned back (the degree's
     /! denominator). Red: it is the outstanding burden, matching the negative
     /! part of the balance curve.
-    div class=stat_tile_class
-      div class=stat_label_class
-        = t('.net_investment')
-        = info_icon net_investment_hint
-      div class="#{stat_value_class} text-signal-negative"
-        = currency(net_investment)
+    = render Ui::StatTile::Component.new(label: stat_label(t('.net_investment'), net_investment_hint), size: :small) do
+      span.text-signal-negative = currency(net_investment)
 
     /! Operating cash flow - what has been earned back so far (the numerator)
-    div class=stat_tile_class
-      div class=stat_label_class
-        = t('.operating_cashflow')
-        = info_icon t('.operating_cashflow_hint')
-      div class="#{stat_value_class} #{signed_color(operating_cashflow)}"
-        = currency(operating_cashflow)
+    = render Ui::StatTile::Component.new(label: stat_label(t('.operating_cashflow'), t('.operating_cashflow_hint')), size: :small) do
+      span class=signed_color(operating_cashflow) = currency(operating_cashflow)
 
     /! Net present value - key figure for comparing with an investment
-    div class=stat_tile_class
-      div class=stat_label_class
-        = t('.npv')
-        = info_icon npv_hint
-      div class="#{stat_value_class} #{signed_color(npv)}"
-        = currency(npv)
+    = render Ui::StatTile::Component.new(label: stat_label(t('.npv'), npv_hint), size: :small) do
+      span class=signed_color(npv) = currency(npv)
 
     /! Annual benefit
-    div class=stat_tile_class
-      div class=stat_label_class
-        = t('.savings_per_year')
-        = info_icon savings_per_year_hint
-      div class="#{stat_value_class} #{signed_color(savings_per_year)}"
+    = render Ui::StatTile::Component.new(label: stat_label(t('.savings_per_year'), savings_per_year_hint), size: :small) do
+      span class=signed_color(savings_per_year)
         - if savings_per_year
           = link_to currency(savings_per_year), balance_home_path(sensor_name: 'savings', timeframe: 'P365D'), class: 'hover:underline'
         - else
@@ -55,9 +40,5 @@
     /! Internal rate of return. Last tile spans the full width on the 2-column
     /! phone layout, so it never sits alone in a half-empty row (single column
     /! again from md on).
-    div class="#{stat_tile_class} col-span-2 md:col-span-1"
-      div class=stat_label_class
-        = t('.irr')
-        = info_icon t('.irr_hint')
-      div class="#{stat_value_class} #{signed_color(irr_percent)}"
-        = percentage(irr_percent)
+    = render Ui::StatTile::Component.new(label: stat_label(t('.irr'), t('.irr_hint')), size: :small, class: 'col-span-2 md:col-span-1') do
+      span class=signed_color(irr_percent) = percentage(irr_percent)

@@ -34,7 +34,7 @@
     = c.with_title { t('amortization.index.restricted_title') }
     = c.with_body { t('amortization.index.restricted_body') }
     = c.with_footer do
-      = render Ui::Button::Component.new label: t('amortization.index.login'),
+      = render Ui::Button::Component.new label: t('layout.login'),
                                          href: new_session_path(return_to: request.fullpath),
                                          style: :primary
 - when :unavailable

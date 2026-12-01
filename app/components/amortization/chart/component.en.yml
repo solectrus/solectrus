@@ -4,5 +4,3 @@ en:
   degree: Earned back
   break_even: Amortization
   break_even_after: after %{years} years
-  maximize: Full size
-  minimize: Back to normal size

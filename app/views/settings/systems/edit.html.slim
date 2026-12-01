@@ -11,12 +11,12 @@
                     data: { checkbox_reveal_target: 'switch', action: 'change->checkbox-reveal#update' }
 
       - if McpOauth.available?
-        p.ps-7.-mt-3.text-xs.text-gray-500.dark:text-gray-400
+        p.ps-7.-mt-3.text-caption.text-muted
           = t('settings.system.mcp.endpoint')
           = ' '
           = link_to mcp_url,
                     mcp_url,
-                    class: 'font-mono text-indigo-600 dark:text-indigo-400 hover:underline break-all',
+                    class: 'font-mono text-link hover:underline break-all',
                     target: '_blank',
                     rel: 'noopener'
 

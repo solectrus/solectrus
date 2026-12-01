@@ -6,31 +6,31 @@ div
   / edge (negative margin cancels the content panel's padding) on a plain solid
   / backdrop - the backdrop is what the pinned header and year column scroll
   / behind. It only scrolls sideways when the columns get too wide.
-  .overflow-x-auto class='max-md:-mx-4 max-md:max-h-[calc(100dvh-6rem-env(safe-area-inset-top)-var(--bottom-nav-offset))] max-md:bg-white dark:max-md:bg-gray-900'
-    .table.min-w-full.select-text.text-sm.md:text-base.tabular-nums
-      .table-header-group.text-gray-800.dark:text-gray-400
+  .overflow-x-auto class='max-md:-mx-4 max-md:max-h-[calc(100dvh-6rem-env(safe-area-inset-top)-var(--bottom-nav-offset))] max-md:bg-page'
+    .table.min-w-full.select-text.text-callout.md:text-body.tabular-nums
+      .table-header-group.text-fg
         .table-row
           / Every header carries a tooltip explaining the figure - the grouped
           / columns name the folded-in categories, so the condensed layout stays
           / self-explanatory.
           - header_columns.each do |label, hint, key|
             .table-cell.align-bottom.p-2.text-right.font-bold.whitespace-nowrap class=header_cell_class(key)
-              span.cursor-help.underline.decoration-dotted.decoration-gray-300.dark:decoration-gray-600.underline-offset-4 data-controller='tooltip' title=hint
+              span.cursor-help.underline.decoration-dotted.decoration-faint/60.underline-offset-4 data-controller='tooltip' title=hint
                 = label
 
-      .table-row-group.text-gray-800.dark:text-gray-300
+      .table-row-group.text-fg
         - rows.each_with_index do |row, index|
           / The forecast rows read at full strength (dimming them was unreadable
           / in dark mode); a dashed rule on the first projected row's cells is
           / what sets the projection apart from the measured years. The savings
           / figure is what's actually forecast, so it carries the "Prognose" hint.
           - separator = separator_class(index)
-          .table-row.hover:bg-gray-100.dark:hover:bg-gray-700
+          .table-row.hover:bg-fill
             / PV years are not calendar years, so number them 1, 2, 3, ... -
             / year N is the Nth year of operation from the installation date. The
             / exact date range is one hover away in the tooltip on the number.
             .table-cell.align-middle.p-2.text-right.whitespace-nowrap.font-medium class=[separator, year_column_class]
-              span.cursor-help.underline.decoration-dotted.decoration-gray-300.dark:decoration-gray-600.underline-offset-4 data-controller='tooltip' title=period_label(row)
+              span.cursor-help.underline.decoration-dotted.decoration-faint/60.underline-offset-4 data-controller='tooltip' title=period_label(row)
                 = index + 1
             - groups.each do |group|
               / One column per group, showing the group's net total for the year
@@ -48,7 +48,7 @@ div
               - if (path = savings_path(row))
                 = link_to amount(row[:savings]), path, class: 'hover:underline', data: { turbo_frame: '_top' }
               - elsif row[:projected]
-                span.cursor-help.underline.decoration-dotted.decoration-gray-300.dark:decoration-gray-600.underline-offset-4 data-controller='tooltip' title=t('.projected')
+                span.cursor-help.underline.decoration-dotted.decoration-faint/60.underline-offset-4 data-controller='tooltip' title=t('.projected')
                   = amount(row[:savings])
               - else
                 = amount(row[:savings])

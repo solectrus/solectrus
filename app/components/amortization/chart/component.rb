@@ -2,14 +2,6 @@
 # simulation to the end of the total period. Negative values = not yet
 # amortized. Measured past and projected future are visually distinguished.
 class Amortization::Chart::Component < ViewComponent::Base
-  # Round icon button, matching the maximize/minimize buttons of the other charts.
-  ICON_BUTTON_CLASS =
-    'flex items-center justify-center p-2 font-medium focus:outline-none ' \
-    'focus:ring-2 focus:ring-gray-700 dark:focus:ring-gray-400 text-sm gap-2 ' \
-    'hover:bg-gray-200 dark:hover:bg-gray-700 bg-gray-100 dark:bg-gray-800 ' \
-    'rounded-full size-8 border border-gray-300 dark:border-gray-600 cursor-pointer'.freeze
-  private_constant :ICON_BUTTON_CLASS
-
   def initialize(result:)
     super()
     @result = result

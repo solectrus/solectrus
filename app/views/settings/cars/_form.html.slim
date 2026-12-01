@@ -38,9 +38,9 @@
 
   / The sensors come from the configuration, so the form only shows them
   = f.group title: tag.strong(t('settings.cars.active_sensors'), class: 'max-lg:font-medium') do
-    dl.grid.gap-x-6.gap-y-2.text-sm class='grid-cols-[auto_1fr]'
+    dl.grid.gap-x-6.gap-y-2.text-callout class='grid-cols-[auto_1fr]'
       - Sensor::Cars::CONFIGURABLE_ROLES.map { [it, Sensor::Config.mapping(car.sensor_name(it))] }.select(&:last).each do |role, mapping|
-        dt.font-mono.text-gray-500.dark:text-gray-400 title=t("sensors.car_roles.#{role}") data-controller="tooltip" data-tooltip-touch-value="true"
+        dt.font-mono.text-muted title=t("sensors.car_roles.#{role}") data-controller="tooltip" data-tooltip-touch-value="true"
           = car.sensor_name(role).upcase
         dd.font-mono.min-w-0.truncate title=mapping = mapping
 

@@ -8,9 +8,9 @@ class TailwindFormBuilder < ActionView::Helpers::FormBuilder
   def group(title: nil, stacked: false, footer: nil, flush: false, &)
     safe_join(
       [
-        (tag.div(title, class: 'ui-form-header text-gray-500 text-sm md:text-base') if title),
+        (tag.div(title, class: 'ui-form-header text-muted text-callout md:text-body') if title),
         tag.div(class: ['ui-form-group grid grid-cols-1 gap-4', ('pt-4' unless flush), ('mb-10' unless footer || flush), ('ui-form-stacked' if stacked)], &),
-        (tag.p(multiline(footer), class: 'ui-form-footer mt-3 mb-10 text-xs text-gray-500 dark:text-gray-400') if footer),
+        (tag.p(multiline(footer), class: 'ui-form-footer mt-3 mb-10 text-caption text-muted') if footer),
       ].compact,
     )
   end
@@ -181,7 +181,7 @@ class TailwindFormBuilder < ActionView::Helpers::FormBuilder
         tag.span(
           suffix,
           class:
-            'absolute inset-y-0 right-3 flex items-center text-gray-500 pointer-events-none',
+            'absolute inset-y-0 right-3 flex items-center text-muted pointer-events-none',
         )
     end
   end
@@ -202,7 +202,7 @@ class TailwindFormBuilder < ActionView::Helpers::FormBuilder
   def errors(method)
     return unless errors_for(method)
 
-    tag.ul class: 'mt-2 text-sm text-signal-negative' do
+    tag.ul class: 'mt-2 text-callout text-signal-negative' do
       safe_join(errors_for(method).map { |error| tag.li(error) })
     end
   end

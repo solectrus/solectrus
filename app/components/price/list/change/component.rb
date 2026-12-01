@@ -25,7 +25,7 @@ class Price::List::Change::Component < ViewComponent::Base
   end
 
   def text_color
-    return 'text-gray-500' if value.zero?
+    return 'text-muted' if value.zero?
 
     case @price.name
     when 'electricity'

@@ -363,7 +363,7 @@ describe 'Settings::CashFlows' do
 
       aggregate_failures do
         expect(response.body).to include('data-parent="/settings/cash_flows"')
-        expect(response.body).to include('>Delete</button>')
+        expect(response.parsed_body.css('button').map { it.text.strip }).to include('Delete')
       end
     end
 

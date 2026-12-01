@@ -52,7 +52,7 @@ class Amortization::Controls::Component < ViewComponent::Base
 
   # Compact in the bar, larger in the sheet, which has the room
   def row_class
-    bar? ? 'py-1 text-sm' : 'pb-2 text-base'
+    bar? ? 'py-1 text-callout' : 'pb-2 text-body'
   end
 
   # Keep each slider narrow enough to sit next to the tabs in the bar.
@@ -62,13 +62,13 @@ class Amortization::Controls::Component < ViewComponent::Base
 
   # Muted caption on both, but light on the indigo bar.
   def caption_class
-    bar? ? 'text-gray-300 dark:text-gray-400' : 'text-gray-600 dark:text-gray-400'
+    bar? ? 'text-on-chrome/85' : 'text-fg-secondary'
   end
 
   # The value reads white on the indigo bar, dark on the light panel. In dark
   # mode the bar is dimmed to gray-300 so the white is not glaring on indigo-900.
   def value_class
-    bar? ? 'text-white dark:text-gray-300' : 'text-gray-800 dark:text-gray-100'
+    bar? ? 'text-on-chrome' : 'text-fg'
   end
 
   def rate_label

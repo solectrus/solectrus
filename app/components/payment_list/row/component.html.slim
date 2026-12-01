@@ -2,7 +2,7 @@
   the category, the note and the amount. Below, the same cells form a cell
   of a grouped list: the note over the date, the category and the car, the
   amount at the right.
-= render Ui::TableRow::Component.new(href: edit_path, nav_title:, css_class: 'group grid items-center lg:col-span-full lg:grid-cols-subgrid max-lg:grid-cols-[minmax(0,1fr)_auto_auto] max-lg:grid-rows-[auto_auto]') do |row|
+= render Ui::TableRow::Component.new(href: edit_path, nav_title:, css_class: 'group') do |row|
   / The place of the mark of an AI client at the end of the column of the
     date
   .flex.items-center.gap-1.5.whitespace-nowrap.lg:p-2.lg:tabular-nums.max-lg:col-start-1.max-lg:row-start-2.max-lg:min-w-0.max-lg:text-subhead.max-lg:text-muted
@@ -22,7 +22,7 @@
   .inline-flex.items-center.gap-1.5.whitespace-nowrap.p-2.max-lg:hidden
     = render PaymentCategoryPill::Component.new(category: payment.category, payment_class: payment.class)
     = render Ui::FilterLink::Component.new(filter:, narrowed: filter.with_category(payment.category), label: t('.filter_by_category'))
-  .truncate.lg:p-2.lg:text-sm.lg:text-gray-500.max-lg:col-start-1.max-lg:row-start-1.max-lg:text-headline.max-lg:text-gray-800.dark:max-lg:text-slate-300
+  .truncate.lg:p-2.lg:text-callout.lg:text-muted.max-lg:col-start-1.max-lg:row-start-1.max-lg:text-headline.max-lg:text-fg
     = payment.note || category_name
   .tabular-nums.text-right.whitespace-nowrap.lg:p-2.max-lg:col-start-2.max-lg:row-span-2.max-lg:row-start-1 class=amount_color
     = amount

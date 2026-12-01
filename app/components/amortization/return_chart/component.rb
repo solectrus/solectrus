@@ -13,19 +13,6 @@
 # leading gap is the point: it shows how much of the system's life the figure
 # could not yet be stated for, instead of pretending the history starts there.
 class Amortization::ReturnChart::Component < ViewComponent::Base
-  # Shape of the round chart controls, matching the other charts. The cursor is
-  # left out so both users of it can set their own: the buttons are clickable,
-  # the info icon is only a hover target.
-  ICON_BUTTON_SHAPE =
-    'flex items-center justify-center p-2 font-medium focus:outline-none ' \
-    'focus:ring-2 focus:ring-gray-700 dark:focus:ring-gray-400 text-sm gap-2 ' \
-    'hover:bg-gray-200 dark:hover:bg-gray-700 bg-gray-100 dark:bg-gray-800 ' \
-    'relative touch-target rounded-full size-8 border border-gray-300 dark:border-gray-600'.freeze
-  private_constant :ICON_BUTTON_SHAPE
-
-  ICON_BUTTON_CLASS = "#{ICON_BUTTON_SHAPE} cursor-pointer".freeze
-  private_constant :ICON_BUTTON_CLASS
-
   def initialize(result:)
     super()
     @result = result
@@ -37,7 +24,7 @@ class Amortization::ReturnChart::Component < ViewComponent::Base
   # same round shape and inherits the icon color from the container - a small
   # muted glyph next to a full-size button reads as an afterthought.
   def info_icon_class
-    ICON_BUTTON_SHAPE
+    "flex items-center justify-center relative #{Ui::Button::Component.look(:chart, icon_only: true)}"
   end
 
   delegate :irr_history,
