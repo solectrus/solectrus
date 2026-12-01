@@ -1,0 +1,97 @@
+# Written by `UPDATE_BASELINE=1 bin/rspec spec/design_system`, see
+# spec/support/styling_audit.rb. A count may only go down.
+components/amortization:
+  own_look: 4
+components/balance:
+  own_look: 8
+components/banner:
+  off_scale_text: 1
+components/breakdown:
+  off_scale_text: 5
+  own_look: 4
+components/car:
+  raw_value: 20
+  off_scale_text: 28
+  own_look: 42
+components/charging_session:
+  off_scale_text: 3
+  own_look: 5
+components/chart_loader:
+  raw_value: 1
+components/donut_chart:
+  own_look: 1
+components/grid_costs:
+  off_scale_text: 4
+components/heatpump:
+  off_scale_text: 4
+  own_look: 3
+components/insights:
+  off_scale_text: 1
+  own_look: 5
+components/nav:
+  own_look: 1
+components/notification:
+  off_scale_text: 2
+  own_look: 2
+components/place:
+  own_look: 1
+components/segment:
+  own_look: 2
+components/slide_over:
+  dark_variant: 1
+  own_look: 2
+components/splitted_costs:
+  off_scale_text: 1
+components/status:
+  own_look: 1
+components/summary:
+  own_look: 1
+components/theme:
+  own_look: 3
+components/timeframe:
+  off_scale_text: 2
+  own_look: 24
+components/top10:
+  off_scale_text: 3
+  own_look: 1
+components/trend_overview:
+  own_look: 2
+components/ui:
+  arbitrary_text: 2
+  off_scale_text: 18
+  loose_radius: 1
+frontend:
+  raw_value: 1
+helpers:
+  raw_value: 3
+  off_scale_text: 2
+lib:
+  raw_value: 2
+  own_look: 2
+stylesheets:
+  raw_value: 258
+  dark_variant: 27
+  off_scale_text: 9
+views/cars:
+  own_look: 5
+views/essentials:
+  own_look: 2
+views/heatpump:
+  own_look: 3
+views/layouts:
+  raw_value: 1
+  own_look: 2
+views/mcp_info:
+  own_look: 1
+views/more:
+  own_look: 1
+views/notifications:
+  off_scale_text: 1
+views/registration_required:
+  off_scale_text: 3
+views/settings:
+  own_look: 1
+views/sponsorings:
+  off_scale_text: 9
+views/top10:
+  off_scale_text: 1
