@@ -26,7 +26,7 @@
    height comes from the window, not from its content (see
    setupPageGlide.ts). */
 .page-full-height {
-  @apply lg:landscape:max-h-175 lg:landscape:min-h-fit lg:landscape:flex-auto;
+  @apply lg:landscape:max-h-175 lg:landscape:min-h-0 lg:landscape:flex-auto;
 }
 
 /* A page with a fixed navigation fills the window on a phone, where main

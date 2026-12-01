@@ -40,6 +40,31 @@ describe 'House navigation' do
     expect(page).to have_css('[data-view-toggle-target="table"].hidden', visible: :all)
   end
 
+  # A tablet in landscape, with more consumers than the table can show. The
+  # seed has data for few consumers, so the spec copies their rows.
+  it 'scrolls the table within the card of a short window' do
+    page.current_window.resize_to(1138, 625)
+    visit '/house/house_power/day'
+    find('button[aria-label="Ansicht wechseln"]').click
+    expect(page).to have_css('[data-view-toggle-target="table"]:not(.hidden)')
+
+    layout = page.evaluate_script(<<~JS)
+      (() => {
+        const card = document.querySelector('.page-card');
+        const list = document.querySelector('[data-view-toggle-target="table"] .overflow-y-auto');
+        for (let i = 0; i < 20; i++) list.append(list.firstElementChild.cloneNode(true));
+        return {
+          cardBottom: card.getBoundingClientRect().bottom,
+          windowHeight: window.innerHeight,
+          scrollable: list.scrollHeight > list.clientHeight,
+        };
+      })()
+    JS
+
+    expect(layout['cardBottom']).to be <= layout['windowHeight']
+    expect(layout['scrollable']).to be(true)
+  end
+
   it 'loads charts when clicking a segment' do
     visit '/house/house_power/now'
 
