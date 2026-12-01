@@ -20,6 +20,9 @@ Keep every section, an empty one included.
 
 ## Improvements
 
+- The pages look the same everywhere now: one set of colors, text sizes and corners, also in dark mode. Cards, hints and buttons share one style.
+- Gray labels are a little darker in light mode, so they are easier to read on a gray ground.
+- Green, amber and red figures and the red count of new notifications are a little darker in light mode, and the text on the bars of the balance picks dark or light by the color of the bar. All are easier to read now.
 
 ## Fixes
 
@@ -32,5 +35,7 @@ Keep every section, an empty one included.
 - The pages with a chart, like the balance, now scroll on a phone in landscape and show the figures and the chart in full. Before, the chart and the lower figures were cut off, and the lower tiles of the single values could not be reached.
 - The button of the banner for the registration now keeps its label on one line. Before, a narrow screen broke it in two.
 - The charts of the last hour now show a consumer that is taken out of the house consumption, like a wallbox, in full when its source sends a value only on a change, like Home Assistant. Before, the consumer showed only as short peaks every 5 minutes, and the house consumption dropped at the same moments (#6260).
+- Buttons and links now show the keyboard focus also in a high contrast mode, like the one of Windows. Before, the focus was invisible there.
+- The fields of a form now sit in the card in dark mode, a step darker than the ground around them. Before, they were pure black and glared.
 
 ## Maintenance

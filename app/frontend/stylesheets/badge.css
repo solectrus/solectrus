@@ -2,7 +2,7 @@
 
 .badge-wrapper {
   /* Same as segment container, so transparency works correctly */
-  @apply xl:tall:bg-slate-300 xl:tall:dark:bg-slate-800 rounded-full;
+  @apply xl:tall:bg-fill-strong rounded-full;
 }
 
 .badge {
@@ -34,7 +34,8 @@
    ("40,4 MWh"). The unit "MWh" is nearly as wide as the number at full size, so
    this is where the horizontal space is reclaimed. The light weight matches the
    balance bar segments; it inherits from the default .sensor-value-unit rule. */
-.consumption-badge .value .sensor-value-unit {
+.consumption-badge .value .sensor-value-unit,
+.soc-badge .sensor-value-unit {
   font-size: 0.7em;
 }
 

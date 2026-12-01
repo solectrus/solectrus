@@ -7,11 +7,7 @@
 }
 
 .car-map-popup .maplibregl-popup-content {
-  @apply rounded-md px-3 py-2 text-sm text-slate-700 shadow-md;
-}
-
-.dark .car-map-popup .maplibregl-popup-content {
-  @apply bg-slate-800 text-slate-300;
+  @apply text-fg-secondary bg-raised rounded-control text-callout px-3 py-2 shadow-md;
 }
 
 /* Near the edge of the map, MapLibre anchors the tooltip at a corner */
@@ -42,12 +38,12 @@
 .dark .maplibregl-ctrl.maplibregl-ctrl-attrib,
 .dark .maplibregl-ctrl-attrib.maplibregl-compact,
 .dark .car-map-hint {
-  @apply bg-slate-800/80 text-slate-400;
+  @apply text-faint bg-raised/80;
 }
 
 .dark .maplibregl-ctrl-attrib.maplibregl-compact a,
 .dark .maplibregl-ctrl.maplibregl-ctrl-attrib a {
-  @apply text-slate-400;
+  @apply text-faint;
 }
 
 /* The icon is an image, so it turns white with its light background */
@@ -57,19 +53,15 @@
 
 /* The hint of a movable map (see movable_point.ts), small like the attribution */
 .car-map-hint {
-  @apply rounded bg-white/80 px-1.5 py-0.5 text-xs text-slate-600;
+  @apply text-fg-secondary bg-raised/80 text-caption rounded px-1.5 py-0.5;
 }
 
 /* The button that takes the charging station near the point. MapLibre makes
    the buttons of a group square, so this rule needs two classes. */
 .car-map-station.maplibregl-ctrl-group button {
-  @apply w-auto max-w-64 truncate px-2 text-xs font-medium text-indigo-700;
+  @apply text-link text-caption w-auto max-w-64 truncate px-2 font-medium;
 }
 
 .dark .car-map-station.maplibregl-ctrl-group {
-  @apply bg-slate-800;
-}
-
-.dark .car-map-station.maplibregl-ctrl-group button {
-  @apply text-indigo-300;
+  @apply bg-raised;
 }

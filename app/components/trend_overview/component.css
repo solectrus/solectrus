@@ -16,13 +16,13 @@
 }
 
 .trend-overview-header {
-  @apply text-muted px-4 pb-1.5 text-xs font-medium tracking-wide uppercase;
+  @apply ui-caption px-4 pb-1.5;
 }
 
 /* A total stands in a list of its own above the rows it sums up
    (TrendOverview::Component#lists) */
 .trend-overview-group {
-  @apply bg-surface overflow-clip rounded-xl;
+  @apply ui-card overflow-clip;
 
   & + & {
     @apply mt-2;
@@ -41,7 +41,7 @@
 }
 
 a.trend-overview-row {
-  @apply focus-ring-inset active:bg-fill-strong pointer-fine:hover:bg-fill;
+  @apply ui-row-press;
 }
 
 .trend-overview-name {
@@ -55,7 +55,7 @@ a.trend-overview-row {
   @apply relative h-3.5;
 
   &::before {
-    @apply absolute -inset-y-1 left-1/2 w-px bg-slate-400/60;
+    @apply bg-faint/60 absolute -inset-y-1 left-1/2 w-px;
     content: '';
   }
 
@@ -93,7 +93,7 @@ a.trend-overview-row {
 
 /* No change worth a bar */
 .trend-overview-dot {
-  @apply absolute top-1/2 left-1/2 size-2 -translate-1/2 rounded-full bg-slate-400;
+  @apply bg-faint absolute top-1/2 left-1/2 size-2 -translate-1/2 rounded-full;
 }
 
 /* The years of the overview of the whole time in the columns of the bar and
@@ -128,5 +128,5 @@ a.trend-overview-row {
 }
 
 .trend-overview-chevron {
-  @apply justify-self-end text-sm text-gray-400 dark:text-slate-500;
+  @apply text-faint text-callout justify-self-end;
 }

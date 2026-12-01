@@ -1,5 +1,17 @@
+/* The lightness of the light text on a segment (see .segment-auto-text
+   in application.css).
+   Dark mode takes the lightness of `on-sensor`, between slate-300 and
+   slate-400, so a large figure does not glare. */
+:root {
+  --segment-text-light: 1;
+}
+
+.dark {
+  --segment-text-light: 0.787;
+}
+
 .flow {
-  @apply bg-slate-300 dark:bg-slate-800;
+  @apply bg-segment-frame;
 }
 
 .arrow {
@@ -7,7 +19,7 @@
 }
 
 .arrow span {
-  @apply block h-full border-r-4 border-b-4 border-slate-100/75 dark:border-gray-600/75;
+  @apply border-line/75 block h-full border-r-4 border-b-4;
 
   animation: flow 2s infinite;
   will-change: transform, opacity;
@@ -15,7 +27,7 @@
 
 @media (prefers-reduced-motion) {
   .flow {
-    @apply bg-linear-to-r from-slate-300 via-white to-slate-300 dark:from-slate-800 dark:via-slate-600 dark:to-slate-800;
+    @apply from-segment-frame via-control-thumb to-segment-frame bg-linear-to-r;
   }
 
   .arrow span {

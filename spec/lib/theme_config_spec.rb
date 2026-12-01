@@ -125,7 +125,7 @@ describe ThemeConfig do
   # color the page never uses.
   describe 'the colors of the stylesheet' do
     let(:stylesheet) do
-      Rails.root.join('app', 'frontend', 'entrypoints', 'application.css').read
+      Rails.root.join('app', 'frontend', 'stylesheets', 'tokens.css').read
     end
 
     def chrome_color(scope)
@@ -133,7 +133,7 @@ describe ThemeConfig do
     end
 
     it 'uses the light color for the default theme' do
-      expect(chrome_color('@theme')).to eq(described_class::LIGHT_COLOR)
+      expect(chrome_color('@theme(?: static)?')).to eq(described_class::LIGHT_COLOR)
     end
 
     it 'uses the dark color for the dark theme' do

@@ -50,7 +50,7 @@
 }
 
 .tooltip-link-chevron {
-  @apply text-faint shrink-0 text-xs;
+  @apply text-faint text-caption shrink-0;
 }
 
 .floating-tooltip .tooltip-link-chevron {
@@ -59,7 +59,7 @@
 
 /* A smaller group, for a detail of lower weight */
 .tooltip-group-sm {
-  @apply text-xs;
+  @apply text-caption;
 }
 
 /* A row that keeps its value below the label, also on a large screen */
@@ -102,7 +102,7 @@
 }
 
 .tooltip-result {
-  @apply border-t border-gray-300 pt-3 dark:border-slate-600;
+  @apply border-line border-t pt-3;
 }
 
 /* The final result of a calculation. No header repeats it, so it stands out
@@ -120,7 +120,7 @@
    subtitle of a cell. Gray, but as large as the text of the tooltip:
    its decimals and unit keep that size, smaller would not read. */
 .tooltip-detail {
-  @apply text-muted mt-0.5 text-sm;
+  @apply text-muted text-callout mt-0.5;
 
   :is(.sensor-value-decimal, .sensor-value-unit) {
     font-size: 1em;
@@ -129,7 +129,7 @@
 
 /* A note below everything else */
 .tooltip-footnote {
-  @apply text-sm text-gray-400;
+  @apply text-faint text-callout;
 }
 
 /* A tooltip in the sheet of a phone breaks long words like the floating box */
@@ -140,7 +140,7 @@
 }
 
 .bottom-sheet .tooltip-layout {
-  @apply items-stretch gap-5 p-0 text-left text-base;
+  @apply text-body items-stretch gap-5 p-0 text-left;
 
   /* The header looks like the one of the insights of a segment: icon, the
      title in bold with the period in gray below it (utils/tooltipSheet.ts),
@@ -179,7 +179,7 @@
   }
 
   .tooltip-group {
-    @apply m-0 space-y-0 divide-y divide-gray-200 rounded-2xl bg-gray-100 px-4 text-base dark:divide-slate-600/60 dark:bg-slate-700/50;
+    @apply divide-line bg-fill rounded-card text-body m-0 space-y-0 divide-y px-4;
 
     > * {
       @apply py-3;

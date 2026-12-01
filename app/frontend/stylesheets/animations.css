@@ -82,22 +82,6 @@
   }
 }
 
-@keyframes progress-grow {
-  from {
-    width: 0;
-  }
-}
-
-.progress-grow {
-  animation: progress-grow 1.2s var(--ease-in-out);
-}
-
-@media (prefers-reduced-motion) {
-  .progress-grow {
-    animation: none;
-  }
-}
-
 /* Disable transitions during resize to prevent slow height/font-size adjustments */
 .transition-stopper * {
   transition: none !important;
@@ -125,5 +109,31 @@
   .charging-pulse {
     animation: none;
     opacity: 0.4;
+  }
+}
+
+/* The dots of the spinner (Ui::Loading::Component) go around a triangle,
+   each a third of the way behind the one before. With less motion they
+   stand still at their corners. */
+@keyframes loading-dot {
+  0%,
+  100% {
+    transform: translate(6px, 51px);
+  }
+  33.333% {
+    transform: translate(28px, 6px);
+  }
+  66.667% {
+    transform: translate(50px, 51px);
+  }
+}
+
+.loading-dot {
+  animation: loading-dot 2.2s linear infinite;
+}
+
+@media (prefers-reduced-motion) {
+  .loading-dot {
+    animation-play-state: paused;
   }
 }

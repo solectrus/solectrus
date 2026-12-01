@@ -19,7 +19,7 @@
 }
 
 .page-card {
-  @apply flex min-h-0 min-w-0 flex-auto flex-col overflow-hidden bg-white p-4 pb-3 text-gray-700 sm:p-5 sm:px-6 lg:rounded-lg lg:shadow-sm dark:bg-slate-900 dark:text-slate-400;
+  @apply bg-page text-fg-secondary lg:rounded-card lg:shadow-card flex min-h-0 min-w-0 flex-auto flex-col overflow-hidden p-4 pb-3 sm:p-5 sm:px-6;
 }
 
 /* A page of full height, like a chart, takes the window up to 700px. Its
@@ -32,7 +32,7 @@
 /* A page with a fixed navigation fills the window on a phone, where main
    scrolls below the navigation */
 .page-fixed-nav {
-  @apply max-lg:mt-0 max-lg:overflow-y-auto max-lg:bg-white max-lg:dark:bg-slate-900;
+  @apply max-lg:bg-page max-lg:mt-0 max-lg:overflow-y-auto;
 
   & .page-card {
     @apply min-h-auto overflow-visible max-lg:min-h-full max-lg:self-start;

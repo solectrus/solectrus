@@ -1,0 +1,407 @@
+/* The tokens of the design system: each role with its light value in
+   @theme and its dark value in .dark. No layer() on its import, because
+   the file has its own @theme and @layer base blocks, like
+   sensor_colors.css. */
+
+/* `static`: every token of this block lands in the stylesheet, also one that
+   no class uses yet, so Lookbook shows all of them (FoundationsPreview) */
+@theme static {
+  --breakpoint-3xl: 1920px;
+
+  /* The app frame: body background, top navigation, and the theme-color the
+     browser paints its toolbar with. The dark value sits in the .dark block
+     below, so `bg-chrome` follows the theme without a dark: variant.
+     ThemeConfig holds the same two values for the server-rendered meta tag
+     and the web manifest. A spec fails if the two drift apart. */
+  --color-chrome: #4f46e5; /* indigo-600 */
+
+  /* The neutral colors of the app, all of slate. Each dark value sits in the
+     .dark block below, as for --color-chrome, so a class like `bg-fill`
+     needs no dark: variant (see docs/conventions.md).
+
+     Surfaces: the gray page behind cards, a card, and a fill on a card,
+     like a pill, a chip or a round button. A fill is translucent,
+     like the system fill of iOS, so it stands out the same on a card and
+     on the page. `fill-strong` is its hover, press and selection. */
+  --color-canvas: var(--color-slate-100);
+  --color-surface: var(--color-white);
+  --color-fill: color-mix(in oklab, var(--color-slate-500) 10%, transparent);
+  --color-fill-strong: color-mix(
+    in oklab,
+    var(--color-slate-500) 18%,
+    transparent
+  );
+  --color-line: var(--color-slate-200);
+
+  /* Text in four steps: the main text, a secondary text like a label, text
+     of lower weight like the subtitle of a cell, and the faintest one like
+     a dash without a value or a chevron. `muted` lies between slate-500
+     and slate-600, so it reads at 4.5:1 also on a `fill` or the gray page. */
+  --color-fg: var(--color-slate-800);
+  --color-fg-secondary: var(--color-slate-600);
+  --color-muted: color-mix(
+    in oklab,
+    var(--color-slate-500) 50%,
+    var(--color-slate-600)
+  );
+  --color-faint: var(--color-slate-400);
+
+  /* Something to review, like a charging session that is not assigned: the
+     fill of a badge or a pill with `on-attention` text, a text or a dot of
+     its own, which is darker so it reads at a small size, and a soft ground
+     for a hint. */
+  --color-attention: var(--color-amber-500);
+  --color-attention-strong: var(--color-amber-700);
+  --color-attention-soft: var(--color-amber-50);
+  --color-on-attention: var(--color-slate-900);
+
+  /* The accent of the app, indigo like the frame: the fill of the primary
+     button with `on-accent` text, and its hover or press in `accent-strong`.
+     `link` is a text link, `focus` the ring of the keyboard focus. */
+  --color-accent: var(--color-indigo-600);
+  --color-accent-strong: var(--color-indigo-700);
+  --color-on-accent: var(--color-white);
+  --color-link: var(--color-indigo-600);
+  --color-focus: var(--color-indigo-500);
+
+  /* The current choice of a row of chips or a menu, and a hint that informs
+     (Ui::Notice): a light ground with `on-selected` text and a thin ring. A
+     hint about something to review takes `attention-soft`, a warning about a
+     loss `signal-negative-soft`. */
+  --color-selected: var(--color-indigo-50);
+  --color-on-selected: var(--color-indigo-700);
+  --color-selected-ring: var(--color-indigo-200);
+
+  /* Text, icons and round buttons on the `chrome` of the frame. A button
+     takes `chrome-control`, a solid lighter step of the chrome, so a ring
+     around a dot on it can take the same color. */
+  --color-on-chrome: var(--color-white);
+  --color-chrome-control: color-mix(
+    in oklab,
+    var(--color-white) 15%,
+    var(--color-chrome)
+  );
+  /* The current entry of the navigation on the `chrome`: a darker step */
+  --color-chrome-current: var(--color-indigo-800);
+
+  /* The ground of a page of figures and charts on a phone, and of the page
+     card on the desktop: white, and the dark page itself in dark mode. A card
+     on it takes `surface`. */
+  --color-page: var(--color-white);
+  /* Behind the page card of the desktop. Dark mode keeps it black, so the
+     card on it stands out. */
+  --color-backdrop: var(--color-slate-100);
+  /* The column of the pages beside the content on the desktop (Ui::SideNav),
+     a step darker than the page card */
+  --color-sidebar: var(--color-slate-100);
+  /* A warm page, like the request for a sponsorship, and the mark behind a
+     word on it, with `on-attention` text */
+  --color-page-warm: var(--color-amber-50);
+  --color-highlight: var(--color-amber-300);
+
+  /* The raised current segment of a segmented control. Its track takes
+     `fill`. */
+  --color-control-thumb: var(--color-white);
+
+  /* The ground of a tile: a figure with its label, a badge of the balance,
+     a card of the heat pump, a table of figures. It is solid and a little
+     blue, so a tile stands out on white and on the gray page. A pill, a chip
+     or a button takes the lighter `fill`. */
+  --color-tile: var(--color-slate-200);
+
+  /* The frame around the segments of the balance and the band of the flow
+     between them: in light mode a step darker than a tile, so the light
+     segments of the house stand apart from it. Dark mode keeps the tile. */
+  --color-segment-frame: var(--color-slate-300);
+
+  /* A strong ground without a color of its own, with `on-vivid` text: the
+     card of the charging, a consumer in the top 10, a bar or a tile without
+     a value. `neutral-soft` is lighter, like the icon of a place. */
+  --color-neutral: var(--color-slate-600);
+  --color-neutral-soft: var(--color-slate-500);
+
+  /* A raised part on the `chrome`, like the save button of a form or the
+     current tab on a phone: light on the colored bar, with
+     `on-chrome-action` text */
+  --color-chrome-action: var(--color-white);
+  --color-chrome-action-strong: var(--color-indigo-50);
+  --color-on-chrome-action: var(--color-indigo-700);
+
+  /* The current tab of the sub navigation on a wide screen in landscape: a
+     gray pill. A phone shows the current tab as `chrome-action`. */
+  --color-chrome-pill: var(--color-slate-200);
+  --color-on-chrome-pill: var(--color-slate-800);
+
+  /* Text and overlays on a vivid ground of their own, like a card in the
+     color of a car: white in both themes, and a shade of black below a
+     part. Take them with an opacity, like `bg-on-vivid/15`. */
+  --color-on-vivid: var(--color-white);
+  --color-vivid-shade: var(--color-black);
+
+  /* A thin ring around a raised panel. Dark mode needs it to set the panel
+     apart, light mode has the shadow. */
+  --color-raised-ring: color-mix(in oklab, var(--color-black) 5%, transparent);
+
+  /* The bar of a page that loads, at the top edge of the screen */
+  --color-progress: var(--color-indigo-300);
+
+  /* The state of charge of a car without a level, like its curve in the
+     timeline of a day (see Sensor::Definitions::CarBatterySoc) */
+  --color-soc: var(--color-sky-400);
+
+  /* The soft wide shadow of a panel of glass, deeper in dark mode */
+  --color-glass-shadow: rgb(0 0 0 / 0.2);
+  --shadow-glass: 0 10px 30px -5px var(--color-glass-shadow);
+
+  /* The title and the value on a large area in a sensor color, like a
+     segment of the power balance */
+  --color-on-sensor: var(--color-white);
+
+  /* A solid fill for a good state, like the icon tile of an active
+     sponsorship, with `on-success` icons. Green text takes
+     `signal-positive`. */
+  --color-success: var(--color-emerald-600);
+  --color-on-success: var(--color-white);
+
+  /* A panel that lies above the page: a menu, a dialog, a sheet. White like a
+     card in light mode, a lighter step than a card in dark mode, so it stands
+     out from the page below it. `scrim` dims the page behind a dialog. */
+  --color-raised: var(--color-white);
+  --color-scrim: color-mix(in oklab, var(--color-black) 40%, transparent);
+
+  /* The ground of a field of a form: white, and in dark mode a darker step of
+     the ground below, so a field sits in the card around it without the glare
+     of pure black. `field-line` is its border, darker than a separator, as
+     the forms plugin had it. */
+  --color-field: var(--color-white);
+  --color-field-line: var(--color-slate-500);
+
+  /* The fill of a button that removes something, like the confirmation of a
+     delete, with `on-danger` text and its hover in `danger-strong`. The
+     count of new entries, like the unread notifications, takes the same
+     red, as on iOS. Red text takes `signal-negative`. */
+  --color-danger: var(--color-red-600);
+  --color-danger-strong: var(--color-red-700);
+  --color-on-danger: var(--color-white);
+
+  /* The hues of a category, like the category of a payment (Ui::Badge). The
+     utility `ui-tag` derives a light fill, a darker text and a thin ring from
+     the hue, and a faint tint in dark mode. */
+  --color-tag-indigo: var(--color-indigo-500);
+  --color-tag-lime: var(--color-lime-500);
+  --color-tag-green: var(--color-green-500);
+  --color-tag-teal: var(--color-teal-500);
+  --color-tag-emerald: var(--color-emerald-500);
+  --color-tag-red: var(--color-red-500);
+  --color-tag-orange: var(--color-orange-500);
+  --color-tag-amber: var(--color-amber-500);
+
+  /* The type scale, by role. Each size brings its line height, so a class
+     like `text-title` needs no `leading-*`. `body` is the running text,
+     `callout` the smaller text of a hint, a button or a detail, `caption` a
+     small text and the label above a group (`ui-caption` sets it in
+     capitals), `footnote` a note below a figure, `micro` the
+     smallest label in a tight cell. `subhead` and `headline` keep the line
+     height around them, as the rows of the lists on a phone were built on
+     it. `tab` is the name below an icon of the tab bar, as small as on iOS,
+     with the line height of the bar. */
+  --text-tab: 0.625rem;
+  --text-micro: 0.6875rem;
+  --text-micro--line-height: 1rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-footnote: 0.8125rem;
+  --text-footnote--line-height: 1.125rem;
+  --text-callout: 0.875rem;
+  --text-callout--line-height: 1.25rem;
+  --text-subhead: 0.9375rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-headline: 1.0625rem;
+  --text-title-2: 1.25rem;
+  --text-title-2--line-height: 1.75rem;
+  --text-title-2--font-weight: 600;
+  --text-title: 1.5rem;
+  --text-title--line-height: 2rem;
+  --text-title--font-weight: 700;
+
+  /* The corners, by role: a segment inside the track of a control, a control
+     like a button or an input, a tile like a figure on a card, and a card or
+     a sheet. An inner corner is smaller than the corner around it. */
+  --radius-segment: 0.375rem;
+  --radius-control: 0.5rem;
+  --radius-tile: 0.75rem;
+  --radius-card: 1rem;
+
+  /* The shadow of a card on the desktop. A card on a phone has none. */
+  --shadow-card:
+    0 1px 2px 0 rgb(15 23 42 / 0.05), 0 1px 3px 0 rgb(15 23 42 / 0.08);
+
+  /* The curve for a sheet or a page that moves in: fast start, long
+     soft landing */
+  --ease-glide: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --font-sans:
+    "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", Segoe UI Symbol, "Noto Color Emoji";
+}
+
+@layer base {
+  :root {
+    /* The app picks its own theme, so tell the browser which one is active.
+       Without this, Safari follows the macOS appearance instead and dims the
+       theme-color of a light page while the system runs dark. */
+    color-scheme: light;
+
+    --bottom-nav-offset: calc(4.5rem + env(safe-area-inset-bottom));
+
+    /* The colors of a chart, which its script reads from the root. Most
+       take a token and follow the theme with it. A canvas gets no value
+       with color-mix(), as the minimum browsers may not draw it, so the
+       axis, the grid and the border of the tooltip have values of their
+       own, also in dark mode. */
+    --chart-axis-color: var(--color-slate-600);
+    --chart-grid-color: var(--color-slate-200);
+    --chart-zero-line-color: var(--color-faint);
+    /* The ring of a point blends into the ground, so it reads as a dot */
+    --chart-point-border: var(--color-page);
+    /* The large labels on a chart, like the share earned back */
+    --chart-label-strong: var(--color-fg);
+    /* A marker like today or the break-even */
+    --chart-accent-color: var(--color-link);
+    --chart-tooltip-bg: var(--color-raised);
+    --chart-tooltip-text: var(--color-fg);
+    --chart-tooltip-border: var(--color-slate-400);
+  }
+
+  .dark {
+    color-scheme: dark;
+
+    --color-chrome: #312e81; /* indigo-900 */
+
+    /* A card is a lighter step of the page, the tone of slate-800 at 60 %
+       on slate-900 */
+    --color-canvas: var(--color-slate-900);
+    --color-surface: color-mix(
+      in oklab,
+      var(--color-slate-800) 60%,
+      var(--color-slate-900)
+    );
+    --color-fill: color-mix(in oklab, var(--color-slate-400) 12%, transparent);
+    --color-fill-strong: color-mix(
+      in oklab,
+      var(--color-slate-400) 20%,
+      transparent
+    );
+    --color-line: var(--color-slate-700);
+
+    /* No text is white: on a dark ground, a large white number glares.
+       The four steps of text are even, from slate-200 to slate-500. */
+    --color-fg: var(--color-slate-200);
+    --color-fg-secondary: color-mix(
+      in oklab,
+      var(--color-slate-300),
+      var(--color-slate-400)
+    );
+    --color-muted: var(--color-slate-400);
+    --color-faint: var(--color-slate-500);
+
+    --color-attention-strong: var(--color-amber-400);
+    --color-attention-soft: color-mix(
+      in oklab,
+      var(--color-amber-500) 10%,
+      transparent
+    );
+
+    /* The accent keeps its fill and its darker hover, so the primary button
+       looks the same in both modes. A lighter hover would leave its light
+       text below 4.5:1. The text takes a faint tint instead of white. */
+    --color-on-accent: var(--color-indigo-50);
+    --color-link: var(--color-indigo-300);
+
+    --color-selected: color-mix(
+      in oklab,
+      var(--color-indigo-400) 15%,
+      transparent
+    );
+    --color-on-selected: var(--color-indigo-200);
+    --color-selected-ring: color-mix(
+      in oklab,
+      var(--color-indigo-400) 30%,
+      transparent
+    );
+
+    --color-on-chrome: var(--color-slate-200);
+    --color-chrome-control: color-mix(
+      in oklab,
+      var(--color-white) 10%,
+      var(--color-chrome)
+    );
+    --color-chrome-current: var(--color-indigo-950);
+
+    --color-page: var(--color-slate-900);
+    --color-backdrop: var(--color-black);
+    --color-sidebar: color-mix(
+      in oklab,
+      var(--color-slate-950) 70%,
+      transparent
+    );
+    --color-page-warm: var(--color-slate-900);
+    /* A translucent white, so the thumb stands out on its track also where
+       the track lies on a fill, like the head of a list of the car. A solid
+       lighter gray would swallow the dark swatch of the palette switch,
+       which sits on it. */
+    --color-control-thumb: color-mix(
+      in oklab,
+      var(--color-white) 15%,
+      transparent
+    );
+    --color-tile: var(--color-slate-800);
+    --color-segment-frame: var(--color-slate-800);
+    --color-neutral: var(--color-slate-700);
+    --color-neutral-soft: var(--color-slate-600);
+    --color-chrome-action: color-mix(
+      in oklab,
+      var(--color-white) 20%,
+      transparent
+    );
+    /* The hover, a step lighter. 25 % keeps its light text at 4.5:1. */
+    --color-chrome-action-strong: color-mix(
+      in oklab,
+      var(--color-white) 25%,
+      transparent
+    );
+    --color-on-chrome-action: var(--color-indigo-50);
+    /* A light gray pill glares on the dark chrome. Dark mode takes the
+       translucent `chrome-action` of the phone instead. */
+    --color-chrome-pill: var(--color-chrome-action);
+    --color-on-chrome-pill: var(--color-on-chrome-action);
+    --color-raised-ring: color-mix(
+      in oklab,
+      var(--color-white) 10%,
+      transparent
+    );
+    --color-progress: var(--color-indigo-500);
+    --color-soc: var(--color-sky-600);
+    --color-glass-shadow: rgb(0 0 0 / 0.6);
+    /* The step of `fg-secondary`, as the text on a segment (flow.css) */
+    --color-on-sensor: var(--color-fg-secondary);
+    --color-success: var(--color-emerald-700);
+    --color-on-success: var(--color-emerald-50);
+
+    --color-raised: var(--color-slate-800);
+    --color-scrim: color-mix(in oklab, var(--color-black) 60%, transparent);
+    --color-field: color-mix(in oklab, var(--color-black) 25%, transparent);
+
+    /* The hover is a darker step, as in light mode: a lighter one would
+       leave the light text below 4.5:1 */
+    --color-danger: var(--color-red-700);
+    --color-danger-strong: var(--color-red-800);
+    --color-on-danger: var(--color-red-50);
+
+    /* The grid a step between a card and a line, so it stays in the back */
+    --chart-axis-color: var(--color-slate-400);
+    --chart-grid-color: #242a3b;
+    --chart-tooltip-border: var(--color-slate-600);
+  }
+}

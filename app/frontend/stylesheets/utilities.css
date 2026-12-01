@@ -1,0 +1,138 @@
+/* The utilities of the design system, like ui-card or focus-ring. No
+   layer() on its import: @utility must stand at the top level. */
+
+/* Keyboard focus indicator. `focus-visible` keeps the ring away from mouse
+   clicks, where it only adds noise. The ring is a shadow, which a forced
+   color mode, like the high contrast of Windows, does not draw. There the
+   transparent outline of `outline-hidden` takes its place. */
+@utility focus-ring {
+  @apply focus-visible:ring-focus focus-visible:ring-offset-surface focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2;
+}
+
+/* The ring on the colored bar of the frame (`chrome`), in its text color */
+@utility focus-ring-chrome {
+  @apply focus-visible:ring-on-chrome/60 focus:outline-hidden focus-visible:ring-2;
+}
+
+/* Same ring, drawn inside the element. For rows and other full-width targets,
+   where an outer ring would cross the neighboring border. */
+@utility focus-ring-inset {
+  @apply focus-visible:ring-focus focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset;
+}
+
+/* No ring on the element itself, because another element draws it, like the
+   row of a link, the shape around a select or the pill of a tab. Without
+   that other ring, the focus is invisible. */
+@utility focus-ring-elsewhere {
+  @apply focus:ring-0 focus:outline-none;
+}
+
+/* The head of the columns of a list with ui-list-card, on a wide screen: it
+   sticks to the top while the list scrolls, on the ground of the page, so
+   no row shows through. A phone has no head, the cells name themselves. */
+@utility ui-list-head {
+  @apply bg-page text-fg sticky top-0 z-10 col-span-full grid grid-cols-subgrid font-bold max-lg:hidden;
+}
+
+/* A category in its hue (Ui::Badge): `--tag` names the hue, from a token
+   `tag-*`. Light mode gives a light fill, a darker text and a ring of the hue,
+   dark mode a faint tint, a light text and a faint ring. */
+@utility ui-tag {
+  background-color: color-mix(in oklab, var(--tag) 14%, var(--color-white));
+  color: color-mix(in oklab, var(--tag) 70%, var(--color-black));
+  --tw-ring-color: color-mix(in oklab, var(--tag) 45%, var(--color-white));
+
+  @variant dark {
+    background-color: color-mix(in oklab, var(--tag) 12%, transparent);
+    color: color-mix(in oklab, var(--tag) 55%, var(--color-white));
+    --tw-ring-color: color-mix(in oklab, var(--tag) 35%, transparent);
+  }
+}
+
+/* A list that is a table on a wide screen and a card of rows below, like the
+   charging sessions or the prices. The table stands on the page, the card on
+   the gray page of a phone. */
+@utility ui-list-card {
+  @apply max-lg:ui-card max-lg:overflow-hidden;
+}
+
+/* A card on the gray page of a phone, like a list or a group of fields.
+   `max-lg:ui-card` makes it a card on a phone alone. */
+@utility ui-card {
+  @apply bg-surface rounded-card;
+}
+
+/* The answer of a row to the pointer, the tap and the keyboard: a fill on
+   hover with a fine pointer, a stronger one while pressed, and the focus
+   ring inside the row */
+@utility ui-row-press {
+  @apply focus-ring-inset active:bg-fill-strong pointer-fine:hover:bg-fill;
+}
+
+/* The small label above a group or a figure, in capitals (see
+   Ui::Heading::Component with `level: :label`) */
+@utility ui-caption {
+  @apply text-caption text-muted font-medium tracking-wide uppercase;
+}
+
+/* A tile: a soft fill with smaller corners, on a card or on a page of
+   figures, like a figure with its label (see Ui::StatTile). */
+@utility ui-tile {
+  @apply rounded-tile bg-tile;
+}
+
+/* The frame around the segments of the balance (Segment::Container) */
+@utility ui-segment-frame {
+  @apply rounded-tile bg-segment-frame;
+}
+
+/* A check box as a switch, as in the settings of a phone: a knob that moves
+   to the right and a track that turns green when on. The check boxes of a
+   form on a phone take it (see ui_form.css), and so does a switch of its own,
+   like the fullscreen on the page More. */
+@utility ui-switch {
+  @apply bg-line h-[31px] w-[51px] shrink-0 cursor-pointer appearance-none rounded-full border-0 transition-[background-color,background-position] duration-200;
+  background-image: radial-gradient(circle, white 13px, transparent 13.5px);
+  background-position: left center;
+  background-repeat: no-repeat;
+  background-size: 31px 31px;
+
+  &:checked {
+    @apply bg-success;
+    background-position: right center;
+  }
+
+  &:focus {
+    @apply ring-0 ring-offset-0;
+  }
+
+  &:focus-visible {
+    @apply outline-focus outline-2 outline-offset-2;
+  }
+
+  &:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+}
+
+/* A panel of frosted glass: no border, but large
+   corners, a hairline ring, a soft wide shadow, and the page shining through
+   with a blur. The floating tooltip and the chart tooltip use it. */
+@utility glass-panel {
+  @apply rounded-tile bg-raised/95 text-fg ring-raised-ring shadow-glass ring-1 backdrop-blur-xl backdrop-saturate-150;
+}
+
+/* Hit area of at least 44×44px on a touch screen, as Apple asks for, while the
+   visible element keeps its size. A pseudo element centered on the element
+   takes the taps. The element must be positioned (`relative`, `absolute`),
+   because the utility leaves `position` to the caller. */
+@utility touch-target {
+  @media (pointer: coarse) {
+    &::after {
+      @apply absolute top-1/2 left-1/2 -translate-1/2;
+      content: '';
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+    }
+  }
+}

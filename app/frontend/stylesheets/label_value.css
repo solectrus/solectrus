@@ -38,10 +38,11 @@
 
 /*
  * The color square in front of a label. It names the sensor the value belongs
- * to, and it gets its color from the place that renders it.
+ * to, and it gets its color from the place that renders it. The border keeps a
+ * deep sensor color apart from a dark ground.
  */
 .label-value-swatch {
-  @apply size-3 shrink-0 rounded-sm border border-gray-500 dark:border-slate-400;
+  @apply border-muted size-3 shrink-0 rounded-sm border;
 }
 
 /*
@@ -50,5 +51,5 @@
  * tooltip needs less of it than a card.
  */
 .label-value-separator {
-  @apply border-t border-gray-300 dark:border-slate-600;
+  @apply border-line border-t;
 }

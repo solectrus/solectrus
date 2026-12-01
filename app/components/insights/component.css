@@ -38,26 +38,26 @@
      separator towards another row. A row alone in its group rings the whole
      box. The group has px-4, the separator is the border below a row. */
   &:focus-visible::after {
-    @apply pointer-events-none absolute rounded-md outline-2 outline-indigo-500;
+    @apply outline-focus rounded-control pointer-events-none absolute outline-2;
     content: '';
     inset: 0 calc(-1 * --spacing(4) - 2px);
   }
 
   &:first-child:focus-visible::after {
     top: -2px;
-    border-top-left-radius: calc(var(--radius-2xl) + 2px);
-    border-top-right-radius: calc(var(--radius-2xl) + 2px);
+    border-top-left-radius: calc(var(--radius-card) + 2px);
+    border-top-right-radius: calc(var(--radius-card) + 2px);
   }
 
   &:last-child:focus-visible::after {
     bottom: -2px;
-    border-bottom-left-radius: calc(var(--radius-2xl) + 2px);
-    border-bottom-right-radius: calc(var(--radius-2xl) + 2px);
+    border-bottom-left-radius: calc(var(--radius-card) + 2px);
+    border-bottom-right-radius: calc(var(--radius-card) + 2px);
   }
 }
 
 .insights-row-chevron {
-  @apply shrink-0 text-sm text-gray-400 dark:text-slate-500;
+  @apply text-faint text-callout shrink-0;
 }
 
 /* The value and the chevron stand in the vertical middle of the
@@ -75,14 +75,6 @@
   .insights-row-value {
     @apply text-right;
   }
-}
-
-.insights-bar-track {
-  @apply h-2 overflow-hidden rounded-full bg-gray-200 dark:bg-slate-600;
-}
-
-.insights-bar {
-  @apply h-full rounded-full;
 }
 
 /* The label and the detail. The note to a label measures its width. */
@@ -148,7 +140,7 @@
    is a part of it, without its own header. */
 .insights-subpage {
   @variant max-md {
-    @apply absolute inset-0 z-10 flex flex-col overflow-y-auto bg-white px-6 outline-none dark:bg-slate-800;
+    @apply bg-surface absolute inset-0 z-10 flex flex-col overflow-y-auto px-6 outline-none;
     padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
     visibility: hidden;
     transform: translateX(100%);
@@ -203,7 +195,7 @@
 }
 
 .insights-back {
-  @apply -ml-2 inline-flex min-h-11 max-w-full cursor-pointer items-center gap-1 rounded-lg px-2 text-indigo-600 dark:text-indigo-400;
+  @apply text-link rounded-control -ml-2 inline-flex min-h-11 max-w-full cursor-pointer items-center gap-1 px-2;
   @apply focus-ring;
 }
 
@@ -245,7 +237,7 @@
 }
 
 .insights-comparison-diff {
-  @apply block text-xs font-medium;
+  @apply text-caption block font-medium;
 }
 
 /* The change of each month on one scale, with the track of the trend

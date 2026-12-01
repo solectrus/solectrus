@@ -31,7 +31,7 @@
    syllable, in the language of the page. A word of 10 characters or more
    breaks, with 4 of them on each side at least. */
 .floating-tooltip-inner {
-  @apply glass-panel relative px-4 py-3 text-sm hyphens-auto;
+  @apply glass-panel text-callout relative px-4 py-3 hyphens-auto;
 
   hyphenate-limit-chars: 10 4 4;
 
@@ -97,8 +97,7 @@
  * rules do not read it.
  */
 .floating-tooltip-arrow {
-  @apply absolute size-3 rotate-45 border border-black/5 bg-white/95;
-  @apply dark:border-white/10 dark:bg-slate-800/95;
+  @apply border-raised-ring bg-raised/95 absolute size-3 rotate-45 border;
 }
 
 .floating-tooltip[data-placement^='top'] .floating-tooltip-arrow {

@@ -48,7 +48,7 @@
 @import '../../components/trend_overview/component.css' layer(base);
 @import '../../components/ui/title_bar/component.css' layer(base);
 @import '../../components/splitted_costs/component.css' layer(base);
-@import '../../components/tooltip/row/component.css' layer(base);
+@import '../../components/ui/tooltip/row/component.css' layer(base);
 @import '../../components/ui/group_header/component.css' layer(base);
 @import '../../components/car/timeline_bar/component.css' layer(base);
 @import '../../components/timeframe/select/component.css' layer(base);
@@ -62,64 +62,9 @@
 /* No layer() — overrides the form classes, which have no layer either */
 @import '../stylesheets/ui_form.css';
 
-@theme {
-  --breakpoint-3xl: 1920px;
-
-  /* The app frame: body background, top navigation, and the theme-color the
-     browser paints its toolbar with. The dark value sits in the .dark block
-     below, so `bg-chrome` follows the theme without a dark: variant.
-     ThemeConfig holds the same two values for the server-rendered meta tag
-     and the web manifest. A spec fails if the two drift apart. */
-  --color-chrome: #4f46e5; /* indigo-600 */
-
-  /* The neutral colors of the app, all of slate. Each dark value sits in the
-     .dark block below, as for --color-chrome, so a class like `bg-fill`
-     needs no dark: variant (see docs/conventions.md).
-
-     Surfaces: the gray page behind cards, a card, and a fill on a card,
-     like a tile, a pill or the track of a switch. A fill is translucent,
-     like the system fill of iOS, so it stands out the same on a card and
-     on the page. `fill-strong` is its hover, press and selection. */
-  --color-canvas: var(--color-slate-100);
-  --color-surface: var(--color-white);
-  --color-fill: color-mix(in oklab, var(--color-slate-500) 10%, transparent);
-  --color-fill-strong: color-mix(
-    in oklab,
-    var(--color-slate-500) 18%,
-    transparent
-  );
-  --color-line: var(--color-slate-200);
-
-  /* Text in four steps: the main text, a secondary text like a label, text
-     of lower weight like the subtitle of a cell, and the faintest one like
-     a dash without a value or a chevron. */
-  --color-fg: var(--color-slate-800);
-  --color-fg-secondary: var(--color-slate-600);
-  --color-muted: var(--color-slate-500);
-  --color-faint: var(--color-slate-400);
-
-  /* Something to review, like a charging session that is not assigned: the
-     fill of a badge or a pill with `on-attention` text, a text or a dot of
-     its own, which is darker so it reads at a small size, and a soft ground
-     for a hint. */
-  --color-attention: var(--color-amber-500);
-  --color-attention-strong: var(--color-amber-700);
-  --color-attention-soft: var(--color-amber-50);
-  --color-on-attention: var(--color-slate-900);
-
-  /* The type sizes of the sheet: the title bar (17px) and secondary text
-     (15px) */
-  --text-headline: 1.0625rem;
-  --text-subhead: 0.9375rem;
-
-  /* The curve for a sheet or a page that moves in: fast start, long
-     soft landing */
-  --ease-glide: cubic-bezier(0.32, 0.72, 0, 1);
-
-  --font-sans:
-    'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif,
-    'Apple Color Emoji', 'Segoe UI Emoji', Segoe UI Symbol, 'Noto Color Emoji';
-}
+/* No layer() on the next two: see the comment at the top of each */
+@import '../stylesheets/tokens.css';
+@import '../stylesheets/utilities.css';
 
 /* The Theme::Strip covers the top edge of the viewport, and the top navigation
    lies over it. Below lg that navigation is gone, so a page without a sub
@@ -318,19 +263,19 @@ html[data-fullscreen-api] [data-fullscreen-btn='switch'] {
   }
 
   .label {
-    @apply py-1 text-gray-600;
+    @apply text-fg-secondary py-1;
   }
 
   .label-text {
-    @apply text-sm;
+    @apply text-callout;
   }
 
   .label-hint {
-    @apply mt-1 text-xs text-gray-500;
+    @apply text-muted text-caption mt-1;
   }
 
   .input-error {
-    @apply border-red-500! ring-red-500!;
+    @apply border-signal-negative-mark! ring-signal-negative-mark!;
   }
 
   .top10-gradient {
@@ -340,58 +285,29 @@ html[data-fullscreen-api] [data-fullscreen-btn='switch'] {
       var(--top10-gradient-to)
     );
   }
-
-  .dark .top10-gradient {
-    background-image: linear-gradient(
-      to right,
-      var(--top10-gradient-from-dark, var(--top10-gradient-from)),
-      var(--top10-gradient-to-dark, var(--top10-gradient-to))
-    );
-  }
 }
 
+/* The fields of the forms plugin, on the tokens: the field takes `field`, the
+   focus and the checked box take the accent, and the corner is that of a
+   control */
 .form-input,
 .form-select {
-  @variant dark {
-    @apply bg-black text-gray-300 ring-offset-slate-800 focus:border-indigo-500 focus:ring-offset-pink-700!;
-  }
+  @apply bg-field text-fg border-field-line focus:border-focus focus:ring-focus focus:ring-offset-surface rounded-control;
 }
 
-.label {
-  @variant dark {
-    @apply text-gray-400;
-  }
-}
-
-.label-hint {
-  @variant dark {
-    @apply text-gray-400;
-  }
-}
-
-.form-checkbox,
-.form-radio {
-  @variant dark {
-    @apply text-indigo-700;
-    background-color: currentColor;
-
-    &:focus {
-      @apply ring-offset-indigo-300!;
-    }
-  }
+/* A checked box fills with the accent, as the plugin does: the ground of the
+   field would hide the white check mark */
+.form-checkbox {
+  @apply text-accent border-field-line bg-field focus:ring-focus focus:ring-offset-surface checked:border-transparent checked:bg-current;
 }
 
 /* Turbo progress bar override — kept outside @layer base so it reliably beats
    Turbo's own unlayered default stylesheet. Explicit position/contain prevents
    iPad Safari from treating the inserted element as layout-affecting. */
 .turbo-progress-bar {
-  @apply pointer-events-none fixed inset-x-0 top-0 z-60 h-1.25 bg-indigo-300;
+  @apply bg-progress pointer-events-none fixed inset-x-0 top-0 z-60 h-1.25;
 
   contain: layout style;
-
-  @variant dark {
-    @apply bg-indigo-500;
-  }
 }
 
 /* On a phone, the content goes away from the tap to the next page, so a tap
@@ -440,80 +356,6 @@ html[aria-busy='true']:not(
       U+2212, U+2215, U+FEFF, U+FFFD;
   }
 
-  :root {
-    /* The app picks its own theme, so tell the browser which one is active.
-       Without this, Safari follows the macOS appearance instead and dims the
-       theme-color of a light page while the system runs dark. */
-    color-scheme: light;
-
-    --bottom-nav-offset: calc(4.5rem + env(safe-area-inset-bottom));
-
-    --chart-axis-color: #475569;
-    --chart-grid-color: #e5e5e5;
-    --chart-zero-line-color: #94a3b8;
-    --chart-point-border: #ffffff;
-    /* Strong near-black foreground for hero annotation labels */
-    --chart-label-strong: #0f172a;
-    /* Indigo accent (today marker, break-even), matching the app's indigo */
-    --chart-accent-color: var(--color-indigo-600);
-    --chart-tooltip-bg: #ffffff;
-    --chart-tooltip-text: #0f172a;
-    --chart-tooltip-border: #94a3b8;
-  }
-
-  .dark {
-    color-scheme: dark;
-
-    --color-chrome: #312e81; /* indigo-900 */
-
-    /* A card is a lighter step of the page, the tone of slate-800 at 60 %
-       on slate-900 */
-    --color-canvas: var(--color-slate-900);
-    --color-surface: color-mix(
-      in oklab,
-      var(--color-slate-800) 60%,
-      var(--color-slate-900)
-    );
-    --color-fill: color-mix(in oklab, var(--color-slate-400) 12%, transparent);
-    --color-fill-strong: color-mix(
-      in oklab,
-      var(--color-slate-400) 20%,
-      transparent
-    );
-    --color-line: var(--color-slate-700);
-
-    /* No text is white: on a dark ground, a large white number glares.
-       The four steps of text are even, from slate-200 to slate-500. */
-    --color-fg: var(--color-slate-200);
-    --color-fg-secondary: color-mix(
-      in oklab,
-      var(--color-slate-300),
-      var(--color-slate-400)
-    );
-    --color-muted: var(--color-slate-400);
-    --color-faint: var(--color-slate-500);
-
-    --color-attention-strong: var(--color-amber-400);
-    --color-attention-soft: color-mix(
-      in oklab,
-      var(--color-amber-500) 10%,
-      transparent
-    );
-
-    --chart-axis-color: #888888;
-    --chart-grid-color: #242a3b;
-    --chart-zero-line-color: #666;
-    /* Blend point borders into the dark panel so they read as dots, not glowing halos */
-    --chart-point-border: #0f172a;
-    /* Light foreground for hero annotation labels on the dark panel */
-    --chart-label-strong: #e2e8f0;
-    /* Lighter indigo so the accent stays legible on the dark panel */
-    --chart-accent-color: var(--color-indigo-300);
-    --chart-tooltip-bg: #1f2937;
-    --chart-tooltip-text: #e2e8f0;
-    --chart-tooltip-border: #475569;
-  }
-
   /* Hide RorVsWild button on smaller screens, because it overlaps the content */
   @media (max-width: 1400px) {
     .rorvswild-local-toggler {
@@ -534,7 +376,7 @@ html[aria-busy='true']:not(
   }
 
   main code {
-    @apply rounded-sm border border-dotted border-slate-500 bg-slate-100 px-1 py-px dark:bg-slate-900;
+    @apply border-faint bg-fill rounded-sm border border-dotted px-1 py-px;
   }
 
   .min-h-dvh {
@@ -556,67 +398,17 @@ html[aria-busy='true']:not(
   }
 }
 
-/* Keyboard focus indicator. `focus-visible` keeps the ring away from mouse
-   clicks, where it only adds noise. */
-@utility focus-ring {
-  @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-800;
-}
-
-/* Same ring, drawn inside the element. For rows and other full-width targets,
-   where an outer ring would cross the neighboring border. */
-@utility focus-ring-inset {
-  @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-inset;
-}
-
-/* A check box as a switch, as in the settings of a phone: a knob that moves
-   to the right and a track that turns green when on. The check boxes of a
-   form on a phone take it (see ui_form.css), and so does a switch of its own,
-   like the fullscreen on the page More. */
-@utility ui-switch {
-  @apply h-[31px] w-[51px] shrink-0 cursor-pointer appearance-none rounded-full border-0 bg-gray-200 transition-[background-color,background-position] duration-200 dark:bg-slate-600;
-  background-image: radial-gradient(circle, white 13px, transparent 13.5px);
-  background-position: left center;
-  background-repeat: no-repeat;
-  background-size: 31px 31px;
-
-  &:checked {
-    @apply bg-green-500;
-    background-position: right center;
-  }
-
-  &:focus {
-    @apply ring-0 ring-offset-0;
-  }
-
-  &:focus-visible {
-    @apply outline-2 outline-offset-2 outline-indigo-500;
-  }
-
-  &:disabled {
-    @apply cursor-not-allowed opacity-50;
-  }
-}
-
-/* A panel of frosted glass: no border, but large
-   corners, a hairline ring, a soft wide shadow, and the page shining through
-   with a blur. The floating tooltip and the chart tooltip use it. */
-@utility glass-panel {
-  @apply rounded-xl bg-white/95 text-gray-900 ring-1 ring-black/5 backdrop-blur-xl backdrop-saturate-150;
-  @apply shadow-[0_10px_30px_-5px_rgb(0_0_0/0.2)];
-  @apply dark:bg-slate-800/95 dark:text-slate-200 dark:shadow-[0_10px_30px_-5px_rgb(0_0_0/0.6)] dark:ring-white/10;
-}
-
-/* Hit area of at least 44×44px on a touch screen, as Apple asks for, while the
-   visible element keeps its size. A pseudo element centered on the element
-   takes the taps. The element must be positioned (`relative`, `absolute`),
-   because the utility leaves `position` to the caller. */
-@utility touch-target {
-  @media (pointer: coarse) {
-    &::after {
-      @apply absolute top-1/2 left-1/2 -translate-1/2;
-      content: '';
-      width: max(100%, 44px);
-      height: max(100%, 44px);
-    }
+/* The text of a segment: light, and dark only on a very light color, so a
+   figure stays readable on each sensor color in each palette and mode. The
+   lightness of the background (`--segment-bg`, see Segment::Component)
+   decides. The rule stands outside the layers, so it wins over the text
+   class of the sensor. A browser without relative colors skips it and keeps
+   that class. */
+@supports (color: oklch(from red clamp(0.25, (0.75 - l) * 1000, 1) 0.01 260)) {
+  .segment-auto-text {
+    color: oklch(
+      from var(--segment-bg)
+        clamp(0.25, (0.75 - l) * 1000, var(--segment-text-light)) 0.01 260
+    );
   }
 }

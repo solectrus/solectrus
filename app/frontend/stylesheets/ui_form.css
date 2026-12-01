@@ -19,14 +19,14 @@
  */
 @variant max-lg {
   .ui-form:is(:not(#modal *), .bottom-sheet-panel.is-tall *) {
-    @apply px-0 [--ui-form-separator:var(--color-gray-300)] dark:[--ui-form-separator:var(--color-slate-700)];
+    @apply px-0;
 
     .ui-form-header {
-      @apply text-muted px-4 pb-1.5 text-xs font-medium tracking-wide uppercase;
+      @apply ui-caption px-4 pb-1.5;
     }
 
     .ui-form-group {
-      @apply mb-8 grid-cols-1 gap-0 overflow-hidden rounded-xl bg-white p-0 dark:bg-slate-800/60;
+      @apply ui-card mb-8 grid-cols-1 gap-0 overflow-hidden p-0;
 
       &:last-child {
         @apply mb-0;
@@ -39,7 +39,7 @@
     }
 
     .ui-form-footer {
-      @apply text-muted mt-0 mb-8 px-4 pt-1.5 text-sm;
+      @apply text-muted text-callout mt-0 mb-8 px-4 pt-1.5;
 
       &:last-child {
         @apply mb-0;
@@ -58,7 +58,7 @@
     .ui-form-group > :not(.ui-form-contents),
     .ui-form-contents > :not(.ui-form-contents) {
       @apply m-0 -mb-px min-h-12 px-4 py-2.5;
-      background: linear-gradient(var(--ui-form-separator) 0 0) bottom right /
+      background: linear-gradient(var(--color-line) 0 0) bottom right /
         calc(100% - 1rem) 1px no-repeat;
     }
 
@@ -82,11 +82,11 @@
     }
 
     .label-text {
-      @apply text-headline text-gray-800 dark:text-slate-300;
+      @apply text-headline text-fg;
     }
 
     .label-hint {
-      @apply text-muted mt-1 text-sm;
+      @apply text-muted text-callout mt-1;
     }
 
     .form-input,
@@ -100,26 +100,26 @@
 
     /* Lighter than a value, so an empty field shows as empty */
     .form-input::placeholder {
-      @apply text-gray-400 dark:text-slate-500;
+      @apply text-faint;
     }
 
     /* A color stays a small square, with a ring that shows also white */
     .form-input[type='color'] {
-      @apply size-8 justify-self-end rounded-md ring-1 ring-gray-300 dark:ring-slate-600;
+      @apply ring-line rounded-control size-8 justify-self-end ring-1;
 
       &::-webkit-color-swatch-wrapper {
         @apply p-0;
       }
 
       &::-webkit-color-swatch {
-        @apply rounded-md border-0;
+        @apply rounded-control border-0;
       }
     }
 
     /* A date, with or without a time, is a gray capsule at the right edge.
        So an empty date shows where to tap, too. */
     .form-input:is([type='date'], [type='datetime-local']) {
-      @apply min-h-8 w-auto min-w-28 justify-self-end rounded-lg bg-gray-100 px-2.5 py-1 text-gray-800 dark:bg-slate-700 dark:text-slate-300;
+      @apply bg-fill text-fg rounded-control min-h-8 w-auto min-w-28 justify-self-end px-2.5 py-1;
     }
 
     /* Dates in one wrapper, like a start and an end, share a column, so an
@@ -184,7 +184,7 @@
       @apply grid-cols-1;
 
       & :is(.form-input, .form-select) {
-        @apply text-left text-gray-800 dark:text-slate-300;
+        @apply text-fg text-left;
       }
     }
 
@@ -194,7 +194,7 @@
       }
 
       .label-text {
-        @apply text-muted text-sm;
+        @apply text-muted text-callout;
       }
     }
 
@@ -203,7 +203,7 @@
       @apply gap-y-1;
 
       .label-text {
-        @apply text-muted text-sm;
+        @apply text-muted text-callout;
       }
     }
 

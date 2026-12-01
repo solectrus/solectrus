@@ -160,22 +160,28 @@
   --color-sensor-consumer-other: #d6dde7;
 
   /* Signal colors for positive/warning/negative indicators (autarky badge,
-     trend arrows, signed values). Dark mode lightens them, so text/arc remain
-     readable on a dark background (see the end of this file). */
-  --color-signal-negative: var(--color-sensor-grid);
-  --color-signal-warning: var(--palette-standard-light-autarky-mid);
-  --color-signal-positive: var(--color-sensor-pv);
+     trend arrows, signed values). A `mark` is a bar, an arc, a dot or a
+     border in the color of the sensor. The text takes `signal-positive`,
+     `signal-warning` and `signal-negative`: light mode darkens them and dark
+     mode lightens them, so a figure reads at 4.5:1 (see the end of this
+     file). */
+  --color-signal-negative-mark: var(--color-sensor-grid);
+  --color-signal-warning-mark: var(--palette-standard-light-autarky-mid);
+  --color-signal-positive-mark: var(--color-sensor-pv);
+  --color-signal-negative: var(--color-signal-negative-mark);
+  --color-signal-warning: var(--color-signal-warning-mark);
+  --color-signal-positive: var(--color-signal-positive-mark);
 
   /* A soft ground of a signal color, like the savings on the car page. It
      mixes with the surface, so it follows the signal color and the mode. */
   --color-signal-positive-soft: color-mix(
     in oklab,
-    var(--color-signal-positive) 18%,
+    var(--color-signal-positive-mark) 18%,
     var(--color-surface)
   );
   --color-signal-negative-soft: color-mix(
     in oklab,
-    var(--color-signal-negative) 18%,
+    var(--color-signal-negative-mark) 18%,
     var(--color-surface)
   );
 
@@ -184,12 +190,12 @@
      color, so there it is the text itself (see the dark palettes). */
   --color-signal-positive-strong: color-mix(
     in oklab,
-    var(--color-signal-positive) 75%,
+    var(--color-signal-positive-mark) 75%,
     black
   );
   --color-signal-negative-strong: color-mix(
     in oklab,
-    var(--color-signal-negative) 75%,
+    var(--color-signal-negative-mark) 75%,
     black
   );
 
@@ -237,6 +243,20 @@
   --color-sensor-inverter-3: #369379;
   --color-sensor-inverter-4: #4fa189;
   --color-sensor-inverter-5: #68ae9a;
+
+  /* Temperatures on a scale from cold to hot: the outside (OutdoorTemp),
+     the case of the battery (CaseTemp) and the water tank of the heat pump
+     (HeatpumpTankTemp). Dark mode darkens the steps between the ends. */
+  --color-sensor-temp-frost: var(--color-indigo-900);
+  --color-sensor-temp-cold: var(--color-blue-700);
+  --color-sensor-temp-mild: var(--color-slate-400);
+  --color-sensor-temp-hot: var(--color-red-700);
+  --color-sensor-temp-scorching: var(--color-rose-900);
+  --color-sensor-case-temp-cool: var(--color-blue-500);
+  --color-sensor-case-temp-hot: var(--color-red-500);
+  --color-sensor-tank-temp-cool: var(--color-orange-400);
+  --color-sensor-tank-temp-hot: var(--color-red-700);
+  --color-sensor-tank-temp-setpoint: var(--color-gray-400);
 
   /* Consumer shades (cool blue-gray, 20 steps)
      Intentionally shared across palettes — consumers stay neutral
@@ -322,12 +342,19 @@
     );
     --color-sensor-car-cost-rate: var(--palette-standard-dark-car-cost-rate);
     --color-sensor-car-range: var(--palette-standard-dark-car-range);
+    --color-sensor-temp-cold: var(--color-blue-800);
+    --color-sensor-temp-mild: var(--color-slate-600);
+    --color-sensor-temp-hot: var(--color-red-800);
+    --color-sensor-case-temp-cool: var(--color-blue-800);
+    --color-sensor-case-temp-hot: var(--color-red-800);
+    --color-sensor-tank-temp-cool: var(--color-orange-800);
+    --color-sensor-tank-temp-hot: var(--color-red-900);
     --house-shade-step: 5%;
 
     /* Signal colors: light-mode values, lightened further below */
-    --color-signal-negative: var(--palette-standard-light-grid);
-    --color-signal-warning: var(--palette-standard-dark-autarky-mid);
-    --color-signal-positive: var(--palette-standard-light-pv);
+    --color-signal-negative-mark: var(--palette-standard-light-grid);
+    --color-signal-warning-mark: var(--palette-standard-dark-autarky-mid);
+    --color-signal-positive-mark: var(--palette-standard-light-pv);
     --color-signal-positive-strong: var(--color-signal-positive);
     --color-signal-negative-strong: var(--color-signal-negative);
 
@@ -406,7 +433,7 @@
     --color-sensor-car-cost-rate: var(--palette-contrast-light-car-cost-rate);
     --color-sensor-car-range: var(--palette-contrast-light-car-range);
 
-    --color-signal-warning: var(--palette-contrast-light-autarky-mid);
+    --color-signal-warning-mark: var(--palette-contrast-light-autarky-mid);
 
     --color-sensor-inverter-1: var(--color-sensor-pv);
     --color-sensor-inverter-2: color-mix(
@@ -459,9 +486,9 @@
     --color-sensor-car-range: var(--palette-contrast-dark-car-range);
 
     /* Signal colors: light-mode values, lightened further below */
-    --color-signal-negative: var(--palette-contrast-light-grid);
-    --color-signal-warning: var(--palette-contrast-dark-autarky-mid);
-    --color-signal-positive: var(--palette-contrast-light-pv);
+    --color-signal-negative-mark: var(--palette-contrast-light-grid);
+    --color-signal-warning-mark: var(--palette-contrast-dark-autarky-mid);
+    --color-signal-positive-mark: var(--palette-contrast-light-pv);
     --color-signal-positive-strong: var(--color-signal-positive);
     --color-signal-negative-strong: var(--color-signal-negative);
 
@@ -501,6 +528,27 @@
     .dark.palette-contrast {
       --color-signal-negative: oklch(from var(--color-sensor-grid) 0.72 0.16 h);
       --color-signal-positive: oklch(from var(--color-sensor-pv) 0.72 0.16 h);
+      --color-signal-negative-mark: var(--color-signal-negative);
+      --color-signal-positive-mark: var(--color-signal-positive);
+    }
+  }
+
+  /* Signal colors in light mode as text: the hue of the sensor color, but
+     never lighter than 0.48, so a green, an amber or a red figure reads at 4.5:1 on
+     white and on a tile (`tile`, slate-200). A bar or an arc keeps the
+     sensor color (`signal-*-mark`). A browser without relative colors keeps
+     the sensor color. */
+  @supports (color: oklch(from red min(l, 0.48) c h)) {
+    :root:not(.dark) {
+      --color-signal-negative: oklch(
+        from var(--color-signal-negative-mark) min(l, 0.48) c h
+      );
+      --color-signal-positive: oklch(
+        from var(--color-signal-positive-mark) min(l, 0.48) c h
+      );
+      --color-signal-warning: oklch(
+        from var(--color-signal-warning-mark) min(l, 0.48) c h
+      );
     }
   }
 
