@@ -1,11 +1,13 @@
 # @label Nav::Bottom
-# @logical_path navigation
+# @logical_path frame
 # @display max_width 100%
 #
 # The bottom bar shows on phones and tablets. A landscape screen from the lg
 # breakpoint on (1024px) hides it, and the preview pane is often that wide. So
 # every variant renders in a frame of phone size.
 class NavBottomComponentPreview < ViewComponent::Preview
+  include PhoneFrames
+
   VARIANTS = {
     'default' => { label: 'Four pages, the rest under More' },
     'more_current' => { label: 'Open page under More', current: 5, more_current: true },
@@ -21,10 +23,9 @@ class NavBottomComponentPreview < ViewComponent::Preview
 
   # @label Phones
   def phones
-    render_with_template(
-      locals: {
-        labels: VARIANTS.transform_values { it[:label] },
-      },
+    phone_frames(
+      VARIANTS.to_h { |variant, options| [options[:label], phone_frame(:phone, variant:)] },
+      size: { width: 375, height: 667 },
     )
   end
 

@@ -1,24 +1,34 @@
+/ The display options of Lookbook (config/environments/development.rb) set the
+  theme and the palette on <html> as the app does (see
+  ApplicationHelper#html_theme_classes), and the ground: the white surface of
+  a card or the gray canvas of a page on a phone.
+- display = params.dig(:lookbook, :display) || {}
 doctype html
-html class= (params.dig(:lookbook, :display, :theme) == 'dark' ? 'dark' : nil)
+html class=class_names('dark' => display[:theme] == 'dark', 'palette-contrast' => display[:palette] == 'contrast').presence
   head
     title ViewComponent Preview
     meta name="viewport" content="width=device-width,initial-scale=1"
 
     = vite_typescript_tag 'application', 'data-turbo-track': 'reload'
     = vite_stylesheet_tag 'application.css', 'data-turbo-track': 'reload', media: 'screen'
+    / The contrast values on the pages of the design system
+    = vite_typescript_tag 'lookbook'
 
-  body.h-screen.bg-white.dark:bg-slate-900.text-gray-700.dark:text-slate-400
-    / A bare preview fills the page without padding, like a page of the app.
-    / With a max_width, the preview fills that width. Without one, it keeps
-    / its own width. Both sit in the center. The heading of a grouped scenario
-    / is an h6 that Lookbook resets with an inline "all: unset".
-    ruby:
-      max_width = params.dig(:lookbook, :display, :max_width)
-      bare = params.dig(:lookbook, :display, :bare)
-      centered = max_width ? 'mx-auto' : 'flex flex-col items-center [&>div>h6]:text-center!'
-    div class=('p-5 h-full' unless bare)
+  / A bare preview fills the page without padding, like a page of the app, so
+    it takes the height of the frame. Any other preview takes the height of
+    its content: Lookbook measures it to size an embed on its pages, and a
+    page of fixed height would keep the embed at its first height. With a
+    max_width, the preview fills that width. Without one, it keeps its own
+    width. Both sit in the center. The heading of a grouped scenario is an h6
+    that Lookbook resets with an inline "all: unset".
+  ruby:
+    max_width = display[:max_width]
+    bare = display[:bare]
+    centered = max_width ? 'mx-auto' : 'flex flex-col items-center [&>div>h6]:text-center!'
+  body.text-fg class=[(bare ? 'h-screen' : 'min-h-screen'), (display[:ground] == 'canvas' ? 'bg-canvas' : 'bg-surface')]
+    div class=('p-5' unless bare)
       div[
-        class= ['h-full', (centered unless bare)]
+        class= [('h-full' if bare), (centered unless bare)]
         style= ("max-width: #{max_width}" if max_width)
       ]
         = yield

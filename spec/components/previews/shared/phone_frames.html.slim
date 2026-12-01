@@ -1,0 +1,14 @@
+/ The frames of PhoneFrames. Each frame passes the display options of Lookbook
+  on, so theme, palette and ground follow the switches above the preview, and
+  "bare" drops the padding of the layout.
+- display = params.dig(:lookbook, :display)&.slice(:theme, :palette, :ground)&.to_unsafe_h || {}
+.flex.flex-wrap.justify-center.gap-8
+  - frames.each do |label, frame|
+    - query = frame[:params].merge(lookbook: { display: display.merge(bare: true) })
+    figure.flex.flex-col.items-center.gap-2
+      iframe.rounded-3xl.border-8.border-fg-secondary.bg-surface[
+        style="width: #{size[:width] + 16}px; height: #{size[:height] + 16}px"
+        src=preview_view_component_path(frame[:path], query)
+        title=label
+      ]
+      figcaption.text-caption.font-mono.text-muted = label

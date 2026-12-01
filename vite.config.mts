@@ -13,6 +13,9 @@ export default defineConfig(({ mode }) => ({
         'app/components/**/*',
         'app/**/*.rb',
         'config/locales/**/*.yml',
+        // Lookbook: the previews and the pages of the design system
+        'spec/components/previews/**/*',
+        'spec/components/docs/**/*',
       ],
     }),
     compression({ algorithms: ['gzip', 'brotliCompress'] }),

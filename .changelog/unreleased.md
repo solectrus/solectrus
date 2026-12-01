@@ -20,6 +20,7 @@ Keep every section, an empty one included.
 
 ## Improvements
 
+
 ## Fixes
 
 - The tables of the house consumption and of the generation now scroll when they have more rows than fit in the window, and the amortization page now fits in the window. Before, a short window, like a tablet in landscape, cut off their lower part (#6254).
