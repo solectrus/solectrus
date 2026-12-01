@@ -53,17 +53,16 @@ class Status::Component < ViewComponent::Base
   # Some systems send their status in capitals, so every text is set in
   # capitals with letter spacing, the fallback "Live" as well.
   def outer_class
-    base = 'rounded-full px-3 py-1 text-sm font-medium uppercase tracking-wider'
-    return "#{base} bg-fill dark:bg-fill-strong text-fg-secondary" unless @on_bar
+    base = 'rounded-full px-3 py-1 text-callout font-medium uppercase tracking-wide'
+    return "#{base} bg-fill-strong text-fg-secondary" unless @on_bar
 
-    "#{base} bg-white/20 ring-1 ring-inset ring-white/30 text-white " \
-      'dark:bg-white/10 dark:ring-white/15 dark:text-gray-200'
+    "#{base} bg-chrome-control ring-1 ring-inset ring-on-chrome/25 text-on-chrome"
   end
 
   DOT_CLASSES = {
-    ok: 'bg-green-400 dark:bg-green-500',
-    warning: 'bg-yellow-400 dark:bg-yellow-500',
-    missing: 'bg-red-400 dark:bg-red-500',
+    ok: 'bg-signal-positive-mark',
+    warning: 'bg-signal-warning-mark',
+    missing: 'bg-signal-negative-mark',
   }.freeze
   private_constant :DOT_CLASSES
 

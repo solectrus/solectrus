@@ -3,34 +3,32 @@
 / page reads top to bottom in the same order on every screen.
 /
 / The surface is flat and warm. A gradient and a panel on top of it were two
-/ layers that carried no meaning of their own.
-.relative.bg-amber-50.dark:bg-slate-900.dark:text-slate-300.w-full
+/ layers that carried no meaning of their own. On a phone it fills the screen,
+/ also when the content is shorter: the layout centers the surface, and a
+/ strip of the frame would show above and below it.
+.relative.bg-page-warm.text-fg-secondary.w-full.max-sm:flex-1
   / The corner of the surface is where a notice is closed. It repeats the
   / "maybe later" of the decision below as an icon, for the reader who looks
   / there first. Only an admin gets it: the skip is recorded for them alone,
   / and without that record the gate sends everyone else straight back to this
   / page.
   - if admin?
-    = link_to registration_path(status: 'skip'),
-              class: 'absolute right-4 top-4 inline-flex items-center rounded p-1 text-gray-500 hover:text-gray-900 dark:hover:text-slate-200 focus-ring sm:right-6 sm:top-6 lg:right-8 click-animation',
-              title: t('sponsoring.show.skip'),
-              aria: { label: t('sponsoring.show.skip') },
-              data: { turbo: false } do
-      = icon 'xmark', class: 'text-xl'
+    .absolute.right-4.top-4.sm:right-6.sm:top-6.lg:right-8
+      = render Ui::CloseButton::Component.new(label: t('sponsoring.show.skip'), href: registration_path(status: 'skip'), data: { turbo: false })
 
   / A phone has no room beside the corner link, so there the content starts
   / below it.
-  .max-w-5xl.mx-auto.px-4.sm:px-6.lg:px-8.pt-12.sm:pt-10.md:pt-14.pb-8.md:pb-14.text-base.md:text-lg
+  .max-w-5xl.mx-auto.px-4.sm:px-6.lg:px-8.pt-12.sm:pt-10.md:pt-14.pb-8.md:pb-14.text-body.md:text-lg
     / On a phone the headline needs the step to text-2xl: at text-xl it sits too
     / close to the plea below it, and the mark around it has nothing to hold.
     h1.text-2xl.md:text-4xl.font-bold.leading-relaxed
-      span.bg-amber-300.box-decoration-clone.px-2.dark:text-gray-900
+      span.bg-highlight.box-decoration-clone.px-2.text-on-attention
         == t('sponsoring.show.headline')
 
     / One rhythm for the whole page: every part keeps the same distance to the
     / hairline that separates it from the next one. A phone gets the smaller of
     / the two distances, so the whole page can stay on one screen there.
-    .mt-6.md:mt-8.divide-y.divide-amber-200.dark:divide-amber-400/20
+    .mt-6.md:mt-8.divide-y.divide-attention/30
       .pb-6.md:pb-8
         / max-w-prose keeps the line under 65 characters. Without it the
         / paragraph runs the full width of the page on a wide screen.
@@ -51,7 +49,7 @@
                                              label: t('sponsoring.show.more'),
                                              type: :link,
                                              style: :secondary,
-                                             class: 'text-base',
+                                             class: 'text-body',
                                              rel: 'noopener',
                                              target: '_blank'
 

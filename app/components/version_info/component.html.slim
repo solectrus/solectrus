@@ -2,7 +2,7 @@
 .flex.items-center.gap-2.pointer-coarse:gap-4
   .space-x-2
     = link_to github_url,
-            class: 'relative touch-target focus:outline-none focus:ring-2 focus:ring-gray-700 dark:focus:ring-gray-400 focus:ring-offset-0 rounded',
+            class: 'relative touch-target focus-ring rounded-sm',
             'aria-label': 'GitHub',
             target: '_blank',
             rel: 'noopener' do
@@ -24,17 +24,17 @@
     - case outdated?
     - when true
       = link_to latest_release_url,
-                class: 'relative touch-target flex focus:outline-none focus:ring-2 focus:ring-gray-700 dark:focus:ring-gray-400 focus:ring-offset-0 rounded-full',
+                class: 'relative touch-target flex focus-ring rounded-full',
                 data: { controller: 'tooltip' },
                 title: t('layout.version_outdated', latest_version:),
                 target: '_blank',
                 rel: 'noopener' do
-        span.animate-ping.absolute.inline-flex.h-full.w-full.rounded-full.bg-white.opacity-75.lg:bg-red-700
-        span.relative.inline-flex.rounded-full.h-2.w-2.bg-red-400
+        span.animate-ping.motion-reduce:animate-none.absolute.inline-flex.size-full.rounded-full.bg-on-chrome.opacity-75.lg:bg-danger
+        span.relative.inline-flex.size-2.rounded-full.bg-danger
 
     - when false
       = link_to latest_release_url,
-                class: 'relative touch-target focus:outline-none focus:ring-2 focus:ring-gray-700 dark:focus:ring-gray-400 focus:ring-offset-0 rounded',
+                class: 'relative touch-target focus-ring rounded-sm',
                 data: { controller: 'tooltip' },
                 title: t('layout.version_uptodate'),
                 target: '_blank',

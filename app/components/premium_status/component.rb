@@ -43,19 +43,11 @@ class PremiumStatus::Component < ViewComponent::Base
   }.freeze
   private_constant :TONES
 
-  BOXES = {
-    positive:
-      'bg-emerald-100 text-emerald-900 dark:bg-emerald-900 dark:text-gray-300',
-    attention: 'bg-amber-100 text-amber-900 dark:bg-pink-800 dark:text-pink-100',
-    neutral: 'bg-gray-200 text-gray-600 dark:bg-slate-700 dark:text-gray-300',
-  }.freeze
-  private_constant :BOXES
-
   # The tile of the icon in the cell, white on the color of the state as in
   # the settings of iOS. The neutral state keeps the gray tile of a cell.
   TILES = {
-    positive: 'bg-emerald-600 text-white',
-    attention: 'bg-attention text-white',
+    positive: 'bg-success text-on-success',
+    attention: 'bg-attention text-on-attention',
   }.freeze
   private_constant :TILES
 
@@ -113,9 +105,8 @@ class PremiumStatus::Component < ViewComponent::Base
     helpers.public_send(helper) if helper
   end
 
-  def box_class
-    BOXES[TONES[scenario]]
-  end
+  # The tone of the box, a tone of Ui::Notice
+  def tone = TONES[scenario]
 
   def cell? = @cell
 

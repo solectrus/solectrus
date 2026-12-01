@@ -1,0 +1,11 @@
+.waiting-for-data.flex-1.flex.flex-col.items-center.justify-center.gap-8.p-8.text-center[
+  data-controller='waiting-for-data--component'
+]
+  .relative.flex.items-center.justify-center
+    .pulse-ring.absolute.h-48.w-48.rounded-full.border-2.border-link/35
+    .pulse-ring.pulse-ring-delayed.absolute.h-48.w-48.rounded-full.border-2.border-link/35
+    .logo-glow.relative.flex.h-36.w-36.items-center.justify-center.rounded-full.bg-selected
+      = render Ui::LogoMark::Component.new(class: 'size-20 fill-link')
+  p.text-headline.font-medium.text-fg-secondary
+    = t('.title')
+  = tag.turbo_frame id: 'sensor-check', class: 'hidden', data: { waiting_for_data__component_target: 'frame' }

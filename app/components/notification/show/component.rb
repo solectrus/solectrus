@@ -28,11 +28,11 @@ class Notification::Show::Component < ViewComponent::Base
   # leading-relaxed had cut it to 1.625, below what prose gives on its own.
   BODY_CLASS = [
     'prose prose-base max-w-none',
-    'text-gray-700 dark:text-gray-300',
+    'text-fg-secondary',
     'prose-headings:text-inherit prose-headings:text-lg prose-headings:font-semibold prose-headings:mt-6 prose-headings:mb-2',
     'prose-p:my-4',
-    'prose-ul:my-4 prose-ol:my-4 prose-li:my-1.5 marker:text-indigo-400 dark:marker:text-indigo-500',
-    'prose-a:text-indigo-600 dark:prose-a:text-indigo-400 prose-a:font-medium prose-a:break-words prose-a:underline-offset-2 prose-a:decoration-indigo-300 dark:prose-a:decoration-indigo-700 hover:prose-a:text-indigo-500',
+    'prose-ul:my-4 prose-ol:my-4 prose-li:my-1.5 marker:text-link',
+    'prose-a:text-link prose-a:font-medium prose-a:break-words prose-a:underline-offset-2 prose-a:decoration-link/40 hover:prose-a:text-link',
     'prose-strong:text-inherit prose-em:text-inherit prose-code:text-inherit',
   ].join(' ').freeze
   private_constant :BODY_CLASS

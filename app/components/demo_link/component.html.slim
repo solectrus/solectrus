@@ -6,12 +6,11 @@
       cannot start it can still tell the person who can. It says where the
       month starts, but gets no button, because the registration page turns
       away everyone without the admin session.
-    p.text-sm.text-muted.md:text-base
+    p.text-callout.text-muted.md:text-body
       = t('.sponsoring_only')
 
     - if PremiumStatus.trial_available?
-      p.rounded-lg.bg-attention-soft.px-4.py-3.text-sm.text-attention-strong.md:text-base
-        == t('.trial_hint_html')
+      = render Ui::Notice::Component.new(tone: :attention, icon: 'gift', class: 'text-left').with_content(t('.trial_hint_html'))
 
     .flex.flex-col.items-center.justify-center.gap-4.sm:flex-row.sm:gap-8
       - if demo_url

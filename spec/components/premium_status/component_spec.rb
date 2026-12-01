@@ -14,7 +14,7 @@ describe PremiumStatus::Component, type: :component do
 
   # Whatever the state it names, the sidebar ends with one box.
   it 'renders a box' do
-    expect(html).to include('bg-amber-100')
+    expect(html).to include('bg-attention-soft')
   end
 
   context 'when in the intro phase' do
@@ -45,7 +45,7 @@ describe PremiumStatus::Component, type: :component do
     end
 
     it 'stays green, nothing is wrong here' do
-      expect(html).to include('bg-emerald-100')
+      expect(html).to include('bg-signal-positive-soft')
     end
 
     # The update server keeps the offer back during the phase, but an admin
@@ -66,7 +66,7 @@ describe PremiumStatus::Component, type: :component do
 
     it 'names the real reason, in gray' do
       expect(html).to include('Development mode')
-      expect(html).to include('bg-gray-200')
+      expect(html).to include('bg-fill-strong')
     end
   end
 
@@ -78,7 +78,7 @@ describe PremiumStatus::Component, type: :component do
     it 'thanks the sponsor' do
       expect(html).to include('Sponsorship')
       expect(html).to include('Thank you for your support!')
-      expect(html).to include('bg-emerald-100')
+      expect(html).to include('bg-signal-positive-soft')
     end
 
     # A cancelled subscription runs to the end of the period it is paid for.
@@ -106,7 +106,7 @@ describe PremiumStatus::Component, type: :component do
 
     it 'says what the user has, and asks for nothing' do
       expect(html).to include('All features')
-      expect(html).to include('bg-emerald-100')
+      expect(html).to include('bg-signal-positive-soft')
       expect(html).not_to include('No sponsorship')
     end
 
@@ -178,7 +178,7 @@ describe PremiumStatus::Component, type: :component do
     end
 
     it 'asks for nothing, because nothing can be done about it' do
-      expect(html).to include('bg-gray-200')
+      expect(html).to include('bg-fill-strong')
       expect(page).to have_no_link
     end
 

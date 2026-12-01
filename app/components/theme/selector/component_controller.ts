@@ -8,16 +8,14 @@ import {
 type Theme = 'auto' | 'light' | 'dark';
 
 export default class extends Controller<HTMLElement> {
-  static readonly targets = ['inputDark', 'inputLight', 'inputAuto'];
+  static readonly targets = ['input'];
 
   static readonly values = {
     dark: { type: String, default: 'Dark mode' },
     light: { type: String, default: 'Light mode' },
   };
 
-  declare readonly inputDarkTargets: HTMLInputElement[];
-  declare readonly inputLightTargets: HTMLInputElement[];
-  declare readonly inputAutoTargets: HTMLInputElement[];
+  declare readonly inputTargets: HTMLInputElement[];
 
   declare readonly darkValue: string;
   declare readonly lightValue: string;
@@ -106,16 +104,8 @@ export default class extends Controller<HTMLElement> {
   }
 
   updateButtons() {
-    for (const input of this.inputDarkTargets) {
-      input.checked = this.theme === 'dark';
-    }
-
-    for (const input of this.inputLightTargets) {
-      input.checked = this.theme === 'light';
-    }
-
-    for (const input of this.inputAutoTargets) {
-      input.checked = this.theme === 'auto';
+    for (const input of this.inputTargets) {
+      input.checked = input.value === this.theme;
     }
   }
 

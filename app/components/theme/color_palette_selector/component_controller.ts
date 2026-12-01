@@ -8,10 +8,9 @@ import {
 type ColorPalette = 'contrast' | 'standard';
 
 export default class extends Controller<HTMLElement> {
-  static readonly targets = ['inputStandard', 'inputContrast'];
+  static readonly targets = ['input'];
 
-  declare readonly inputStandardTargets: HTMLInputElement[];
-  declare readonly inputContrastTargets: HTMLInputElement[];
+  declare readonly inputTargets: HTMLInputElement[];
 
   private boundHandleMorph?: () => void;
 
@@ -51,12 +50,8 @@ export default class extends Controller<HTMLElement> {
   }
 
   private updateButtons() {
-    for (const input of this.inputStandardTargets) {
-      input.checked = this.colorPalette === 'standard';
-    }
-
-    for (const input of this.inputContrastTargets) {
-      input.checked = this.colorPalette === 'contrast';
+    for (const input of this.inputTargets) {
+      input.checked = input.value === this.colorPalette;
     }
   }
 

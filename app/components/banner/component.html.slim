@@ -1,16 +1,18 @@
 / Over the Theme::Strip, which lies at the top edge of the viewport and would
   cover this banner, because the banner is the first thing on the page.
-.relative.z-10.bg-amber-200.dark:bg-pink-700.p-3.text-indigo-800.dark:text-pink-200.text-xs.md:text-base
+.relative.z-10.bg-attention.p-3.text-on-attention.text-caption.md:text-body
   .max-w-screen-xl.3xl:max-w-screen-2xl.mx-auto.sm:px-6.lg:px-8
     / The text wraps beside the button, which keeps its label on one line
     .flex.justify-between.items-center.gap-2
       - if admin
-        .flex.items-center
+        / A tertiary button has no padding of its own, so the gap keeps the x
+          off the text
+        .flex.items-center.gap-3
           = render Ui::Button::Component.new( \
               href: registration_path(status: 'snooze'),
               icon: 'xmark',
               style: :tertiary,
-              class: 'text-gray-500 dark:text-pink-100/50 text-lg',
+              class: 'text-on-attention/60 text-lg',
               data: { turbo_prefetch: false },
             )
 

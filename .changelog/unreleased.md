@@ -35,10 +35,14 @@ Keep every section, an empty one included.
 - The pages with a chart, like the balance, now scroll on a phone in landscape and show the figures and the chart in full. Before, the chart and the lower figures were cut off, and the lower tiles of the single values could not be reached.
 - The button of the banner for the registration now keeps its label on one line. Before, a narrow screen broke it in two.
 - The charts of the last hour now show a consumer that is taken out of the house consumption, like a wallbox, in full when its source sends a value only on a change, like Home Assistant. Before, the consumer showed only as short peaks every 5 minutes, and the house consumption dropped at the same moments (#6260).
+- The page for the access of an AI agent now shows its hints with a tinted ground in dark mode. Before, the hints had no ground there.
+- The switches of the theme and of the color palette and the COP of the heat pump now show the keyboard focus. Before, the keyboard focus on them was invisible.
 - The info icons now open their hint with the keyboard, and a screen reader reads the hint. Before, only a mouse or a tap opened it.
 - The entries of a menu now show the keyboard focus, and a screen reader announces the menu as a list of links. Before, the focus on an entry was cut off or invisible, and the screen reader expected keys that the menu did not support.
+- A screen reader now reads the full name of a shortened tab on a phone, like "Week" for "W", and names the bottom navigation, the row of tabs and the selects of the chart, the car and the Top 10 in the language of the app. Before, it read the letter alone, some names were English and the selects had no name.
 - Buttons and links now show the keyboard focus also in a high contrast mode, like the one of Windows. Before, the focus was invisible there.
 - The spinner of a loading part now stands still when the system asks for less motion, and a screen reader announces that the part loads. Before, it kept moving and said nothing.
+- The dot for a new version now stops its pulse when the system asks for less motion. Before, it kept pulsing.
 - The fields of a form now sit in the card in dark mode, a step darker than the ground around them. Before, they were pure black and glared.
 
 ## Maintenance

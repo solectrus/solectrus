@@ -9,11 +9,11 @@ describe 'Page More' do
   before { allow(Car::Comparison).to receive(:available?).and_return(true) }
 
   def more_tab
-    html.at_css('nav[aria-label="Main navigation"] a[href="/more"]')
+    html.at_css('nav[data-tab-bar] a[href="/more"]')
   end
 
   def tab(label)
-    html.at_css(%(nav[aria-label="Main navigation"] a[aria-label="#{label}"]))
+    html.at_css(%(nav[data-tab-bar] a[aria-label="#{label}"]))
   end
 
   def group(header)

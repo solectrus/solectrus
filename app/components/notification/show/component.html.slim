@@ -1,6 +1,6 @@
 = render Ui::TurboModal::Component.new(title:, width: :narrow) do
   .flex.flex-col.flex-1.min-h-0
-    time class='shrink-0 text-sm text-gray-500 dark:text-gray-400'
+    time class='shrink-0 text-callout text-muted'
       = formatted_published_at
 
     div class=['mt-6 overflow-y-auto flex-1 min-h-0', BODY_CLASS]
@@ -8,13 +8,16 @@
 
     / A phone has one wide button at the lower edge of the sheet, as a sheet
       with news has it. The desktop keeps the button at the right, below a line.
-    .mt-6.shrink-0.lg:pt-4.lg:border-t.lg:border-gray-200.lg:dark:border-slate-700.lg:flex.lg:justify-end
-      = button_to t('.understood'),
-                  mark_as_read_notification_path(notification),
-                  method: :patch,
-                  form: { class: 'lg:hidden' },
-                  class: 'flex h-12 w-full items-center justify-center rounded-xl bg-indigo-600 text-headline font-semibold text-white dark:bg-indigo-700 dark:text-gray-200 click-animation focus-ring',
-                  data: BUTTON_DATA
+    .mt-6.shrink-0.lg:pt-4.lg:border-t.lg:border-line.lg:flex.lg:justify-end
+      = render Ui::Button::Component.new( \
+          type: :button,
+          href: mark_as_read_notification_path(notification),
+          label: t('.understood'),
+          size: :large,
+          method: :patch,
+          form: { class: 'lg:hidden' },
+          data: BUTTON_DATA,
+        )
       .max-lg:hidden
         = render Ui::Button::Component.new href: mark_as_read_notification_path(notification),
                                            label: t('.understood'),

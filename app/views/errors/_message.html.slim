@@ -11,7 +11,7 @@
     / Turbo empties the frame, which closes the modal and goes nowhere.
     - if status_code == 403
       = render Ui::Button::Component.new href: new_session_path, \
-                                     label: t('errors.login'), \
+                                     label: t('layout.login'), \
                                      data: { turbo_frame: '_top' }
     - else
       = render Ui::Button::Component.new href: balance_home_path, \

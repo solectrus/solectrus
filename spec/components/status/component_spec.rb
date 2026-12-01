@@ -28,7 +28,7 @@ describe Status::Component, type: :component do
       rendered = render_inline(component)
 
       expect(rendered.css('time').text).to eq('TEST')
-      expect(rendered.css('time .bg-green-400')).to be_present
+      expect(rendered.css('time .bg-signal-positive-mark')).to be_present
     end
   end
 
@@ -41,7 +41,7 @@ describe Status::Component, type: :component do
 
     it 'renders a capsule of glass on the bar and a filled capsule on the page' do
       expect(render_inline(described_class.new(time:, max_age: 10.seconds)).at_css('time.rounded-full.ring-1')).to be_present
-      expect(render_inline(described_class.new(time:, max_age: 10.seconds, on_bar: false)).at_css('time.rounded-full.bg-fill')).to be_present
+      expect(render_inline(described_class.new(time:, max_age: 10.seconds, on_bar: false)).at_css('time.rounded-full.bg-fill-strong')).to be_present
     end
   end
 
@@ -54,7 +54,7 @@ describe Status::Component, type: :component do
       rendered = render_inline(component)
 
       expect(rendered.css('time > .truncate').text).to eq('No data')
-      expect(rendered.css('time .bg-red-400')).to be_present
+      expect(rendered.css('time .bg-signal-negative-mark')).to be_present
     end
   end
 
@@ -68,7 +68,7 @@ describe Status::Component, type: :component do
       rendered = render_inline(component)
 
       expect(rendered.css('time').text).to eq('TEST')
-      expect(rendered.css('time .bg-green-400')).to be_present
+      expect(rendered.css('time .bg-signal-positive-mark')).to be_present
     end
   end
 
@@ -82,7 +82,7 @@ describe Status::Component, type: :component do
       rendered = render_inline(component)
 
       expect(rendered.css('time').text).to eq('TEST')
-      expect(rendered.css('time .bg-yellow-400')).to be_present
+      expect(rendered.css('time .bg-signal-warning-mark')).to be_present
     end
   end
 end

@@ -8,11 +8,10 @@
   / A page builds a day or two itself (see Sensor::Summarizer.build_few), so
     the days here are always enough for a progress bar
   .h-full.flex.flex-col.gap-8.items-center.justify-center.text-center.py-20
-    h1.text-lg.font-medium.text-fg.md:text-xl id='summary-builder-title'
-      = t('.title')
+    = render Ui::Heading::Component.new(level: :section, tag: :h1, id: 'summary-builder-title').with_content(t('.title'))
 
     .w-full.max-w-md.flex.flex-col.gap-2
-      .h-2.rounded-full.overflow-hidden.bg-indigo-200.dark:bg-indigo-900[
+      .h-2.rounded-full.overflow-hidden.bg-line[
         role= 'progressbar'
         aria-labelledby= 'summary-builder-title'
         aria-valuemin= 0
@@ -20,11 +19,11 @@
         aria-valuenow= 0
         data-sequential-frames-target= 'bar'
       ]
-        div class='h-full rounded-full bg-indigo-600 dark:bg-indigo-500 -translate-x-full transition-[translate] ease-linear motion-reduce:transition-none' data-sequential-frames-target='fill'
+        div class='h-full rounded-full bg-accent -translate-x-full transition-[translate] ease-linear motion-reduce:transition-none' data-sequential-frames-target='fill'
 
       / A single frame goes from nothing to all, so it has no figures
       - if chunks.many?
-        .flex.justify-between.gap-4.text-sm.text-muted.tabular-nums.lg:text-base
+        .flex.justify-between.gap-4.text-callout.text-muted.tabular-nums.lg:text-body
           span data-sequential-frames-target= 'percent'
           span data-sequential-frames-target= 'remaining'
 

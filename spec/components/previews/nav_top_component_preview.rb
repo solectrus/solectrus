@@ -1,5 +1,5 @@
 # @label Nav::Top
-# @logical_path navigation
+# @logical_path frame
 # @display bare true
 #
 # The main navigation shows from the lg breakpoint on (1024px). Below it, only

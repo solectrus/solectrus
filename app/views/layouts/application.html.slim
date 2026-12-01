@@ -75,7 +75,7 @@ html.scroll-pt-4.scroll-pb-20 class= html_theme_classes lang= I18n.locale style=
       keeps the strip and the styles of the page that rendered it first.
     = render Theme::Strip::Component.new
 
-    .flex.flex-col.min-h-dvh.bg-linear-to-t.from-gray-100.to-white.dark:from-black.dark:to-black class=[('max-lg:h-dvh max-lg:overflow-hidden' if fixed_nav), ('h-dvh overflow-hidden max-lg:landscape:h-auto max-lg:landscape:overflow-visible' if full_height)]
+    .flex.flex-col.min-h-dvh.bg-backdrop class=[('max-lg:h-dvh max-lg:overflow-hidden' if fixed_nav), ('h-dvh overflow-hidden max-lg:landscape:h-auto max-lg:landscape:overflow-visible' if full_height)]
       - if banner?
         = render Banner::Component.new registration_status: UpdateCheck.registration_status,
                                        admin: admin?
@@ -119,10 +119,10 @@ html.scroll-pt-4.scroll-pb-20 class= html_theme_classes lang= I18n.locale style=
 
       = render Nav::Bottom::Component.new(items: all_mobile_items, more_current: more_current?, helios_dot: helios_dot?, unread_count: unread_notifications_count)
 
-      footer.hidden.lg:landscape:flex.max-w-screen-xl.3xl:max-w-screen-2xl.mx-auto.justify-between.items-center.w-full.text-xs.py-3.px-4.sm:px-6.lg:px-8.dark:text-gray-400
+      footer.hidden.lg:landscape:flex.max-w-screen-xl.3xl:max-w-screen-2xl.mx-auto.justify-between.items-center.w-full.text-caption.py-3.px-4.sm:px-6.lg:px-8.text-muted
         .flex.items-center.gap-2
           = link_to SolectrusLink.url('https://solectrus.de', campaign: 'footer'),
-                    class: 'tracking-wider focus:outline-none focus:ring-2 focus:ring-gray-700 dark:focus:ring-gray-400 focus:ring-offset-0 rounded',
+                    class: 'tracking-wider focus-ring rounded-sm',
                     target: '_blank',
                     rel: 'noopener' do
             | SOLECTRUS.de

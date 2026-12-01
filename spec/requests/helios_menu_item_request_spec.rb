@@ -19,7 +19,7 @@ describe 'HELIOS menu item' do
   def amber_dot = 'span[aria-hidden="true"].bg-attention-strong'
 
   # A button of the navigation sits on the color of the chrome, so its dot is light
-  def button_dot = 'span[aria-hidden="true"].bg-amber-400'
+  def button_dot = 'span[aria-hidden="true"].bg-attention'
 
   def helios_links
     html.css('a[href="http://www.example.com/helios"]')
@@ -28,7 +28,7 @@ describe 'HELIOS menu item' do
   def menu_buttons
     [
       html.at_css('button[data-action="click->slide-over--component#open"]'),
-      html.at_css('nav[aria-label="Main navigation"] a[href="/more"]'),
+      html.at_css('nav[data-tab-bar] a[href="/more"]'),
     ]
   end
 

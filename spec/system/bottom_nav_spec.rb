@@ -2,7 +2,7 @@ describe 'Bottom navigation (mobile)' do
   before { driven_by :playwright_mobile }
 
   def tab_bar(&)
-    within('nav[aria-label="Main navigation"]', &)
+    within('nav[data-tab-bar]', &)
   end
 
   it 'navigates to another page via bottom bar' do

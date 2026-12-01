@@ -12,5 +12,5 @@ time.lg:landscape:ml-4.flex.items-center.gap-2.cursor-default.truncate[
   - if message.present?
     span.hidden data-tooltip-target= 'html'
       .tooltip-layout
-        = render Tooltip::Header::Component.new(title: text) do
+        = render Ui::Tooltip::Header::Component.new(title: text) do
           .tooltip-detail = message

@@ -21,18 +21,11 @@
         / Unlike LocaleSelector::Component, the switch goes through Turbo: this
           page has no lazy frames that a morph could leave behind. The answer
           morphs the page in place, so it keeps its scroll position.
-        .relative.isolate.flex.gap-0.5.rounded-lg.bg-slate-500/12.p-0.5.dark:bg-slate-900[
-          data-controller='segment-slide'
-          data-action='click->segment-slide#move turbo:before-fetch-request->segment-slide#hold'
-        ]
-          - I18n.available_locales.sort.each do |locale|
-            = button_to locale.to_s.upcase,
-                        locale_path,
-                        method: :patch,
-                        params: { locale: },
-                        disabled: locale == I18n.locale,
-                        data: { segment_slide_target: 'segment' },
-                        class: ['rounded-md px-3 py-1 text-sm font-medium', locale == I18n.locale ? 'bg-white text-slate-800 shadow-sm dark:bg-slate-600 dark:text-white' : 'text-slate-500 dark:text-slate-400 cursor-pointer']
+        = render Ui::SegmentedControl::Component.new( \
+            label: t('.language'),
+            size: :small,
+            items: I18n.available_locales.sort.map { { name: it.to_s.upcase, href: locale_path, params: { locale: it }, current: it == I18n.locale } },
+          )
     - unless ThemeConfig.x.static?
       - list.with_cell(name: t('layout.theme'), icon: 'circle-half-stroke') do |cell|
         - cell.with_accessory do
@@ -44,7 +37,7 @@
     - list.with_cell(name: t('layout.fullscreen_on'), icon: 'expand', row_data: { 'fullscreen-btn' => 'switch' }) do |cell|
       - cell.with_accessory do
         / From lg up the card is gray, so the track of the switch is darker
-        input.ui-switch.lg:bg-gray-300.lg:dark:bg-slate-600[
+        input.ui-switch.lg:bg-fill-strong[
           type='checkbox'
           role='switch'
           aria-label=t('layout.fullscreen_on')
@@ -66,6 +59,6 @@
 
   .flex.flex-col.items-center.gap-3
     / The version is no code in a text, so it goes without the frame of one
-    .flex.flex-col.items-center.gap-1.text-xs.text-gray-500.dark:text-slate-500 class='[&_code]:border-0 [&_code]:bg-transparent [&_code]:p-0'
+    .flex.flex-col.items-center.gap-1.text-caption.text-muted class='[&_code]:border-0 [&_code]:bg-transparent [&_code]:p-0'
       = render VersionInfo::Component.new
       span © 2020–#{Date.current.year} Georg Ledermann · AGPL-3.0
