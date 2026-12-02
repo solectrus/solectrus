@@ -62,8 +62,10 @@
         calc(100% - 1rem) 1px no-repeat;
     }
 
+    /* The value keeps at least 7rem, like a date, so an amount with its unit
+       fits. A long label wraps instead of cutting off the value. */
     .form-control:not(.flex-row) {
-      @apply grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4;
+      @apply grid grid-cols-[minmax(0,max-content)_minmax(7rem,1fr)] items-center gap-x-4;
 
       & > :not(.label, .form-input, .form-select, .ui-form-input) {
         @apply col-span-full;
