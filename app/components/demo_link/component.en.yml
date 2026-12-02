@@ -1,22 +1,22 @@
 en:
   custom_consumer:
     title: Custom power consumers
-    description: Using separate power meters, SOLECTRUS can track the energy use of up to 20 extra devices. For example, it can monitor your TV, computer, dishwasher, washing machine, dryer, air conditioner, freezer, and more.
+    description: Shows the energy use of up to 20 extra devices with a power meter of their own. Examples are a TV, a PC, a dishwasher, a washing machine, a dryer, an air conditioner or a freezer.
   multi_inverter:
     title: Additional power generators
-    description: SOLECTRUS can display the readings from multiple inverters or strings, as well as a "balcony power plant" (plug-in solar device).
+    description: Shows the readings from multiple inverters or strings, as well as from a "balcony power plant" (plug-in solar device).
   relative_timeframe:
     title: Relative timeframes
-    description: Whether it's the last 30 days or the last 12 months – SOLECTRUS can also display flexible timeframes.
+    description: Also shows flexible timeframes, like the last 30 days or the last 12 months.
   trends:
     title: Trends
     description: Shows how each value of the page changed against the previous month or the previous year, and compares the years since commissioning. A tap on a value shows its figures, like the calendar and the highest day.
   heatpump:
     title: Heat pump
-    description: SOLECTRUS can monitor and visualize the heat output, coefficient of performance, and outdoor temperature.
+    description: Shows the heat output, the coefficient of performance and the outdoor temperature over time.
   car:
     title: Electric vehicle
-    description: SOLECTRUS shows what driving an electric vehicle costs – per day, month and year, and per 100 km. It also shows the consumption including charging losses, the distance driven by energy source, and the maximum range.
+    description: Shows what driving an electric vehicle costs – per day, month and year, and per 100 km. It also shows the consumption including charging losses, the distance driven by energy source, and the maximum range.
   power_balance_chart:
     title: Power balance chart
     description: Shows the source and usage of electricity over time.

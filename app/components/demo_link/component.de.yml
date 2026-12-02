@@ -1,19 +1,19 @@
 de:
   custom_consumer:
     title: Selbstdefinierte Stromverbraucher
-    description: Mit separaten Stromzählern kann SOLECTRUS den Verbrauch von bis zu 20 weiteren Geräten überwachen und anschaulich visualisieren – zum Beispiel TV, Computer, Geschirrspüler, Waschmaschine, Wäschetrockner, Klimaanlage, Tiefkühltruhe und vieles mehr.
+    description: Zeigt den Verbrauch von bis zu 20 weiteren Geräten mit eigenem Stromzähler – zum Beispiel TV, Computer, Geschirrspüler, Waschmaschine, Wäschetrockner, Klimaanlage, Tiefkühltruhe und vieles mehr.
   multi_inverter:
     title: Weitere Stromerzeuger
-    description: SOLECTRUS kann die Messwerte von mehreren Wechselrichtern oder Strings und auch ein "Balkonkraftwerk" (Steckersolargerät) darstellen.
+    description: Zeigt die Messwerte von mehreren Wechselrichtern oder Strings und auch von einem "Balkonkraftwerk" (Steckersolargerät).
   relative_timeframe:
     title: Relative Zeiträume
-    description: Ob die letzten 30 Tage oder die letzten 12 Monate – mit SOLECTRUS sind auch flexible Zeiträume darstellbar.
+    description: Zeigt auch flexible Zeiträume, ob die letzten 30 Tage oder die letzten 12 Monate.
   heatpump:
     title: Wärmepumpe
-    description: SOLECTRUS kann die erzeugte Wärme, die Arbeitszahl sowie die Außentemperatur überwachen und anschaulich visualisieren.
+    description: Zeigt die erzeugte Wärme, die Arbeitszahl und die Außentemperatur im zeitlichen Verlauf.
   car:
     title: E-Auto
-    description: SOLECTRUS zeigt, was das Fahren eines E-Autos kostet – pro Tag, Monat und Jahr sowie pro 100 km. Dazu kommen der Verbrauch inklusive Ladeverlusten, die gefahrene Strecke nach Stromquelle und die maximale Reichweite.
+    description: Zeigt, was das Fahren eines E-Autos kostet – pro Tag, Monat und Jahr sowie pro 100 km. Dazu kommen der Verbrauch inklusive Ladeverlusten, die gefahrene Strecke nach Stromquelle und die maximale Reichweite.
   power_balance_chart:
     title: Diagramm zur Strombilanz
     description: Zeigt Herkunft und Verbrauch des Stroms im zeitlichen Verlauf.

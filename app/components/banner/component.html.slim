@@ -2,6 +2,7 @@
   cover this banner, because the banner is the first thing on the page.
 .relative.z-10.bg-amber-200.dark:bg-pink-700.p-3.text-indigo-800.dark:text-pink-200.text-xs.md:text-base
   .max-w-screen-xl.3xl:max-w-screen-2xl.mx-auto.sm:px-6.lg:px-8
+    / The text wraps beside the button, which keeps its label on one line
     .flex.justify-between.items-center.gap-2
       - if admin
         .flex.items-center
@@ -23,6 +24,7 @@
             href: registration_path,
             label: t('.button_to_register'),
             icon: 'id-card',
+            class: 'shrink-0 whitespace-nowrap',
             data: { turbo: 'false' },
           )
 
@@ -32,4 +34,5 @@
         = render Ui::Button::Component.new( \
             href: new_session_path,
             label: t('layout.login'),
+            class: 'shrink-0 whitespace-nowrap',
           )

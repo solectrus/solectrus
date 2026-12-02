@@ -29,5 +29,6 @@ Keep every section, an empty one included.
 - The list of the charging sessions on a phone now shows the full start time of each session. Before, the time was cut off, like "12:…".
 - The tiles of the single values now keep a gap between the figure and its period on a phone in landscape. Before, both touched each other and the lower edge of the tile.
 - The pages with a chart, like the balance, now scroll on a phone in landscape and show the figures and the chart in full. Before, the chart and the lower figures were cut off, and the lower tiles of the single values could not be reached.
+- The button of the banner for the registration now keeps its label on one line. Before, a narrow screen broke it in two.
 
 ## Maintenance
