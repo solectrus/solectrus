@@ -106,8 +106,9 @@ bin/ci
 
 SOLECTRUS can expose its data to AI clients (such as Claude) through a
 [Model Context Protocol](https://modelcontextprotocol.io) server, so you can ask
-natural-language questions about your PV system. This is a sponsor-only,
-read-only feature that is disabled by default. See [docs/MCP.md](docs/MCP.md)
+natural-language questions about your PV system. This sponsor-only feature is
+disabled by default. Access is read-only unless the admin also allows writing.
+See [docs/MCP.md](docs/MCP.md)
 for the available tools and how to connect a client.
 
 ## Performance Monitoring

@@ -327,9 +327,9 @@ session. In the browser, only the admin sees them.
 
 The server does not offer the locations by default, because the data goes to
 the provider of the AI. A series of locations shows the movements of a person,
-also of other people who drive the car. The admin turns them on in the system
-settings, with "Also allow locations" below the MCP switch. Then every tool
-answers for the location sensors, the raw data tools included, and
+also of other people who drive the car. The admin turns them on under
+Settings → AI access, with "Access to locations too" below the MCP switch.
+Then every tool answers for the location sensors, the raw data tools included, and
 `get_charging_sessions` and `set_offsite_session` give the address and the
 position. The checkbox
 shows once MCP is on, and switching MCP off takes the locations back.
@@ -339,8 +339,8 @@ shows once MCP is on, and switching MCP off takes the locations back.
 An AI client can enter data that comes from a document, for example the new
 tariff from an electricity bill. The tools that write are off by default,
 because a client can act on content that the admin did not check, like an
-e-mail. The admin turns them on in the system settings, with "Also allow
-writing" below the MCP switch. Without the setting, the server does not offer
+e-mail. The admin turns them on under Settings → AI access, with "Allow write
+access" below the MCP switch. Without the setting, the server does not offer
 the tools and calls itself read-only. Like the other parts of MCP, the setting
 holds only while MCP is on.
 
@@ -431,9 +431,9 @@ devices that no sensor reads. `list_measurements` and `get_raw_series` read
 these too, so a technical diagnosis needs no export from the InfluxDB Data
 Explorer.
 
-The two tools are off by default. The admin turns them on in the system
-settings, with "Also allow raw data" below the MCP switch. Then a client can
-read every measurement in the bucket, also data that SOLECTRUS does not use.
+The two tools are off by default. The admin turns them on under
+Settings → AI access, with "Access to raw data too" below the MCP switch.
+Then a client can read every measurement in the bucket, also data that SOLECTRUS does not use.
 The checkbox shows once MCP is on, and switching MCP off takes the raw data
 back. Without the setting, the server does not offer the two tools, and
 `list_sensors` does not search the raw data.
