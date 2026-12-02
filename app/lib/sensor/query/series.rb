@@ -3,10 +3,11 @@ module Sensor
     # Fetches time series data for charts. The aggregation interval defaults
     # to 30s for the P1H (last hour) timeframe and 5m otherwise; callers can
     # override `interval:` to drive forecast, scatter and similar charts.
-    class Series < Helpers::Influx::Base
+    class Series < Helpers::Influx::Base # rubocop:disable Metrics/ClassLength
       # Turns power into money per data point (grid_costs, savings, ...), so the
       # finance charts don't have to redo the calculation for short timeframes.
       include Helpers::Influx::FinanceCalculation
+      include Helpers::Influx::ExcludedConsumerHold
 
       # Maps the requested aggregation to the Flux `aggregateWindow` function.
       AGGREGATION_FLUX_FUNCTIONS = {
@@ -52,6 +53,7 @@ module Sensor
         return empty_result if @timeframe.now?
 
         raw_data = fetch_aggregated_series(interpolate:)
+        hold_excluded_values(raw_data)
 
         create_data_instance(raw_data, @timeframe).tap do |data|
           ensure_sensor_accessors(data)
@@ -160,7 +162,7 @@ module Sensor
         # (including null-filled empty buckets, by default) for every sensor,
         # which keeps Chart.js index-mode tooltips paired at the correct
         # timestamp.
-        range_reset = "|> range(start: #{@timeframe.beginning.iso8601}, stop: #{@timeframe.ending.iso8601})"
+        range_reset = "|> range(start: #{query_beginning.iso8601}, stop: #{@timeframe.ending.iso8601})"
         [
           *script_prefix(interpolate:),
           *definitions,
@@ -189,7 +191,7 @@ module Sensor
       def base_pipeline(sensors: available_sensors)
         <<~FLUX.chomp
           #{from_bucket}
-          |> #{range(start: @timeframe.beginning, stop: @timeframe.ending)}
+          |> #{range(start: query_beginning, stop: @timeframe.ending)}
           |> #{filter(selected_sensors: sensors)}
         FLUX
       end

@@ -30,5 +30,6 @@ Keep every section, an empty one included.
 - The tiles of the single values now keep a gap between the figure and its period on a phone in landscape. Before, both touched each other and the lower edge of the tile.
 - The pages with a chart, like the balance, now scroll on a phone in landscape and show the figures and the chart in full. Before, the chart and the lower figures were cut off, and the lower tiles of the single values could not be reached.
 - The button of the banner for the registration now keeps its label on one line. Before, a narrow screen broke it in two.
+- The charts of the last hour now show a consumer that is taken out of the house consumption, like a wallbox, in full when its source sends a value only on a change, like Home Assistant. Before, the consumer showed only as short peaks every 5 minutes, and the house consumption dropped at the same moments (#6260).
 
 ## Maintenance

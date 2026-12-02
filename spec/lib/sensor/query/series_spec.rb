@@ -592,4 +592,75 @@ describe Sensor::Query::Series do
       end
     end
   end
+
+  # heatpump_power is excluded from house_power in .env.test. Its source here
+  # writes only on change and repeats the value every 5 minutes, so most of
+  # the 30-second buckets of the last hour carry no sample of it.
+  describe 'a sparse consumer excluded from house_power' do
+    subject(:result) { described_class.new(%i[house_power heatpump_power], timeframe).call }
+
+    let(:timeframe) { Timeframe.new('P1H') }
+    let(:start) { Time.zone.local(2025, 3, 15, 11, 0) }
+
+    def add_point(sensor_name, value, time)
+      add_influx_point(
+        name: Sensor::Config.measurement(sensor_name),
+        fields: {
+          Sensor::Config.field(sensor_name) => value,
+        },
+        time:,
+      )
+    end
+
+    # The right edge of the 30-second bucket that ends at +offset+.
+    def bucket(offset) = start + offset
+
+    before do
+      travel_to start + 1.hour
+
+      influx_batch do
+        (0...120).each { |i| add_point(:house_power, 2000.0, start + (i * 30).seconds + 10.seconds) }
+
+        add_point(:heatpump_power, 800.0, start - 3.minutes)
+        add_point(:heatpump_power, 500.0, start + 10.minutes + 10.seconds)
+        add_point(:heatpump_power, 500.0, start + 15.minutes + 10.seconds)
+        add_point(:heatpump_power, 300.0, start + 30.minutes + 10.seconds)
+      end
+    end
+
+    it 'holds the last value between two samples' do
+      expect(result.heatpump_power(:avg, :avg)[bucket(12.minutes)]).to eq(500.0)
+      expect(result.house_power(:avg, :avg)[bucket(12.minutes)]).to eq(1500.0)
+    end
+
+    it 'holds the value up to 6 minutes after the sample' do
+      expect(result.heatpump_power(:avg, :avg)[bucket(21.minutes + 30.seconds)]).to eq(500.0)
+      expect(result.heatpump_power(:avg, :avg)[bucket(22.minutes)]).to be_nil
+      expect(result.house_power(:avg, :avg)[bucket(22.minutes)]).to eq(2000.0)
+    end
+
+    it 'holds the value of a sample before the window' do
+      expect(result.heatpump_power(:avg, :avg)[bucket(30.seconds)]).to eq(800.0)
+      expect(result.house_power(:avg, :avg)[bucket(30.seconds)]).to eq(1200.0)
+      expect(result.heatpump_power(:avg, :avg)[bucket(3.minutes + 30.seconds)]).to eq(800.0)
+      expect(result.heatpump_power(:avg, :avg)[bucket(4.minutes)]).to be_nil
+    end
+
+    it 'returns no bucket before the window' do
+      expect(result.house_power(:avg, :avg).keys.min).to eq(bucket(30.seconds))
+      expect(result.heatpump_power(:avg, :avg).keys.min).to eq(bucket(30.seconds))
+    end
+
+    context 'when the window reaches into the future' do
+      let(:timeframe) { Timeframe.day }
+
+      it 'leaves the buckets after now empty' do
+        travel_to start + 32.minutes
+        series = result.heatpump_power(:avg, :avg)
+
+        expect(series[start + 35.minutes]).to eq(300.0)
+        expect(series[start + 40.minutes]).to be_nil
+      end
+    end
+  end
 end
