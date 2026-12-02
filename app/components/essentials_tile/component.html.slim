@@ -1,11 +1,13 @@
+/ A tall tile spreads its lines. A low one, like on a phone in landscape,
+  takes its height from them, so a gap keeps them apart there.
 = link_to path,
-          class: ['@container flex-1 h-full text-center py-2 group', background_color],
+          class: ['@container flex-1 h-full text-center py-3 group', background_color],
           title:,
           data: { \
             controller: 'tooltip essentials-tile--component',
             essentials_tile__component_interval_value: refresh_interval,
           } do
-  .click-animation.flex.flex-col.justify-around.h-full
+  div class='click-animation flex flex-col justify-around gap-[clamp(0.25rem,2cqw,0.75rem)] h-full'
     = render Sensor::Icon::Component.new(sensor, class: 'mx-auto size-[clamp(2rem,20cqw,5.5rem)] text-white/90 dark:text-white/50')
 
     div class= 'font-medium leading-none whitespace-nowrap text-[clamp(1.5rem,16cqw,6rem)] text-white dark:opacity-75 scale-pop'
