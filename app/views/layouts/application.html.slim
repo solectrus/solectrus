@@ -54,12 +54,14 @@ html.scroll-pt-4.scroll-pb-20 class= html_theme_classes lang= I18n.locale style=
 
     = yield :head
 
-  / A fixed navigation wins over full height
+  / A fixed navigation wins over full height. A page of full height fills
+    the window, but a phone in landscape is too low for it: there the page
+    scrolls, and its parts keep their own heights.
   - fixed_nav = content_for?(:fixed_nav)
   - full_height = !fixed_nav && content_for?(:full_height)
 
   body.bg-chrome.select-none.font-sans.antialiased[
-    class=[('max-lg:overflow-hidden' if fixed_nav), ('overflow-hidden' if full_height)]
+    class=[('max-lg:overflow-hidden' if fixed_nav), ('overflow-hidden max-lg:landscape:overflow-visible' if full_height)]
     class=('theme-strip-collapsed' if !content_for?(:sub_nav) || fixed_nav)
     data-controller= ['fullscreen', content_for(:extra_stimulus_controllers), ('plausible' if Rails.configuration.x.plausible_url)].compact.join(' ')
     data-plausible-url-value= Rails.configuration.x.plausible_url
@@ -73,7 +75,7 @@ html.scroll-pt-4.scroll-pb-20 class= html_theme_classes lang= I18n.locale style=
       keeps the strip and the styles of the page that rendered it first.
     = render Theme::Strip::Component.new
 
-    .flex.flex-col.min-h-dvh.bg-linear-to-t.from-gray-100.to-white.dark:from-black.dark:to-black class=[('max-lg:h-dvh max-lg:overflow-hidden' if fixed_nav), ('h-dvh overflow-hidden' if full_height)]
+    .flex.flex-col.min-h-dvh.bg-linear-to-t.from-gray-100.to-white.dark:from-black.dark:to-black class=[('max-lg:h-dvh max-lg:overflow-hidden' if fixed_nav), ('h-dvh overflow-hidden max-lg:landscape:h-auto max-lg:landscape:overflow-visible' if full_height)]
       - if banner?
         = render Banner::Component.new registration_status: UpdateCheck.registration_status,
                                        admin: admin?
