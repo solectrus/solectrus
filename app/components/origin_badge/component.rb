@@ -3,8 +3,10 @@
 # tells the source and asks for nothing. The tooltip and a screen reader
 # explain it.
 #
-# Each row of a list gets the place, so the column of the date is as wide in
-# each row and the marks stand one below the other. The mark stays until the
+# Each row of a table gets the place, so the column of the date is as wide in
+# each row and the marks stand one below the other. A cell of a list on a
+# phone has a fixed width, and the mark goes to its end anyway: there an
+# empty place would only take room from the date. The mark stays until the
 # admin saves the entry (see Origin). Only the admin checks and saves an
 # entry, so a visitor gets neither the mark nor its place.
 class OriginBadge::Component < ViewComponent::Base
@@ -20,7 +22,7 @@ class OriginBadge::Component < ViewComponent::Base
   def render? = helpers.admin?
 
   def call
-    return tag.span(class: CLASS, aria: { hidden: true }) unless @record.origin_mcp?
+    return tag.span(class: [CLASS, 'max-lg:hidden'], aria: { hidden: true }) unless @record.origin_mcp?
 
     tag.span(
       icon('robot'),
