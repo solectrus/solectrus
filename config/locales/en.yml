@@ -517,24 +517,28 @@ en:
         placeholder: e.g. SENEC.Home V3, 28 modules on the house roof in south orientation with 9.24 kWp
       operator_name:
         placeholder: e.g. John Doe from Springfield
+    ai_access:
+      name: AI access
+      enable: MCP server
+      hint: Allows AI agents (e.g. Claude or ChatGPT) read-only access to the SOLECTRUS data (measurements, forecasts, prices and system details).
+      endpoint: Endpoint
+      parts: Permissions
+      raw_data: Access to raw data too
+      raw_data_term: Raw data
+      raw_data_hint: AI agents can then read every measurement in the InfluxDB bucket, also without a sensor.
+      locations: Access to locations too
+      locations_term: Locations
+      locations_hint: AI agents can then read the geographic coordinates of the cars and the addresses of their charging sessions. The data goes to the AI provider and shows where someone was.
+      write: Allow write access
+      write_term: Write access
+      write_hint: AI agents can then add and change electricity prices, payments and offsite charging, but not delete anything.
     system:
       name: System
-      mcp:
-        title: Access for AI
-        enable: Enable Model Context Protocol (MCP)
-        hint: Allows AI agents (e.g. Claude or ChatGPT) read-only access to the SOLECTRUS data (measurements, forecasts, prices and system details).
-        endpoint: 'Endpoint:'
-        raw_data: Also allow raw data
-        raw_data_hint: AI agents can then read every measurement in the InfluxDB bucket, also without a sensor.
-        locations: Also allow locations
-        locations_hint: AI agents can then read the geographic coordinates of the cars and the addresses of their charging sessions. The data goes to the AI provider and shows where someone was.
-        write: Also allow writing
-        write_hint: AI agents can then add and change electricity prices, payments and offsite charging, but not delete anything.
       summaries:
         title: Daily summaries
         description: A summary is calculated for each day to allow efficient analyses. In rare cases (such as after an import of historical measurements) it may be necessary to reset these summaries.
         zero: There are no summaries available.
-        fresh_percentage: '%{value} % of the required summaries are available.'
+        available: Available
         reset:
           title: Reset
           confirmation: Rebuilding the summaries will take some time. Continue?

@@ -1,0 +1,52 @@
+= render 'settings/sub_nav', save: 'settings_ai_access_form', save_bar: 'settings_ai_access_form'
+
+= form_with(model: Setting.new, url: settings_ai_access_path, method: :patch, id: 'settings_ai_access_form', html: { class: 'ui-form relative px-2', data: page_form_data('checkbox-reveal') }) do |f|
+  - if ApplicationPolicy.mcp?
+    / The desktop explains each box below its label, as the page has the room.
+      A phone follows the settings of iOS: three groups, each explained by a
+      footer below it, and the address and the parts only while MCP is on.
+    - with_hint = ->(label, hint) { safe_join([label, tag.span(hint, class: 'mt-1 block max-w-3xl text-callout text-muted max-lg:hidden')]) }
+    / The box stands beside the label, not beside the label and its hint
+    - box = 'lg:mt-0.5 lg:self-start'
+    = f.group flush: true do
+      = f.check_box :mcp_enabled,
+                    checked: Setting.mcp_enabled,
+                    class: box,
+                    label: with_hint.call(t('settings.ai_access.enable'), t('settings.ai_access.hint')),
+                    data: { checkbox_reveal_target: 'switch', action: 'change->checkbox-reveal#update' }
+
+      / The address to copy into the AI client, below the box on the desktop
+      - if McpOauth.available?
+        p.ps-7.-mt-2.text-callout.text-muted.max-lg:hidden
+          = "#{t('settings.ai_access.endpoint')}: "
+          = link_to mcp_url, mcp_url, class: 'font-mono text-link hover:underline break-all', target: '_blank', rel: 'noopener'
+    p.ui-form-footer.lg:hidden = t('settings.ai_access.hint')
+
+    / The parts of MCP, so only there while MCP is checked, also before saving
+    div data-checkbox-reveal-target='part' hidden=!Setting.mcp_enabled
+      - if McpOauth.available?
+        .ui-form-header.lg:hidden = t('settings.ai_access.endpoint')
+        .ui-form-group.lg:hidden
+          = link_to mcp_url, mcp_url, class: 'flex items-center font-mono text-callout text-link break-all', target: '_blank', rel: 'noopener'
+
+      .ui-form-header.lg:hidden = t('settings.ai_access.parts')
+      = f.group flush: true do
+        .ui-form-contents.flex.flex-col.gap-4.lg:mt-4.lg:ps-7
+          - %w[raw_data locations write].each do |part|
+            = f.check_box :"mcp_#{part}",
+                          checked: Setting.mcp_enabled && Setting.public_send(:"mcp_#{part}"),
+                          class: box,
+                          label: with_hint.call(t("settings.ai_access.#{part}"), t("settings.ai_access.#{part}_hint"))
+      / One line for each part, so the three explanations do not run together
+      ul.ui-form-footer.lg:hidden.space-y-1.5
+        - %w[raw_data locations write].each do |part|
+          li
+            span.font-medium = "#{t("settings.ai_access.#{part}_term")}: "
+            = t("settings.ai_access.#{part}_hint")
+  - else
+    = f.group flush: true do
+      = f.check_box :mcp_enabled,
+                    checked: false,
+                    disabled: true,
+                    label: t('settings.ai_access.enable'),
+                    hint: t('premium.sponsors_only')

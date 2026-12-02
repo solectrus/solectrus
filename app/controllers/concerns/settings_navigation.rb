@@ -1,6 +1,7 @@
 # The settings group by what they set up: the PV system, the tariffs, the
-# sensors, the cars and the system. A section with several pages has them as
-# tabs at the side on the desktop and one level down on a phone.
+# sensors, the cars, the access for AI agents and the system. A section with
+# several pages has them as tabs at the side on the desktop and one level down
+# on a phone.
 module SettingsNavigation
   extend ActiveSupport::Concern
 
@@ -21,8 +22,9 @@ module SettingsNavigation
           icon: 'file-invoice',
           current: controller_name.in?(%w[tariffs prices]),
         },
-        # On a phone, the sensors and the system form a group of their own. A
-        # phone opens the list of the sensor groups, the desktop the first one.
+        # On a phone, the sensors, the access for AI agents and the system form
+        # a group of their own. A phone opens the list of the sensor groups,
+        # the desktop the first one.
         {
           name: t('settings.sensors.name'),
           href: settings_sensors_path,
@@ -47,12 +49,7 @@ module SettingsNavigation
              current: controller_name.in?(%w[cars places car_payments]),
            }
          end),
-        {
-          name: t('settings.system.name'),
-          href: settings_system_path,
-          icon: 'gear',
-          technical: true,
-        },
+        *system_nav_items,
       ].compact.map do |item|
         item.reverse_merge(current: helpers.current_page?(item[:href]))
       end
@@ -102,6 +99,15 @@ module SettingsNavigation
   end
 
   private
+
+  # The last sections, which set up the app itself: the access for AI agents
+  # and the system
+  def system_nav_items
+    [
+      { name: t('settings.ai_access.name'), href: edit_settings_ai_access_path, icon: 'robot', technical: true },
+      { name: t('settings.system.name'), href: edit_settings_system_path, icon: 'gear', technical: true },
+    ]
+  end
 
   # The settings of the heat pump (see Heatpump::Comparison.settings?). The
   # page and the navigation ask both, so the fuel prices load once.

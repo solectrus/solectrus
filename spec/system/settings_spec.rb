@@ -80,7 +80,7 @@ describe 'Settings' do
       end
 
       let(:endpoint_label) do
-        I18n.t('settings.system.mcp.endpoint', locale: :de)
+        I18n.t('settings.ai_access.endpoint', locale: :de)
       end
       let(:save_button) { I18n.t('ui.save', locale: :de) }
       let(:success_message) { I18n.t('crud.success', locale: :de) }
@@ -88,7 +88,7 @@ describe 'Settings' do
       context 'when MCP is already enabled' do
         before do
           Setting.mcp_enabled = true
-          visit '/settings/system'
+          visit '/settings/ai_access'
         end
 
         it 'shows the MCP endpoint linking to the info page' do
@@ -119,7 +119,7 @@ describe 'Settings' do
       end
 
       context 'when MCP is disabled' do
-        before { visit '/settings/system' }
+        before { visit '/settings/ai_access' }
 
         it 'shows the parts once MCP is checked, before saving' do
           expect(page).to have_no_field('setting_mcp_raw_data')

@@ -4,7 +4,8 @@ describe Summary::Status::Component, type: :component do
 
     aggregate_failures do
       expect(page).to have_css('turbo-frame#summaries')
-      expect(page).to have_text(I18n.t('settings.system.summaries.fresh_percentage', value: 87))
+      expect(page).to have_text(I18n.t('settings.system.summaries.available'))
+      expect(page).to have_text('87 %')
       expect(page).to have_css("form[action='/summaries']")
     end
   end

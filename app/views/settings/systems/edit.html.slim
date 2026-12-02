@@ -1,45 +1,4 @@
-= render 'settings/sub_nav', save: 'settings_system_form', save_bar: 'settings_system_form'
+= render 'settings/sub_nav'
 
-= form_with(model: Setting.new, url: settings_system_path, method: :patch, id: 'settings_system_form', html: { class: 'ui-form relative px-2', data: page_form_data('checkbox-reveal') }) do |f|
-  = render Ui::SectionHeader::Component.new(title: t('settings.system.mcp.title'), class: 'mb-4 max-lg:mb-0')
-  = f.group flush: true do
-    - if ApplicationPolicy.mcp?
-      = f.check_box :mcp_enabled,
-                    checked: Setting.mcp_enabled,
-                    label: t('settings.system.mcp.enable'),
-                    hint: t('settings.system.mcp.hint'),
-                    data: { checkbox_reveal_target: 'switch', action: 'change->checkbox-reveal#update' }
-
-      - if McpOauth.available?
-        p.ps-7.-mt-3.text-caption.text-muted
-          = t('settings.system.mcp.endpoint')
-          = ' '
-          = link_to mcp_url,
-                    mcp_url,
-                    class: 'font-mono text-link hover:underline break-all',
-                    target: '_blank',
-                    rel: 'noopener'
-
-      / A part of MCP, so only there while MCP is checked, also before saving
-      .ps-7.flex.flex-col.gap-4 data-checkbox-reveal-target="part" hidden=!Setting.mcp_enabled
-        = f.check_box :mcp_raw_data,
-                      checked: Setting.mcp_enabled && Setting.mcp_raw_data,
-                      label: t('settings.system.mcp.raw_data'),
-                      hint: t('settings.system.mcp.raw_data_hint')
-        = f.check_box :mcp_locations,
-                      checked: Setting.mcp_enabled && Setting.mcp_locations,
-                      label: t('settings.system.mcp.locations'),
-                      hint: t('settings.system.mcp.locations_hint')
-        = f.check_box :mcp_write,
-                      checked: Setting.mcp_enabled && Setting.mcp_write,
-                      label: t('settings.system.mcp.write'),
-                      hint: t('settings.system.mcp.write_hint')
-    - else
-      = f.check_box :mcp_enabled,
-                    checked: false,
-                    disabled: true,
-                    label: t('settings.system.mcp.enable'),
-                    hint: t('premium.sponsors_only')
-
-.mt-8.lg:mt-10.px-2.max-lg:px-0
+.px-2.max-lg:px-0
   = render Summary::Status::Component.new(completion_rate: @summary_completion_rate)

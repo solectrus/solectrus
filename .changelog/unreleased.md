@@ -25,6 +25,7 @@ Keep every section, an empty one included.
 - The texts of the app no longer address the reader, apart from the sponsoring. They state the fact instead, like "The registration requires the login as an administrator".
 - Gray labels are a little darker in light mode, so they are easier to read on a gray ground.
 - Green, amber and red figures and the red count of new notifications are a little darker in light mode, and the text on the bars of the balance picks dark or light by the color of the bar. All are easier to read now.
+- The access for AI agents has a settings page of its own, and the page System holds the daily summaries alone. The switches of the access take shorter labels, like "Zugriff auch auf Rohdaten", with their explanation in readable size below. A phone shows them in groups like the settings of iOS, with the address and the permissions only while the access is on.
 
 ## Fixes
 

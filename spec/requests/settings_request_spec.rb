@@ -18,6 +18,7 @@ describe 'Settings' do
           'href="/settings/plant"',
           'href="/settings/tariffs"',
           'href="/settings/sensors"',
+          'href="/settings/ai_access"',
           'href="/settings/system"',
         )
       end
@@ -101,7 +102,7 @@ describe 'Settings' do
         it 'counts a missing day' do
           get '/settings/system'
 
-          expect(response.body).to include(I18n.t('settings.system.summaries.fresh_percentage', value: 90))
+          expect(response.parsed_body.at_css('turbo-frame#summaries').text).to include(I18n.t('settings.system.summaries.available'), '90 %')
         end
       end
 
@@ -112,10 +113,28 @@ describe 'Settings' do
     end
   end
 
-  describe 'PATCH /settings/system' do
+  describe 'GET /settings/ai_access' do
+    context 'when not logged in' do
+      it 'returns http forbidden' do
+        get '/settings/ai_access'
+        expect(response).to have_http_status(:forbidden)
+      end
+    end
+
+    context 'when logged in as admin' do
+      before { login_as_admin }
+
+      it 'returns http success' do
+        get '/settings/ai_access'
+        expect(response).to have_http_status(:success)
+      end
+    end
+  end
+
+  describe 'PATCH /settings/ai_access' do
     context 'when not logged in' do
       it 'fails' do
-        patch '/settings/system', params: { setting: { mcp_enabled: '1' } }
+        patch '/settings/ai_access', params: { setting: { mcp_enabled: '1' } }
         expect(response).to have_http_status(:forbidden)
       end
     end
@@ -128,14 +147,14 @@ describe 'Settings' do
 
         it 'enables MCP without rotating the signing secret' do
           expect do
-            patch '/settings/system',
+            patch '/settings/ai_access',
                   params: {
                     setting: {
                       mcp_enabled: '1',
                     },
                   }
           end.not_to change(Setting, :mcp_oauth_secret)
-          expect(response).to redirect_to(edit_settings_system_path)
+          expect(response).to redirect_to(edit_settings_ai_access_path)
 
           expect(Setting.mcp_enabled).to be(true)
         end
@@ -144,13 +163,13 @@ describe 'Settings' do
           Setting.mcp_enabled = true
           token = McpOauth.encode_access_token(base_url: 'http://www.example.com')
 
-          patch '/settings/system',
+          patch '/settings/ai_access',
                 params: {
                   setting: {
                     mcp_enabled: '0',
                   },
                 }
-          expect(response).to redirect_to(edit_settings_system_path)
+          expect(response).to redirect_to(edit_settings_ai_access_path)
 
           expect(Setting.mcp_enabled).to be(false)
           # Rotating the signing secret invalidates every issued token.
@@ -165,17 +184,17 @@ describe 'Settings' do
             before { Setting.mcp_enabled = true }
 
             it 'is allowed, and taken back' do
-              patch '/settings/system', params: { setting: { mcp_enabled: '1', part => '1' } }
+              patch '/settings/ai_access', params: { setting: { mcp_enabled: '1', part => '1' } }
               expect(Setting.public_send(part)).to be(true)
 
-              patch '/settings/system', params: { setting: { mcp_enabled: '1', part => '0' } }
+              patch '/settings/ai_access', params: { setting: { mcp_enabled: '1', part => '0' } }
               expect(Setting.public_send(part)).to be(false)
             end
 
             it 'is taken back with MCP, also from a form that still holds it' do
               Setting.public_send(:"#{part}=", true)
 
-              patch '/settings/system', params: { setting: { mcp_enabled: '0', part => '1' } }
+              patch '/settings/ai_access', params: { setting: { mcp_enabled: '0', part => '1' } }
 
               expect(Setting.public_send(part)).to be(false)
             end
@@ -184,7 +203,7 @@ describe 'Settings' do
               Setting.mcp_enabled = false
               Setting.public_send(:"#{part}=", true)
 
-              patch '/settings/system', params: { setting: { mcp_enabled: '1' } }
+              patch '/settings/ai_access', params: { setting: { mcp_enabled: '1' } }
 
               expect(Setting.public_send(part)).to be(false)
             end
@@ -192,7 +211,7 @@ describe 'Settings' do
             it 'is refused while MCP is off' do
               Setting.mcp_enabled = false
 
-              patch '/settings/system', params: { setting: { part => '1' } }
+              patch '/settings/ai_access', params: { setting: { part => '1' } }
 
               expect(Setting.public_send(part)).to be(false)
             end
@@ -201,12 +220,12 @@ describe 'Settings' do
             it 'hides its checkbox while MCP is off, and leaves it unchecked' do
               Setting.public_send(:"#{part}=", true)
               checkbox = "[data-checkbox-reveal-target='part'] input[type='checkbox'][name='setting[#{part}]']"
-              get '/settings/system'
+              get '/settings/ai_access'
               expect(response.parsed_body.at_css('[data-checkbox-reveal-target="part"]')['hidden']).to be_nil
               expect(response.parsed_body.at_css(checkbox)['checked']).not_to be_nil
 
               Setting.mcp_enabled = false
-              get '/settings/system'
+              get '/settings/ai_access'
               expect(response.parsed_body.at_css('[data-checkbox-reveal-target="part"]')['hidden']).not_to be_nil
               expect(response.parsed_body.at_css(checkbox)['checked']).to be_nil
             end
@@ -218,14 +237,14 @@ describe 'Settings' do
         before { allow(ApplicationPolicy).to receive(:mcp?).and_return(false) }
 
         it 'refuses to enable MCP' do
-          patch '/settings/system', params: { setting: { mcp_enabled: '1' } }
-          expect(response).to redirect_to(edit_settings_system_path)
+          patch '/settings/ai_access', params: { setting: { mcp_enabled: '1' } }
+          expect(response).to redirect_to(edit_settings_ai_access_path)
 
           expect(Setting.mcp_enabled).to be(false)
         end
 
         it 'refuses to allow a part of MCP' do
-          patch '/settings/system', params: { setting: { mcp_raw_data: '1', mcp_locations: '1', mcp_write: '1' } }
+          patch '/settings/ai_access', params: { setting: { mcp_raw_data: '1', mcp_locations: '1', mcp_write: '1' } }
 
           expect(Setting.mcp_raw_data).to be(false)
           expect(Setting.mcp_locations).to be(false)

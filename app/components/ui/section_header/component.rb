@@ -1,9 +1,9 @@
-# The header of a section of a page, like the access for AI on the system
+# The header of a section of a page, like the daily summaries on the system
 # page. The desktop shows the title over a line, a phone shows it as the
 # header of a grouped list. Other options become attributes of the header,
 # and `class:` adds to its classes, like the spacing of the caller.
 #
-#   = render Ui::SectionHeader::Component.new(title: 'Access for AI', class: 'mb-4 max-lg:mb-0')
+#   = render Ui::SectionHeader::Component.new(title: 'Daily summaries', class: 'mb-4 max-lg:mb-0')
 class Ui::SectionHeader::Component < ViewComponent::Base
   BASE =
     'border-b border-faint pb-1 font-medium ' \

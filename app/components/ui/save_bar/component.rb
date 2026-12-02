@@ -9,7 +9,7 @@
 # the bar shows while the button is enabled. The discard button resets the
 # form to the values of the page.
 #
-#   = render Ui::SaveBar::Component.new(form: 'settings_system_form')
+#   = render Ui::SaveBar::Component.new(form: 'settings_ai_access_form')
 class Ui::SaveBar::Component < ViewComponent::Base
   # The container of the tabs and the bar. While the form has changes, it
   # dims the other tabs and takes their clicks, so a tab does not leave the
