@@ -84,9 +84,9 @@ Every spec process gets its own Postgres database and its own InfluxDB bucket. B
 
 ## The Docker image
 
-`bin/image-test.sh` runs the Docker image that the Dockerfile builds and checks that it works. Nothing else starts it, because GitHub CI builds it and pushes it without running it.
+`bin/image-test.sh` runs the Docker image that the Dockerfile builds and checks that it works. GitHub CI runs it for each platform after building the image and pushing it by digest.
 
-The script needs Docker. It builds the Docker image itself when you name none, and it takes one as its first argument. CI runs it on every build of the image. Run it locally when you change the `Dockerfile`, `docker/entrypoint.sh` or `config/docker_image.rb`.
+The script needs Docker. It builds the Docker image itself when you name none, and it takes one as its first argument. Run it locally when you change the `Dockerfile`, `docker/entrypoint.sh` or `config/docker_image.rb`.
 
 ## The MCP tools
 
