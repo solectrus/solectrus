@@ -71,9 +71,12 @@ After preparing development environment (see above):
 
 ```bash
 bin/influxdb-restart.sh
-bin/rspec
+bun vite build --mode test
+PLAYWRIGHT_HEADLESS=true bin/rspec
 open coverage/index.html
 ```
+
+See [testing.md](docs/testing.md) for individual spec runs and the other test runners.
 
 RuboCop:
 
