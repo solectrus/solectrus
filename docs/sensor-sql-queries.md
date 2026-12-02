@@ -76,14 +76,14 @@ weight sensor. The hours of InfluxDB have no days to weight, so there
 **Examples:**
 
 ```ruby
-# Average of daily sums
+# Maximum of daily sums
 Sensor::Query::Total.new(Timeframe.day) do |q|
-  q.avg :house_power, :sum
+  q.max :house_power, :sum
 end
 
 # Minimum of daily minima
 Sensor::Query::Total.new(Timeframe.month) do |q|
-  q.min :case_temp, :min
+  q.min :outdoor_temp, :min
 end
 
 # Multiple sensors with different aggregations
@@ -110,11 +110,11 @@ The following examples all have the same structure and use a CTE (Common Table E
 
 ### 1. Simple Single Value Query
 
-**Use case:** "Average daily house consumption in 2025"
+**Use case:** "Maximum daily house consumption in 2025"
 
 ```ruby
 Sensor::Query::Total.new(Timeframe.new('2025')) do |q|
-  q.avg :house_power, :sum
+  q.max :house_power, :sum
 end.call
 ```
 
@@ -133,7 +133,7 @@ WITH daily AS (
   GROUP BY sv.date
 )
 
-SELECT AVG(house_power_sum) AS house_power_avg_sum
+SELECT MAX(house_power_sum) AS house_power_max_sum
 FROM daily
 ```
 
@@ -142,51 +142,51 @@ FROM daily
 ```ruby
 data = Sensor::Data::Single.new(
   {
-    [:house_power, :avg, :sum] => 1234.0
+    [:house_power, :max, :sum] => 1234.0
   },
   timeframe: Timeframe.new('2025')
 )
 
 # Access the value:
-data.house_power(:avg, :sum)  # => 1234.0
+data.house_power(:max, :sum)  # => 1234.0
 ```
 
 ### 2. Multi-Sensor Single Value Query
 
-**Use case:** "Average daily house consumption and minimum case temperature in 2025"
+**Use case:** "Maximum daily house consumption and minimum outdoor temperature in 2025"
 
 ```ruby
 Sensor::Query::Total.new(Timeframe.new('2025')) do |q|
-  q.avg :house_power, :sum
-  q.min :case_temp, :min
+  q.max :house_power, :sum
+  q.min :outdoor_temp, :min
 end.call
 ```
 
 This generates this query:
 
 Two base aggregations are requested (`sum` and `min`), so both fields get both
-columns. `house_power_min` and `case_temp_sum` are never read:
+columns. `house_power_min` and `outdoor_temp_sum` are never read:
 
 ```sql
 WITH daily AS (
   SELECT
     sv.date,
-    SUM(sv.value) FILTER (WHERE sv.aggregation = 'sum' AND sv.field = 'house_power') AS house_power_sum,
-    MIN(sv.value) FILTER (WHERE sv.aggregation = 'min' AND sv.field = 'house_power') AS house_power_min,
-    SUM(sv.value) FILTER (WHERE sv.aggregation = 'sum' AND sv.field = 'case_temp')   AS case_temp_sum,
-    MIN(sv.value) FILTER (WHERE sv.aggregation = 'min' AND sv.field = 'case_temp')   AS case_temp_min
+    SUM(sv.value) FILTER (WHERE sv.aggregation = 'sum' AND sv.field = 'house_power')  AS house_power_sum,
+    MIN(sv.value) FILTER (WHERE sv.aggregation = 'min' AND sv.field = 'house_power')  AS house_power_min,
+    SUM(sv.value) FILTER (WHERE sv.aggregation = 'sum' AND sv.field = 'outdoor_temp') AS outdoor_temp_sum,
+    MIN(sv.value) FILTER (WHERE sv.aggregation = 'min' AND sv.field = 'outdoor_temp') AS outdoor_temp_min
   FROM summary_values sv
 
   WHERE sv.date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31'
     AND sv.aggregation IN ('sum','min')
-    AND sv.field IN ('house_power','case_temp')
+    AND sv.field IN ('house_power','outdoor_temp')
 
   GROUP BY sv.date
 )
 
 SELECT
-  AVG(house_power_sum) AS house_power_avg_sum,
-  MIN(case_temp_min)   AS case_temp_min_min
+  MAX(house_power_sum)    AS house_power_max_sum,
+  MIN(outdoor_temp_min)   AS outdoor_temp_min_min
 FROM daily
 ```
 
@@ -195,15 +195,15 @@ FROM daily
 ```ruby
 data = Sensor::Data::Single.new(
   {
-    [:house_power, :avg, :sum] => 1234.0,
-    [:case_temp, :min, :min] => 23.4
+    [:house_power, :max, :sum] => 1234.0,
+    [:outdoor_temp, :min, :min] => -12.3
   },
   timeframe: Timeframe.new('2025')
 )
 
 # Access the values:
-data.house_power(:avg, :sum)  # => 1234.0
-data.case_temp(:min, :min)    # => 23.4
+data.house_power(:max, :sum)   # => 1234.0
+data.outdoor_temp(:min, :min)  # => -12.3
 ```
 
 ### 3. Time Series Query (Grouped by Days)
@@ -265,11 +265,11 @@ data.house_power(:sum, :sum)
 
 ### 4. Time Series Query with Grouping (Monthly)
 
-**Use case:** "Average daily house consumption in 2025, grouped by month"
+**Use case:** "Maximum daily house consumption in 2025, grouped by month"
 
 ```ruby
 Sensor::Query::Total.new(Timeframe.new('2025')) do |q|
-  q.avg :house_power, :sum
+  q.max :house_power, :sum
   q.group_by :month
 end.call
 ```
@@ -292,7 +292,7 @@ WITH daily AS (
 
 SELECT
   date_trunc('month', date)::date AS month,
-  AVG(house_power_sum)            AS house_power_avg_sum
+  MAX(house_power_sum)            AS house_power_max_sum
 FROM daily
 
 GROUP BY 1
@@ -304,10 +304,10 @@ ORDER BY 1
 ```ruby
 data = Sensor::Data::Series.new(
   {
-    [:house_power, :avg, :sum] => {
-      Date.new(2025, 1, 1) => 1234.5,  # January average
-      Date.new(2025, 2, 1) => 1198.2,  # February average
-      Date.new(2025, 3, 1) => 1156.8,  # March average
+    [:house_power, :max, :sum] => {
+      Date.new(2025, 1, 1) => 1234.5,  # January maximum
+      Date.new(2025, 2, 1) => 1198.2,  # February maximum
+      Date.new(2025, 3, 1) => 1156.8,  # March maximum
       # ... for each month in the year
     }
   },
@@ -315,7 +315,7 @@ data = Sensor::Data::Series.new(
 )
 
 # Access the time series:
-data.house_power(:avg, :sum)
+data.house_power(:max, :sum)
 # => { Date(2025,1,1) => 1234.5, Date(2025,2,1) => 1198.2, ... }
 ```
 
