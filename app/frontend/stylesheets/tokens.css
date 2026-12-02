@@ -142,6 +142,11 @@
      apart, light mode has the shadow. */
   --color-raised-ring: color-mix(in oklab, var(--color-black) 5%, transparent);
 
+  /* The edge of the dot of a sensor color in a sheet, like a row of a
+     tooltip on a phone. Light mode needs none. Dark mode gives the dot an
+     edge, because the deep colors of the sensors sink into the ground. */
+  --color-swatch-edge: transparent;
+
   /* The bar of a page that loads, at the top edge of the screen */
   --color-progress: var(--color-indigo-300);
 
@@ -381,6 +386,7 @@
       var(--color-white) 10%,
       transparent
     );
+    --color-swatch-edge: var(--color-muted);
     --color-progress: var(--color-indigo-500);
     --color-soc: var(--color-sky-600);
     --color-glass-shadow: rgb(0 0 0 / 0.6);

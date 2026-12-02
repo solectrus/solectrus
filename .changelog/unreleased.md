@@ -48,5 +48,6 @@ Keep every section, an empty one included.
 - The temperatures and the energy below the days of the forecast are now easier to read in dark mode. Before, they were dark gray on the dark ground.
 - The details of the grid power now show the amount beside a short bar of the costs or the feed-in in red or green, and name the balance in English too. Before, that amount was white on white and could not be seen, and the balance was always called "Saldo".
 - The fields of a form now sit in the card in dark mode, a step darker than the ground around them. Before, they were pure black and glared.
+- The dots of the sensors in the details of a figure on a phone now stand out in dark mode. Before, a dark color like the one of the wallbox sank into the sheet.
 
 ## Maintenance

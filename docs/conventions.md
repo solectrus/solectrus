@@ -111,6 +111,7 @@ Grounds and text:
 | `sidebar`             | The column of the pages beside the content on the desktop                                       |
 | `surface`             | A card, a cell of a grouped list                                                                |
 | `raised`              | A panel above the page: a menu, a dialog, a sheet, a tooltip                                    |
+| `swatch-edge`         | The edge of the dot of a sensor color in a sheet: none in light mode, a light edge in dark mode |
 | `field`, `field-line` | The ground and the border of a field of a form                                                  |
 | `fill`                | A light fill on a card or a page: a pill, a chip, a round button                                |
 | `tile`                | The solid ground of a tile: a figure with its label, a badge of the balance, a table of figures |
