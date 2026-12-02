@@ -37,7 +37,7 @@ Detailed technical documentation for the SOLECTRUS Sensor System.
 - Only accepts Hash as `raw_data`
 - Keys must be either Symbol (simple value) or Array with 2-3 elements
 - For Array keys: First element must be Symbol (sensor name)
-- Additional elements must be `:sum`, `:avg`, `:min`, or `:max`
+- Additional elements must be `:sum`, `:avg`, `:weighted_avg`, `:min`, `:max`, or `:last`
 - When multiple aggregations exist for the same sensor, explicit specification is required
 
 ```ruby
@@ -67,7 +67,7 @@ data.case_temp(:max)  # => 35
 - Only accepts Hash as `raw_data`
 - Keys must be Arrays with exactly 3 elements
 - First element: Symbol (sensor name)
-- Second and third elements: `:sum`, `:avg`, `:min`, or `:max`
+- Second and third elements: `:sum`, `:avg`, `:weighted_avg`, `:min`, `:max`, or `:last`
 - Values must be Hash with Date or Time keys
 - **Always** requires 2 aggregation parameters when accessing data
 
@@ -87,12 +87,15 @@ Both data classes perform automatic type conversion based on the sensor unit:
 
 ```ruby
 # Numeric units → Float
-# :watt, :celsius, :unitless, :percent, :gram, :money, :money_per_kwh
+# :watt, :celsius, :unitless, :percent, :gram, :money, :money_per_kwh,
+# :kilometer, :kwh_per_100km, :money_per_100km
 
 # Boolean unit → true/false
-# Accepts for true: 1, '1', 'true', 'on', 'yes'
-# Accepts for false: 0, '0', 'false', 'off', 'no', ''
-# nil stays nil
+# Boolean values stay true/false
+# Positive numbers and their strings, 'true', 'on' and 'yes' → true
+# Zero, negative numbers, their strings, 'false', 'off' and 'no' → false
+# Text ignores case and surrounding whitespace
+# Empty or unrecognized values → nil; nil stays nil
 
 # String unit → String
 # Any text is returned as string
@@ -101,7 +104,7 @@ Both data classes perform automatic type conversion based on the sensor unit:
 **Important notes:**
 
 - **Timeframe is required**: Both classes require a `timeframe` parameter
-- **Optional time parameter**: Can be passed for timestamps on current values
+- **Optional timestamps**: `times:` maps sensor names to their latest timestamps. `time_for(name)` reads one timestamp, and `time` returns the newest one. There is no `time:` argument.
 - **Series always needs meta-aggregation**: `Series` always requires both aggregation parameters
 - **Single allows default access**: `Single` can be called without parameters if only one aggregation exists
 
@@ -115,15 +118,18 @@ lists every name a sensor may declare:
 
 ```ruby
 Sensor::Units.names
-# => [:watt,          # Power/Energy (automatic W/kW/MW or Wh/kWh/MWh)
-#     :gram,          # Mass/CO2 (automatic g/kg/t)
-#     :money,         # Currency (dynamic precision)
-#     :money_per_kwh, # Electricity price
-#     :celsius,       # Temperature in °C
-#     :percent,       # Percent (0-100)
-#     :unitless,      # Dimensionless numbers (COP, etc.)
-#     :boolean,       # Yes/No
-#     :string]        # Text (status messages)
+# => [:watt,           # Power/Energy (automatic W/kW/MW or Wh/kWh/MWh)
+#     :gram,           # Mass/CO2 (automatic g/kg/t)
+#     :money,          # Currency (dynamic precision)
+#     :money_per_kwh,  # Electricity price
+#     :celsius,        # Temperature in °C
+#     :kilometer,      # Distance in km
+#     :kwh_per_100km,  # Energy consumption in kWh/100 km
+#     :money_per_100km, # Driving cost per 100 km
+#     :percent,        # Percent (0-100)
+#     :unitless,       # Dimensionless numbers (COP, etc.)
+#     :boolean,        # Yes/No
+#     :string]         # Text (status messages)
 ```
 
 `Sensor::Definitions::Base#validate_unit!` checks the unit of every definition
@@ -248,49 +254,51 @@ whatever the block returned.
 ### `color` - Color Definition
 
 ```ruby
-# Static color (required: bg and text)
-color background: 'bg-sensor-pv',
-      text: 'text-white dark:text-slate-400'
+# Static color (background required, text optional)
+color background: 'bg-sensor-pv'
 
 # Gradient color (required: from/to, start/stop)
 color background: gradient(
-        from: -10,
-        to: 40,
-        start: 'bg-sky-400 dark:bg-sky-600',
-        stop: 'bg-red-400 dark:bg-red-600',
-      ),
-      text: 'text-red-100 dark:text-red-300'
+        from: 25,
+        to: 45,
+        start: 'bg-sensor-case-temp-cool',
+        stop: 'bg-sensor-case-temp-hot',
+      )
 
 # Static color with an optional border class
-color background: 'bg-sensor-pv',
-      text: 'text-white dark:text-slate-400',
-      border: 'border-emerald-200 dark:border-emerald-900'
+color background: 'bg-sensor-pv', border: 'border-line'
 
 # Dynamic color (block)
-color do |index|
-  { background: backgrounds[index - 1], text: COLOR_TEXT }
+color do |percent|
+  {
+    background: 'bg-soc',
+    text: ('text-signal-negative' if percent && percent <= 5),
+  }
 end
 ```
 
 The block takes one argument. It is the value where the caller has one, for
 example the percentage behind a radial badge, and the index otherwise, for
 example the position of a custom consumer. The block returns a hash with
-`:background` and `:text`, and `:border` if it has one.
+`:background` and optional `:text` and `:border` entries. Use sensor tokens
+for the background and signal tokens when the text color describes a state.
+Segments choose light or dark text from their background color when no text
+color is given. See [conventions.md](conventions.md#design-tokens).
 
 ### `icon` - Icon Definition
 
 ```ruby
 # Static icon
-icon 'fa-sun'
+icon 'sun'
 
 # Dynamic icon (block)
 icon do |data|
   value = data.respond_to?(:battery_soc) ? data.battery_soc : nil
 
   case value
-  when 0...15 then 'fa-battery-empty'
-  when 61...85 then 'fa-battery-three-quarters'
-  else 'fa-battery-half'
+  when 0...15 then 'battery-empty'
+  when 61...85 then 'battery-three-quarters'
+  else 'battery-half'
   end
 end
 ```
@@ -300,6 +308,9 @@ The block receives the whole `Sensor::Data` object, not a number, and it can be
 `battery_soc` does, because the container holds only the sensors that query
 loaded. The reader is `sensor.icon(data:)`, a keyword argument:
 `Sensor::Icon::Component` calls it that way.
+
+Use the names in `config/icons.yml`, without the `fa-` prefix. After adding
+an icon, run `bin/rails icons:generate` to update `config/icons.generated.yml`.
 
 ### `chart` - Chart Integration
 
@@ -578,22 +589,19 @@ end
 
 ## Finance Sensors
 
-Finance sensors inherit from `Sensor::Definitions::FinanceBase` and typically implement **dual-backend calculations**:
+Finance sensors inherit from `Sensor::Definitions::FinanceBase`. This example
+prices the energy drawn from the grid. `grid_costs` adds `grid_base_fee` to
+these `grid_energy_costs` (see [Base Fee](#base-fee)).
 
 ```ruby
-class Sensor::Definitions::GridCosts < Sensor::Definitions::FinanceBase
+class Sensor::Definitions::GridEnergyCosts < Sensor::Definitions::FinanceBase
   value
 
-  color background: 'bg-sensor-costs',
-        text: 'text-white dark:text-red-200'
+  color background: 'bg-sensor-costs'
 
   depends_on :grid_import_power
 
-  home_pages :balance
-
-  chart { |timeframe| Sensor::Chart::GridCosts.new(timeframe:) }
-  aggregations stored: false, computed: [:sum], meta: %i[sum min max], top10: true
-  trend
+  aggregations stored: false, computed: [:sum], meta: [:sum]
 
   def required_prices
     [:electricity]
@@ -1096,7 +1104,7 @@ Sensor::Registry[:my_sensor]
 
 ```ruby
 # => ArgumentError: Invalid unit :kilogram for sensor :my_sensor.
-#    Must be one of: watt, gram, money, money_per_kwh, celsius, percent, unitless, boolean, string
+#    Must be one of: watt, gram, money, money_per_kwh, celsius, kilometer, kwh_per_100km, money_per_100km, percent, unitless, boolean, string
 
 # Fix: Use a name from Sensor::Units.names
 ```

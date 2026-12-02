@@ -47,8 +47,8 @@ end.call
 data.inverter_power   # => 15000.0 (daily energy in Wh)
 
 # 4. Formatted output in views
-<%= render Sensor::Value::Component.new(data, :inverter_power) %>
-# => "2.5 kW"
+<%= render Sensor::Value::Component.new(data, :inverter_power, context: :total) %>
+# => "15.0 kWh" (with the English locale)
 ```
 
 ## Architecture Overview
@@ -182,20 +182,18 @@ class Sensor::Definitions::InverterPower < Sensor::Definitions::Base
   value unit: :watt, range: (0..), category: :inverter
 
   # Color definition
-  color background: 'bg-sensor-pv',
-        text: 'text-white dark:text-slate-400'
+  color background: 'bg-sensor-pv'
 
   # Gradient color definition
   # color background: gradient(
-  #         from: -10,
-  #         to: 40,
-  #         start: 'bg-sky-400 dark:bg-sky-600',
-  #         stop: 'bg-red-400 dark:bg-red-600',
-  #       ),
-  #       text: 'text-red-100 dark:text-red-300'
+  #         from: 25,
+  #         to: 45,
+  #         start: 'bg-sensor-case-temp-cool',
+  #         stop: 'bg-sensor-case-temp-hot',
+  #       )
 
   # Icon
-  icon 'fa-sun'
+  icon 'sun'
 
   # Trend tracking
   trend more_is_better: true
@@ -463,13 +461,16 @@ formatter.to_h
 #    >= 10 without decimals (€ = default currency)
 ```
 
-`to_h` always returns these four keys. `decimal` carries the separator, so the
-two parts concatenate back to `value`.
+For a value, `to_h` returns these four keys. For `nil`, it returns an empty hash.
+`decimal` carries the separator, so the two parts concatenate back to `value`.
 
 **Supported units:**
 
 - `:watt` - Automatic W/kW/MW (+ Wh/kWh/MWh with context: :total)
 - `:celsius` - Temperature in °C
+- `:kilometer` - Distance in km
+- `:kwh_per_100km` - Energy consumption in kWh/100 km
+- `:money_per_100km` - Driving cost per 100 km
 - `:percent` - Percent with %
 - `:unitless` - Unitless numbers (e.g., COP)
 - `:boolean` - Yes/No
