@@ -1,5 +1,8 @@
 - if days
-  .flex.flex-col.flex-1.gap-2 data={ controller: 'forecast--component' }
+  / A phone in landscape has the width but not the height for two charts
+    below each other: their labels below the days would leave no room for the
+    curves. There the charts stand side by side.
+  .flex.flex-col.flex-1.gap-2.max-lg:landscape:flex-row.max-lg:landscape:gap-4 data={ controller: 'forecast--component' }
     - if show_outdoor_temp?
       .flex-1.flex.flex-col
         = render Ui::LazyFrame::Component.new id: 'outdoor-temp-forecast-chart',

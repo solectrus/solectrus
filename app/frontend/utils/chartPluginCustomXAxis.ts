@@ -1,8 +1,11 @@
 import type { Plugin, Scale, Tick } from 'chart.js';
 import { Chart } from 'chart.js';
 
-// Constants for responsive design
-const TAILWIND_MD_BREAKPOINT = 768;
+// A chart at least this wide takes the md variant of a label: the long name
+// of a day and the larger font. The width of the chart counts, not that of
+// the window, so two charts side by side on a phone in landscape keep the
+// short labels.
+const WIDE_CHART = 640;
 const CHART_BOTTOM_MARGIN = 10;
 const DEFAULT_LINE_OFFSET_Y = 14;
 const DEFAULT_COLOR = '#6b7280';
@@ -43,7 +46,7 @@ interface ScaleWithTicks extends Scale {
  *
  * Features:
  * - Custom tick positions on x-axis
- * - Responsive label variants (md breakpoint at 768px)
+ * - Responsive label variants (md from a chart width of 640px)
  * - Per-label styling (font, color, offset)
  * - Option to hide labels on larger screens (md: null)
  *
@@ -83,9 +86,8 @@ export function buildCustomXAxisPlugin(
         ctx.save();
         ctx.textAlign = 'center';
 
-        // Check screen size on each draw (Chart.js caches and only redraws on changes)
-        const isMediumOrLarger =
-          globalThis.innerWidth >= TAILWIND_MD_BREAKPOINT;
+        // Checked on each draw, so a resize switches the variant
+        const isMediumOrLarger = chart.width >= WIDE_CHART;
 
         for (const { x, lines } of customLabels.labels) {
           const xPos = scales.x.getPixelForValue(x);
