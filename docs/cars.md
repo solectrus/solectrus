@@ -720,9 +720,9 @@ stay the same.
 
 #### Payments
 
-The payments of a car (table `car_payments`) hold everything that the car costs or earns,
-for example its purchase, the rates of its lease, its insurance, its maintenance or the GHG
-quota. Each payment has a category, which gives its direction, an income or an expense. The
+The payments of a car (`Car::Payment` in the shared table `payments`) hold everything
+that the car costs or earns. Examples are its purchase, lease payments, insurance,
+maintenance and the GHG quota. Each payment has a category, which gives its direction, an income or an expense. The
 amount of an expense can be negative: it is a refund, for example of the insurance, and
 lowers the cost of its category. So a refund needs no category of its own. A loss of value
 has no category, because it is known only after the sale.
