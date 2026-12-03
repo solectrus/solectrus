@@ -530,6 +530,9 @@ CONTENT ADDRESSES
   rubydex (0.4.4-arm64-darwin) eb12dc89 abi=4.0
   rubydex (0.4.4-x86_64-linux) 2628331c abi=4.0
 
+RUBY ABIS
+  4.0
+
 RUBY VERSION
   ruby 4.0.10
 
