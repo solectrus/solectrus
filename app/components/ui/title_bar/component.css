@@ -125,7 +125,10 @@ html[data-nav-rendering] .turbo-progress-bar {
   @apply hidden!;
 }
 
-/* Anything outside the two parts changes at once, on desktop too */
+/* Anything outside the two parts changes at once. The group of the root as
+   well: its default of 250 ms would outlast the fade of the content, and the
+   page takes no input until the transition has ended. */
+html:has(.ui-title-bar)::view-transition-group(root),
 html:has(.ui-title-bar)::view-transition-old(root),
 html:has(.ui-title-bar)::view-transition-new(root) {
   @apply animate-none;
