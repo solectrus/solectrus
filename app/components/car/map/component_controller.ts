@@ -9,7 +9,7 @@ import type {
 
 import * as Turbo from '@hotwired/turbo';
 
-import { isReducedMotion } from '@/utils/device';
+import { desktop, isReducedMotion } from '@/utils/device';
 import { openModal } from '@/utils/modal';
 import MovablePoint, { type MovablePointTexts } from './movable_point';
 
@@ -50,10 +50,6 @@ interface PlaceFeature {
     href?: string;
   };
 }
-
-// The breakpoint lg of Tailwind, from which a click opens the address of a
-// place in the modal, like a row of a list (see Ui::TableRow::Component)
-const desktop = window.matchMedia('(min-width: 64rem)');
 
 const STYLES = {
   light: 'https://tiles.openfreemap.org/styles/positron',

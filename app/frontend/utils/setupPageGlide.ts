@@ -1,7 +1,5 @@
-import { isReducedMotion } from '@/utils/device';
+import { desktop, isReducedMotion } from '@/utils/device';
 import { EASE_GLIDE } from '@/utils/motion';
-
-const desktop = window.matchMedia('(min-width: 64rem)');
 
 type RenderEvent = CustomEvent<{ render: (...args: unknown[]) => unknown }>;
 type Box = NonNullable<ReturnType<typeof measure>>;

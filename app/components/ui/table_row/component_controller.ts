@@ -1,10 +1,7 @@
 import { Controller } from '@hotwired/stimulus';
+import { desktop } from '@/utils/device';
 import { preloadModalBackdrop } from '@/utils/modal';
 import { FORM_SHEET_PARAM, MODAL_FRAME } from '../frames';
-
-// The breakpoint lg of Tailwind, from which the row opens its entry in the
-// modal
-const desktop = window.matchMedia('(min-width: 64rem)');
 
 // Passes a click on a table row on to the link of the row, see
 // Ui::TableRow::Component. A click on another control of the row keeps its

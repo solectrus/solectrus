@@ -1,5 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
-import { isReducedMotion } from '@/utils/device';
+import { desktop, isReducedMotion } from '@/utils/device';
 import { isEntryBefore } from '@/utils/historyTrail';
 
 type BeforeFetchRequestEvent = CustomEvent<{ resume: () => void }>;
@@ -58,7 +58,6 @@ addEventListener('turbo:visit', (event) => {
 // input until it has ended. The server cannot know the width of the window,
 // so each page brings the tag with its head, and it returns when the window
 // gets narrow.
-const desktop = window.matchMedia('(min-width: 64rem)');
 let parkedTag: HTMLMetaElement | undefined;
 
 const syncTag = () => {
