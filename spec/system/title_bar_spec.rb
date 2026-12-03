@@ -41,4 +41,25 @@ describe 'Title bar (mobile)' do
     fake_hidden(false)
     expect(view_transition_tags).to eq(1)
   end
+
+  # On desktop the title bar is hidden, and a view transition would only hold
+  # the input until it has ended
+  it 'asks for no view transition on desktop' do
+    visit '/more'
+    expect(view_transition_tags).to eq(1)
+
+    page.current_window.resize_to(1280, 800)
+    expect(view_transition_tags).to eq(0)
+
+    # A visit on desktop brings the tag with its head
+    page.execute_script(<<~JS)
+      addEventListener('turbo:load', () => (document.body.dataset.reloaded = ''), { once: true });
+      Turbo.visit(location.href, { action: 'replace' });
+    JS
+    expect(page).to have_css('body[data-reloaded]')
+    expect(view_transition_tags).to eq(0)
+
+    page.current_window.resize_to(375, 812)
+    expect(view_transition_tags).to eq(1)
+  end
 end

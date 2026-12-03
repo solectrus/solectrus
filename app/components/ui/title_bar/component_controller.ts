@@ -52,23 +52,36 @@ addEventListener('turbo:visit', (event) => {
 // transition there with an InvalidStateError, which Turbo leaves unhandled.
 // So the tag goes away while the document is hidden, also after such a render
 // brought it back, and returns when the document shows again.
-let hiddenTag: HTMLMetaElement | undefined;
+//
+// On desktop, the title bar is hidden and nothing slides, so the tag goes away
+// as well. A view transition there would show nothing, but the page takes no
+// input until it has ended. The server cannot know the width of the window,
+// so each page brings the tag with its head, and it returns when the window
+// gets narrow.
+const desktop = window.matchMedia('(min-width: 64rem)');
+let parkedTag: HTMLMetaElement | undefined;
 
-const syncTagWithVisibility = () => {
+const syncTag = () => {
   const tag = document.head.querySelector<HTMLMetaElement>(
     'meta[name="view-transition"]',
   );
 
-  if (document.hidden) {
-    hiddenTag = tag ?? undefined;
-    hiddenTag?.remove();
-  } else if (hiddenTag) {
-    if (!tag) document.head.append(hiddenTag);
-    hiddenTag = undefined;
+  if (document.hidden || desktop.matches) {
+    if (!tag) return;
+    parkedTag = tag;
+    tag.remove();
+  } else if (parkedTag) {
+    if (!tag) document.head.append(parkedTag);
+    parkedTag = undefined;
   }
 };
-document.addEventListener('visibilitychange', syncTagWithVisibility);
-addEventListener('turbo:load', syncTagWithVisibility);
+document.addEventListener('visibilitychange', syncTag);
+desktop.addEventListener('change', syncTag);
+// The tag of a page before must not come back on a page without a title bar
+addEventListener('turbo:load', () => {
+  parkedTag = undefined;
+  syncTag();
+});
 
 export default class extends Controller<HTMLElement> {
   #slide?: Promise<void>;
@@ -79,12 +92,13 @@ export default class extends Controller<HTMLElement> {
   // A page that Turbo restores from its cache lacks the tag, because a slide
   // removed it before Turbo took the page into its cache (see #startSlide).
   connect() {
-    if (document.head.querySelector('meta[name="view-transition"]')) return;
-
-    const meta = document.createElement('meta');
-    meta.name = 'view-transition';
-    meta.content = 'same-origin';
-    document.head.append(meta);
+    if (!document.head.querySelector('meta[name="view-transition"]')) {
+      const meta = document.createElement('meta');
+      meta.name = 'view-transition';
+      meta.content = 'same-origin';
+      document.head.append(meta);
+    }
+    syncTag();
   }
 
   slide(event: TurboClickEvent) {
