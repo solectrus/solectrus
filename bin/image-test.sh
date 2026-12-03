@@ -35,7 +35,7 @@ check() {
 
   output="$(docker run --rm "$@" 2>&1 || true)"
   found=false
-  printf '%s\n' "${output}" | grep -qE "${pattern}" && found=true
+  grep -qE "${pattern}" <<<"${output}" && found=true
 
   case "${mode}:${found}" in
   MATCH:true | NO-MATCH:false)
