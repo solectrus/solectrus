@@ -125,9 +125,9 @@ describe 'Charging sessions' do
       expect(response.body).not_to include('/map"')
     end
 
-    it 'names the car in an empty list' do
+    it 'names the car below the title of an empty list' do
       get page('offsite', timeframe: 'day', car: 1)
-      expect(response.body).to include('No offsite charging sessions of Trabant')
+      expect(Capybara.string(response.body)).to have_css('p + p', exact_text: 'Trabant')
     end
 
     it 'switches between the kinds, with the car' do

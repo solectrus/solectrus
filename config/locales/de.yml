@@ -473,15 +473,9 @@ de:
     count:
       one: Ladevorgang
       other: Ladevorgänge
-    description:
-      wallbox: Laden an der eigenen Wallbox, automatisch erkannt.
-      offsite: Laden an öffentlichen Ladesäulen oder fremden Wallboxen.
-      guest: Laden an der eigenen Wallbox, einem Gast zugeordnet.
     empty:
       wallbox: Keine Ladevorgänge an der Wallbox
       offsite: Keine Auswärtsladungen
-      wallbox_of: Keine Ladevorgänge von %{car} an der Wallbox
-      offsite_of: Keine Auswärtsladungen von %{car}
       guest: Keine Gastladungen
     form:
       assigned_manually: Manuell gewählt. Eine neue Erkennung behält die Wahl.

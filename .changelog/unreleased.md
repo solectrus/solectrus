@@ -28,6 +28,7 @@ Keep every section, an empty one included.
 - The access for AI agents has a settings page of its own, and the page System holds the daily summaries alone. The switches of the access take shorter labels, like "Zugriff auch auf Rohdaten", with their explanation in readable size below. A phone shows them in groups like the settings of iOS, with the address and the permissions only while the access is on.
 - The switch in the head of a list, like the one of the charging sessions, shows its text in the size of the sums beside it. In dark mode, it sits a step deeper than the head of the list.
 - The switches of the charging sessions (Wallbox, Offsite) and of the places (Destinations, Visits) show an icon beside each name.
+- An empty list of charging sessions shows the icon of its kind and a short title, with the name of the car below it.
 
 ## Fixes
 

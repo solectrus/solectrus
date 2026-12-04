@@ -15,7 +15,7 @@ class ChargingSession::List::Component < ViewComponent::Base
   ReviewSwitch = Data.define(:number, :on, :href)
   public_constant :ReviewSwitch
 
-  # The icon of each kind in the switch of the kinds
+  # The icon of each kind, in the switch of the kinds and in an empty list
   KIND_ICONS = { 'wallbox' => 'house', 'offsite' => 'road' }.freeze
   public_constant :KIND_ICONS
 
@@ -97,19 +97,14 @@ class ChargingSession::List::Component < ViewComponent::Base
     ].compact
   end
 
-  # The text of an empty list names the selection: the guest, one car, or
-  # the sessions of the kind
-  def empty_title
-    if @selection.guest?
-      t('charging_sessions.empty.guest')
-    elsif @selection.car
-      t("charging_sessions.empty.#{kind}_of", car: @selection.car.display_name)
-    else
-      t("charging_sessions.empty.#{kind}")
-    end
-  end
+  # An empty list names the guest or the kind in its title, and the car of
+  # the page below it
+  def empty_title = t(@selection.guest? ? 'charging_sessions.empty.guest' : "charging_sessions.empty.#{kind}")
 
-  def empty_text = t(@selection.guest? ? 'charging_sessions.description.guest' : "charging_sessions.description.#{kind}")
+  def empty_text
+    car = @selection.car
+    safe_join([car_icon(car.display_color, class: 'mr-1.5'), car.display_name]) if car
+  end
 
   # The list of the proposals alone dismisses them at once, for a time
   # without receipts (see #6021)

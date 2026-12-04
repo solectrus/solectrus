@@ -473,15 +473,9 @@ en:
     count:
       one: charging session
       other: charging sessions
-    description:
-      wallbox: Charging sessions at the home wallbox, detected automatically.
-      offsite: Charging sessions at public charging stations or on other people's wallboxes.
-      guest: Charging sessions at the home wallbox, assigned to a guest.
     empty:
       wallbox: No charging sessions at the wallbox
       offsite: No offsite charging sessions
-      wallbox_of: No charging sessions of %{car} at the wallbox
-      offsite_of: No offsite charging sessions of %{car}
       guest: No guest charging sessions
     form:
       assigned_manually: Chosen manually. A new detection keeps the choice.
