@@ -9,7 +9,7 @@ class Ui::EmptyState::Component < ViewComponent::Base
       root: 'gap-3 md:gap-4',
       circle: 'mb-2 size-24 md:size-32',
       icon: 'text-5xl md:text-6xl',
-      title: 'text-xl font-semibold md:text-2xl',
+      title: 'text-xl font-medium md:text-2xl',
       text: 'text-body md:text-lg',
     },
     small: {
