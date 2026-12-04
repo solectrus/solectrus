@@ -4,7 +4,7 @@ class Nav::Bottom::Component < ViewComponent::Base
   MAX_BAR_ITEMS = 4
   # The keyboard focus rings the pill, so it stays clear of the label
   PILL_BASE = 'flex items-center justify-center px-3 py-1 min-h-7 rounded-full group-focus-visible:ring-2 group-focus-visible:ring-on-chrome'.freeze
-  PILL_ACTIVE = 'bg-chrome-control'.freeze
+  PILL_ACTIVE = 'bg-chrome-tab'.freeze
   public_constant :MAX_BAR_ITEMS
   private_constant :PILL_BASE, :PILL_ACTIVE
 

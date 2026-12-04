@@ -37,6 +37,7 @@ module FoundationTokens
     ['signal-positive-strong', 'signal-positive-soft', 'A gain, like the savings'],
     ['on-chrome', 'chrome', 'The title bar and the top navigation'],
     ['on-chrome', 'chrome-control', 'A round button on the chrome'],
+    ['on-chrome', 'chrome-tab', 'The current tab of the tab bar on a phone'],
     ['on-danger', 'danger', 'A button that removes something'],
   ].freeze
   public_constant :PAIRS

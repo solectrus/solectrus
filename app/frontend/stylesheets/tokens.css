@@ -81,6 +81,10 @@
     var(--color-white) 15%,
     var(--color-chrome)
   );
+  /* The pill of the current tab in the tab bar of a phone. A hover on the
+     desktop takes `chrome-control`, so this one can be lighter in dark mode
+     without looking like a hover. */
+  --color-chrome-tab: var(--color-chrome-control);
   /* The current entry of the navigation on the `chrome`: a darker step */
   --color-chrome-current: var(--color-indigo-800);
 
@@ -340,6 +344,13 @@
     --color-chrome-control: color-mix(
       in oklab,
       var(--color-white) 10%,
+      var(--color-chrome)
+    );
+    /* The dark chrome needs a larger step than the light one, so the current
+       tab stands out as much as the current timeframe above */
+    --color-chrome-tab: color-mix(
+      in oklab,
+      var(--color-white) 20%,
       var(--color-chrome)
     );
     --color-chrome-current: var(--color-indigo-950);

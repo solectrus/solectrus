@@ -137,6 +137,7 @@ Fills come with the text that stands on them:
 | `chrome`, `on-chrome`                | The frame of the app, with `chrome-control` for a button and `chrome-current` for the current entry       |
 | `chrome-action`, `on-chrome-action`  | A raised part on the frame, like the save button or the current tab on a phone                            |
 | `chrome-pill`                        | The current tab of the sub navigation on a wide screen in landscape. A phone shows it as `chrome-action`. |
+| `chrome-tab`                         | The pill of the current tab in the tab bar of a phone                                                     |
 | `on-vivid`, `vivid-shade`            | Text and overlays on a vivid ground of its own, like the card in the color of a car                       |
 | `neutral`, `neutral-soft`            | A strong ground without a color of its own, like the card of the charging or the icon of a place          |
 | `control-thumb`                      | The raised segment of a segmented control on its track of `fill`                                          |
