@@ -24,18 +24,23 @@
       smaller beside them, and the savings per 100 km below. The two savings
       share the baseline of their last line, so each label stays close above
       its number. Both sides start at the top, so the head keeps its place
-      when the car without PV comes or goes (see WITHOUT_PV_SHIFT).
+      when the car without PV comes or goes (see WITHOUT_PV_SHIFT). On a
+      phone, the savings without PV wrap below and open and close like
+      their bar, so they leave no gap. The padding in place of a row gap
+      closes with them.
     section.grid.grid-cols-1.lg:grid-cols-2.gap-6.md:gap-8.p-5.md:p-8.lg:p-0 class=CARD
       - (label, value, color), side, per_100km = figures
       div
-        .flex.flex-wrap.items-baseline-last.gap-x-10.gap-y-4
+        .flex.flex-wrap.items-baseline-last.gap-x-10
           div
             div class="flex items-center gap-2 #{FIGURE_LABEL} text-callout md:text-body"
               = label
               = render info_icon(savings_notes)
             div class="mt-1 text-4xl md:text-5xl font-bold tabular-nums #{color}" = value
-          div class=WITHOUT_PV_FADE
-            = small_figure(*side)
+          div class=WITHOUT_PV_OPEN
+            .min-h-0.overflow-hidden
+              .pt-4 class=WITHOUT_PV_FADE
+                = small_figure(*side)
         .mt-3 = small_figure(*per_100km)
 
       - car, without_pv, combustion = columns
