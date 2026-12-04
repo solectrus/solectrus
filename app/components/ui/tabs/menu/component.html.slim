@@ -1,5 +1,6 @@
 = render Ui::Popover::Component.new(class: 'relative flex flex-1 lg:landscape:flex-initial') do |popover|
-  - popover.with_trigger(class: button_classes) do
+  / data-nav-menu tells optimistic-nav that the marking starts here
+  - popover.with_trigger(class: button_classes, data: { nav_menu: '' }) do
     = label
     = menu_caret
 

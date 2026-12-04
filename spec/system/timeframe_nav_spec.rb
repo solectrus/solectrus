@@ -32,6 +32,29 @@ describe 'Timeframe navigation' do
     expect(tab_bar_height).to eq(height)
   end
 
+  context 'with a phone' do
+    before { driven_by :playwright_mobile }
+
+    # The current tab of a period opens a menu and wears the marking as a
+    # button. On a phone, the marking slides from there to the tapped tab.
+    it 'slides the marking from a tab with a menu' do
+      visit_settled '/house_power/year', 'year'
+
+      # The slide adds its marking to the bar at the tap
+      page.execute_script(<<~JS)
+        new MutationObserver((records) => {
+          const added = records.flatMap((record) => [...record.addedNodes]);
+          if (added.some((node) => node.style?.position === 'absolute'))
+            document.documentElement.dataset.slid = '';
+        }).observe(document.querySelector('nav[data-tabs]'), { childList: true });
+      JS
+      within_tabs { click_on 'Monat' }
+
+      expect(page).to have_current_path(%r{/house_power/\d{4}-\d{2}\z})
+      expect(page).to have_css('html[data-slid]')
+    end
+  end
+
   # The current tab opens a menu with the readings of its period. Picking one
   # navigates, and the bar keeps its height doing so.
   it 'navigates from the menu of the current tab' do

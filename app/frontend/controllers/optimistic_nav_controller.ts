@@ -36,6 +36,10 @@ const pills = window.matchMedia(
 
 const DURATION = 250;
 
+// The button of a tab with a menu, which Ui::Tabs::Menu marks for this
+// controller. It lies in a wrapper of its own.
+const MENU_TAB = ':scope > * > [data-nav-menu]';
+
 export default class extends Controller<HTMLElement> {
   static values = { slide: Boolean };
   declare readonly slideValue: boolean;
@@ -183,9 +187,7 @@ export default class extends Controller<HTMLElement> {
   // with a menu
   private items() {
     return [
-      ...this.element.querySelectorAll<HTMLElement>(
-        ':scope > a, :scope > * > [aria-haspopup]',
-      ),
+      ...this.element.querySelectorAll<HTMLElement>(`:scope > a, ${MENU_TAB}`),
     ];
   }
 
@@ -193,7 +195,7 @@ export default class extends Controller<HTMLElement> {
   // the current tab that opens a menu
   private marked() {
     return this.element.querySelector<HTMLElement>(
-      ':scope > a[aria-current], :scope > * > [aria-haspopup]',
+      `:scope > a[aria-current], ${MENU_TAB}`,
     );
   }
 
