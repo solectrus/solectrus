@@ -5,6 +5,10 @@ module Cars::PlaceListing
   extend ActiveSupport::Concern
   include Pagy::Method
 
+  # The lists of the switch, each with its icon
+  PLACE_LIST_ICONS = { 'places' => 'location-dot', 'visits' => 'calendar' }.freeze
+  private_constant :PLACE_LIST_ICONS
+
   private
 
   # The box of the places or the visits with the switch between them, and
@@ -44,8 +48,8 @@ module Cars::PlaceListing
   # The places and the visits, which switch the list. Their names do not
   # repeat the name of the page ("Places").
   def place_list_items(current)
-    %w[places visits].map do |list|
-      { name: t("car_breakdown.place_lists.#{list}"), href: place_list_path(list), current: list == current }
+    PLACE_LIST_ICONS.map do |list, icon|
+      { name: t("car_breakdown.place_lists.#{list}"), icon:, href: place_list_path(list), current: list == current }
     end
   end
 

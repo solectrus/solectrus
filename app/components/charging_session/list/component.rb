@@ -15,6 +15,10 @@ class ChargingSession::List::Component < ViewComponent::Base
   ReviewSwitch = Data.define(:number, :on, :href)
   public_constant :ReviewSwitch
 
+  # The icon of each kind in the switch of the kinds
+  KIND_ICONS = { 'wallbox' => 'house', 'offsite' => 'road' }.freeze
+  public_constant :KIND_ICONS
+
   # `selection` is the car of the page (see CarSelection). `kinds` are the
   # items of the switch, empty for one kind. `map_path` opens the map of the
   # sessions, or is nil. `review` is the switch of the sessions to review,

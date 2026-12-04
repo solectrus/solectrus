@@ -76,7 +76,7 @@ module Cars::ChargingSessionListing
 
     kinds.map do |kind|
       count = admin? ? ChargingSession.review_count(kind, timeframe:, filter: car_selection.filter) : 0
-      { name: t("car_breakdown.#{kind}_short"), href: charging_page_path(kind, review: false), current: kind == current, note: (t("charging_sessions.open.#{kind}", count:) if count.positive?) }
+      { name: t("car_breakdown.#{kind}_short"), icon: ChargingSession::List::Component::KIND_ICONS[kind], href: charging_page_path(kind, review: false), current: kind == current, note: (t("charging_sessions.open.#{kind}", count:) if count.positive?) }
     end
   end
 

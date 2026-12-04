@@ -27,6 +27,7 @@ Keep every section, an empty one included.
 - Green, amber and red figures and the red count of new notifications are a little darker in light mode, and the text on the bars of the balance picks dark or light by the color of the bar. All are easier to read now.
 - The access for AI agents has a settings page of its own, and the page System holds the daily summaries alone. The switches of the access take shorter labels, like "Zugriff auch auf Rohdaten", with their explanation in readable size below. A phone shows them in groups like the settings of iOS, with the address and the permissions only while the access is on.
 - The switch in the head of a list, like the one of the charging sessions, shows its text in the size of the sums beside it. In dark mode, it sits a step deeper than the head of the list.
+- The switches of the charging sessions (Wallbox, Offsite) and of the places (Destinations, Visits) show an icon beside each name.
 
 ## Fixes
 
