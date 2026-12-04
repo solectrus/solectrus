@@ -23,6 +23,16 @@
 }
 
 /*
+ * A label that breaks stays flush left beside its swatch. A tooltip centers
+ * its content, and the lines of a label would center as well. A row with the
+ * value below the label centers both on purpose (.label-value-column, and a
+ * stacked row below).
+ */
+.label-value-row:not(.label-value-column) > :first-child {
+  @apply text-left;
+}
+
+/*
  * A container that a small screen makes too narrow to hold a label and its
  * value on one line. There the value goes below its label, and both are
  * centered. A segment tooltip is such a container: it stands beside a bar and
@@ -34,6 +44,10 @@
  */
 .label-value-stacked .label-value-row {
   @apply max-md:flex-col max-md:items-center max-md:text-center;
+
+  > :first-child {
+    @apply max-md:text-center;
+  }
 }
 
 /*
