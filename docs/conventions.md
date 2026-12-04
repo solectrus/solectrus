@@ -126,23 +126,24 @@ Grounds and text:
 
 Fills come with the text that stands on them:
 
-| Token                                | Role                                                                                                      |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------- |
-| `accent`, `on-accent`                | The primary button, `accent-strong` for its hover                                                         |
-| `selected`, `on-selected`            | The current chip or menu entry, with `selected-ring`                                                      |
-| `attention`, `on-attention`          | The fill of a badge for something to review                                                               |
-| `attention-soft`, `attention-strong` | A hint about something to review, its dot or its text                                                     |
-| `danger`, `on-danger`                | The fill of a button that removes something, and the count of new entries                                 |
-| `success`, `on-success`              | The solid fill of a good state, like an icon tile                                                         |
-| `chrome`, `on-chrome`                | The frame of the app, with `chrome-control` for a button and `chrome-current` for the current entry       |
-| `chrome-action`, `on-chrome-action`  | A raised part on the frame, like the save button or the current tab on a phone                            |
-| `chrome-pill`                        | The current tab of the sub navigation on a wide screen in landscape. A phone shows it as `chrome-action`. |
-| `chrome-tab`                         | The pill of the current tab in the tab bar of a phone                                                     |
-| `on-vivid`, `vivid-shade`            | Text and overlays on a vivid ground of its own, like the card in the color of a car                       |
-| `neutral`, `neutral-soft`            | A strong ground without a color of its own, like the card of the charging or the icon of a place          |
-| `control-thumb`                      | The raised segment of a segmented control on its track of `fill`                                          |
-| `tag-<hue>`                          | The hue of a category (`Ui::Badge`). The utility `ui-tag` derives its fill, text and ring.                |
-| `sensor-*`, `on-sensor`              | A large area in a sensor color and the text on it. A segment picks dark or light text by the area itself. |
+| Token                                 | Role                                                                                                      |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `accent`, `on-accent`                 | The primary button, `accent-strong` for its hover                                                         |
+| `selected`, `on-selected`             | The current chip or menu entry, with `selected-ring`                                                      |
+| `attention`, `on-attention`           | The fill of a badge for something to review                                                               |
+| `attention-soft`, `attention-strong`  | A hint about something to review, its dot or its text                                                     |
+| `danger`, `on-danger`                 | The fill of a button that removes something, and the count of new entries                                 |
+| `success`, `on-success`               | The solid fill of a good state, like an icon tile                                                         |
+| `chrome`, `on-chrome`                 | The frame of the app, with `chrome-control` for a button and `chrome-current` for the current entry       |
+| `chrome-action`, `on-chrome-action`   | A raised part on the frame, like the save button or the current tab on a phone                            |
+| `chrome-pill`                         | The current tab of the sub navigation on a wide screen in landscape. A phone shows it as `chrome-action`. |
+| `chrome-tab`                          | The pill of the current tab in the tab bar of a phone                                                     |
+| `on-vivid`, `vivid-shade`             | Text and overlays on a vivid ground of its own, like the card in the color of a car                       |
+| `neutral`, `neutral-soft`             | A strong ground without a color of its own, like the card of the charging or the icon of a place          |
+| `control-thumb`                       | The raised segment of a segmented control on its track of `fill`                                          |
+| `control-track`, `control-track-edge` | The track of the segmented control in the head of a list and its edge: below the head in dark mode        |
+| `tag-<hue>`                           | The hue of a category (`Ui::Badge`). The utility `ui-tag` derives its fill, text and ring.                |
+| `sensor-*`, `on-sensor`               | A large area in a sensor color and the text on it. A segment picks dark or light text by the area itself. |
 
 `focus` is the ring of the keyboard focus, `scrim` dims the page behind a dialog. Red, amber and green text take `signal-negative`, `signal-warning` and `signal-positive`, which light mode darkens and dark mode lightens to 4.5:1. A bar, an arc, a dot or a border in these colors takes `signal-negative-mark`, `signal-warning-mark` and `signal-positive-mark`, the color of the sensor.
 

@@ -6,6 +6,8 @@
 # with a :note has a tiny amber dot after its name, like a list with sessions
 # to review, and a screen reader reads the note. With `size: :small`, it fits
 # into the head of a sheet beside the title (see Ui::SheetPage::Component).
+# An item with an :icon shows it before its name, like the switch of the
+# places and the visits.
 #
 # An item with :params is a button that sends a form instead of a link, like
 # the switch of the language: `method:` defaults to :patch. The raised
@@ -13,18 +15,25 @@
 # way (see segment_slide_controller.ts).
 class Ui::SegmentedControl::Component < ViewComponent::Base
   ITEM_CLASS =
-    'relative rounded-segment text-center font-medium whitespace-nowrap focus-ring'.freeze
+    'relative inline-flex items-center justify-center text-center font-medium whitespace-nowrap focus-ring'.freeze
 
-  # The padding of the bar and the size of a segment, normal and small. A
-  # small one is as tall as the switch of a cell (Theme::Switch::Component),
-  # so the controls of one list line up.
-  SIZE_CLASSES = {
-    normal: { nav: 'rounded-tile p-1.5', item: 'px-4 py-1 text-callout' },
-    small: { nav: 'rounded-control p-0.5 gap-0.5', item: 'inline-flex items-center justify-center h-7 px-2.5 text-footnote' },
-  }.freeze
-
-  # The track below the segments, also of the switch of a cell
+  # The track below the small segments, also of the switch of a cell
   TRACK_CLASS = 'relative isolate bg-fill'.freeze
+
+  # The track, its padding and the size of a segment, normal and small. The
+  # corner of a segment is about the corner of the track less its padding.
+  # A normal one stands in the head of a list (see Car::ListBox::Component):
+  # its text has the size of the sums beside it, and its track lies below
+  # the head. A small one is as tall as the switch of a cell
+  # (Theme::Switch::Component), so the controls of one list line up.
+  SIZE_CLASSES = {
+    normal: {
+      track: 'relative isolate bg-control-track ring-1 ring-inset ring-control-track-edge',
+      nav: 'rounded-tile p-1.25',
+      item: 'gap-2 rounded-control px-4 py-1.5 text-callout lg:text-body',
+    },
+    small: { track: TRACK_CLASS, nav: 'rounded-control p-0.5 gap-0.5', item: 'h-7 rounded-segment px-2.5 text-footnote' },
+  }.freeze
 
   CURRENT_CLASS = 'bg-control-thumb text-fg shadow-sm'.freeze
 
@@ -46,7 +55,7 @@ class Ui::SegmentedControl::Component < ViewComponent::Base
   # The raised segment moves to the tapped one at once and slides there, as
   # the period tabs
   def call
-    tag.nav class: [TRACK_CLASS, 'inline-flex', @size[:nav], ('max-lg:flex max-lg:w-full' if @stretch)],
+    tag.nav class: [@size[:track], 'inline-flex', @size[:nav], ('max-lg:flex max-lg:w-full' if @stretch)],
             'aria-label': @label,
             data: forms? ? FORM_DATA : Ui::OptimisticNav.data(slide: true) do
       safe_join(@items.map { segment(it) })
@@ -60,9 +69,9 @@ class Ui::SegmentedControl::Component < ViewComponent::Base
   def segment(item)
     return form_segment(item) if item[:params]
 
-    link_to safe_join([item[:name], dot(item[:note])].compact),
+    link_to safe_join([item_icon(item[:icon]), item[:name], dot(item[:note])].compact),
             item[:href],
-            class: [ITEM_CLASS, @size[:item], item[:current] ? CURRENT_CLASS : OTHER_CLASS, ('max-lg:flex-1 lg:min-w-28' if @stretch)],
+            class: [ITEM_CLASS, @size[:item], item[:current] ? CURRENT_CLASS : OTHER_CLASS, ('max-lg:flex-1' if @stretch)],
             'aria-current': ('page' if item[:current])
   end
 
@@ -76,7 +85,11 @@ class Ui::SegmentedControl::Component < ViewComponent::Base
               disabled: item[:current],
               'aria-current': ('true' if item[:current]),
               data: { segment_slide_target: 'segment' },
-              class: [ITEM_CLASS, @size[:item], item[:current] ? CURRENT_CLASS : "#{OTHER_CLASS} cursor-pointer", ('max-lg:flex-1 lg:min-w-28' if @stretch)]
+              class: [ITEM_CLASS, @size[:item], item[:current] ? CURRENT_CLASS : "#{OTHER_CLASS} cursor-pointer", ('max-lg:flex-1' if @stretch)]
+  end
+
+  def item_icon(name)
+    icon(name) if name
   end
 
   def dot(note)

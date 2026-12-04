@@ -20,6 +20,12 @@ describe Ui::SegmentedControl::Component, type: :component do
     end
   end
 
+  it 'renders the icon of an item before its name' do
+    render_inline(described_class.new(label: 'Lists', items: [{ name: 'Places', icon: 'location-dot', href: '/places', current: true }]))
+
+    expect(page).to have_css('a[href="/places"] svg[data-icon="location-dot"]')
+  end
+
   it 'renders an item with params as a button of a form' do
     items = [
       { name: 'DE', href: '/locale', params: { locale: :de }, current: true },

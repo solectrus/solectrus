@@ -107,6 +107,12 @@
      `fill`. */
   --color-control-thumb: var(--color-white);
 
+  /* The track of the segmented control in the head of a list, with its
+     edge. Light mode keeps the `fill` without an edge. Dark mode sinks the
+     track below the head and draws a light edge around it. */
+  --color-control-track: var(--color-fill);
+  --color-control-track-edge: transparent;
+
   /* The ground of a tile: a figure with its label, a badge of the balance,
      a card of the heat pump, a table of figures. It is solid and a little
      blue, so a tile stands out on white and on the gray page. A pill, a chip
@@ -370,6 +376,16 @@
     --color-control-thumb: color-mix(
       in oklab,
       var(--color-white) 15%,
+      transparent
+    );
+    --color-control-track: color-mix(
+      in oklab,
+      var(--color-black) 25%,
+      transparent
+    );
+    --color-control-track-edge: color-mix(
+      in oklab,
+      var(--color-white) 10%,
       transparent
     );
     --color-tile: var(--color-slate-800);
