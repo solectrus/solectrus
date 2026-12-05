@@ -122,6 +122,55 @@ describe 'Finance from InfluxDB with price tiers' do # rubocop:disable RSpec/Des
       end
     end
 
+    # The same amount in both tiers must give the figures of one tier, also
+    # for a sensor whose calculation is not linear, like the battery savings.
+    # The battery charges with a grid share before 22:00 and discharges with
+    # one after it.
+    context 'with the same amount in each tier' do
+      subject(:data) do
+        described_class.new(Timeframe.new('P2H')) do |q|
+          q.sum :grid_import_power
+          q.sum :house_power
+          q.sum :grid_energy_costs
+          q.sum :traditional_costs
+          q.sum :battery_savings
+        end.call
+      end
+
+      let(:figures) { %i[grid_energy_costs traditional_costs battery_savings] }
+
+      before do
+        stub_feature(:power_splitter)
+        Price.electricity.sole.update!(tier_amounts: [0.30])
+        Price.create!(name: :feed_in, starts_at: '2026-01-01', amount_per_kwh: 0.08)
+
+        influx_batch do
+          (0..120).each do |minute|
+            time = now - minute.minutes
+            evening = time < Time.zone.local(2026, 10, 1, 22)
+            {
+              house_power: 1200,
+              battery_charging_power: evening ? 2000 : 0,
+              battery_charging_power_grid: evening ? 500 : 0,
+              battery_discharging_power: evening ? 0 : 1500,
+              battery_discharging_power_grid: evening ? 0 : 300,
+            }.each do |sensor, watt|
+              add_influx_point(name: Sensor::Config.measurement(sensor), fields: { Sensor::Config.field(sensor) => watt }, time:)
+            end
+          end
+        end
+      end
+
+      it 'gives the figures of one tier' do
+        tiered = figures.index_with { data.public_send(it) }
+        Price.electricity.sole.update!(tier_count: 1)
+        single = described_class.new(Timeframe.new('P2H')) { |q| figures.each { q.sum(it) } }.call
+
+        expect(tiered[:battery_savings]).not_to be_zero
+        figures.each { expect(tiered[it]).to be_within(0.000001).of(single.public_send(it)) }
+      end
+    end
+
     # Self-consumption before 22:00, more feed-in than PV after it
     context 'with a sensor without the electricity price' do
       subject(:data) do

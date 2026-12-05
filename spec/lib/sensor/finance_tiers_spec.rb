@@ -70,6 +70,21 @@ describe 'Finance sensors with price tiers' do # rubocop:disable RSpec/DescribeC
     expect(figures[:traditional_costs]).to be_within(1e-9).of((7 * 0.30) + (5 * 0.20) + (1 * 0.10))
   end
 
+  # The grid shares of the consumers add up to the grid import and the grid
+  # discharge of the battery in each tier, as the corrector keeps them
+  it 'gives the grid energy costs as the costs of the consumers minus the grid term of the battery' do
+    figures = totals(:grid_energy_costs, :house_costs_grid, :wallbox_costs_grid, :heatpump_costs_grid, :battery_savings)
+    consumers = figures.values_at(:house_costs_grid, :wallbox_costs_grid, :heatpump_costs_grid).sum
+    # The PV share of the discharge (2 kWh in tier 1) minus the PV share of the
+    # charge at the feed-in price
+    pv_part = (2 * 0.30) - (2 * 0.08)
+    # 0.5 kWh of grid energy out in tier 3, 1 kWh in in tier 2
+    grid_term = figures[:battery_savings] - pv_part
+
+    expect(grid_term).to be_within(1e-9).of((0.5 * 0.10) - (1 * 0.20))
+    expect(consumers - grid_term).to be_within(1e-9).of(figures[:grid_energy_costs])
+  end
+
   # The grid fee is a layer on top: its tier 1 adds nothing, its tier 2
   # (NT, 0.02 against 0.08) lowers the price by 0.06, its tier 3 (HT, 0.12)
   # raises it by 0.04
