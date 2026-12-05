@@ -387,6 +387,7 @@ Rails.application.routes.draw do
 
   # The tab More of a phone: the pages and items beyond the tab bar
   get '/more', to: 'more#show', as: :more
+  get '/more/appearance', to: 'more#appearance', as: :appearance
 
   # The pages of the car page beside its sensor pages
   scope :cars, module: :cars, as: :cars do

@@ -10,16 +10,14 @@ class MoreController < ApplicationController
   def show
   end
 
+  # The switches of the appearance, one level below this page
+  def appearance
+  end
+
   private
 
   helper_method def title
     t('layout.more')
-  end
-
-  # The pages of the cars that the page More lists, as in the menu of the
-  # desktop (see MainNavigation#car_pages)
-  helper_method def car_links
-    car_pages.filter_map { it[:item].merge(plain: true, **it[:more]) if it[:more] }
   end
 
   # A visitor sees the settings too, and their page asks to log in. Only the
@@ -28,14 +26,14 @@ class MoreController < ApplicationController
   helper_method def system_items
     [
       settings_item.merge(href: settings_path, slide: admin?),
-      helios_item,
+      appearance_item.merge(slide: true, plain: true),
       notifications_item&.merge(slide: true, plain: true),
     ].compact
   end
 
-  # The registration leaves the app for the site of the registration
+  # HELIOS and the registration leave the app for a site of their own
   helper_method def solectrus_items
-    [registration_item&.merge(external: true), about_item].compact
+    [helios_item, registration_item&.merge(external: true), about_item].compact
   end
 
   helper_method def session_link

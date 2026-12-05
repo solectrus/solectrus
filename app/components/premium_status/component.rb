@@ -16,7 +16,8 @@
 #
 # The page More of a phone asks for a cell of a grouped list instead, as the
 # first card of the page. The tile of its icon carries the color there, and
-# a tap on the cell follows the call to action.
+# a tap on the cell follows the call to action. A state without an action
+# has no card, so it does not look like a button.
 class PremiumStatus::Component < ViewComponent::Base
   # Every grant this app can name. The update server can report one that is not
   # here, because a later release of the server can add a grant. Such a grant
@@ -113,12 +114,16 @@ class PremiumStatus::Component < ViewComponent::Base
   # The title of the cell keeps one line, so the days left lead the text
   # below it, which can wrap. With a call to action, that text names the
   # action, because a tap on the cell follows it.
+  def detail
+    [countdown&.upcase_first, cta_text || description].compact.join(' · ')
+  end
+
   def cell_args
     {
       name: title,
       icon: icon_name,
-      icon_class: TILES[TONES[scenario]],
-      detail: [countdown&.upcase_first, cta_text || description].compact.join(' · '),
+      icon_class: TILES[tone],
+      detail:,
       href: cta_link,
       data: (cta_link ? { turbo: false } : {}),
     }.compact

@@ -28,10 +28,6 @@ describe 'Page More' do
     html.at_css('.ui-title-bar')
   end
 
-  def car_comparison_link
-    html.at_css('main a[href^="/cars/savings"]')
-  end
-
   describe 'the list' do
     before { get '/more' }
 
@@ -53,36 +49,22 @@ describe 'Page More' do
       expect(group_links('Other views').values.pluck('data-nav-title')).to all(be_nil)
     end
 
-    # The car page opens the charging sessions in a sheet (see SheetPage).
-    # The comparison has a group of its own, after the views.
-    it 'lists the comparison, but no charging sessions' do
+    # The car page opens the charging sessions and the comparison
+    it 'lists the groups, but no pages of the cars' do
       aggregate_failures do
-        expect(html.css('main section').map { it.at_css('h2')&.text }).to eq([nil, 'Other views', nil, 'Appearance', 'System', 'SOLECTRUS', nil])
-        expect(html.css('main section')[2].css('a').map { it.text.strip }).to eq(['EV vs. combustion car'])
-        expect(car_comparison_link['href']).to eq('/cars/savings')
-        expect(html.at_css('main a[href*="/charging_sessions"]')).to be_nil
+        expect(html.css('main section').map { it.at_css('h2')&.text }).to eq([nil, 'Other views', 'System', 'SOLECTRUS', nil])
+        expect(html.at_css('main a[href*="/charging_sessions"], main a[href^="/cars/savings"]')).to be_nil
       end
     end
 
-    # The comparison is open to everyone, so it slides for a visitor too
-    it 'slides into the comparison' do
-      expect(car_comparison_link['data-nav-title']).to eq('EV vs. combustion car')
-    end
-
-    it 'offers the language, the theme and the colors' do
-      appearance = group('Appearance')
+    # The appearance is open to everyone, so it slides for a visitor too
+    it 'slides into the appearance, next to the settings' do
+      links = group_links('System')
 
       aggregate_failures do
-        expect(appearance.css('form[action="/locale"] button').map { it.text.strip }).to eq(%w[DE EN])
-        expect(appearance.at_css('input[name="theme"]')).to be_present
-        expect(appearance.at_css('input[name="colorPalette"]')).to be_present
+        expect(links.keys.first(2)).to eq(%w[Settings Appearance])
+        expect(links['Appearance']['data-nav-title']).to eq('Appearance')
       end
-    end
-
-    it 'switches the language with Turbo, which morphs the page in place' do
-      form = group('Appearance').at_css('form[action="/locale"]')
-
-      expect(form['data-turbo']).to be_nil
     end
 
     it 'offers a visitor the login, not in red' do
@@ -92,50 +74,20 @@ describe 'Page More' do
     end
   end
 
-  context 'without a car' do
-    before do
-      Sensor::Config.setup(ENV.to_h.except('INFLUX_SENSOR_CAR_BATTERY_SOC'))
-      get '/more'
-    end
-
-    after { Sensor::Config.setup(ENV) }
-
-    it 'has no comparison and no empty group' do
-      aggregate_failures do
-        expect(car_comparison_link).to be_nil
-        expect(html.css('main section').map { it.at_css('h2')&.text }).to eq([nil, 'Other views', 'Appearance', 'System', 'SOLECTRUS', nil])
-      end
-    end
-  end
-
-  context 'without fuel prices' do
-    before do
-      allow(Car::Comparison).to receive(:available?).and_return(false)
-      get '/more'
-    end
-
-    it 'has no comparison and no empty group' do
-      aggregate_failures do
-        expect(car_comparison_link).to be_nil
-        expect(html.css('main section').map { it.at_css('h2')&.text }).to eq([nil, 'Other views', 'Appearance', 'System', 'SOLECTRUS', nil])
-      end
-    end
-  end
-
   context 'without a sponsorship' do
-    before do
-      allow(PremiumStatus).to receive(:reason).and_return(nil)
-      get '/more'
-    end
+    before { allow(PremiumStatus).to receive(:reason).and_return(nil) }
 
     it 'shows the state of the sponsorship above the lists' do
+      get '/more'
       first = html.at_css('main .flex-col > *')
 
       expect(first.at_css('a[href="/sponsoring"]')).to be_present
     end
 
     it 'offers the theme and the colors without a hint' do
-      expect(group('Appearance').at_css('a[href="/sponsoring"]')).to be_nil
+      get '/more/appearance'
+
+      expect(html.at_css('main a[href="/sponsoring"]')).to be_nil
     end
   end
 
@@ -193,6 +145,34 @@ describe 'Page More' do
 
     it 'marks the tab More' do
       expect(more_tab['aria-current']).to eq('page')
+    end
+  end
+
+  describe 'the appearance' do
+    before { get '/more/appearance' }
+
+    it 'offers the language, the theme and the colors' do
+      list = html.at_css('main section')
+
+      aggregate_failures do
+        expect(list.css('form[action="/locale"] button').map { it.text.strip }).to eq(%w[DE EN])
+        expect(list.at_css('input[name="theme"]')).to be_present
+        expect(list.at_css('input[name="colorPalette"]')).to be_present
+      end
+    end
+
+    it 'switches the language with Turbo, which morphs the page in place' do
+      expect(html.at_css('main form[action="/locale"]')['data-turbo']).to be_nil
+    end
+
+    it 'is a page below the page More, which leads back there' do
+      back = title_bar.at_css('a.ui-title-bar-back')
+
+      aggregate_failures do
+        expect(title_bar.at_css('h1').text.strip).to eq('Appearance')
+        expect(back['href']).to eq('/more')
+        expect(more_tab['aria-current']).to eq('page')
+      end
     end
   end
 

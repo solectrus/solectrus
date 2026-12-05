@@ -2,7 +2,7 @@
 # Car::Comparison): the savings, the calculation of each column, the periods
 # of the timeframe and the payments. Like the lists below the car page, the
 # page has a timeframe and a car select (see Car::SubNav::Component). The
-# menu and the page More link to it (see MainNavigation#car_pages). A phone
+# menu of the desktop links to it (see MainNavigation#car_items). A phone
 # opens it from the car page in a sheet (see SheetPage).
 class Cars::SavingsController < ApplicationController
   include CarListPage

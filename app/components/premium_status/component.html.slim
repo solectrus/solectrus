@@ -1,5 +1,5 @@
 - if cell?
-  = render Ui::GroupedList::Component.new do |list|
+  = render Ui::GroupedList::Component.new(bare: !cta_link) do |list|
     - list.with_cell(**cell_args)
 - else
   = render Ui::Notice::Component.new(tone:, icon: icon_name, banner: true) do

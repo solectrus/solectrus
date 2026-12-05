@@ -78,23 +78,18 @@ describe 'Bottom navigation (mobile)' do
     tab_bar { expect(page).to have_css('a[aria-current][aria-label="Mehr"]') }
   end
 
-  # The answer to the switch morphs the page, so it neither loads anew nor
-  # jumps to the top. The switch stays where it was on the screen. A text
-  # above it can take another number of lines in the other language, so the
-  # browser can move the scroll position to keep the switch in place.
-  it 'switches the language in place, at the scroll position of the page' do
-    visit '/more'
-    page.execute_script(<<~JS)
-      window.notReloaded = true;
-      document.querySelector('main').scrollTop = 200;
-    JS
+  # The answer to the switch morphs the page, so it does not load anew. The
+  # switch stays where it was on the screen.
+  it 'switches the language in place' do
+    visit '/more/appearance'
+    page.execute_script('window.notReloaded = true')
     switch_top = "Math.round(document.querySelector('form[action=\"/locale\"]').getBoundingClientRect().top)"
     top = page.evaluate_script(switch_top)
 
     click_on 'EN'
 
     expect(page).to have_css('html[lang="en"]', visible: :all)
-    expect(page).to have_css('.ui-title-bar h1 img[alt="More"]')
+    expect(page).to have_css('.ui-title-bar h1', text: 'Appearance')
     expect(page.evaluate_script('window.notReloaded')).to be(true)
     expect(page.evaluate_script(switch_top)).to eq(top)
   end
@@ -111,7 +106,8 @@ describe 'Bottom navigation (mobile)' do
     expect(page).to have_current_path('/inverter_power/now')
 
     tab_bar { click_on 'Mehr' }
-    expect(page).to have_link('Einstellungen')
+    click_on 'Darstellung'
+    expect(page).to have_css('.ui-title-bar h1', text: 'Darstellung')
 
     expect(page).to have_no_css('[data-fullscreen-btn]')
   end
@@ -119,20 +115,20 @@ describe 'Bottom navigation (mobile)' do
   # Fullscreen is a mode of the document, which Turbo keeps from page to page.
   # So the page that the user opens next shows in fullscreen.
   it 'keeps fullscreen on the next page' do
-    visit '/more'
+    visit '/more/appearance'
 
     find('input[role="switch"][aria-label="Vollbild"]').click
     expect(page).to have_css('html:fullscreen', visible: :all)
 
-    click_on 'Erzeugung'
-    expect(page).to have_current_path(%r{/inverter/inverter_power/})
+    tab_bar { click_on 'Hausverbrauch' }
+    expect(page).to have_current_path(%r{/house/house_power/})
     expect(page).to have_css('html:fullscreen', visible: :all)
   end
 
   # A morph sets the switch back to the state the server rendered, so the
   # switch has to follow the mode again.
   it 'keeps the fullscreen switch on after a page refresh' do
-    visit '/more'
+    visit '/more/appearance'
     find('input[role="switch"][aria-label="Vollbild"]').click
     expect(page).to have_css('html:fullscreen', visible: :all)
 

@@ -40,6 +40,7 @@ de:
     theme: Farbschema
     helios: Konfiguration mit HELIOS
     settings: Einstellungen
+    appearance: Darstellung
     more: Mehr
     registration: Registrierung
     registration_and_sponsoring: Registrierung & Sponsoring
@@ -57,10 +58,10 @@ de:
     incomplete_car: E-Auto
     missing_car: Hier könnten Kilometerstand, Reichweite und Ladekosten des E-Autos visualisiert werden. Dafür braucht die Konfiguration den Kilometerstand des Autos (<code>INFLUX_SENSOR_CAR_ODOMETER_1</code>) und für das Laden zu Hause die Wallbox (<code>INFLUX_SENSOR_WALLBOX_POWER</code>).
   more:
-    show:
-      appearance: Darstellung
+    appearance:
       language: Sprache
       palette: Farbpalette
+    show:
       secondary: Weitere Ansichten
       system: System
   timeframe:

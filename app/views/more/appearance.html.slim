@@ -1,0 +1,34 @@
+/ One level below the page More: the layout gives it a title bar that leads
+  back there (see MainNavigation#more_child_items)
+- content_for :fixed_nav, true
+- content_for :grouped, true
+
+= render Ui::GroupedList::Component.new do |list|
+  - list.with_cell(name: t('.language'), icon: 'language') do |cell|
+    - cell.with_accessory do
+      / Unlike LocaleSelector::Component, the switch goes through Turbo: this
+        page has no lazy frames that a morph could leave behind. The answer
+        morphs the page in place, so it keeps its scroll position.
+      = render Ui::SegmentedControl::Component.new( \
+          label: t('.language'),
+          size: :small,
+          items: I18n.available_locales.sort.map { { name: it.to_s.upcase, href: locale_path, params: { locale: it }, current: it == I18n.locale } },
+        )
+  - unless ThemeConfig.x.static?
+    - list.with_cell(name: t('layout.theme'), icon: 'circle-half-stroke') do |cell|
+      - cell.with_accessory do
+        = render Theme::Selector::Component.new(cell: true)
+  - list.with_cell(name: t('.palette'), icon: 'palette') do |cell|
+    - cell.with_accessory do
+      = render Theme::ColorPaletteSelector::Component.new(cell: true)
+  / A mode, which stays on from page to page (see the fullscreen controller)
+  - list.with_cell(name: t('layout.fullscreen_on'), icon: 'expand', row_data: { 'fullscreen-btn' => 'switch' }) do |cell|
+    - cell.with_accessory do
+      / From lg up the card is gray, so the track of the switch is darker
+      input.ui-switch.lg:bg-fill-strong[
+        type='checkbox'
+        role='switch'
+        aria-label=t('layout.fullscreen_on')
+        data-fullscreen-target='switch'
+        data-action='fullscreen#toggle'
+      ]

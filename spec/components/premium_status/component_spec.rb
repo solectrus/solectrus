@@ -212,7 +212,8 @@ describe PremiumStatus::Component, type: :component do
   end
 
   # The page More of a phone shows the state as the first cell of its
-  # grouped lists. The sidebar on a desktop keeps the colored box.
+  # grouped lists, without a card when it has no call to action. The sidebar
+  # on a desktop keeps the colored box.
   describe 'the cell' do
     subject(:cell) { render_inline(described_class.new(cell: true)) }
 
@@ -226,8 +227,12 @@ describe PremiumStatus::Component, type: :component do
       end
     end
 
-    it 'leads nowhere without a call to action' do
-      expect(cell.at_css('a, button')).to be_nil
+    # A card would look like a button, so the state stands on the page
+    it 'leads nowhere and has no card without a call to action' do
+      aggregate_failures do
+        expect(cell.at_css('a, button')).to be_nil
+        expect(cell.at_css('.ui-card')).to be_nil
+      end
     end
 
     # The title keeps one line, so the days left go into the text below it

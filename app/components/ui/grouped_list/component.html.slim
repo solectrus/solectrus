@@ -6,7 +6,7 @@ section
     Clip, not hidden: a hidden overflow can scroll, and the focus of a radio
     in a cell would scroll the card and show the cut-off separator. A clip
     does not hold the margin of the last row, flow-root does.
-  ul.flow-root.overflow-clip.ui-card.lg:bg-fill
+  ul.flow-root.overflow-clip class=card_class
     - cells.each do |cell|
       = cell
   - if footer

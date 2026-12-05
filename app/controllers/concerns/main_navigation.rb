@@ -50,12 +50,14 @@ module MainNavigation # rubocop:disable Metrics/ModuleLength
     end
 
     # The pages of the page More with a title bar on a phone: the secondary
-    # items but the views, and the notifications. A secondary item stands on
-    # its own, like a tab, so only the notifications lead `back` to More. The
-    # settings have a title bar of their own.
+    # items but the views, the appearance and the notifications. A secondary
+    # item stands on its own, like a tab, so only the appearance and the
+    # notifications lead `back` to More. The settings have a title bar of
+    # their own.
     helper_method def more_child_items
       @more_child_items ||= [
         *secondary_items.reject { it[:view] },
+        appearance_item.merge(back: true),
         notifications_item&.merge(back: true),
       ].compact
     end
@@ -209,24 +211,20 @@ module MainNavigation # rubocop:disable Metrics/ModuleLength
 
     # The data of the menu stands apart from the configuration below it
     def cars_group
-      items = car_pages.pluck(:item)
+      items = car_items
       [*items, ___] if items.any?
     end
 
-    # The pages of the cars, apart from the views, and only with a car (see
-    # Sensor::HomePage.open?). Each has its item of the menu and, if the page
-    # More lists it, the changes of its cell there. Each link starts without
-    # the car and the kind of the current page.
+    # The items of the menu for the pages of the cars, apart from the views,
+    # and only with a car (see Sensor::HomePage.open?). Each link starts
+    # without the car and the kind of the current page. The page More lists
+    # none of them: a phone opens them from the car page.
     #
-    # The page More does not list the charging sessions: a phone opens them
-    # from the car page. A visitor sees the list without the open tasks and the
+    # A visitor sees the charging sessions without the open tasks and the
     # forms. The link starts in the timeframe of the views, or in the whole
-    # time from the live view.
-    #
-    # The page More lists the comparison, which slides in with its title bar.
-    # Like the car page, it is open to everyone, so it slides for a visitor too.
-    # Without fuel prices, there is no comparison (see Car::Comparison.available?).
-    def car_pages
+    # time from the live view. Without fuel prices, there is no comparison
+    # (see Car::Comparison.available?).
+    def car_items
       return [] unless Sensor::HomePage.open?(:cars)
 
       timeframe = computed_timeframe
@@ -234,22 +232,17 @@ module MainNavigation # rubocop:disable Metrics/ModuleLength
 
       [
         {
-          item: {
-            name: t('layout.charging_sessions'),
-            icon: 'charging-station',
-            href: cars_charging_sessions_path(car: nil, kind: nil, timeframe:),
-            current: helpers.controller.is_a?(Cars::ChargingSessionsController),
-          },
+          name: t('layout.charging_sessions'),
+          icon: 'charging-station',
+          href: cars_charging_sessions_path(car: nil, kind: nil, timeframe:),
+          current: helpers.controller.is_a?(Cars::ChargingSessionsController),
         },
         (if Car::Comparison.available?
            {
-             item: {
-               name: t('layout.car_comparison'),
-               icon: 'scale-unbalanced',
-               href: cars_savings_path(car: nil, timeframe: nil),
-               current: helpers.controller.is_a?(Cars::SavingsController),
-             },
-             more: { slide: true },
+             name: t('layout.car_comparison'),
+             icon: 'scale-unbalanced',
+             href: cars_savings_path(car: nil, timeframe: nil),
+             current: helpers.controller.is_a?(Cars::SavingsController),
            }
          end),
       ].compact
@@ -412,6 +405,17 @@ module MainNavigation # rubocop:disable Metrics/ModuleLength
         # Absolute, so the item opens in a new tab like a link to another site
         href: helios_url,
         dot: HeliosCheck.action_required?,
+      }
+    end
+
+    # The language, the theme, the colors and fullscreen on a phone, for every
+    # visitor. The desktop has them in its menu.
+    def appearance_item
+      {
+        name: t('layout.appearance'),
+        icon: 'swatchbook',
+        href: appearance_path,
+        current: helpers.current_page?(appearance_path),
       }
     end
 

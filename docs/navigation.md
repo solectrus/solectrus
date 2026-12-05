@@ -10,9 +10,11 @@ The tab bar holds the first four entries, the primary entries. If a system has f
 
 A view on the page More stays a tab. It shows no title bar, and the tab More stays marked. The page More has no timeframe of its own, so its links open the views in their default timeframe.
 
-The other secondary entries, like the Top 10, stand on their own, like a tab. The layout gives each of them a `Ui::TitleBar` with its name but without a back button, and a tap on the page More opens it without a slide. The notifications are one level below the page More, so their title bar leads back there. A page that the tab bar holds shows no title bar. The comparison with a combustion car stands in a group of its own on the page More. It slides in, and its title bar leads back to the car page.
+The other secondary entries, like the Top 10, stand on their own, like a tab. The layout gives each of them a `Ui::TitleBar` with its name but without a back button, and a tap on the page More opens it without a slide. The appearance and the notifications are one level below the page More, so their title bar leads back there. A page that the tab bar holds shows no title bar. The page More lists no page of the cars, like the comparison with a combustion car. A phone opens them from the car page.
 
-The switches of the page More, like the language, slide their marking to the new choice, as the tab bar does. The `segment-slide` controller does this for radios and for buttons.
+The state of the sponsorship stands above the lists of the page More. With an action, like the sponsorship, it is a cell that a tap follows. Without one, the cell has no card, so it does not look like a button.
+
+The page of the appearance holds the language, the theme, the color palette and fullscreen. These belong to the browser, not to the system, so every visitor can change them. The settings need the admin login instead. The desktop has the same switches in its menu. The switches slide their marking to the new choice, as the tab bar does. The `segment-slide` controller does this for radios and for buttons.
 
 ## The timeframe of a view on a phone
 
@@ -30,4 +32,4 @@ In the timeframe select, each field of a day, a week, a month and a year has two
 
 On a phone, the select fits without scrolling. Each field is a tile with its name above it, in two columns. The period and its chevron join as one split button. The range and the forecast share the third row. Below the tiles, the windows back from now form one grid, and each window shows its unit. The whole time follows, in years and in months, with the names of the menu on the wide screen. The comparisons of the years stand at the bottom. The tile of a week names its year only when that is not the current year.
 
-Fullscreen is a mode of the document, and Turbo keeps the document from page to page. The page More turns it on with a switch, and the page that the user opens next shows in fullscreen. The menu of the desktop lies over the page, so it keeps its two items to enter and to leave fullscreen.
+Fullscreen is a mode of the document, and Turbo keeps the document from page to page. The page of the appearance turns it on with a switch, and the page that the user opens next shows in fullscreen. The menu of the desktop lies over the page, so it keeps its two items to enter and to leave fullscreen.
