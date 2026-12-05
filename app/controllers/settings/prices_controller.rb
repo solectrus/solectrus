@@ -24,8 +24,10 @@ class Settings::PricesController < ApplicationController
 
   def create = respond_to_save(@price, @price.save)
 
-  # A saved price is the admin's, also one that an AI client wrote
-  def update = respond_to_save(@price, @price.update(permitted_params.merge(origin: :user)))
+  # A saved price is the admin's, also one that an AI client wrote. The name
+  # stays as created: the summaries and the sessions hold the energy and the
+  # cost per tariff.
+  def update = respond_to_save(@price, @price.update(permitted_params.except(:name).merge(origin: :user)))
 
   def destroy
     @price.destroy!

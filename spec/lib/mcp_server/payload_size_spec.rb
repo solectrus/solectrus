@@ -129,7 +129,9 @@ describe 'MCP payload size' do # rubocop:disable RSpec/DescribeClass
       'list_sensors' => 16_900,
       'get_sensor_details (3 sensors)' => 1_000,
       'get_system_info' => 400,
-      'get_prices' => 2_500,
+      # The grid fee is a third price, so the seed of each price raised it
+      # from 2_500
+      'get_prices' => 3_300,
       # Over the running month, so the response carries the note saying the
       # period is not over - the common case for a "how am I doing" question.
       'get_totals (12 sensors, month)' => 1_750,

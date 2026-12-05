@@ -542,6 +542,8 @@ en:
           flash: Summaries have been reset.
     tariffs:
       name: Tariffs
+    tiers:
+      tier: Price tier %{tier}
     prices:
       edit:
         electricity: Edit electricity price
@@ -768,16 +770,22 @@ en:
         names:
           electricity: Electricity price
           feed_in: Feed-in
+          grid_fee: Grid fee
         starts_at: Effective from
         amount_per_kwh: Amount
         amounts_per_kwh:
           electricity: Unit rate
           feed_in: Unit rate
+          grid_fee: Grid fee
         amount_per_month: Base fee
         note: Note
         electricity_amount: Rate per kWh
         electricity_amount_per_month: Base fee per month
         feed_in_amount: Rate per kWh
+        tier_amounts: Energy price
+        tier_windows: Time windows
+        season_amounts: Amounts of the months
+        holidays: Holidays
       cash_flow:
         date: Date
         amount: Amount
@@ -812,6 +820,16 @@ en:
           attributes:
             date:
               inactive: is not in the period of use of the car
+        price:
+          attributes:
+            tier_amounts:
+              too_long: allows at most %{count} price tiers
+            tier_windows:
+              invalid: contain an invalid entry
+              overlap: overlap
+              blank: are missing for %{tiers}
+            holidays:
+              invalid_days: 'contain no valid date: %{days}'
         charging_session:
           attributes:
             guest:

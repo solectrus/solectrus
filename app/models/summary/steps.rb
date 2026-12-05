@@ -10,6 +10,8 @@
 #   of a step (see Sensor::SummaryInvalidator)
 # - a new home, on the days with a position of a car (see Place::HomeChange)
 # - a new period of use of a car, on the changed days (see Car::PeriodChange)
+# - a change of a price with tiers, on the days of the price (see
+#   Price::Invalidation)
 #
 # A step does not ask for the permission of its sensors. A sponsorship opens
 # pages, and the records are there before it.

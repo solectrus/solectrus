@@ -12,4 +12,13 @@ class Current < ActiveSupport::CurrentAttributes
   # The configured cars, see Car.configured. The page, its charts and the
   # summaries ask for them more than once in one request.
   attribute :cars
+
+  # The highest number of tiers of the prices of each name, as
+  # { name => count - 1 } (see Price.tier_count_in_use). Every SQL query of
+  # the finance sensors asks.
+  attribute :tier_count_in_use
+
+  # Whether a price has amounts of its own in some months (see
+  # Price.seasons_in_use?)
+  attribute :seasons_in_use
 end

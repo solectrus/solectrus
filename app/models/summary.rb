@@ -36,6 +36,35 @@ class Summary < ApplicationRecord
     Rails.cache.clear
   end
 
+  # Whether every day of the dates has a summary, from the installation to
+  # today. A cache of a figure over many days must not keep a figure from
+  # days without a summary, like the days of a changed tariff while they
+  # build again (see Price::Invalidation).
+  def self.complete?(dates)
+    from = [dates.begin, Rails.configuration.x.installation_date].compact.max
+    to = [dates.end, Date.current].compact.min
+    return true if from > to
+
+    where(date: from..to).count == (to - from).to_i + 1
+  end
+
+  # Rails.cache.fetch, but the value goes into the cache only while every day
+  # of the dates has a summary (see .complete?). Without them, the value is
+  # computed each time, until the days are built again. A cached nil is a
+  # value as well.
+  def self.cache_fetch(key, dates:, **)
+    Rails.cache.fetch(key, **) do
+      value = yield
+      # The return leaves the block before Rails.cache.fetch writes the value
+      return value unless complete?(dates)
+
+      value
+    end
+  end
+
+  # The days of a figure over the whole time of the system
+  def self.all_days = Rails.configuration.x.installation_date..Date.current
+
   # A summary is considered fresh when updated on the next day after 01:00
   # The one hour is to allow for late updates (e.g. a collector or
   # Power-Splitter stills sends data for yesterday shortly after midnight)

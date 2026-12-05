@@ -19,7 +19,7 @@ class Car::Savings
 
   # The amounts, nil without a compared distance (see Car::Comparison#ready?)
   def amounts
-    values = Rails.cache.fetch(cache_key, expires_in: 1.day) { compute }
+    values = Summary.cache_fetch(cache_key, dates: Car::Report.reach(report.timeframe), expires_in: 1.day) { compute }
     Amounts.new(**values) if values
   end
 

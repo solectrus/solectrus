@@ -20,6 +20,9 @@ class Sensor::Definitions::GridBaseFee < Sensor::Definitions::FinanceBase
     [:electricity]
   end
 
+  # The fee does not grow with the energy
+  def electricity_sensors = []
+
   def carries_base_fee?
     true
   end

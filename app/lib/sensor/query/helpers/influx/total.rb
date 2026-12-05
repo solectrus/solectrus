@@ -172,6 +172,39 @@ module Sensor
             AGGREGATION_FUNCTIONS[aggregation]
           end
 
+          # The energy of tier 2 and up of the prices with tiers in the
+          # timeframe, by the aggregation of each tier, for the sensors that
+          # the finance sensors read (see FinanceCalculation#tiered_value).
+          # Tier 1 of each price is the rest of the total. The segments
+          # around the boundaries of the tiers are split exactly (see
+          # RangeIntegrals), so no part of them falls to tier 1 alone.
+          # It needs nothing of the main query, so it runs beside it.
+          def fetch_raw_data
+            @tier_energy = Concurrent::Future.execute { fetch_tier_energy } if tariff && finance_sensors.any?
+            super
+          end
+
+          def tier_energy = @tier_energy&.value!
+
+          def fetch_tier_energy
+            stop = [timeframe.ending, Time.current].min
+            ranges = tariff.stored_ranges(timeframe.beginning, stop)
+            return if ranges.empty?
+
+            RangeIntegrals
+              .new(tier_sensor_names, ranges, within: timeframe.beginning..stop)
+              .call
+              .transform_values { Sensor::SummaryTiers.without_excluded(it) }
+              .presence
+          end
+
+          # The power sensors of InfluxDB that the finance sensors with the
+          # electricity price read, with the consumers excluded from the house
+          def tier_sensor_names
+            names = finance_sensors.select { it.needs_price?(:electricity) }.flat_map { dependencies_of(it) }.uniq.select { Sensor::Registry[it].unit == :watt && !sensor_is_calculated?(it) }
+            names | Sensor::SummaryTiers.excluded_sensor_names(names)
+          end
+
           def parse_flux_result(flux_result)
             result = {}
 

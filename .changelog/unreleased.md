@@ -63,3 +63,5 @@ Keep every section, an empty one included.
 - The comparison of the car with a combustion car now shows the savings per 100 km right below the savings on a phone. Before, an empty gap was left between them while the car without PV was hidden.
 
 ## Maintenance
+
+- After a downgrade to an older version and a new upgrade, the summaries need one reset in the system settings, because an older version keeps the energy per price tier as it was (#4832, #6250)

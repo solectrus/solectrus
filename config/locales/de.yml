@@ -542,6 +542,8 @@ de:
           flash: Zusammenfassungen wurden zurückgesetzt.
     tariffs:
       name: Tarife
+    tiers:
+      tier: Preisstufe %{tier}
     prices:
       edit:
         electricity: Strompreis bearbeiten
@@ -768,16 +770,22 @@ de:
         names:
           electricity: Strompreis
           feed_in: Einspeisung
+          grid_fee: Netzentgelt
         starts_at: Gültig ab
         amount_per_kwh: Betrag
         amounts_per_kwh:
           electricity: Arbeitspreis
           feed_in: Vergütungssatz
+          grid_fee: Netzentgelt
         amount_per_month: Grundpreis
         note: Notiz
         electricity_amount: Arbeitspreis pro kWh
         electricity_amount_per_month: Grundpreis im Monat
         feed_in_amount: Vergütungssatz pro kWh
+        tier_amounts: Arbeitspreis
+        tier_windows: Zeitfenster
+        season_amounts: Beträge der Monate
+        holidays: Feiertage
       cash_flow:
         date: Datum
         amount: Betrag
@@ -812,6 +820,16 @@ de:
           attributes:
             date:
               inactive: liegt nicht in der Nutzungszeit des Autos
+        price:
+          attributes:
+            tier_amounts:
+              too_long: erlaubt höchstens %{count} Preisstufen
+            tier_windows:
+              invalid: enthalten eine ungültige Angabe
+              overlap: überschneiden sich
+              blank: fehlen für %{tiers}
+            holidays:
+              invalid_days: 'enthalten kein gültiges Datum: %{days}'
         charging_session:
           attributes:
             guest:
