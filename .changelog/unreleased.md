@@ -45,6 +45,7 @@ Keep every section, an empty one included.
 - The button of the banner for the registration now keeps its label on one line. Before, a narrow screen broke it in two.
 - The charts of the last hour now show a consumer that is taken out of the house consumption, like a wallbox, in full when its source sends a value only on a change, like Home Assistant. Before, the consumer showed only as short peaks every 5 minutes, and the house consumption dropped at the same moments (#6260).
 - The page for the access of an AI agent now shows its hints with a tinted ground in dark mode. Before, the hints had no ground there.
+- The PV forecast now shows its range only on the days that have one. Before, a range on a later day, like where pvnode expects snow, drew a wide strip across the days in between.
 - The switches of the theme and of the color palette and the COP of the heat pump now show the keyboard focus. Before, the keyboard focus on them was invisible.
 - The info icons now open their hint with the keyboard, and a screen reader reads the hint. Before, only a mouse or a tap opened it.
 - The entries of a menu now show the keyboard focus, and a screen reader announces the menu as a list of links. Before, the focus on an entry was cut off or invisible, and the screen reader expected keys that the menu did not support.

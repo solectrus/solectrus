@@ -99,6 +99,13 @@ module Sensor
         # breaking off. Its limits are made equal, so the tooltip leaves it
         # out. An upper limit without a lower one has nothing to fill down to,
         # so it goes as well. Less than 1 W apart counts as no width.
+        #
+        # Two points of no width stay at each end of a gap. The limits are
+        # smoothed (monotone), so the curve across a gap follows the slope at
+        # its ends, which depends on the neighbours. With one point, the
+        # neighbours of the two limits differ, and a gap of days up to a later
+        # band (pvnode sends one where snow is expected) shows as a wide band.
+        # With two, both limits cross the gap as one line.
         def trim_band!(lower, upper, labels, cut)
           interpolate_at!(cut, labels, lower, upper)
           lower.fill(nil, 0...cut)
@@ -107,7 +114,9 @@ module Sensor
 
           points = (cut...upper.size).select { |index| upper[index] }
           flat = points.map { |index| (upper[index] - lower[index]).abs < 1 }
-          remove_inner_points!(points, flat, lower, upper) { |index| upper[index] = lower[index] }
+          remove_inner_points!(points, flat, lower, upper, keep: 2) do |index|
+            upper[index] = lower[index]
+          end
         end
 
         # The index of the last point of the actual generation, a few minutes
@@ -143,16 +152,17 @@ module Sensor
           remove_inner_points!(points, zero, data) { |index| data[index] = 0.0 }
         end
 
-        # Removes each point of a run whose neighbours are in the run as well,
-        # so the run keeps a point at each end, which the block gets. Only the
-        # given points count: on a grid that is finer than the forecast, the
-        # empty points between them belong to no run. Beyond either end of the
-        # data counts as run.
-        def remove_inner_points!(points, in_run, *arrays)
-          [true, *in_run, true].each_cons(3).zip(points) do |window, index|
+        # Removes each point of a run that has `keep` neighbours in the run on
+        # both sides, so the run keeps `keep` points at each end, which the
+        # block gets. Only the given points count: on a grid that is finer than
+        # the forecast, the empty points between them belong to no run. Beyond
+        # either end of the data counts as run.
+        def remove_inner_points!(points, in_run, *arrays, keep: 1)
+          padding = Array.new(keep, true)
+          [*padding, *in_run, *padding].each_cons((keep * 2) + 1).zip(points) do |window, index|
             if window.all?
               arrays.each { |data| data[index] = nil }
-            elsif window[1]
+            elsif window[keep]
               yield index
             end
           end

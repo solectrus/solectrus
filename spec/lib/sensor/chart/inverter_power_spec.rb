@@ -326,14 +326,15 @@ describe Sensor::Chart::InverterPower do
         expect([lower[:data][last], upper[:data][last]]).to eq([800, 1200])
       end
 
-      # The band narrows to the forecast at 17:00
+      # The band narrows to the forecast at 17:00 and keeps a second point of
+      # no width at 17:15
       it 'draws the forecast as a line without a fill' do
         allow(chart).to receive(:series).and_return(series)
 
         lower = datasets.find { |d| d[:id] == 'inverter_power_forecast_min' }
         forecast = datasets.find { |d| d[:id] == 'inverter_power_forecast' }
         labels = chart.data[:labels]
-        band_end = labels.index((start + 17.hours).to_i * 1000)
+        band_end = labels.index((start + 17.hours + 15.minutes).to_i * 1000)
 
         expect(lower[:data].rindex { |value| value }).to eq(band_end)
         expect(forecast[:fill]).to be(false)

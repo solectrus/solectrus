@@ -171,8 +171,10 @@ describe Sensor::Chart::InverterPowerForecast do
 
     # A band of +/- 20 % up to the horizon, flat beyond it
     def band(factor)
-      forecast.to_h { |t, v| [t, t < horizon ? v * factor : v] }
+      forecast.to_h { |t, v| [t, width?(t) ? v * factor : v] }
     end
+
+    def width?(time) = time < horizon
 
     before do
       allow(chart).to receive_messages(
@@ -242,6 +244,22 @@ describe Sensor::Chart::InverterPowerForecast do
 
       expect(upper[:data].values_at(beyond, night)).to all(be_nil)
       expect(lower[:data].values_at(beyond, night)).to all(be_nil)
+    end
+
+    context 'with a later band beyond the horizon' do
+      def later = start + 60.hours
+
+      # Another band around the noon of the third day
+      def width?(time) = super || (later...(later + 1.hour)).cover?(time)
+
+      # The limits are smoothed, so both must cross the gap alike
+      it 'keeps two points of no width at each end of the gap' do
+        points = upper[:data].each_index.select { |index| upper[:data][index] }
+        gap = points.each_cons(2).max_by { |a, b| b - a }
+        around = points[points.index(gap.first) - 1, 4]
+
+        expect(upper[:data].values_at(*around)).to eq(lower[:data].values_at(*around))
+      end
     end
   end
 end
