@@ -1,0 +1,5 @@
+/ In the card of the page, as layouts/settings renders it
+.page-card
+  = render Ui::SideNav::Component.new(groups:, label: 'Settings') do |nav|
+    - nav.with_actions { render Ui::AddButton::Component.new(href: '#', label: 'New vehicle', look: :card) }
+    p.mx-2 The content of the current page

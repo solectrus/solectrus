@@ -29,6 +29,7 @@ Keep every section, an empty one included.
 - The switch in the head of a list, like the one of the charging sessions, shows its text in the size of the sums beside it. In dark mode, it sits a step deeper than the head of the list.
 - The switches of the charging sessions (Wallbox, Offsite) and of the places (Destinations, Visits) show an icon beside each name.
 - An empty list of charging sessions shows the icon of its kind and a short title, with the name of the car below it.
+- The settings on a desktop list their sections in a column at the side instead of a row of tabs, with the pages of the current section below it. The buttons Save and Discard stay at the bottom right of a form, dimmed while nothing changed. A button for a new entry stands beside the title of the page.
 
 ## Fixes
 
@@ -54,7 +55,7 @@ Keep every section, an empty one included.
 - The details of the grid power now show the amount beside a short bar of the costs or the feed-in in red or green, and name the balance in English too. Before, that amount was white on white and could not be seen, and the balance was always called "Saldo".
 - The fields of a form now sit in the card in dark mode, a step darker than the ground around them. Before, they were pure black and glared.
 - The dots of the sensors in the details of a figure on a phone now stand out in dark mode. Before, a dark color like the one of the wallbox sank into the sheet.
-- The tabs of the settings on a desktop now react to the next click and to the mouse as soon as a page shows. Before, some pages, like the tariffs and the sensors, ignored both for a quarter of a second.
+- The pages of the settings on a desktop now react to the next click and to the mouse as soon as a page shows. Before, some pages, like the tariffs and the sensors, ignored both for a quarter of a second.
 - The comparison of the car with a combustion car now shows the savings per 100 km right below the savings on a phone. Before, an empty gap was left between them while the car without PV was hidden.
 
 ## Maintenance

@@ -1,31 +1,76 @@
-# The navigation on the side of a page with pages of its own, like the cars
-# and their places in the settings. Each item links to a URL of its own. The
-# navigation stays in view at the side while the page scrolls, in a tinted
-# column. The title of the current page heads the content. A phone shows no
-# such navigation, and neither does a single page.
+# The sections of a part of the app, like the settings, in a column at the
+# side of the desktop, below the name of that part. They stand in groups, as
+# on the page of the sections on a phone. The current section shows its pages
+# below it, each with a URL of its own. The column stays in view while the
+# page scrolls. The current page is marked in the color of a selection. A head
+# above the content names the page and holds its actions, like the button for
+# a new entry. A phone shows the content alone and reaches the sections and
+# the pages by a drill-down (see Ui::NavList::Component).
 class Ui::SideNav::Component < ViewComponent::Base
-  # items: [{ name:, href:, title: }], the title heads the content and falls
-  # back to the name
-  def initialize(items:)
+  # The buttons at the right of the head, like Ui::AddButton::Component
+  renders_one :actions
+
+  # groups: [[{ name:, href:, icon:, current:, items: }]], a section links to
+  # its desktop_href if it has one. items are the pages of the current
+  # section, [{ name:, href:, title: }], the title heads the content and falls
+  # back to the name. label names the part of the app, like the settings, above
+  # the sections.
+  def initialize(groups:, label:)
     super()
-    @items = items
+    @groups = groups
+    @label = label
   end
 
-  attr_reader :items
+  attr_reader :groups, :label
 
-  def current?(item) = helpers.current_page?(item[:href])
+  def heading_id = 'side-nav-heading'
 
-  def current_item = items.find { current?(it) }
-
-  # Each page is a tab that reaches to the border of the column. The current
-  # one covers the border and merges into the content beside it.
-  def link_class(item)
-    base = 'flex py-2 px-3 border-y border-l rounded-l-control'
-
-    if current?(item)
-      "#{base} -mr-px font-semibold bg-page text-on-selected border-line"
-    else
-      "#{base} font-medium border-transparent text-fg-secondary hover:bg-fill-strong hover:text-fg"
-    end
+  # The pages below a section: those of the current one, if it has several
+  def pages(section)
+    section[:current] && section[:items]&.many? ? section[:items] : []
   end
+
+  def current?(page) = helpers.current_page?(page[:href])
+
+  # The title of the current page, or the name of the current section
+  def title
+    section = groups.flatten.find { it[:current] }
+    return unless section
+
+    page = pages(section).find { current?(it) }
+    page ? page[:title] || page[:name] : section[:name]
+  end
+
+  # A current section of one page is marked as the page. A section with pages
+  # takes the color of the marking, which its current page wears.
+  def section_class(section)
+    look =
+      if !section[:current] then IDLE
+      elsif pages(section).empty? then CURRENT
+      else 'font-semibold text-on-selected'
+      end
+    "#{BASE} gap-3 #{look}"
+  end
+
+  # A current section of one page is the page, one with pages contains it
+  def section_current(section)
+    return unless section[:current]
+
+    pages(section).empty? ? 'page' : 'true'
+  end
+
+  # The pages stand below the name of their section, past the line that
+  # joins them to it (see the template)
+  def page_class(page) = "#{BASE} #{current?(page) ? CURRENT : IDLE}"
+
+  # The current link wears the marking of a selection, like the current chip.
+  # While a form of the page has changes, the other links dim and take no
+  # clicks. A link is positioned, so it paints over the marking that slides
+  # below it (see the controller).
+  BASE = 'relative flex items-center py-2 px-3 rounded-control'.freeze
+  CURRENT = 'font-semibold bg-selected text-on-selected'.freeze
+  IDLE = 'font-medium text-fg-secondary hover:bg-fill-strong hover:text-fg ' \
+         'in-[body:has([data-form-dirty-submit]:enabled)]:opacity-40 ' \
+         'in-[body:has([data-form-dirty-submit]:enabled)]:pointer-events-none'.freeze
+  private_constant :BASE, :CURRENT, :IDLE
 end

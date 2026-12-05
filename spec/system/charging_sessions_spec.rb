@@ -95,8 +95,7 @@ describe 'Charging sessions' do
 
         click_on 'Änderungen verwerfen'
 
-        # The save button hides while it is disabled
-        expect(page).to have_button('Speichern', disabled: true, visible: :hidden)
+        expect(page).to have_button('Speichern', disabled: true)
         expect(find_field('charging_session_latitude', type: :hidden).value).to eq('')
       end
     end
@@ -118,7 +117,7 @@ describe 'Charging sessions' do
         expect(page).to have_field('charging_session_address', with: '')
         expect(page).to have_no_text('Vorschlag:')
         expect(page).to have_text('Die Karte zeigt den Ort, sobald die Adresse gefunden ist.')
-        expect(page).to have_button('Speichern', disabled: true, visible: :hidden)
+        expect(page).to have_button('Speichern', disabled: true)
         expect(find_field('charging_session_latitude', type: :hidden).value).to eq('')
       end
     end

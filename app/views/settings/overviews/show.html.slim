@@ -2,7 +2,7 @@
 = render 'settings/sub_nav', back_href: more_path, back_label: t('layout.more'), back_logo: more_logo
 
 / What the settings set up first, the sensors, the access for AI agents and the\n  system below
-- technical, setup = nav_items.partition { it[:technical] }
+- setup, technical = nav_groups
 = render Ui::NavList::Component.new(items: setup, label: t('layout.settings'))
 .mt-8
   = render Ui::NavList::Component.new(items: technical, label: t('layout.settings'))

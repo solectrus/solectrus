@@ -1,0 +1,5 @@
+/ The head of the content of a page of the settings, as Ui::SideNav builds it
+.bg-page.p-6
+  .flex.items-center.justify-between.gap-4
+    = render Ui::Heading::Component.new(level: :page).with_content('Places')
+    = render Ui::AddButton::Component.new(href: '#', label: 'New place', look: :card)

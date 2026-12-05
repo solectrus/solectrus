@@ -18,29 +18,29 @@ describe 'Settings' do
     context 'when visiting the settings of the PV system' do
       before { visit '/settings/plant' }
 
-      it 'has no save bar initially' do
-        expect(page).to have_no_button('Speichern')
+      it 'shows the save button disabled initially' do
+        expect(page).to have_button('Speichern', disabled: true)
       end
 
-      it 'shows the save bar when form is changed' do
+      it 'enables the save button when form is changed' do
         find_field('setting_plant_name').send_keys('x')
         expect(page).to have_button('Änderungen verwerfen')
         expect(page).to have_button('Speichern', disabled: false)
       end
 
-      it 'hides the save bar when change is reverted' do
+      it 'disables the save button when change is reverted' do
         find_field('setting_plant_name').send_keys('x')
         expect(page).to have_button('Speichern', disabled: false)
 
         find_field('setting_plant_name').send_keys(:backspace)
-        expect(page).to have_no_button('Speichern')
+        expect(page).to have_button('Speichern', disabled: true)
       end
 
       it 'discards the changes' do
         find_field('setting_plant_name').send_keys('x')
         click_on 'Änderungen verwerfen'
 
-        expect(page).to have_no_button('Speichern')
+        expect(page).to have_button('Speichern', disabled: true)
         expect(page).to have_field('setting_plant_name', with: '')
       end
 

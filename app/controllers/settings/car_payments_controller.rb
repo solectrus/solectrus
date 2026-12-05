@@ -1,6 +1,6 @@
 # The payments of the cars: everything a car costs or earns, by category
 # (see Car::Payment and PaymentSettings). The comparison with a combustion
-# car counts some of them. The page is a tab beside the cars.
+# car counts some of them. The page stands below the cars.
 #
 # A filter of a car, of categories and of a range of dates narrows the list
 # (see Car::PaymentFilter). The links of the rows and of the comparison set

@@ -9,8 +9,7 @@ class Settings::SensorsController < ApplicationController
   def edit
   end
 
-  # The form of one group, with the other groups as tabs at the side on the
-  # desktop
+  # The form of one group, with the other groups at the side on the desktop
   def section
     @section = sensor_sections.find { |item| item[:id] == params[:section] }
     redirect_to settings_sensors_path unless @section

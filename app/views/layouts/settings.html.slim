@@ -1,0 +1,9 @@
+/ A page of the settings beside the sections at the side of the desktop. A
+  phone shows the page alone. The action of the page, like a new entry,
+  comes from settings/sub_nav.
+- content_for :page_content do
+  = render Ui::SideNav::Component.new(groups: nav_groups, label: t('layout.settings')) do |nav|
+    - nav.with_actions { content_for(:settings_actions) } if content_for?(:settings_actions)
+    = yield
+
+= render template: 'layouts/application'

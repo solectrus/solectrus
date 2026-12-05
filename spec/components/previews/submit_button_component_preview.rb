@@ -2,7 +2,7 @@
 # @logical_path components/actions
 #
 # The last row of a form: the button that saves it, and the one that deletes
-# the record when there is one. The save button stays hidden until a field
+# the record when there is one. The save button stays dimmed until a field
 # changes, so the preview puts it in a form with changes.
 class SubmitButtonComponentPreview < ViewComponent::Preview
   # @label Save

@@ -49,6 +49,11 @@ module FormPageHelper
     end
   end
 
+  # The classes of a form on a page and not in the modal, like the system
+  # settings. From lg up it fills the content column, so its pinned save row
+  # stands at the bottom (see Ui::SubmitButton::Component).
+  def page_form_class = 'ui-form relative px-2 lg:flex lg:flex-1 lg:flex-col'
+
   # The data of a form on a page and not in the modal, like the system
   # settings. The form-dirty controller asks in
   # Ui::ConfirmDialog::Component before a visit leaves the changes behind.

@@ -364,11 +364,11 @@ describe 'Settings' do
       end
     end
 
-    # The desktop tab of the tariffs leads to the first one
-    it 'marks the tab of the tariffs on its own page' do
+    # The section of the tariffs leads to the first one on the desktop
+    it 'marks the section of the tariffs on its own page' do
       get "/settings/prices/#{price.id}/edit"
 
-      expect(response.parsed_body.css('a[aria-current=location]').pluck('href')).to eq(['/settings/prices/electricity'])
+      expect(response.parsed_body.css('main nav a[aria-current=true]').pluck('href')).to eq(['/settings/prices/electricity'])
     end
 
     context 'when it is the only price of its name' do
@@ -448,12 +448,12 @@ describe 'Settings' do
         expect(html.at_css('.ui-title-bar')['data-parent']).to eq('/settings/sensors')
       end
 
-      it 'shows the other groups as tabs at the side' do
+      it 'shows the other groups below the section at the side' do
         get '/settings/sensors/consumers'
 
         links = response.parsed_body.css('main nav.sticky a')
         expect(links.pluck('href')).to include('/settings/sensors/generators', '/settings/sensors/consumers')
-        expect(links.find { it['aria-current'] }['href']).to eq('/settings/sensors/consumers')
+        expect(links.find { it['aria-current'] == 'page' }['href']).to eq('/settings/sensors/consumers')
       end
 
       it 'redirects for an unknown group' do

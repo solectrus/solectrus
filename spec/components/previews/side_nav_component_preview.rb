@@ -2,18 +2,36 @@
 # @logical_path components/navigation
 # @display max_width 100%
 #
-# The pages of the same level in a column at the side of the desktop. A phone
-# shows the content alone.
+# The sections in their groups in a column at the side of the desktop, with
+# the pages of the current section below it. The head of the content names the
+# current page and holds its action. A phone shows the content alone.
 class SideNavComponentPreview < ViewComponent::Preview
+  # The current page is the one that Lookbook shows the preview on
+  CURRENT = '/lookbook/preview/components/navigation/side_nav/default'.freeze
+  private_constant :CURRENT
+
   def default
-    render(
-      Ui::SideNav::Component.new(
-        items: [
-          { name: 'Model 3', href: '/rails/view_components/side_nav_component/default', title: 'Model 3' },
-          { name: 'Zoe', href: '#', title: 'Zoe' },
-          { name: 'Places', href: '#', title: 'Places' },
-        ],
-      ),
-    ) { 'The content of the current page' }
+    render_with_template(locals: { groups: })
+  end
+
+  private
+
+  def groups
+    [
+      [
+        { name: 'PV system', href: '#', icon: 'solar-panel' },
+        {
+          name: 'Cars',
+          href: CURRENT,
+          icon: 'car',
+          current: true,
+          items: [
+            { name: 'Vehicles', href: CURRENT, title: 'Vehicles' },
+            { name: 'Places', href: '#', title: 'Places' },
+          ],
+        },
+      ],
+      [{ name: 'System', href: '#', icon: 'gear' }],
+    ]
   end
 end

@@ -88,9 +88,9 @@ export default class extends Controller<HTMLFormElement> {
     this.setChanged(this.unsavedValue || current !== this.initialData);
   };
 
-  // A reset button, like the discard button of Ui::SaveBar::Component and
-  // Ui::SubmitButton::Component, brings back the values of the page. The
-  // event fires before the fields change, so the check waits for them.
+  // A reset button, like the discard button of Ui::SubmitButton::Component,
+  // brings back the values of the page. The event fires before the fields
+  // change, so the check waits for them.
   private readonly handleReset = (): void => {
     setTimeout(this.handleChange);
   };

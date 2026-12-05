@@ -1,17 +1,43 @@
 .flex.flex-col.lg:flex-row.lg:flex-1
-  / From lg up only, and only with more than one page. A phone reaches each
-    page by a drill-down instead, see Ui::TitleBar::Component. The tinted
-    column reaches to the edges of the card: its negative margins match the
-    padding of the card (.page-card in the layout). The list in it sticks.
-  - if items.many?
-    .hidden.lg:block.w-60.shrink-0.-my-5.-ml-6.mr-10.pl-4.py-7.rounded-l-control.border-r.border-line.bg-sidebar
-      nav.sticky.top-6
+  / From lg up only. A phone reaches each page by a drill-down instead, see
+    Ui::TitleBar::Component. The tinted column reaches to the edges of the
+    card: its negative margins match the padding of the card (.page-card in
+    the layout). The list in it sticks, and a page change slides its
+    marking (see the controller).
+  .hidden.lg:block.w-60.shrink-0.-my-5.-ml-6.mr-10.px-3.pt-9.pb-7.rounded-l-control.border-r.border-line.bg-sidebar
+    nav.sticky.top-6.flex.flex-col.gap-6[
+      aria-labelledby=heading_id
+      data-controller='ui--side-nav--component'
+      data-action='turbo:before-render@document->ui--side-nav--component#note'
+    ]
+      / The label names the part of the app above its sections, as the column
+        of the settings of macOS does. It stands as high as the head of the
+        content, so both titles line up.
+      = render Ui::Heading::Component.new(level: :section, id: heading_id, class: 'px-3 min-h-10 flex items-center').with_content(label)
+      - groups.each do |sections|
         ul.flex.flex-col.gap-0.5
-          - items.each do |item|
+          - sections.each do |section|
             li
-              = link_to item[:name], item[:href], class: link_class(item), 'aria-current': ('page' if current?(item))
+              = link_to section[:desktop_href] || section[:href], class: section_class(section), 'aria-current': section_current(section) do
+                = icon section[:icon], class: 'fa-fw'
+                = section[:name]
 
-  .flex-1.min-w-0.lg:pt-4
-    - if items.many? && current_item
-      = render Ui::SectionHeader::Component.new(title: current_item[:title] || current_item[:name], class: 'hidden lg:block mx-2 mb-4')
+              / A line in the color of the marking joins the pages to their
+                section. It runs below the middle of the icon, and the names
+                of the pages line up with the name of the section.
+              - if pages(section).any?
+                ul.mt-0.5.ml-5.flex.flex-col.gap-0.5.border-l-2.border-on-selected/40.pl-2.5
+                  - pages(section).each do |page|
+                    li
+                      = link_to page[:name], page[:href], class: page_class(page), 'aria-current': ('page' if current?(page))
+
+  / A column, so a page form can fill it (see FormPageHelper#page_form_class)
+  .flex-1.min-w-0.lg:pt-4.lg:flex.lg:flex-col
+    / The head is as high as its buttons, also without them, so the content
+      starts at the same height on each page. The title names the page, as
+      the notifications name theirs.
+    - if title || actions?
+      .hidden.lg:flex.min-h-10.items-center.justify-between.gap-4.mx-2.mb-6
+        = render Ui::Heading::Component.new(level: :page).with_content(title)
+        = actions
     = content

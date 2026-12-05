@@ -1,11 +1,16 @@
 # The settings group by what they set up: the PV system, the tariffs, the
-# sensors, the cars, the access for AI agents and the system. A section with
-# several pages has them as tabs at the side on the desktop and one level down
-# on a phone.
+# sensors, the cars, the access for AI agents and the system. The desktop
+# lists the sections at the side of each page (see layouts/settings), a phone
+# on a page of their own. A section with several pages shows them below it on
+# the desktop and one level down on a phone.
 module SettingsNavigation
   extend ActiveSupport::Concern
 
   included do
+    # A layout here replaces the one of turbo-rails, so a request of a frame
+    # names its minimal layout itself
+    layout -> { turbo_frame_request? ? 'turbo_rails/frame' : 'settings' }
+
     helper_method def nav_items
       @nav_items ||= [
         {
@@ -13,6 +18,7 @@ module SettingsNavigation
           href: edit_settings_plant_path,
           icon: 'solar-panel',
           current: controller_name.in?(%w[plants cash_flows]),
+          pages: :plant_nav_items,
         },
         # A phone opens the list of the tariffs, the desktop the first one
         {
@@ -21,9 +27,10 @@ module SettingsNavigation
           desktop_href: tariff_nav_items.first[:href],
           icon: 'file-invoice',
           current: controller_name.in?(%w[tariffs prices]),
+          pages: :tariff_nav_items,
         },
-        # On a phone, the sensors, the access for AI agents and the system form
-        # a group of their own. A phone opens the list of the sensor groups,
+        # The sensors, the access for AI agents and the system form a group of
+        # their own (see nav_groups). A phone opens the list of the sensor groups,
         # the desktop the first one.
         {
           name: t('settings.sensors.name'),
@@ -31,6 +38,7 @@ module SettingsNavigation
           desktop_href: section_settings_sensors_path('generators'),
           icon: 'sliders',
           current: controller_name == 'sensors',
+          pages: :sensor_sections,
           technical: true,
         },
         (if heatpump_settings?
@@ -39,6 +47,7 @@ module SettingsNavigation
              href: edit_settings_heatpump_path,
              icon: 'fan',
              current: controller_name.in?(%w[heatpumps heatpump_payments]),
+             pages: :heatpump_nav_items,
            }
          end),
         (if Sensor::HomePage.available?(:cars)
@@ -47,13 +56,16 @@ module SettingsNavigation
              href: settings_cars_path,
              icon: 'car',
              current: controller_name.in?(%w[cars places car_payments]),
+             pages: :car_nav_items,
            }
          end),
         *system_nav_items,
-      ].compact.map do |item|
-        item.reverse_merge(current: helpers.current_page?(item[:href]))
-      end
+      ].compact.map { nav_item(it) }
     end
+
+    # The sections in two groups: what the settings set up first, then the
+    # sensors, the access for AI agents and the system
+    helper_method def nav_groups = nav_items.partition { !it[:technical] }
 
     # The pages of the PV system: its data, and its cash flows for the
     # amortization
@@ -99,6 +111,14 @@ module SettingsNavigation
   end
 
   private
+
+  # A section without a rule of its own is current on its page. Only the
+  # current section loads its pages, by the name of their method.
+  def nav_item(item)
+    pages = item.delete(:pages)
+    item = item.reverse_merge(current: helpers.current_page?(item[:href]))
+    item[:current] && pages ? item.merge(items: __send__(pages)) : item
+  end
 
   # The last sections, which set up the app itself: the access for AI agents
   # and the system

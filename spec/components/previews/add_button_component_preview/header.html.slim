@@ -1,12 +1,9 @@
-/ The head of a list of the settings, as settings/_sub_nav builds it: the
-  title bar with its action on a phone, the tabs with the add button from lg
+/ The head of a list on the colored header, like the charging sessions: the
+  title bar with its action on a phone, the add button at the right from lg
   up. The app paints the band above it with Theme::Strip, which the preview
   leaves out.
 .relative.bg-chrome.px-4.pt-3 class='lg:py-5' style='--theme-strip-height: 0px'
-  = render Ui::TitleBar::Component.new(title: 'Prices', back_href: '#', back_label: 'Settings') do |bar|
-    - bar.with_action(href: '#', icon: 'plus', label: 'New price')
-  .hidden.items-center.justify-between.gap-4 class='lg:flex'
-    .flex-1.min-w-0
-      = render Ui::Tabs::Component.new(abbreviate: false) do |tabs|
-        - tabs.with_items([{ name: 'General', href: '#' }, { name: 'Prices', href: '#', current: true }, { name: 'Sensors', href: '#' }])
-    = render Ui::AddButton::Component.new(href: '#', label: 'New price')
+  = render Ui::TitleBar::Component.new(title: 'Charging sessions', back_href: '#', back_label: 'Car') do |bar|
+    - bar.with_action(href: '#', icon: 'plus', label: 'New charging session')
+  .hidden.justify-end class='lg:flex'
+    = render Ui::AddButton::Component.new(href: '#', label: 'New charging session')

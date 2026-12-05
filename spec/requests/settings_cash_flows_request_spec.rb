@@ -367,10 +367,10 @@ describe 'Settings::CashFlows' do
       end
     end
 
-    it 'marks the tab of the PV system on its own page' do
+    it 'marks the section of the PV system on its own page' do
       get "/settings/cash_flows/#{cash_flow.id}/edit"
 
-      expect(response.parsed_body.css('a[aria-current=location]').pluck('href')).to eq(['/settings/plant'])
+      expect(response.parsed_body.css('main nav a[aria-current=true]').pluck('href')).to eq(['/settings/plant'])
     end
 
     it 'groups the categories by their part in the amortization' do

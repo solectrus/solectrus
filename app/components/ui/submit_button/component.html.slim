@@ -6,11 +6,11 @@
   The save button comes first in the form, because Enter in a field submits
   with the first submit button. It moves to the right edge with order-last,
   the delete button to the left edge with order-first. The discard button
-  stands next to the save button and shows with it, as in Ui::SaveBar. It
+  stands next to the save button and is dimmed and inactive with it. It
   resets the form to the values of the page.
-.flex.items-center.justify-end.gap-3.mt-6.max-lg:hidden
+.flex.items-center.justify-end.gap-3.max-lg:hidden class=row_class
   = render Ui::Button::Component.new(type: :submit, icon: 'check', label:, class: SAVE_CLASS, **self.class.save_attributes)
-  button.rounded-control.p-2.text-muted.hover:text-fg-secondary.hover:bg-fill.transition.duration-200.peer-disabled:invisible.peer-disabled:opacity-0.focus-ring[
+  button.rounded-control.p-2.text-muted.hover:text-fg-secondary.hover:bg-fill.transition.duration-200.peer-disabled:pointer-events-none.peer-disabled:opacity-40.focus-ring[
     type='reset'
     title=t('ui.discard')
     aria-label=t('ui.discard')
