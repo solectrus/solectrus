@@ -4,6 +4,10 @@ module Sensor
       module Sql
         # Builds SQL Common Table Expressions (CTEs) for sensor queries
         class CteBuilder
+          # The alias of each price in the daily CTE, in the order of the joins
+          PRICE_ALIASES = { electricity: 'pb', grid_fee: 'pg', feed_in: 'pf' }.freeze
+          private_constant :PRICE_ALIASES
+
           def initialize(
             sensor_requests:,
             timeframe:,
@@ -27,17 +31,17 @@ module Sensor
           def build_price_cte
             return unless needs_prices?
 
-            price_names = required_prices.map { |p| "'#{p}'" }.join(',')
+            price_names = price_names_of_cte.map { |p| "'#{p}'" }.join(',')
 
             <<~SQL.squish
               WITH price_ranges AS (
                 SELECT
                   name,
                   starts_at,
-                  LEAD(starts_at, 1, 'infinity'::date) OVER (PARTITION BY name ORDER BY starts_at) AS next_start,
-                  value::numeric AS money_per_kwh,
-                  amount_per_month::numeric AS money_per_month
-                FROM prices
+                  LEAD(starts_at, 1, 'infinity'::date) OVER (PARTITION BY name#{', month' if seasons?} ORDER BY starts_at) AS next_start,
+                  #{'month, ' if seasons?}#{season_amount(0, 'value')} AS money_per_kwh,
+                  #{tier_amounts_sql}amount_per_month::numeric AS money_per_month
+                FROM prices#{' CROSS JOIN generate_series(1, 12) AS months(month)' if seasons?}
                 WHERE name IN (#{price_names})
               ),
             SQL
@@ -68,6 +72,15 @@ module Sensor
             required_prices.any?
           end
 
+          # The grid fee is a layer of tiers on the electricity price (see
+          # PriceTiers), so a query with the electricity price reads it while
+          # a grid fee has tiers
+          def grid_fee?
+            tiers? && Sensor::SummaryTiers.in_use.keys.any? { |name, _| name == :grid_fee }
+          end
+
+          def price_names_of_cte = grid_fee? ? [*required_prices, :grid_fee] : required_prices
+
           def build_daily_columns
             columns = ['sv.date']
             columns.concat(build_sensor_filter_columns)
@@ -75,14 +88,47 @@ module Sensor
             columns
           end
 
+          # The energy of tier 2 and up of the electricity price and of the
+          # grid fee (see Sensor::SummaryTiers). Only a query with the
+          # electricity price reads it, and only while a price has tiers, so
+          # the queries of a tariff without tiers stay as they were.
+          def tiers? = required_prices.include?(:electricity) && Price.tiers_in_use?
+
+          def tier_fields
+            @tier_fields ||= tiers? ? required_fields.to_a & Sensor::SummaryBuilder.tier_sensor_names : []
+          end
+
+          def tier_aggregations = Sensor::SummaryTiers.in_use.values
+
+          # A PostgreSQL array counts from 1, and tier_amounts starts at tier 2
+          def tier_amounts_sql
+            return unless tiers?
+
+            Sensor::SummaryTiers.in_use.keys.map(&:last).uniq.map { "#{season_amount(it - 1, "tier_amounts[#{it - 1}]")} AS money_per_kwh_#{it}, " }.join
+          end
+
+          # A price with amounts of its own in some months (see PriceSeasons)
+          # has a row for each month, so a day joins the amounts of its month.
+          # Without such a price, the query stays as it was.
+          def seasons? = tiers? && Price.seasons_in_use?
+
+          # The amount at the given place of the list of a month, else the
+          # column of the price
+          def season_amount(index, column)
+            return "#{column}::numeric" unless seasons?
+
+            "COALESCE((season_amounts -> month::text ->> #{index})::numeric, #{column}::numeric)"
+          end
+
           def build_sensor_filter_columns
-            field_agg_combinations = collect_field_aggregation_combinations
+            field_agg_combinations = collect_field_aggregation_combinations.to_a
+            field_agg_combinations += tier_fields.product(tier_aggregations) if tier_fields.any?
 
             field_agg_combinations.map do |field_name, base_agg|
               column_name = "#{field_name}_#{base_agg}"
               filter_clause =
                 "WHERE sv.aggregation = '#{base_agg}' AND sv.field = '#{field_name}'"
-              "#{base_agg.upcase}(sv.value) FILTER (#{filter_clause}) AS #{column_name}"
+              "#{tier_fields.any? && tier_aggregations.include?(base_agg) ? 'SUM' : base_agg.to_s.upcase}(sv.value) FILTER (#{filter_clause}) AS #{column_name}"
             end
           end
 
@@ -104,12 +150,25 @@ module Sensor
             columns = []
             if required_prices.include?(:electricity)
               columns << 'MAX(pb.money_per_kwh) AS pb_money_per_kwh'
+              columns.concat(tier_price_columns)
               columns << base_fee_column
             end
             if required_prices.include?(:feed_in)
               columns << 'MAX(pf.money_per_kwh) AS pf_money_per_kwh'
             end
             columns
+          end
+
+          # The amounts of the tiers of the electricity price, and of the grid
+          # fee with its tier 1 (see FinanceBase#electricity_cost_sql)
+          def tier_price_columns
+            return [] unless tiers?
+
+            columns = grid_fee? ? ['MAX(pg.money_per_kwh) AS pg_money_per_kwh'] : []
+            columns + Sensor::SummaryTiers.in_use.keys.map do |name, tier|
+              alias_name = name == :grid_fee ? 'pg' : 'pb'
+              "MAX(#{alias_name}.money_per_kwh_#{tier}) AS #{alias_name}_money_per_kwh_#{tier}"
+            end
           end
 
           # The share of the monthly base fee that falls on this day: the
@@ -130,26 +189,19 @@ module Sensor
             SQL
           end
 
+          # The prices of the CTE, each joined under its alias
           def build_join_clauses
             return unless needs_prices?
 
-            joins = []
-
-            joins << <<~SQL.squish if required_prices.include?(:electricity)
-              LEFT JOIN price_ranges pb
-                ON pb.name = 'electricity'
-               AND sv.date >= pb.starts_at
-               AND sv.date < pb.next_start
-            SQL
-
-            joins << <<~SQL.squish if required_prices.include?(:feed_in)
-              LEFT JOIN price_ranges pf
-                ON pf.name = 'feed_in'
-               AND sv.date >= pf.starts_at
-               AND sv.date < pf.next_start
-            SQL
-
-            joins.join("\n\n")
+            PRICE_ALIASES.slice(*price_names_of_cte).map do |name, alias_name|
+              <<~SQL.squish
+                LEFT JOIN price_ranges #{alias_name}
+                  ON #{alias_name}.name = '#{name}'
+                 AND sv.date >= #{alias_name}.starts_at
+                 AND sv.date < #{alias_name}.next_start
+                 #{"AND #{alias_name}.month = EXTRACT(MONTH FROM sv.date)" if seasons?}
+              SQL
+            end.join("\n\n")
           end
 
           def build_where_clause
@@ -165,8 +217,8 @@ module Sensor
 
             # Aggregation filter
             if required_aggregations.any?
-              agg_list =
-                required_aggregations.map { |agg| "'#{agg}'" }.join(',')
+              aggregations = required_aggregations.to_a + (tier_fields.any? ? tier_aggregations : [])
+              agg_list = aggregations.map { |agg| "'#{agg}'" }.join(',')
               conditions << "sv.aggregation IN (#{agg_list})"
             end
 

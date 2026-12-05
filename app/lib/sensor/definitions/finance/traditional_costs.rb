@@ -17,9 +17,10 @@ class Sensor::Definitions::TraditionalCosts < Sensor::Definitions::FinanceBase
   end
 
   def sql_calculation
-    parts = dependencies.map { |dep| "COALESCE(#{dep}_sum,0)" }
+    deps = dependencies
+    cost = electricity_cost_sql { |aggregation| "(#{deps.map { energy_sql(it, aggregation) }.join(' + ')})" }
 
-    with_base_fee_sql("(#{parts.join(' + ')}) * pb_money_per_kwh / 1000.0")
+    with_base_fee_sql("#{cost} / 1000.0")
   end
 
   # The fee itself is added by Sensor::Definitions::FinanceBase#with_base_fee.

@@ -22,7 +22,7 @@ class AmortizationCalculator
     interest_rate: DEFAULT_INTEREST_RATE
   )
     key = cache_key(period_years:, interest_rate:)
-    compute = -> { Rails.cache.fetch(key, expires_in: 1.day) { new(period_years:, interest_rate:).result } }
+    compute = -> { Summary.cache_fetch(key, dates: Summary.all_days, expires_in: 1.day) { new(period_years:, interest_rate:).result } }
     compute.call
   rescue TypeError
     # A Result cached by an older app version may carry outdated struct
@@ -71,7 +71,7 @@ class AmortizationCalculator
   end
 
   def self.fetch_part(name, *parameters, &)
-    Rails.cache.fetch(inputs_key(name, *parameters), expires_in: 1.day, &)
+    Summary.cache_fetch(inputs_key(name, *parameters), dates: Summary.all_days, expires_in: 1.day, &)
   end
 
   def initialize(

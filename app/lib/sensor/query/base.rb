@@ -81,9 +81,13 @@ module Sensor
         return if calculated_sensors.empty?
 
         if data.is_a?(Sensor::Data::Series)
-          data.points.zip(data.reporting_sensor_names) do |point, names|
+          # The instant of the point, for the price of its tier of the tariff
+          # (see Helpers::Influx::FinanceCalculation#tier_time)
+          data.points.zip(data.reporting_sensor_names, data.timestamps) do |point, names, time|
+            @point_time = time
             process_calculated_sensors_for_point(point, names)
           end
+          @point_time = nil
 
           calculated_sensors.each do |sensor_name|
             create_series_accessor_for_calculated_sensor(data, sensor_name)

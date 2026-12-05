@@ -44,6 +44,20 @@ describe Sensor::Query::Helpers::Sql::CteBuilder do
       expect(result).to include('FROM summary_values sv')
       expect(result).to include('GROUP BY sv.date')
     end
+
+    it 'asks for no tiers of the tariff without a price' do
+      allow(Price).to receive(:tier_count_in_use)
+
+      described_class.new(
+        sensor_requests: [%i[inverter_power sum sum]],
+        timeframe:,
+        required_prices:,
+        required_fields:,
+        required_aggregations:,
+      ).build_daily_cte
+
+      expect(Price).not_to have_received(:tier_count_in_use)
+    end
   end
 
   describe '#build_price_cte' do

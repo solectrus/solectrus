@@ -108,7 +108,7 @@ module McpServer
               # "current", which claimed today's tariff even when `date` asked
               # about 2023.
               effective:
-                Precision.round(effective&.amount_per_kwh, :money_per_kwh),
+                Precision.round(effective&.amounts_in(on.month)&.first, :money_per_kwh),
               **base_fee_of(effective, key: :effective_base_fee_per_month),
               history: sort_history(records.map { serialize(it) }, sort:, order:),
               **changes_after(name, on:, limit: capped),

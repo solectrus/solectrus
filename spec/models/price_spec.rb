@@ -4,10 +4,15 @@
 #
 #  id               :bigint           not null, primary key
 #  amount_per_month :decimal(8, 2)
+#  holidays         :string           default([]), not null, is an Array
 #  name             :string           not null
 #  note             :string
 #  origin           :string           default("user"), not null
+#  season_amounts   :jsonb            not null
 #  starts_at        :date             not null
+#  tier_amounts     :decimal(8, 5)    default([]), not null, is an Array
+#  tier_labels      :string           default([]), not null, is an Array
+#  tier_windows     :jsonb            not null
 #  value            :decimal(8, 5)    not null
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null
@@ -48,6 +53,7 @@ describe Price do
       is_expected.to define_enum_for(:name).with_values(
         electricity: 'electricity',
         feed_in: 'feed_in',
+        grid_fee: 'grid_fee',
       ).backed_by_column_of_type(:string)
     end
   end
@@ -111,6 +117,275 @@ describe Price do
     end
   end
 
+  describe 'tiers' do
+    subject(:price) do
+      described_class.electricity.new(starts_at: Date.current, amount_per_kwh: 0.32, tier_amounts: [0.22], tier_labels: %w[HT NT], windows:)
+    end
+
+    let(:windows) do
+      [
+        { tier: 2, day_type: 'weekday', from: '00:00', to: '06:00' },
+        { tier: 2, day_type: 'weekday', from: '22:00', to: '24:00', months: ['1', '2', ''] },
+      ]
+    end
+
+    it { is_expected.to be_valid }
+
+    it 'tells its tiers' do
+      expect(price.tier_count).to eq(2)
+      expect(price).to be_tiered
+      expect(price.amount_of(2)).to eq(0.22)
+      expect(price.label_of(2)).to eq('NT')
+      expect(price.amount_of(3)).to be_nil
+      expect(price.windows_of(2).map(&:to_h)).to eq(
+        [
+          { 'tier' => 2, 'day_type' => 'weekday', 'from' => '00:00', 'to' => '06:00', 'months' => [] },
+          { 'tier' => 2, 'day_type' => 'weekday', 'from' => '22:00', 'to' => '24:00', 'months' => [1, 2] },
+        ],
+      )
+    end
+
+    context 'with windows that overlap' do
+      let(:windows) do
+        [
+          { tier: 2, day_type: 'weekday', from: '00:00', to: '06:00' },
+          { tier: 2, day_type: 'weekday', from: '05:00', to: '07:00', months: [3] },
+        ]
+      end
+
+      it { is_expected.not_to be_valid }
+    end
+
+    context 'with windows in other months' do
+      let(:windows) do
+        [
+          { tier: 2, day_type: 'weekday', from: '00:00', to: '06:00', months: [1] },
+          { tier: 2, day_type: 'weekday', from: '05:00', to: '07:00', months: [3] },
+        ]
+      end
+
+      it { is_expected.to be_valid }
+    end
+
+    context 'with a window that ends before it starts' do
+      let(:windows) { [{ tier: 2, day_type: 'weekday', from: '22:00', to: '06:00' }] }
+
+      it { is_expected.not_to be_valid }
+    end
+
+    context 'with a time between two quarter hours' do
+      let(:windows) { [{ tier: 2, day_type: 'weekday', from: '22:10', to: '24:00' }] }
+
+      it { is_expected.not_to be_valid }
+    end
+
+    context 'with a minute that the clock does not have' do
+      let(:windows) { [{ tier: 2, day_type: 'weekday', from: '00:90', to: '03:00' }] }
+
+      it { is_expected.not_to be_valid }
+    end
+
+    it 'needs a window of each tier, and names the tier without one' do
+      price.tier_amounts = [0.22, 0.12]
+
+      expect(price).not_to be_valid
+      expect(price.errors.full_messages_for(:tier_windows)).to eq(['Time windows are missing for Price tier 3'])
+    end
+
+    it 'drops the amounts, the windows and the labels above the chosen number' do
+      price.tier_count = 1
+      price.validate
+
+      expect(price.tier_amounts).to eq([])
+      expect(price.tier_windows).to eq([])
+      expect(price.tier_labels).to eq(['HT'])
+      expect(price.tier_count).to eq(1)
+    end
+
+    it 'strips the spaces around a label' do
+      price.tier_labels = [' HT ', 'NT ']
+
+      expect(price.tier_labels).to eq(%w[HT NT])
+    end
+
+    it 'rejects tiers on the feed-in price' do
+      price.name = :feed_in
+
+      expect(price).not_to be_valid
+      expect(price.errors).to be_of_kind(:tier_amounts, :present)
+    end
+
+    it 'needs the amount of each tier' do
+      price.tier_amounts = [0.22, nil]
+
+      expect(price).not_to be_valid
+      expect(price.errors.where(:tier_amounts, :blank, tier: 3)).to be_present
+    end
+
+    it 'rejects a negative amount of a tier' do
+      price.tier_amounts = [-0.01]
+
+      expect(price).not_to be_valid
+      expect(price.errors.where(:tier_amounts, :greater_than_or_equal_to, tier: 2)).to be_present
+    end
+
+    it 'takes up to three tiers' do
+      price.tier_amounts = [0.22, 0.40]
+      price.windows = (2..3).map { { tier: it, day_type: 'saturday', from: "0#{it}:00", to: "0#{it + 1}:00" } }
+
+      expect(price).to be_valid
+      expect(price.tier_count).to eq(3)
+      expect(price.amount_of(3)).to eq(0.40)
+    end
+
+    it 'rejects a fourth tier' do
+      price.tier_amounts = [0.22, 0.40, 0.18]
+
+      expect(price).not_to be_valid
+      expect(price.errors).to be_of_kind(:tier_amounts, :too_long)
+    end
+
+    it 'takes tiers on the grid fee, without a base fee' do
+      price.name = :grid_fee
+
+      expect(price).to be_valid
+
+      price.amount_per_month = 10
+
+      expect(price).not_to be_valid
+      expect(price.errors).to be_of_kind(:amount_per_month, :present)
+    end
+
+    describe 'holidays' do
+      it 'keeps the known holidays and the further days in the order of the year' do
+        price.extra_holidays = '24.12., 31.12'
+        price.known_holidays = ['', '12-25', 'easter+1', '01-01']
+
+        expect(price.holidays).to eq(%w[01-01 easter+1 12-24 12-25 12-31])
+        expect(price.extra_holidays).to eq('')
+      end
+
+      it 'gives a further day that is no known holiday as text' do
+        price.known_holidays = ['01-01']
+        price.extra_holidays = '17.6.'
+
+        expect(price.holidays).to eq(%w[01-01 06-17])
+        expect(price.extra_holidays).to eq('17.06.')
+      end
+
+      it 'rejects a further day that is no date' do
+        price.extra_holidays = '24.12., 31.2.'
+
+        expect(price).not_to be_valid
+        expect(price.errors.where(:holidays, :invalid_days, days: '31.2.')).to be_present
+        expect(price.extra_holidays).to eq('24.12., 31.2.')
+      end
+
+      it 'offers the further days of the suggestion to a price without tiers' do
+        allow(described_class).to receive(:holiday_suggestion).and_return(%w[01-01 06-17])
+        price.tier_count = 1
+        price.validate
+
+        expect(price.extra_holidays).to eq('17.06.')
+      end
+
+      it 'drops the holidays of a price of one tier' do
+        price.holidays = %w[01-01]
+        price.tier_count = 1
+        price.validate
+
+        expect(price.holidays).to eq([])
+      end
+
+      it 'ignores the further days of a price of one tier' do
+        price.extra_holidays = '31.2.'
+        price.tier_count = 1
+
+        expect(price).to be_valid
+      end
+
+      it 'keeps a rule relative to Easter through the form' do
+        price.holidays = %w[easter+49]
+        text = price.extra_holidays
+        price.extra_holidays = text
+
+        expect(price).to be_valid
+        expect(price.holidays).to eq(%w[easter+49])
+      end
+
+      it 'offers the holidays of all of Germany to a price without tiers' do
+        price.tier_count = 1
+        price.validate
+
+        expect(price.holiday_choice).to eq(Price::Holiday.default)
+      end
+
+      it 'offers the holidays of the latest price with tiers of the same name, else of the other one' do
+        described_class.electricity.create!(starts_at: 1.year.ago, amount_per_kwh: 0.3, tier_amounts: [0.2], windows: [{ tier: 2, day_type: 'weekday', from: '00:00', to: '06:00' }], holidays: %w[01-01])
+        grid_fee = described_class.grid_fee.new
+
+        expect(grid_fee.holiday_choice).to eq(%w[01-01])
+
+        described_class.grid_fee.create!(starts_at: 2.years.ago, amount_per_kwh: 0.08, tier_amounts: [0.02], windows: [{ tier: 2, day_type: 'weekday', from: '00:00', to: '06:00' }], holidays: %w[12-25])
+
+        expect(grid_fee.holiday_choice).to eq(%w[12-25])
+      end
+    end
+  end
+
+  describe 'amounts of some months' do
+    subject(:price) do
+      described_class.electricity.new(
+        starts_at: Date.new(2026, 1, 1),
+        value: 0.30,
+        tier_amounts: [0.20],
+        windows: [{ tier: 2, day_type: 'weekday', from: '00:00', to: '06:00' }],
+        season_amounts:,
+      )
+    end
+
+    let(:season_amounts) { { '11' => [0.34, nil], '12' => [0.34, nil] } }
+
+    it 'gives the amounts of a month, the amount of the price where the month has none' do
+      expect(price.amounts_in(11)).to eq([0.34, 0.20])
+      expect(price.amounts_in(4)).to eq([0.30, 0.20])
+      expect(price.seasons).to eq([[[11, 12], [0.34, nil]]])
+    end
+
+    it 'drops them with one tier' do
+      price.tier_count = 1
+      price.validate
+
+      expect(price.season_amounts).to eq({})
+    end
+
+    it 'drops the amounts of the dropped tiers, and a month without an amount' do
+      price.season_amounts = { '11' => [nil, 0.10, 0.05], '12' => [nil, nil] }
+      price.validate
+
+      expect(price.season_amounts).to eq('11' => [nil, 0.10])
+    end
+
+    context 'with an amount below zero or of another month' do
+      let(:season_amounts) { { '11' => [-0.1], '13' => [0.3] } }
+
+      it { is_expected.not_to be_valid }
+    end
+
+    context 'with a text as an amount' do
+      let(:season_amounts) { { '11' => ['abc'] } }
+
+      it { is_expected.not_to be_valid }
+    end
+
+    it 'gives the amount of the month of a date' do
+      price.save!
+
+      expect(described_class.at(name: :electricity, date: Date.new(2026, 11, 3))).to eq(0.34)
+      expect(described_class.at(name: :electricity, date: Date.new(2026, 10, 3))).to eq(0.30)
+    end
+  end
+
   describe 'a change of a price' do
     let!(:first) { described_class.electricity.create!(starts_at: Date.new(2026, 1, 1), value: 0.30) }
     let!(:second) { described_class.electricity.create!(starts_at: Date.new(2026, 4, 1), value: 0.32) }
@@ -147,6 +422,12 @@ describe Price do
       second.destroy!
 
       expect(costs).to eq([3.0, 3.0, 3.0])
+    end
+
+    it 'prices the sessions again for the amounts of some months' do
+      first.update!(tier_amounts: [0.2], windows: [{ tier: 2, day_type: 'weekday', from: '00:00', to: '06:00' }], season_amounts: { '3' => [0.4] })
+
+      expect(costs).to eq([3.0, 4.0, 3.0])
     end
 
     it 'keeps the cost for a new note' do
@@ -210,6 +491,12 @@ describe Price do
 
     it 'is false for a new price' do
       expect(described_class.electricity.new).not_to be_destroyable
+    end
+
+    it 'allows to delete the last grid fee, which is optional' do
+      grid_fee = described_class.grid_fee.create!(starts_at: Date.current, amount_per_kwh: 0.08)
+
+      expect(grid_fee).to be_destroyable
     end
   end
 end

@@ -177,4 +177,39 @@ describe Sensor::Definitions::FinanceBase do
       )
     end
   end
+
+  describe '.electricity_cost' do
+    it 'prices each tier at its amount' do
+      expect(described_class.electricity_cost(10.0, { electricity: [0.30, 0.20, 0.10] }, { sum_tier2: 4.0, sum_tier3: 1.0 })).to be_within(1e-9).of((5 * 0.30) + (4 * 0.20) + (1 * 0.10))
+    end
+
+    it 'counts a missing tier as zero' do
+      expect(described_class.electricity_cost(10.0, { electricity: [0.30, 0.20, nil] }, { sum_tier2: nil, sum_tier3: 1.0 })).to eq(10.0 * 0.30)
+    end
+
+    it 'is the plain product without tiers' do
+      expect(described_class.electricity_cost(10.0, { electricity: [0.30] })).to eq(10.0 * 0.30)
+    end
+
+    it 'is nil without an amount' do
+      expect(described_class.electricity_cost(10.0, nil)).to be_nil
+      expect(described_class.electricity_cost(nil, { electricity: [0.3] })).to be_nil
+    end
+
+    it 'adds the difference of each tier of the grid fee to its tier 1' do
+      amounts = { electricity: [0.30, 0.20], grid_fee: [0.08, 0.02, 0.12] }
+      tiers = { sum_tier2: 4.0, sum_grid_fee_tier2: 3.0, sum_grid_fee_tier3: 1.0 }
+
+      expected = (6 * 0.30) + (4 * 0.20) + (3 * -0.06) + (1 * 0.04)
+      expect(described_class.electricity_cost(10.0, amounts, tiers)).to be_within(1e-9).of(expected)
+    end
+
+    it 'reads the keys of a JSON column' do
+      expect(described_class.electricity_cost(10.0, { electricity: [0.30], grid_fee: [0.08, 0.02] }, { 'sum_grid_fee_tier2' => 5.0 })).to be_within(1e-9).of((10 * 0.30) - (5 * 0.06))
+    end
+
+    it 'ignores the tiers of the grid fee on a day without one' do
+      expect(described_class.electricity_cost(10.0, { electricity: [0.30], grid_fee: nil }, { sum_grid_fee_tier2: 5.0 })).to eq(10.0 * 0.30)
+    end
+  end
 end

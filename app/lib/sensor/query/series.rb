@@ -69,6 +69,10 @@ module Sensor
 
       private
 
+      # A point carries the end of its bucket, so the middle of the bucket
+      # names its tier of the tariff
+      def point_offset = @interval / 2
+
       # A data point here is a power reading, which the finance sensors turn
       # into a rate (watt times money per kWh gives money per hour), so the
       # base fee joins them as a rate as well.
