@@ -81,9 +81,6 @@ setup guide instead, for the admin alone.)
 - `get_raw_series` — the samples of any measurement and its fields, also of a
   field that no sensor reads. Only when the admin allows raw data. See
   [Raw InfluxDB data](#raw-influxdb-data)
-- `set_price` — adds or changes a price of the electricity tariff or of the
-  feed-in compensation. Only when the admin allows writing. See
-  [Writing](#writing)
 - `set_car_payment`, `set_heatpump_payment` and `set_cash_flow` — add or change
   a payment of a car, of the heat pump or of the PV system. Only when the admin
   allows writing. See [Writing](#writing)
@@ -336,13 +333,17 @@ shows once MCP is on, and switching MCP off takes the locations back.
 
 ### Writing
 
-An AI client can enter data that comes from a document, for example the new
-tariff from an electricity bill. The tools that write are off by default,
+An AI client can enter data that comes from a document, for example a payment
+from a bill. The tools that write are off by default,
 because a client can act on content that the admin did not check, like an
 e-mail. The admin turns them on under Settings → AI access, with "Allow write
 access" below the MCP switch. Without the setting, the server does not offer
 the tools and calls itself read-only. Like the other parts of MCP, the setting
 holds only while MCP is on.
+
+No tool writes a price of the tariffs. A price changes once or twice a year,
+and a wrong price changes every cost from its start. The admin enters it in
+the form.
 
 The rules for the tools that write:
 
@@ -358,7 +359,7 @@ The rules for the tools that write:
   the admin saves it in the form.
 - A client reads the same document more than once. The second time, the tool
   finds the entry of the first time and changes nothing.
-- Each answer names the `id` of the entry, and so do the lists of `get_prices`,
+- Each answer names the `id` of the entry, and so do the lists of
   `get_cash_flows`, `get_car_payments`, `get_heatpump_payments` and
   `get_charging_sessions`. A call with this `id` changes only the values that
   it gives, also the values that find the entry, like its date or its
@@ -366,14 +367,6 @@ The rules for the tools that write:
   wrote and the admin has not saved since, so a client can correct its own
   mistake but not an entry that the admin checked. Without `id`, a call must
   give the values that find an entry.
-
-`set_price` writes one price of the electricity tariff or of the feed-in
-compensation. A tariff has one entry per start date, so the name and the start
-date find the entry. Without such an entry, the tool adds one. With it, the
-tool changes the values that the call gives and keeps the others. A null
-clears the base fee or the note. The answer says if the entry is new, changed
-or unchanged. For a change, it also gives the previous entry. The start date
-must be an ISO 8601 date, like `2026-01-01`.
 
 Three tools write a payment:
 

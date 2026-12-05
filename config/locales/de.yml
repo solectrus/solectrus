@@ -526,7 +526,7 @@ de:
       locations_hint: KI-Agenten können dann die Geo-Koordinaten der Autos und die Adressen ihrer Ladevorgänge lesen. Die Daten gehen an den KI-Anbieter und zeigen, wo jemand war.
       write: Schreibzugriff erlauben
       write_term: Schreibzugriff
-      write_hint: KI-Agenten können dann Strompreise, Zahlungen und Auswärtsladungen eintragen und ändern, aber nichts löschen.
+      write_hint: KI-Agenten können dann Zahlungen und Auswärtsladungen eintragen und ändern, aber nichts löschen.
     system:
       name: System
       summaries:

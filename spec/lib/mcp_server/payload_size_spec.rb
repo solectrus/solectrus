@@ -120,7 +120,11 @@ describe 'MCP payload size' do # rubocop:disable RSpec/DescribeClass
       # raised it from 49_400, by ~600 bytes. Without them, a model recorded
       # whatever it was told, booked an unclear maintenance on the PV system
       # and offered to set an amount to 0 instead of a deletion.
-      'tool definitions + instructions' => 50_000,
+      #
+      # Without set_price it fell from 50_000, by ~1_900 bytes. A price
+      # changes once or twice a year, and a wrong one changes every cost from
+      # its start, so the admin enters it in the form.
+      'tool definitions + instructions' => 48_100,
       'get_current_values (all sensors)' => 13_500,
       'list_sensors' => 16_900,
       'get_sensor_details (3 sensors)' => 1_000,

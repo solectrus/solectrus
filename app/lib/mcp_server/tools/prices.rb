@@ -154,8 +154,7 @@ module McpServer
       end
       private_class_method :sort_history
 
-      # An entry as get_prices lists it, which set_price answers with as well
-      # A price as get_prices lists it, which set_price answers with as well
+      # A price as get_prices lists it
       def self.serialize(price)
         {
           id: price.id,

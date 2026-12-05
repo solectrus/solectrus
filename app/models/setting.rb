@@ -64,7 +64,7 @@ class Setting < RailsSettings::Base
   # tells where a person was.
   field :mcp_locations, type: :boolean, default: false
 
-  # Whether MCP also writes: it adds and changes entries like the prices, but
+  # Whether MCP also writes: it adds and changes entries like the payments, but
   # deletes nothing. Off by default, because an AI client can act on content
   # that the admin did not check, like an e-mail.
   field :mcp_write, type: :boolean, default: false
