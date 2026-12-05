@@ -1,2 +1,6 @@
 en:
   per_kwh: /kWh
+  seasons: Other amounts in some months
+  # Only the grid fee can have no entry (see Price#destroyable?)
+  empty_title: Only for a time-variable grid fee
+  empty: This applies to a controllable device, such as a heat pump or a wallbox, with module 3 of § 14a EnWG. There the grid operator changes the grid fee by the time of day. The usual grid fee is part of the electricity price and does not belong here.

@@ -493,12 +493,15 @@ de:
   settings:
     # The number of the document of a payment, which an AI client finds it by
     reference_hint: Zum Beispiel die Rechnungsnummer. Ein KI-Agent findet den Eintrag über sie wieder.
+    # The grid fee in the side navigation, named as the special case it is
+    grid_fee_nav: Zeitvariables Netzentgelt
     # The longer title above the content of a page with a side navigation
     titles:
       plant_data: Anlage und Betreiber
       cash_flows: Zahlungen für die Amortisation
       electricity: Preis für den Strom aus dem Netz
       feed_in: Vergütung für die Einspeisung
+      grid_fee: Zeitvariables Netzentgelt nach § 14a EnWG
       generators: Erzeugung und Prognose
       consumers: Verbraucher im Haus
       battery: Batteriespeicher
@@ -548,9 +551,11 @@ de:
       edit:
         electricity: Strompreis bearbeiten
         feed_in: Einspeisevergütung bearbeiten
+        grid_fee: Netzentgelt bearbeiten
       new:
         electricity: Neuer Strompreis
         feed_in: Neue Einspeisevergütung
+        grid_fee: Neues Netzentgelt
     cars:
       name: E-Autos
       vehicles: Fahrzeuge
@@ -779,7 +784,6 @@ de:
           grid_fee: Netzentgelt
         amount_per_month: Grundpreis
         note: Notiz
-        electricity_amount: Arbeitspreis pro kWh
         electricity_amount_per_month: Grundpreis im Monat
         feed_in_amount: Vergütungssatz pro kWh
         tier_amounts: Arbeitspreis
