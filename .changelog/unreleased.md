@@ -31,6 +31,7 @@ Keep every section, an empty one included.
 - An empty list of charging sessions shows the icon of its kind and a short title, with the name of the car below it.
 - The settings on a desktop list their sections in a column at the side instead of a row of tabs, with the pages of the current section below it. The buttons Save and Discard stay at the bottom right of a form, dimmed while nothing changed. A button for a new entry stands beside the title of the page.
 - The page More on a phone is shorter. Language, theme, color palette and fullscreen moved to a page Appearance of their own, next to the settings. HELIOS moved to the group SOLECTRUS, and the comparison with a combustion car opens from the car page only. The state of the sponsorship no longer looks like a button when it leads nowhere.
+- AI agents can no longer add or change a price of the tariffs. A price is entered in the settings alone, because a wrong price changes every cost from its start.
 
 ## Fixes
 

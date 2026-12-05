@@ -526,7 +526,7 @@ en:
       locations_hint: AI agents can then read the geographic coordinates of the cars and the addresses of their charging sessions. The data goes to the AI provider and shows where someone was.
       write: Allow write access
       write_term: Write access
-      write_hint: AI agents can then add and change electricity prices, payments and offsite charging, but not delete anything.
+      write_hint: AI agents can then add and change payments and offsite charging, but not delete anything.
     system:
       name: System
       summaries:
