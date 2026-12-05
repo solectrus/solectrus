@@ -3,6 +3,10 @@
 # (#6250) and must not move: the tiers change the formulas of the finance
 # sensors, but a tariff without tiers gives the same money as before.
 #
+# battery_savings is the one exception. It now adds the grid energy that
+# leaves the battery and takes away the grid energy that went into it, so
+# its figures moved once, on purpose.
+#
 # RECORD=1 writes the figures as they are now into the file.
 describe 'Figures of the finance sensors' do # rubocop:disable RSpec/DescribeClass
   let(:file) { Rails.root.join('spec', 'lib', 'sensor', 'finance_figures.json') }
