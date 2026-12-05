@@ -17,7 +17,9 @@
 #
 # A session gets the prices of its day (see ChargingSession::Cost). It stores
 # the cost of its grid share as well, so its split needs no price when it is
-# read.
+# read. On a day with tiers of the tariff (#6250), it also stores its energy
+# in tier 2 and up, of all of it and of its grid share, from the integral
+# over the part of the session in each tier.
 #
 # The detection runs in two steps: #call queries InfluxDB outside the
 # transaction of the build, and #persist writes inside it (see
@@ -52,7 +54,10 @@ class ChargingSession::Detection
   SPLITTER_CYCLE = 5.minutes
   private_constant :SPLITTER_CYCLE
 
-  Session = Data.define(:started_at, :ended_at, :kwh, :kwh_grid, :cost, :cost_grid, :car_id, :socs)
+  Session = Data.define(:started_at, :ended_at, :kwh, :kwh_grid, :cost, :cost_grid, :car_id, :socs, :kwh_tiers, :kwh_grid_tiers) do
+    # A session of one tier has no energy in tier 2 and up
+    def initialize(kwh_tiers: {}, kwh_grid_tiers: {}, **) = super
+  end
   public_constant :Session
 
   # SOLECTRUS reads the curves only when the wallbox has a configuration
@@ -70,6 +75,7 @@ class ChargingSession::Detection
     @dates = dates
     @cars = cars
     @curves = curves
+    @prices = prices
     @cost = ChargingSession::Cost.new(prices)
     @assignment = CarAssignment.new(cars, curves: method(:curve), home: Place.home)
     @state_of_charge = StateOfCharge.new(cars, curves: method(:curve))
@@ -85,12 +91,10 @@ class ChargingSession::Detection
     found = dates.index_with { |date| periods(date) }
     spans = found.values.flatten(1).map { [it.from, it.to] }
     reading_edges = Concurrent::Promises.future { Edges.new(spans).call }
+    tier_energies = Concurrent::Promises.future { Tiers.new(prices, method(:splitter_window)).call(found) }
     energies = integrals(spans)
-    edges = reading_edges.value!
 
-    found.to_h do |date, periods|
-      [date, periods.filter_map { session(date, it.from, it.to, *energies[[it.from, it.to]], edges: edges[[it.from, it.to]]) }]
-    end
+    sessions_of(found, energies, tier_energies.value!, reading_edges.value!)
   end
 
   # Writes the result of #call
@@ -100,20 +104,28 @@ class ChargingSession::Detection
 
   private
 
-  attr_reader :cars, :cost, :assignment, :state_of_charge, :curves
+  attr_reader :cars, :prices, :cost, :assignment, :state_of_charge, :curves
+
+  def sessions_of(found, energies, tiers, edges)
+    found.to_h do |date, periods|
+      [date, periods.filter_map { session(date, it.from, it.to, *energies[[it.from, it.to]], tiers:, edges: edges[[it.from, it.to]]) }]
+    end
+  end
 
   # The car and its state of charge read the buckets of the period, and the
   # session stores the times of the readings at its edges
-  def session(date, from, to, kwh, kwh_grid, edges: nil)
+  def session(date, from, to, kwh, kwh_grid, tiers:, edges: nil) # rubocop:disable Metrics/ParameterLists
     return unless kwh && kwh >= Car::Rules::MIN_SESSION_KWH
 
     # The cost comes from the stored energy, so a change of a price gives the
     # same cost (see ChargingSession.reprice)
     kwh = kwh.round(3)
     kwh_grid = kwh_grid(date, from, to, kwh, kwh_grid)&.clamp(0, kwh)&.round(3)
-    session_cost, cost_grid = cost.call(date, kwh, kwh_grid)
+    tier_kwh = Tiers.kwh(tiers.fetch([from, to], {}), kwh, kwh_grid)
+    session_cost, cost_grid = cost.call(date, kwh, kwh_grid, *tier_kwh.values_at(:kwh_tiers, :kwh_grid_tiers))
     started_at, ended_at = edges || [from, to]
     Session.new(
+      **tier_kwh,
       started_at:,
       ended_at:,
       kwh:,

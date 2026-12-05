@@ -58,4 +58,17 @@ describe Sensor::Query::Helpers::Influx::RangeIntegrals do
       end
     end
   end
+
+  # A window for each side of 22:00, like two charging sessions: the edge at
+  # 21:30 lies inside the first window, the edge at 22:00 inside none
+  context 'with a list of windows' do
+    let(:within) { [from..edge, edge..to] }
+    let(:ranges) { { first: [[from, edge - 30.minutes]], second: [[edge - 30.minutes, edge]], third: [[edge, to]] } }
+
+    it 'splits the edges inside a window alone' do
+      expect(wh(:first)).to be_within(0.001).of((1000 * 20 / 60.0) + (1000 * 5 / 60.0))
+      expect(wh(:second)).to be_within(0.001).of((1000 * 20 / 60.0) + (1000 * 5 / 60.0))
+      expect(wh(:third)).to be_within(0.001).of(3000 * 50 / 60.0)
+    end
+  end
 end

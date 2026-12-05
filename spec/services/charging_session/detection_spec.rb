@@ -71,6 +71,35 @@ describe ChargingSession::Detection do
     expect(first.kwh_grid).to be_within(0.1).of(first.kwh / 4)
   end
 
+  # June 10, 2026 is a Wednesday. The session 13:00-15:00 has its second hour
+  # in tier 2.
+  context 'with a tariff of tiers' do
+    before do
+      Price.electricity.create!(
+        starts_at: day - 1.month,
+        value: 0.30,
+        tier_amounts: [0.20],
+        windows: [{ tier: 2, day_type: 'weekday', from: '14:00', to: '20:15' }],
+      )
+    end
+
+    it 'stores the energy of tier 2 and prices it at its amount' do
+      session = sessions.second
+
+      expect(session.kwh_tiers[:sum_tier2]).to be_within(0.1).of(1.8)
+      expect(session.kwh_grid_tiers[:sum_tier2]).to be_within(0.05).of(session.kwh_tiers[:sum_tier2] / 4)
+      expect(session.kwh_tiers[:sum_tier3]).to be_nil
+      expect(session.cost_grid).to be_within(0.01).of((((session.kwh_grid - session.kwh_grid_tiers[:sum_tier2]) * 0.30) + (session.kwh_grid_tiers[:sum_tier2] * 0.20)).round(2))
+    end
+
+    it 'stores the part of a session in a window at its edge' do
+      # 20:00-20:15 at 6 kW: the segment from the sample of 20:14 to the
+      # sample of 20:15 belongs to the window
+      expect(sessions.third.kwh_tiers[:sum_tier2]).to be_within(0.05).of(1.5)
+      expect(sessions.first.kwh_tiers[:sum_tier2]).to eq(0)
+    end
+  end
+
   it 'costs the grid share at the electricity price and the PV share at the feed-in price' do
     first = sessions.first
 

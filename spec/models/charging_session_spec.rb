@@ -13,6 +13,8 @@
 #  kind              :string           not null
 #  kwh               :decimal(10, 3)
 #  kwh_grid          :decimal(10, 3)
+#  kwh_grid_tiers    :jsonb            not null
+#  kwh_tiers         :jsonb            not null
 #  latitude          :float
 #  longitude         :float
 #  note              :text
