@@ -102,12 +102,18 @@ class Insights::Component < ViewComponent::Base
     end
   end
 
-  # The energy by its source, below the share. The parts take the digits of
-  # the total in the first row, so they add up to it as shown.
+  # The energy by its source, below the share, as [[label, source, value,
+  # part]]. With tiers of the tariff, the grid share has its tiers below it,
+  # as parts (see Price::TierEnergy). The rows take the digits of the total in
+  # the first row, so they add up to it as shown, and the tiers add up to the
+  # grid share.
   def power_sources
-    return unless (parts = insights.power_by_source)
-
-    parts.keys.zip(RoundedSum.new(parts.values, **total_format).parts).to_h
+    if (parts = tier_sources)
+      pv, *tiers = rounded(parts)
+      [pv, [I18n.t('splitter.grid_short'), :grid, tiers.sum { it[2] }, false], *tiers.map { [*it.first(3), true] }]
+    elsif (parts = plain_sources)
+      rounded(parts)
+    end
   end
 
   # The format of the total in the first row
@@ -143,6 +149,20 @@ class Insights::Component < ViewComponent::Base
   end
 
   private
+
+  def tier_sources
+    Price::TierEnergy.of_consumer(timeframe, sensor.name).sources(data.public_send(sensor.name))&.map do |source, name, energy|
+      [source == :pv ? I18n.t('splitter.pv_short') : name || I18n.t('splitter.without_tiers'), source, energy]
+    end
+  end
+
+  def rounded(parts)
+    parts.zip(RoundedSum.new(parts.map(&:last), **total_format).parts).map { |(label, source, _), value| [label, source, value, false] }
+  end
+
+  def plain_sources
+    insights.power_by_source&.map { |source, value| [I18n.t("splitter.#{source}_short"), source, value] }
+  end
 
   # A percentage or a temperature is averaged over the period, not summed
   def average?

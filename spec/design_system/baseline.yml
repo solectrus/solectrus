@@ -35,6 +35,8 @@ components/notification:
   own_look: 2
 components/place:
   own_look: 1
+components/price:
+  own_look: 16
 components/segment:
   own_look: 2
 components/slide_over:

@@ -1,2 +1,6 @@
 de:
   per_kwh: /kWh
+  seasons: Andere Beträge in einigen Monaten
+  # Only the grid fee can have no entry (see Price#destroyable?)
+  empty_title: Nur bei einem zeitvariablen Netzentgelt nötig
+  empty: Das gilt für eine steuerbare Verbrauchseinrichtung, etwa eine Wärmepumpe oder eine Wallbox, mit Modul 3 nach § 14a EnWG. Dort ändert der Netzbetreiber das Netzentgelt je nach Uhrzeit. Das normale Netzentgelt steckt schon im Strompreis und gehört nicht hierher.

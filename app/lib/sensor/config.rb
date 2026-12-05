@@ -230,8 +230,15 @@ class Sensor::Config # rubocop:disable Metrics/ClassLength
     permitted_memo(:chart_sensor_by_name) { chart_sensors.index_by(&:name).merge(combined_chart_halves) }
   end
 
+  # A list derived from the configuration alone, kept until the next setup.
+  # Like #sensors_for_build, it does not ask for the permission.
+  def memo(key)
+    (@memo ||= {}).fetch(key) { @memo[key] = yield }
+  end
+
   def clear_cache!
     %i[
+      @memo
       @permitted_memo
       @sensors_for_build
       @house_power_excluded_custom_sensors

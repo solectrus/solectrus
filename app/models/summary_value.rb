@@ -32,11 +32,10 @@ class SummaryValue < ApplicationRecord
        suffix: true,
        enum_type: :field_enum
 
-  # Auto-generate from all aggregation types used by Sensor::Definitions
+  # Auto-generate from all aggregation types used by Sensor::Definitions, plus
+  # the energy per tier of the tariff (see Sensor::SummaryTiers)
   enum :aggregation,
-       Sensor::Registry
-         .all
-         .flat_map(&:summary_aggregations)
+       (Sensor::Registry.all.flat_map(&:summary_aggregations) + Sensor::SummaryTiers::STORED_TIERS.values)
          .uniq
          .index_with(&:to_s),
        suffix: true,

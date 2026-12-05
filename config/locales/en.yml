@@ -206,8 +206,11 @@ en:
   splitter:
     grid: Energy from grid
     pv: Energy from PV
+    pv_short: PV
+    grid_short: Grid
     pv_percent: '%{percent} % from PV'
     total: Power consumption
+    without_tiers: Without price tiers
     costs_note:
       battery_charging_power: Grid electricity is attributed to the consumers.
   heatpump_comparison:
@@ -491,12 +494,15 @@ en:
   settings:
     # The number of the document of a payment, which an AI client finds it by
     reference_hint: For example the number of the bill. An AI agent finds the entry again by it.
+    # The grid fee in the side navigation, named as the special case it is
+    grid_fee_nav: Time-variable grid fee
     # The longer title above the content of a page with a side navigation
     titles:
       plant_data: System and operator
       cash_flows: Cash flows for the amortization
       electricity: Price of the electricity from the grid
       feed_in: Compensation for the feed-in
+      grid_fee: Time-variable grid fee by § 14a EnWG
       generators: Generation and forecast
       consumers: Consumers in the house
       battery: Home battery
@@ -526,7 +532,7 @@ en:
       locations_hint: AI agents can then read the geographic coordinates of the cars and the addresses of their charging sessions. The data goes to the AI provider and shows where someone was.
       write: Allow write access
       write_term: Write access
-      write_hint: AI agents can then add and change electricity prices, payments and offsite charging, but not delete anything.
+      write_hint: AI agents can then add and change payments and offsite charging, but not delete anything.
     system:
       name: System
       summaries:
@@ -540,13 +546,17 @@ en:
           flash: Summaries have been reset.
     tariffs:
       name: Tariffs
+    tiers:
+      tier: Price tier %{tier}
     prices:
       edit:
         electricity: Edit electricity price
         feed_in: Edit feed-in tariff
+        grid_fee: Edit grid fee
       new:
         electricity: Add electricity price
         feed_in: Add feed-in tariff
+        grid_fee: Add grid fee
     cars:
       name: Electric vehicles
       vehicles: Vehicles
@@ -766,16 +776,21 @@ en:
         names:
           electricity: Electricity price
           feed_in: Feed-in
+          grid_fee: Grid fee
         starts_at: Effective from
         amount_per_kwh: Amount
         amounts_per_kwh:
           electricity: Unit rate
           feed_in: Unit rate
+          grid_fee: Grid fee
         amount_per_month: Base fee
         note: Note
-        electricity_amount: Rate per kWh
         electricity_amount_per_month: Base fee per month
         feed_in_amount: Rate per kWh
+        tier_amounts: Energy price
+        tier_windows: Time windows
+        season_amounts: Amounts of the months
+        holidays: Holidays
       cash_flow:
         date: Date
         amount: Amount
@@ -810,6 +825,16 @@ en:
           attributes:
             date:
               inactive: is not in the period of use of the car
+        price:
+          attributes:
+            tier_amounts:
+              too_long: allows at most %{count} price tiers
+            tier_windows:
+              invalid: contain an invalid entry
+              overlap: overlap
+              blank: are missing for %{tiers}
+            holidays:
+              invalid_days: 'contain no valid date: %{days}'
         charging_session:
           attributes:
             guest:

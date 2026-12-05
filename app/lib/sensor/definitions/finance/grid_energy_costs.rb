@@ -20,7 +20,7 @@ class Sensor::Definitions::GridEnergyCosts < Sensor::Definitions::FinanceBase
   end
 
   def sql_calculation
-    'COALESCE(grid_import_power_sum,0) * pb_money_per_kwh / 1000.0'
+    "#{electricity_cost_sql { energy_sql(:grid_import_power, it) }} / 1000.0"
   end
 
   def calculate_with_prices(grid_import_power:, prices:)

@@ -54,8 +54,25 @@ describe Sensor::Definitions::BatterySavings do # rubocop:disable RSpec/SpecFile
         }
       end
 
-      it 'does not turn the share negative' do
-        is_expected.to eq(0)
+      it 'does not turn the PV share negative' do
+        is_expected.to eq(1001 * 0.3 / 1000.0)
+      end
+    end
+
+    # The grid energy that went in and did not come out again is a loss of
+    # the battery: the consumers pay only for what came out
+    context 'when the battery loses grid energy' do
+      let(:params) do
+        {
+          battery_discharging_power: 2000,
+          battery_discharging_power_grid: 400,
+          battery_charging_power: 2500,
+          battery_charging_power_grid: 500,
+        }
+      end
+
+      it 'takes the loss away from the savings' do
+        is_expected.to eq((((1600 + 400 - 500) * 0.3) - (2000 * 0.08)) / 1000.0)
       end
     end
 
@@ -88,7 +105,8 @@ describe Sensor::Definitions::BatterySavings do # rubocop:disable RSpec/SpecFile
 
       it 'subtracts them in SQL' do
         expect(sensor.sql_calculation).to include(
-          'GREATEST(COALESCE(battery_discharging_power_sum, 0) - COALESCE(battery_discharging_power_grid_sum, 0), 0)',
+          'GREATEST(COALESCE(battery_discharging_power_sum,0) - COALESCE(battery_discharging_power_grid_sum,0), 0)',
+          'COALESCE(battery_discharging_power_grid_sum,0) - COALESCE(battery_charging_power_grid_sum,0)',
         )
       end
     end
@@ -105,6 +123,22 @@ describe Sensor::Definitions::BatterySavings do # rubocop:disable RSpec/SpecFile
       it 'does not reference the missing columns in SQL' do
         expect(sensor.sql_calculation).not_to include('_grid_sum')
       end
+    end
+  end
+
+  # The build keeps the list, so the permission must not change it
+  describe '#electricity_sensors' do
+    subject { sensor.electricity_sensors }
+
+    before do
+      allow(Sensor::Config).to receive(:exists?).and_return(false)
+      allow(Sensor::Config).to receive(:exists?).with(anything, check_policy: false).and_return(true)
+    end
+
+    it do
+      is_expected.to eq(
+        %i[battery_discharging_power battery_discharging_power_grid battery_charging_power_grid],
+      )
     end
   end
 

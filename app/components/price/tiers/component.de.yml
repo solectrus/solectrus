@@ -1,0 +1,68 @@
+de:
+  day_types:
+    weekday: Mo–Fr
+    saturday: Sa
+    sunday: So und Feiertag
+  amount:
+    electricity: Arbeitspreis
+    grid_fee: Netzentgelt
+  grid_fee_footer: Die oberste Preisstufe gilt in der übrigen Zeit. Sie ist das normale Netzentgelt, das schon im Strompreis steckt. Jede weitere Preisstufe ändert den Strompreis um ihren Unterschied zur obersten. Die Beträge sind brutto, also mit Umsatzsteuer.
+  per_kwh: pro kWh
+  add_tier: Weitere Preisstufe
+  remove_tier: Preisstufe entfernen
+  label: Bezeichnung von Preisstufe %{tier}
+  amount_of:
+    electricity: Arbeitspreis pro kWh von Preisstufe %{tier}
+    grid_fee: Netzentgelt pro kWh von Preisstufe %{tier}
+  suggestions:
+    electricity:
+      '2': [HT, NT]
+    grid_fee:
+      '2': [ST, NT]
+      '3': [ST, NT, HT]
+  times: Zeitfenster
+  add_season: Abweichende Zeiten oder Beträge für einzelne Monate
+  all_year: Ganzjährig
+  rest_months: Übrige Monate
+  no_rest_months: Keine übrigen Monate
+  pick_months: Keine Monate gewählt
+  rest_short: Übrige
+  no_months: Keine Monate
+  seasons: Monate
+  remove_season: Abweichende Monate entfernen
+  season_amounts: Beträge in diesen Monaten
+  season_amounts_hint: Ein leeres Feld behält den Betrag der Preisstufe oben.
+  season_amount_of: Betrag pro kWh der Preisstufe %{tier} in diesen Monaten
+  rest_of_day: übrige Zeit
+  keys: 'Pfeiltasten: Viertelstunde wählen. Bild auf und Bild ab: eine Stunde weiter. Leertaste: gewählte Preisstufe malen. Umschalt mit Pfeiltaste: fortlaufend malen.'
+  holidays: Feiertage
+  holidays_count:
+    zero: keine gewählt
+    one: 1 gewählt
+    other: '%{count} gewählt'
+  extra_holidays: Weitere Tage
+  extra_holidays_placeholder: z. B. 17.06., 24.12.
+  holiday_names:
+    new_year: Neujahr
+    berchtold: Berchtoldstag
+    epiphany: Heilige Drei Könige
+    womens_day: Internationaler Frauentag
+    good_friday: Karfreitag
+    easter_monday: Ostermontag
+    labour_day: Tag der Arbeit
+    ascension: Christi Himmelfahrt
+    whit_monday: Pfingstmontag
+    corpus_christi: Fronleichnam
+    swiss_national_day: Schweizer Bundesfeier
+    assumption: Mariä Himmelfahrt
+    childrens_day: Weltkindertag
+    unity_day: Tag der Deutschen Einheit
+    austrian_national_day: Österreichischer Nationalfeiertag
+    reformation_day: Reformationstag
+    all_saints: Allerheiligen
+    repentance_day: Buß- und Bettag
+    immaculate_conception: Mariä Empfängnis
+    christmas_eve: Heiligabend
+    christmas: 1. Weihnachtstag
+    boxing_day: 2. Weihnachtstag
+    new_years_eve: Silvester

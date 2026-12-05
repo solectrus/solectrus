@@ -1,0 +1,141 @@
+# The holidays that an electricity price with tiers can count as a Sunday
+# (see Price::Holiday). A rule holds for every year: "MM-DD", a distance to
+# Easter Sunday like "easter+1", or "repentance" for the Wednesday before
+# November 23.
+
+# Each known holiday with its rule, in the order of the year. The name is the
+# key of its text (see Price::Tiers::Component).
+known:
+  new_year: '01-01'
+  berchtold: '01-02'
+  epiphany: '01-06'
+  womens_day: '03-08'
+  good_friday: easter-2
+  easter_monday: easter+1
+  labour_day: '05-01'
+  ascension: easter+39
+  whit_monday: easter+50
+  corpus_christi: easter+60
+  swiss_national_day: '08-01'
+  assumption: '08-15'
+  childrens_day: '09-20'
+  unity_day: '10-03'
+  austrian_national_day: '10-26'
+  reformation_day: '10-31'
+  all_saints: '11-01'
+  repentance_day: repentance
+  immaculate_conception: '12-08'
+  christmas_eve: '12-24'
+  christmas: '12-25'
+  boxing_day: '12-26'
+  new_years_eve: '12-31'
+
+# The holidays that the form offers in a country (COUNTRY), and the
+# nationwide ones that a new price starts with. The offer has the holidays of
+# each region, like a state or a canton, and the days that a grid operator
+# can count as well, like Christmas Eve. A holiday of a single town is a
+# further day of the form.
+countries:
+  DE:
+    offered:
+      [
+        new_year,
+        epiphany,
+        womens_day,
+        good_friday,
+        easter_monday,
+        labour_day,
+        ascension,
+        whit_monday,
+        corpus_christi,
+        assumption,
+        childrens_day,
+        unity_day,
+        reformation_day,
+        all_saints,
+        repentance_day,
+        christmas_eve,
+        christmas,
+        boxing_day,
+        new_years_eve,
+      ]
+    default:
+      [
+        new_year,
+        good_friday,
+        easter_monday,
+        labour_day,
+        ascension,
+        whit_monday,
+        unity_day,
+        christmas,
+        boxing_day,
+      ]
+  AT:
+    offered:
+      [
+        new_year,
+        epiphany,
+        good_friday,
+        easter_monday,
+        labour_day,
+        ascension,
+        whit_monday,
+        corpus_christi,
+        assumption,
+        austrian_national_day,
+        all_saints,
+        immaculate_conception,
+        christmas_eve,
+        christmas,
+        boxing_day,
+        new_years_eve,
+      ]
+    default:
+      [
+        new_year,
+        epiphany,
+        easter_monday,
+        labour_day,
+        ascension,
+        whit_monday,
+        corpus_christi,
+        assumption,
+        austrian_national_day,
+        all_saints,
+        immaculate_conception,
+        christmas,
+        boxing_day,
+      ]
+  CH:
+    offered:
+      [
+        new_year,
+        berchtold,
+        epiphany,
+        good_friday,
+        easter_monday,
+        labour_day,
+        ascension,
+        whit_monday,
+        corpus_christi,
+        swiss_national_day,
+        assumption,
+        all_saints,
+        immaculate_conception,
+        christmas_eve,
+        christmas,
+        boxing_day,
+        new_years_eve,
+      ]
+    default:
+      [
+        new_year,
+        good_friday,
+        easter_monday,
+        ascension,
+        whit_monday,
+        swiss_national_day,
+        christmas,
+        boxing_day,
+      ]

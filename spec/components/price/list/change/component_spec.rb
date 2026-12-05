@@ -31,6 +31,24 @@ describe Price::List::Change::Component, type: :component do
     end
   end
 
+  context 'when the price has tiers' do
+    let(:name) { 'electricity' }
+    let(:price) { Price.new(name:, amount_per_kwh: 0.33, tier_amounts: [0.22]) }
+
+    it 'renders nothing' do
+      expect(page.text).to be_empty
+    end
+  end
+
+  context 'when the previous price has tiers' do
+    let(:name) { 'electricity' }
+    let(:previous) { Price.new(name:, amount_per_kwh: 0.30, tier_amounts: [0.22]) }
+
+    it 'renders nothing' do
+      expect(page.text).to be_empty
+    end
+  end
+
   context 'when the previous price is zero' do
     let(:name) { 'feed_in' }
     let(:previous) { Price.new(name:, amount_per_kwh: 0) }

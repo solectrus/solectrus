@@ -667,6 +667,7 @@ WHERE timeframe = ...
 - `pb_money_per_kwh` - Electricity Price (purchase price)
 - `pf_money_per_kwh` - Feed-in Price (feed-in tariff)
 - `pb_base_fee_per_day` - The part of the monthly base fee that falls on this day
+- `{sensor}_sum_tier2`, `pb_money_per_kwh_2` and so on - The energy and the amount of tier 2 and up of the tariff. They exist only while a price has tiers, and only up to the highest number of tiers of a price, so a sensor reads them through `energy_sql` and `electricity_cost_sql` (see [Price Tiers](#price-tiers))
 
 ### InfluxDB Calculation
 
@@ -748,6 +749,23 @@ def calculate_with_prices(prices:, **values)
 end
 ```
 
+### Price Tiers
+
+An electricity price and the grid fee on top of it can have up to three price tiers each (see [tariffs.md](tariffs.md)). A finance sensor with the electricity price names the sensors that the price applies to in `electricity_sensors`. By default these are its dependencies. `battery_savings` names the discharge and the grid shares, and `grid_base_fee` names none. The summaries store the energy per tier of each price for these sensors.
+
+A sensor prices energy at the electricity price with the helper, never with its own formula:
+
+```ruby
+# Sensor::Definitions::GridEnergyCosts
+def sql_calculation
+  "#{electricity_cost_sql { energy_sql(:grid_import_power, it) }} / 1000.0"
+end
+```
+
+The block gets the aggregation (`:sum`, `:sum_tier2` and up) and gives the SQL of the energy. `energy_sql` gives `0` for a tier of a sensor without tier values. Without a price with tiers, `electricity_cost_sql` gives the plain product. `FinanceBase.electricity_cost` is the same formula in Ruby, for the charging sessions and the figures without PV.
+
+`calculate_with_prices` keeps one amount per call. The InfluxDB paths call it once for each tier with the amount of that tier (see `Influx::FinanceCalculation`).
+
 ### Helper Methods
 
 **Available in FinanceBase:**
@@ -756,6 +774,8 @@ end
 - `greatest(expression, fallback)` → GREATEST SQL function
 - `coalesce(expression, fallback)` → COALESCE SQL function
 - `with_base_fee_sql(expression)` → the expression plus the base fee of one day, if the sensor carries the fee
+- `electricity_cost_sql { |aggregation| ... }` → the energy priced by the tiers of the tariff
+- `energy_sql(sensor, aggregation, coalesce: true)` → the column of a sensor in the daily CTE, `0` for a tier without values
 
 ### Finance Sensor as Dependency
 

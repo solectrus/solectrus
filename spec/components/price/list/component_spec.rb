@@ -56,4 +56,27 @@ describe Price::List::Component, type: :component do
       expect(page).to have_css('span[role="img"][data-controller="tooltip"] svg', count: 1)
     end
   end
+
+  context 'with a price of two tiers' do
+    let(:name) { 'electricity' }
+
+    before do
+      Price.create!(
+        name:,
+        starts_at: 1.day.ago,
+        amount_per_kwh: 0.32,
+        tier_amounts: [0.22],
+        tier_labels: ['HT', ''],
+        windows: [{ tier: 2, day_type: 'weekday', from: '22:00', to: '24:00' }],
+      )
+
+      render_inline(component)
+    end
+
+    it 'shows the name and the amount of each tier in columns' do
+      expect(page.all('.inline-grid > span').map { it.text.strip }).to eq(['HT', '€ 0.32/kWh', 'Price tier 2', '€ 0.22/kWh'])
+      # The unit of a phone keeps its place after each amount but the last
+      expect(page).to have_css('.inline-grid .invisible[aria-hidden]', count: 1)
+    end
+  end
 end

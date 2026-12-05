@@ -7,12 +7,20 @@
 # `count` counts the charges the user sees, so a charge over midnight counts
 # once (see ChargingSession.joined). `rows` counts the sessions, so it also
 # counts the part of a charge after midnight.
-ChargingSession::Sums = Data.define(:count, :rows, :kwh, :kwh_grid, :cost, :cost_grid, :uncosted, :unsplit)
+#
+# `kwh_tiers` is the energy in tier 2 and up of the tariff, as
+# { aggregation => kWh } (see ChargingSession::Cost). The SQL sums only the
+# tiers that a price has (see Sensor::SummaryTiers.in_use), so without tiers
+# it is the SQL of the sums before the tiers.
+ChargingSession::Sums = Data.define(:count, :rows, :kwh, :kwh_grid, :cost, :cost_grid, :uncosted, :unsplit, :kwh_tiers)
 
 # The methods sit in a class body and not in the block of Data.define. A
 # static index (Lint/ArgumentMismatch) puts a `def self.` of that block on
 # Object, where it clashes with each other `sum`.
 class ChargingSession::Sums
+  # A price without tiers has no energy in tier 2 and up
+  def initialize(kwh_tiers: {}, **) = super
+
   # The SQL of each member, in the order of the members. The sessions need
   # the column `continued` (see ChargingSession.with_continued).
   def self.sql
@@ -25,12 +33,14 @@ class ChargingSession::Sums
       'COALESCE(SUM(cost_grid), 0)',
       'COUNT(*) FILTER (WHERE cost IS NULL)',
       "COUNT(*) FILTER (WHERE kind = 'wallbox' AND kwh_grid IS NULL)",
+      *Sensor::SummaryTiers.in_use.values.map { "COALESCE(SUM((kwh_tiers ->> '#{it}')::numeric), 0)" },
     ].map { Arel.sql(it) }
   end
 
   def self.from_row(row)
-    count, rows, kwh, kwh_grid, cost, cost_grid, uncosted, unsplit = row
-    new(count:, rows:, kwh: kwh.to_f, kwh_grid: kwh_grid.to_f, cost: cost.to_f, cost_grid: cost_grid.to_f, uncosted:, unsplit:)
+    count, rows, kwh, kwh_grid, cost, cost_grid, uncosted, unsplit, *tiers = row
+    kwh_tiers = Sensor::SummaryTiers.in_use.values.zip(tiers).to_h { |aggregation, value| [aggregation, value.to_f] }.reject { |_, value| value.zero? }
+    new(count:, rows:, kwh: kwh.to_f, kwh_grid: kwh_grid.to_f, cost: cost.to_f, cost_grid: cost_grid.to_f, uncosted:, unsplit:, kwh_tiers:)
   end
 
   def self.empty = new(count: 0, rows: 0, kwh: 0.0, kwh_grid: 0.0, cost: 0.0, cost_grid: 0.0, uncosted: 0, unsplit: 0)
@@ -39,7 +49,10 @@ class ChargingSession::Sums
   def self.sum(list)
     return empty if list.empty?
 
-    new(**members.index_with { |member| list.sum(&member) })
+    new(
+      **members.excluding(:kwh_tiers).index_with { |member| list.sum(&member) },
+      kwh_tiers: list.map(&:kwh_tiers).reduce { |acc, elem| acc.merge(elem) { |_, a, b| a + b } },
+    )
   end
 
   # A period can hold only the part of a charge after midnight, so the

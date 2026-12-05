@@ -42,6 +42,21 @@ module Sensor
           .filter_map { it.name if it.state? && Sensor::Config.configured?(it.name) }
       end
 
+      # The sensors that the electricity price applies to. On a day with a tariff
+      # of more than one tier, the summary stores their energy per tier as sum_tier2,
+      # sum_grid_fee_tier2 and so on (see Sensor::SummaryTiers). Tier 1 is the
+      # rest of the sum.
+      def tier_sensor_names
+        Sensor::Config.instance.memo(:tier_sensor_names) do
+          priced =
+            Sensor::Config
+              .sensors_for_build
+              .select { it.is_a?(Sensor::Definitions::FinanceBase) && !it.calculated? }
+              .flat_map(&:electricity_sensors)
+          sum_sensor_names & priced
+        end
+      end
+
       def aggregation_sensor_names
         names =
           (needed_aggregations - [:sum]).flat_map do |aggregation|
@@ -70,7 +85,63 @@ module Sensor
         end
       end
 
+      # The correction of the daily sums (see SummaryCorrector) on
+      # { sensor_name => Wh }, in place. The tiers of the tariff correct their
+      # values with it as well (see Sensor::SummaryTiers). `fallback` gives
+      # the value of a sensor that `values` does not have.
+      #
+      # Both grid sources take part: the consumers' grid shares are scaled to
+      # their sum, not to the grid import alone (see
+      # SummaryCorrector#grid_total).
+      def correct(values, &fallback)
+        grid_sources = SummaryCorrector.grid_source_sensors.map(&:name)
+        [main_consumer_sensor_names + grid_sources, custom_consumer_sensor_names].each do |names|
+          input = names.index_with { values.fetch(it) { fallback&.call(it) } }.compact
+          values.merge!(SummaryCorrector.new(input).adjusted) if input.any?
+        end
+
+        # The custom sensors of the second pass are part of the house, so
+        # their grid shares cannot add up to more than the house's own. They
+        # need not fill it though -- they only cover part of what the house
+        # consumes -- so scale them down when they overshoot instead of
+        # scaling them to match.
+        house = values[:house_power_grid]
+        scale_down(values, custom_consumer_sensor_names.select { it.end_with?('_grid') && values[it] }, house) if house
+      end
+
+      # Scales the values of `names` by one factor, so they add up to `limit`
+      # at most
+      def scale_down(values, names, limit)
+        total = names.sum { values[it] }
+        return if total <= limit
+
+        factor = total.zero? ? 0 : limit.fdiv(total)
+        names.each { values[it] = (values[it] * factor).round(1) }
+      end
+
       private
+
+      # The consumers and their grid shares that the correction scales to the
+      # grid energy
+      def main_consumer_sensor_names
+        Sensor::Config.instance.memo(:main_consumer_sensor_names) do
+          excluded = Sensor::Config.house_power_excluded_custom_sensors
+          with_grid_shares(%i[house_power heatpump_power wallbox_power battery_charging_power] + excluded.map(&:name))
+        end
+      end
+
+      # The custom consumers in the house and their grid shares
+      def custom_consumer_sensor_names
+        Sensor::Config.instance.memo(:custom_consumer_sensor_names) do
+          excluded = Sensor::Config.house_power_excluded_sensors
+          custom = Sensor::Config.sensors_for_build.grep(Sensor::Definitions::CustomPower) - excluded
+          with_grid_shares(custom.map(&:name))
+        end
+      end
+
+      def with_grid_shares(names)
+        names + names.filter_map { :"#{it}_grid" if Sensor::Registry[:"#{it}_grid"] }
+      end
 
       def sensors_for_summary_aggregation(aggregation_type)
         Sensor::Config.sensors_for_build.select do |sensor|
@@ -84,17 +155,22 @@ module Sensor
     # fetched for this day, as `{ sum:, aggregation: }`. Without it the two
     # queries are run here, one day at a time. `meter_diffs` is the
     # Influx::DailyDiffs of the batch. `states` is the
-    # Influx::DailyStates of the batch.
-    def initialize(timeframe, prefetched: nil, meter_diffs: nil, states: nil)
+    # Influx::DailyStates of the batch. `tiers` is the Influx::DailyTiers of
+    # the build, nil while no price has tiers.
+    def initialize(timeframe, prefetched: nil, meter_diffs: nil, states: nil, tiers: nil)
       raise ArgumentError unless timeframe.day?
 
       @timeframe = timeframe
       @prefetched = prefetched
       @meter_diffs = meter_diffs
       @states = states
+      @tiers = tiers
     end
 
     attr_reader :timeframe, :prefetched
+
+    # The energy per tier of the tariff after #call (see #tier_values_of)
+    attr_reader :tier_values
 
     def call
       raw_data = collect_all_sensor_data
@@ -106,11 +182,27 @@ module Sensor
       # Data validation and cleanup
       clean_invalid_sensor_values(all_data)
       apply_value_corrections(all_data)
+      @tier_values = tier_values_of(raw_data, all_data)
 
       Sensor::Data::Single.new(all_data, timeframe:)
     end
 
     private
+
+    # The energy per tier of the tariff: { [sensor_name, :sum_tier2] => Wh, ... }
+    # (see Sensor::SummaryTiers). While a price has tiers, a day without the
+    # tiers of a price gets a nil for each of its tier values, which removes
+    # the values of an earlier build (see Writer#cleanup_empty_values).
+    def tier_values_of(raw_data, all_data)
+      return {} unless @tiers
+
+      empty = self.class.tier_sensor_names.product(Sensor::SummaryTiers.in_use.values).index_with(nil)
+      plan = @tiers.plans[timeframe.date]
+      return empty unless plan
+
+      queried = @tiers.call[timeframe.date]
+      empty.merge(Sensor::SummaryTiers.new(queried:, derived: plan.derived, raw_sums: raw_data, sums: all_data).call)
+    end
 
     def collect_all_sensor_data
       non_sum_aggregations = needed_aggregations - [:sum]
@@ -413,128 +505,9 @@ module Sensor
     # ============================================
 
     def apply_value_corrections(all_data)
-      # Create temporary Data::Single object for helper methods
-      temp_data = Sensor::Data::Single.new(all_data, timeframe:)
-
-      # Both grid sources take part: the consumers' grid shares are scaled to
-      # their sum, not to the grid import alone (see SummaryCorrector#grid_total)
-      sensors = main_consumer_sensors + SummaryCorrector.grid_source_sensors
-      apply_correction_to_sensors(sensors, temp_data, all_data)
-
-      sensors = custom_consumer_sensors
-      apply_correction_to_sensors(sensors, temp_data, all_data)
-      cap_custom_grid_to_house(all_data)
-    end
-
-    # The custom sensors of this pass are part of the house, so their grid
-    # shares cannot add up to more than the house's own. They need not fill it
-    # though -- they only cover part of what the house consumes -- so scale them
-    # down when they overshoot instead of scaling them to match.
-    def cap_custom_grid_to_house(all_data)
-      house = all_data[%i[house_power_grid sum]]
-      return unless house
-
-      keys =
-        custom_consumer_sensors
-          .grep(Sensor::Definitions::CustomPowerGrid)
-          .filter_map do |sensor|
-            key = [sensor.name, :sum]
-            key if all_data[key]
-          end
-
-      total = keys.sum { |key| all_data[key] }
-      return if total <= house
-
-      factor = house.fdiv(total)
-      keys.each { |key| all_data[key] = (all_data[key] * factor).round(1) }
-    end
-
-    def apply_correction_to_sensors(sensors, _summary_data, all_data)
-      existing_sensors = filter_existing_sensors(sensors, all_data)
-      return if existing_sensors.empty?
-
-      corrector_input = build_corrector_input(existing_sensors, all_data)
-      return if corrector_input.empty?
-
-      apply_corrections(corrector_input, all_data)
-    end
-
-    def filter_existing_sensors(sensors, all_data)
-      return [] if sensors.empty?
-
-      sensors.select { |sensor| all_data.key?([sensor.name, :sum]) }
-    end
-
-    def build_corrector_input(existing_sensors, all_data)
-      corrector_input = {}
-      existing_sensors.each do |sensor|
-        sum_value = all_data[[sensor.name, :sum]]
-        corrector_input[sensor.name] = sum_value if sum_value.present?
-      end
-      corrector_input
-    end
-
-    def apply_corrections(corrector_input, all_data)
-      corrector = SummaryCorrector.new(corrector_input)
-
-      corrector.adjusted.each do |sensor_name, corrected_value|
-        set_sensor_aggregation_value(
-          all_data,
-          sensor_name,
-          :sum,
-          corrected_value,
-        )
-      end
-    end
-
-    # ============================================
-    # Sensor name collections
-    # ============================================
-
-    def main_consumer_sensors
-      @main_consumer_sensors ||= calculate_main_consumer_sensors
-    end
-
-    def calculate_main_consumer_sensors
-      base_sensors = [
-        Sensor::Registry[:house_power],
-        Sensor::Registry[:heatpump_power],
-        Sensor::Registry[:wallbox_power],
-        Sensor::Registry[:battery_charging_power],
-      ]
-
-      power_sensors =
-        base_sensors +
-          (Sensor::Config.house_power_excluded_custom_sensors || [])
-
-      add_corresponding_grid_sensors(power_sensors)
-    end
-
-    def custom_consumer_sensors
-      @custom_consumer_sensors ||= calculate_custom_consumer_sensors
-    end
-
-    def calculate_custom_consumer_sensors
-      all_custom_power_sensor =
-        (Sensor::Config.sensors_for_build || []).grep(Sensor::Definitions::CustomPower)
-      excluded_sensors = Sensor::Config.house_power_excluded_sensors || []
-
-      included_custom_sensors =
-        all_custom_power_sensor.select do |sensor|
-          excluded_sensors.exclude?(sensor)
-        end
-
-      add_corresponding_grid_sensors(included_custom_sensors)
-    end
-
-    def add_corresponding_grid_sensors(power_sensors)
-      grid_sensors =
-        power_sensors.filter_map do |sensor|
-          grid_sensor_name = :"#{sensor.name}_grid"
-          Sensor::Registry[grid_sensor_name]
-        end
-
-      power_sensors + grid_sensors
+      sums = all_data.each_with_object({}) { |((name, aggregation), value), result| result[name] = value if aggregation == :sum }
+      self.class.correct(sums)
+      sums.each { |name, value| all_data[[name, :sum]] = value }
     end
 
     # Clamp sensor values to their defined valid ranges
