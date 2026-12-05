@@ -124,7 +124,13 @@ describe 'MCP payload size' do # rubocop:disable RSpec/DescribeClass
       # Without set_price it fell from 50_000, by ~1_900 bytes. A price
       # changes once or twice a year, and a wrong one changes every cost from
       # its start, so the admin enters it in the form.
-      'tool definitions + instructions' => 48_100,
+      #
+      # The tiers of a tariff in get_prices raised it from 48_100, by
+      # ~1_000 bytes, with the grid fee and the rates of some months.
+      # Without them, a model reads the amount of tier 1 as the price of every
+      # kWh, and adds tier 1 of the grid fee to the electricity price, which
+      # holds it already.
+      'tool definitions + instructions' => 49_200,
       'get_current_values (all sensors)' => 13_500,
       'list_sensors' => 16_900,
       'get_sensor_details (3 sensors)' => 1_000,
