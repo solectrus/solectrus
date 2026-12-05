@@ -210,6 +210,7 @@ de:
     grid_short: Netzbezug
     pv_percent: '%{percent} % aus Photovoltaik'
     total: Stromverbrauch
+    without_tiers: Ohne Preisstufen
     costs_note:
       battery_charging_power: Netzstrom wird den Verbrauchern zugerechnet.
   heatpump_comparison:

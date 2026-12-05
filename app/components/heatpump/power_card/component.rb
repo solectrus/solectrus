@@ -67,11 +67,13 @@ class Heatpump::PowerCard::Component < ViewComponent::Base
     @grid_ratio = data.heatpump_power_grid_ratio
   end
 
-  # Parts and total share one unit and one rounding, so they visibly add up
+  # Parts and total share one unit and one rounding, so they visibly add up.
+  # With tiers of the tariff, the parts are the PV share and the tiers of the
+  # grid share (see Price::TierEnergy), and the grid share is their sum.
   def tooltip_values
     @tooltip_values ||=
       RoundedSum.new(
-        tooltip_rows.map { data.public_send(it[:sensor]) },
+        tiers ? [tier_sources.first.last, *tiers.map(&:last)] : [data.heatpump_power_pv, data.heatpump_power_grid],
         unit: :watt,
         context: :total,
         precision: 3,
@@ -79,10 +81,26 @@ class Heatpump::PowerCard::Component < ViewComponent::Base
       )
   end
 
+  # The rows of the tooltip: the PV share and the grid share as a sum, then
+  # the tiers of the grid share below it
   def tooltip_rows
+    pv, *rest = tooltip_values.parts
+    grid = tiers ? rest.sum : rest.first
     [
-      { bg: 'bg-sensor-pv', label: I18n.t('splitter.pv_short'), sensor: :heatpump_power_pv },
-      { bg: 'bg-sensor-grid', label: I18n.t('splitter.grid_short'), sensor: :heatpump_power_grid },
+      { bg: 'bg-sensor-pv', label: I18n.t('splitter.pv_short'), value: pv, operator: '' },
+      { bg: 'bg-sensor-grid', label: I18n.t('splitter.grid_short'), value: grid, operator: '+' },
+      *tiers.to_a.zip(rest).map { |(_, name, _), value| { label: name || I18n.t('splitter.without_tiers'), value:, operator: '', part: true } },
     ]
   end
+
+  private
+
+  def tier_sources
+    return @tier_sources if defined?(@tier_sources)
+
+    @tier_sources = Price::TierEnergy.of_consumer(timeframe, :heatpump_power).sources(data.heatpump_power)
+  end
+
+  # The tiers of the grid share as [:grid, name, energy], nil without tiers
+  def tiers = tier_sources&.drop(1)
 end

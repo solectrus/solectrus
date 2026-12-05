@@ -11,6 +11,11 @@
   @apply text-caption mt-2 opacity-75;
 }
 
+/* The energy by source, below the bar of the share */
+.splitted-costs-sources {
+  @apply mt-3 space-y-1;
+}
+
 .splitted-costs-list {
   @apply mt-2 space-y-1;
 }
@@ -47,6 +52,11 @@
 
   .splitted-costs-note {
     @apply text-subhead text-muted -mt-3 opacity-100;
+  }
+
+  /* The gap of the sheet sets the space */
+  .splitted-costs-sources {
+    @apply mt-0;
   }
 
   /* The group draws the line above the total */

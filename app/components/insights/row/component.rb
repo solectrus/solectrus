@@ -3,7 +3,8 @@
 # stands in parentheses beside the label, like a period or a share. A row
 # with a URL leads to that page, a row with an action (Stimulus) is a button.
 # Both show a chevron. A link loads into `frame`, like `_top` to leave a
-# sheet for the page.
+# sheet for the page. A part splits the row above it, like a price tier of
+# the energy from the grid.
 class Insights::Row::Component < ViewComponent::Base
   renders_one :swatch
 
@@ -11,7 +12,7 @@ class Insights::Row::Component < ViewComponent::Base
   SHORT_LABEL_LENGTH = 20
   private_constant :SHORT_LABEL_LENGTH
 
-  def initialize(label:, note: nil, detail: nil, url: nil, action: nil, frame: nil)
+  def initialize(label:, note: nil, detail: nil, url: nil, action: nil, frame: nil, part: false) # rubocop:disable Metrics/ParameterLists
     super()
     @label = label
     @note = note
@@ -19,6 +20,7 @@ class Insights::Row::Component < ViewComponent::Base
     @url = url
     @action = action
     @frame = frame
+    @part = part
   end
 
   attr_reader :label, :note, :detail, :url, :action
@@ -29,7 +31,7 @@ class Insights::Row::Component < ViewComponent::Base
     elsif action
       [:button, { type: 'button', class: 'insights-row insights-row-link w-full text-left cursor-pointer', data: { action: } }]
     else
-      [:div, { class: 'insights-row' }]
+      [:div, { class: ['insights-row', ('insights-row-part' if @part)] }]
     end
   end
 
