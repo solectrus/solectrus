@@ -206,6 +206,8 @@ en:
   splitter:
     grid: Energy from grid
     pv: Energy from PV
+    pv_short: PV
+    grid_short: Grid
     pv_percent: '%{percent} % from PV'
     total: Power consumption
     costs_note:

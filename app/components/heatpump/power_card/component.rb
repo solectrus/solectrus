@@ -81,8 +81,8 @@ class Heatpump::PowerCard::Component < ViewComponent::Base
 
   def tooltip_rows
     [
-      { bg: 'bg-sensor-pv', label: I18n.t('splitter.pv'), sensor: :heatpump_power_pv },
-      { bg: 'bg-sensor-grid', label: I18n.t('splitter.grid'), sensor: :heatpump_power_grid },
+      { bg: 'bg-sensor-pv', label: I18n.t('splitter.pv_short'), sensor: :heatpump_power_pv },
+      { bg: 'bg-sensor-grid', label: I18n.t('splitter.grid_short'), sensor: :heatpump_power_grid },
     ]
   end
 end
