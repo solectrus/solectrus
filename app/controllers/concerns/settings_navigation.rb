@@ -124,7 +124,7 @@ module SettingsNavigation
   # and the system
   def system_nav_items
     [
-      { name: t('settings.ai_access.name'), href: edit_settings_ai_access_path, icon: 'robot', technical: true },
+      { name: t('settings.ai.name'), href: edit_settings_ai_path, icon: 'robot', technical: true },
       { name: t('settings.system.name'), href: edit_settings_system_path, icon: 'gear', technical: true },
     ]
   end

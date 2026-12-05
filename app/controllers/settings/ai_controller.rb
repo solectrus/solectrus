@@ -1,6 +1,6 @@
 # The access for AI agents over MCP: the switch of the endpoint and its parts,
 # like the raw data. Only a sponsor may switch it on.
-class Settings::AiAccessesController < ApplicationController
+class Settings::AiController < ApplicationController
   include SettingsNavigation
 
   before_action :admin_required!
@@ -22,7 +22,7 @@ class Settings::AiAccessesController < ApplicationController
 
     # Redirect (instead of an inline flash) so the page re-renders and the MCP
     # endpoint hint appears or disappears after toggling the checkbox.
-    redirect_to edit_settings_ai_access_path, notice: t('crud.success')
+    redirect_to edit_settings_ai_path, notice: t('crud.success')
   end
 
   private
@@ -49,7 +49,7 @@ class Settings::AiAccessesController < ApplicationController
   end
 
   helper_method def title
-    t('settings.ai_access.name')
+    t('settings.ai.name')
   end
 
   def permitted_params

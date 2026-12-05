@@ -73,9 +73,9 @@
 #               edit_settings_plant GET              /settings/plant(.:format)                                               settings/plants#edit
 #                    settings_plant PATCH            /settings/plant(.:format)                                               settings/plants#update
 #                                   PUT              /settings/plant(.:format)                                               settings/plants#update
-#           edit_settings_ai_access GET              /settings/ai_access(.:format)                                           settings/ai_accesses#edit
-#                settings_ai_access PATCH            /settings/ai_access(.:format)                                           settings/ai_accesses#update
-#                                   PUT              /settings/ai_access(.:format)                                           settings/ai_accesses#update
+#                  edit_settings_ai GET              /settings/ai(.:format)                                                  settings/ai#edit
+#                       settings_ai PATCH            /settings/ai(.:format)                                                  settings/ai#update
+#                                   PUT              /settings/ai(.:format)                                                  settings/ai#update
 #              edit_settings_system GET              /settings/system(.:format)                                              settings/systems#edit
 #          section_settings_sensors GET              /settings/sensors/:section(.:format)                                    settings/sensors#section
 #             edit_settings_sensors GET              /settings/sensors(.:format)                                             settings/sensors#edit
@@ -362,7 +362,7 @@ Rails.application.routes.draw do
 
   scope :settings, as: :settings, module: 'settings' do
     resource :plant, only: %i[edit update], path_names: { edit: '' }
-    resource :ai_access, only: %i[edit update], path_names: { edit: '' }
+    resource :ai, only: %i[edit update], controller: :ai, path_names: { edit: '' }
     resource :system, only: :edit, path_names: { edit: '' }
     resource :sensors, only: %i[edit update], path_names: { edit: '' } do
       get ':section', action: :section, as: :section

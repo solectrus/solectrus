@@ -511,8 +511,8 @@ de:
         placeholder: z.B. SENEC.Home V3, 28 Module auf dem Hausdach in Südausrichtung mit 9,24 kWp
       operator_name:
         placeholder: z.B. Max Mustermann in Musterstadt
-    ai_access:
-      name: KI-Zugriff
+    ai:
+      name: KI-Anbindung
       enable: MCP-Server
       hint: Erlaubt KI-Agenten (z.B. Claude oder ChatGPT) lesenden Zugriff auf die SOLECTRUS-Daten (Messwerte, Prognosen, Preise und Anlagendetails).
       endpoint: Endpunkt
