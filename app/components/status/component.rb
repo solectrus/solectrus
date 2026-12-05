@@ -64,7 +64,12 @@ class Status::Component < ViewComponent::Base
     warning: 'bg-signal-warning-mark',
     missing: 'bg-signal-negative-mark',
   }.freeze
-  private_constant :DOT_CLASSES
+  ON_BAR_DOT_CLASSES = {
+    ok: 'bg-on-chrome-positive',
+    warning: 'bg-on-chrome-warning',
+    missing: 'bg-on-chrome-negative',
+  }.freeze
+  private_constant :DOT_CLASSES, :ON_BAR_DOT_CLASSES
 
-  def dot_class = DOT_CLASSES[state]
+  def dot_class = (@on_bar ? ON_BAR_DOT_CLASSES : DOT_CLASSES)[state]
 end

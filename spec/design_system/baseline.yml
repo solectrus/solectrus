@@ -69,7 +69,7 @@ lib:
   raw_value: 2
   own_look: 2
 stylesheets:
-  raw_value: 258
+  raw_value: 261
   dark_variant: 27
   off_scale_text: 9
 views/cars:

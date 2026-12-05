@@ -87,6 +87,12 @@
   --color-chrome-tab: var(--color-chrome-control);
   /* The current entry of the navigation on the `chrome`: a darker step */
   --color-chrome-current: var(--color-indigo-800);
+  /* A dot of a signal on `chrome-control`, like the live status: light
+     steps, because the sensor colors of `signal-*-mark` vanish on the
+     colored bar */
+  --color-on-chrome-positive: var(--color-green-400);
+  --color-on-chrome-warning: var(--color-amber-300);
+  --color-on-chrome-negative: var(--color-red-300);
 
   /* The ground of a page of figures and charts on a phone, and of the page
      card on the desktop: white, and the dark page itself in dark mode. A card

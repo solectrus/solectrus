@@ -50,6 +50,9 @@ module FoundationTokens
     'accent' => ['The fill of the primary button, the marker of today', 'surface'],
     'focus' => ['The ring of the keyboard focus', 'surface'],
     'attention-strong' => ['The dot of something to review', 'surface'],
+    'on-chrome-positive' => ['The dot of the live status on the bar', 'chrome-control'],
+    'on-chrome-warning' => ['The dot of a status that is not ok, on the bar', 'chrome-control'],
+    'on-chrome-negative' => ['The dot of a missing status on the bar', 'chrome-control'],
   }.freeze
   public_constant :MARKS
 
