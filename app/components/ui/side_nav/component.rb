@@ -2,7 +2,7 @@
 # side of the desktop, below the name of that part. They stand in groups, as
 # on the page of the sections on a phone. The current section shows its pages
 # below it, each with a URL of its own. The column stays in view while the
-# page scrolls. The current page is marked in the color of a selection. A head
+# page scrolls. The current page is marked in a tint of its text color. A head
 # above the content names the page and holds its actions, like the button for
 # a new entry. A phone shows the content alone and reaches the sections and
 # the pages by a drill-down (see Ui::NavList::Component).
@@ -63,12 +63,13 @@ class Ui::SideNav::Component < ViewComponent::Base
   # joins them to it (see the template)
   def page_class(page) = "#{BASE} #{current?(page) ? CURRENT : IDLE}"
 
-  # The current link wears the marking of a selection, like the current chip.
-  # While a form of the page has changes, the other links dim and take no
-  # clicks. A link is positioned, so it paints over the marking that slides
-  # below it (see the controller).
+  # The current link wears the marking in the color of its text, as the line
+  # to the pages does. The ground of a selection is as light as the column
+  # and would not show. While a form of the page has changes, the other links
+  # dim and take no clicks. A link is positioned, so it paints over the
+  # marking that slides below it (see the controller).
   BASE = 'relative flex items-center py-2 px-3 rounded-control'.freeze
-  CURRENT = 'font-semibold bg-selected text-on-selected'.freeze
+  CURRENT = 'font-semibold bg-on-selected/10 text-on-selected'.freeze
   IDLE = 'font-medium text-fg-secondary hover:bg-fill-strong hover:text-fg ' \
          'in-[body:has([data-form-dirty-submit]:enabled)]:opacity-40 ' \
          'in-[body:has([data-form-dirty-submit]:enabled)]:pointer-events-none'.freeze
