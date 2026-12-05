@@ -499,6 +499,7 @@ en:
       cash_flows: Cash flows for the amortization
       electricity: Price of the electricity from the grid
       feed_in: Compensation for the feed-in
+      grid_fee: Time-variable grid fee
       generators: Generation and forecast
       consumers: Consumers in the house
       battery: Home battery
@@ -548,9 +549,11 @@ en:
       edit:
         electricity: Edit electricity price
         feed_in: Edit feed-in tariff
+        grid_fee: Edit grid fee
       new:
         electricity: Add electricity price
         feed_in: Add feed-in tariff
+        grid_fee: Add grid fee
     cars:
       name: Electric vehicles
       vehicles: Vehicles
@@ -779,7 +782,6 @@ en:
           grid_fee: Grid fee
         amount_per_month: Base fee
         note: Note
-        electricity_amount: Rate per kWh
         electricity_amount_per_month: Base fee per month
         feed_in_amount: Rate per kWh
         tier_amounts: Energy price

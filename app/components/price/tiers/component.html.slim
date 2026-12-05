@@ -1,0 +1,96 @@
+div data-controller="price--tiers--component" data-price--tiers--component-texts-value=texts.to_json data-price--tiers--component-colors-value=COLORS.to_json data-price--tiers--component-looks-value=LOOKS.to_json
+  = hidden_field_tag 'price[tier_count]', tier_count, data: { 'price--tiers--component-target': 'count' }
+
+  = form.group title: amount_title, footer: amount_footer, compact: true do
+    / A row for each possible tier, the ones above the number hidden. One
+      tier is the plain amount per kWh, more tiers get a swatch, a name and a
+      button that removes the tier.
+    - tiers.each do |tier|
+      div data-price--tiers--component-target="row" data-tier=tier hidden=(tier > tier_count)
+        .flex.items-center.gap-3
+          / The label of a single tier, which only the row of tier 1 can show
+          - if tier == 1
+            label.flex-1.text-fg.max-lg:text-headline data-price--tiers--component-target="single" for=amount_id(tier) hidden=(tier_count > 1)
+              = single_label
+          span.size-4.shrink-0.rounded-full class=COLORS[tier] data-price--tiers--component-target="multi" hidden=(tier_count == 1) aria-hidden="true"
+          input class='form-input min-w-0 flex-1 max-lg:text-left!' type="text" name="price[tier_labels][]" id="price_tier_label_#{tier}" value=price.label_of(tier) maxlength=20 placeholder=t('settings.tiers.tier', tier:) aria-label=t('.label', tier:) data-price--tiers--component-target="multi label" data-tier=tier data-action="input->price--tiers--component#rename" hidden=(tier_count == 1)
+          .ui-form-input.relative.w-36.shrink-0
+            input.form-input.w-full.text-right.pr-8 type="number" name=amount_name(tier) id=amount_id(tier) value=amount_value(tier) min=0 max=2 step="0.00001" inputmode="decimal" aria-label=amount_label(tier) class=('input-error' if amount_errors(tier).any?) data-price--tiers--component-target="amount" data-tier=tier data-action="input->price--tiers--component#rename"
+            span.pointer-events-none.absolute.inset-y-0.right-3.flex.items-center.text-muted = Currency.symbol
+          / Tier 1 is the rest of the day and stays. Its place keeps the
+            column of the amounts in line.
+          - if tier == 1
+            span.size-8.shrink-0 data-price--tiers--component-target="multi" hidden=(tier_count == 1) aria-hidden="true"
+          - else
+            button.flex.size-8.shrink-0.items-center.justify-center.rounded-full.text-faint.hover:bg-fill.hover:text-signal-negative.focus-ring type="button" title=t('.remove_tier') aria-label=t('.remove_tier') data-tier=tier data-controller="tooltip" data-action="price--tiers--component#removeTier"
+              = icon 'trash', class: 'size-4'
+        - amount_errors(tier).each do |message|
+          p.mt-1.text-callout.text-signal-negative = message
+
+    div data-price--tiers--component-target="addTierCell"
+      button.inline-flex.items-center.gap-2.rounded-sm.text-callout.text-link.hover:underline.focus-ring type="button" data-action="price--tiers--component#addTier"
+        = icon 'plus'
+        = t('.add_tier')
+
+  / The times of the tiers, only for more than one tier
+  / On a phone the group is the last child here and loses its margin, so
+    the wrapper keeps the space below the card
+  .max-lg:mb-8 data-price--tiers--component-target="times" hidden=(tier_count == 1)
+    = form.group title: t('.times'), compact: true do
+      / A brush for each possible tier. The controller shows the ones of the
+        number of tiers, marks the chosen one and writes the names. Tier 1 is
+        the rest of the day, so its brush comes last.
+      .flex.flex-wrap.items-center.gap-2 data-action="click->price--tiers--component#pickBrush"
+        - tiers.to_a.rotate.each do |tier|
+          button.inline-flex.items-center.gap-2.rounded-full.py-1.pr-3.text-callout.transition-colors.bg-fill.text-fg-secondary.hover:bg-fill-strong.focus-ring class="pl-1.5 aria-pressed:bg-selected aria-pressed:text-on-selected aria-pressed:ring-1 aria-pressed:ring-inset aria-pressed:ring-selected-ring" type="button" aria-pressed="false" data-tier=tier data-price--tiers--component-target="brush" hidden=(tier > tier_count)
+            span.size-4.rounded-full class=COLORS[tier]
+            span data-name="" = price.tier_name(tier)
+            / The bars show what tier 1 is, so a narrow phone leaves out the
+              word and keeps the brushes in one line
+            - if tier == 1
+              span.text-muted.max-sm:hidden = "· #{t('.rest_of_day')}"
+      div data-price--tiers--component-target="seasons" data-action="pointerdown->price--tiers--component#startPaint pointermove->price--tiers--component#movePaint pointerup->price--tiers--component#endPaint pointercancel->price--tiers--component#cancelPaint pointerleave->price--tiers--component#leaveBar click->price--tiers--component#seasonClick keydown->price--tiers--component#keyPaint focusin->price--tiers--component#focusBar focusout->price--tiers--component#blurBar input->price--tiers--component#seasonAmount"
+      / The keys of a bar, which a screen reader reads with it
+      p.sr-only id="price_tiers_keys" data-price--tiers--component-target="keys" = t('.keys')
+      div
+        button.inline-flex.items-center.gap-2.rounded-sm.text-callout.text-link.hover:underline.focus-ring.disabled:pointer-events-none.disabled:opacity-40 type="button" data-price--tiers--component-target="addSeason" data-action="price--tiers--component#addSeason"
+          = icon 'plus'
+          = t('.add_season')
+      - if schedule_errors.any?
+        ul.text-callout.text-signal-negative
+          - schedule_errors.each do |message|
+            li = message
+      / The holidays of the price, which have the times of a Sunday. Folded,
+        because the choice rarely changes.
+      details.group.lg:border-t.lg:border-line.lg:pt-4 open=holiday_errors.any? data-action="change->price--tiers--component#countHolidays"
+        summary.flex.cursor-pointer.list-none.items-center.justify-between.gap-3.text-callout data-action="click->price--tiers--component#toggleHolidays"
+          span.text-fg = t('.holidays')
+          span.flex.items-center.gap-1.text-muted
+            span data-price--tiers--component-target="holidayCount" = t('.holidays_count', count: holidays.size)
+            = icon 'chevron-right', class: 'size-3 text-faint transition-transform group-open:rotate-90'
+        .mt-3.space-y-3
+          = hidden_field_tag 'price[known_holidays][]', '', id: nil
+          / A chip for each holiday, like the months of a season: a list of
+            switches would take a whole screen on a phone
+          .flex.flex-wrap.gap-1.5
+            - offered_holidays.each do |name, rule|
+              label.cursor-pointer
+                = check_box_tag 'price[known_holidays][]', rule, holidays.include?(rule), id: "price_holiday_#{name}", class: 'peer sr-only'
+                span.block.rounded-control.px-2.5.py-1.text-callout.transition-colors.bg-fill.text-fg-secondary class="peer-not-checked:hover:bg-fill-strong peer-checked:bg-selected peer-checked:text-on-selected peer-checked:ring-1 peer-checked:ring-inset peer-checked:ring-selected-ring peer-focus-visible:ring-2 peer-focus-visible:ring-focus"
+                  = t(".holiday_names.#{name}")
+          div
+            label.text-callout.text-fg for="price_extra_holidays" = t('.extra_holidays')
+            = text_field_tag 'price[extra_holidays]', price.extra_holidays, placeholder: t('.extra_holidays_placeholder'), class: ['form-input mt-1 w-full', ('input-error' if holiday_errors.any?)]
+            - holiday_errors.each do |message|
+              p.mt-1.text-callout.text-signal-negative = message
+
+  = hidden_field_tag 'price[tier_schedule]', schedule_json, data: { 'price--tiers--component-target': 'input' }
+  / The removal of a season, which the controller puts into its head
+  template data-price--tiers--component-target="seasonRemoval"
+    button.rounded-full.p-1.text-faint.hover:text-signal-negative.focus-ring type="button" title=t('.remove_season') aria-label=t('.remove_season') data-remove-season="" data-controller="tooltip"
+      = icon 'trash', class: 'size-4'
+  / The hours below the bars of a season
+  template data-price--tiers--component-target="axis"
+    div class="relative mt-1 h-4 text-micro text-muted tabular-nums" aria-hidden="true"
+      - (0..24).step(3) do |hour|
+        span.absolute.top-0 class=('-translate-x-1/2' if hour.between?(1, 23)) class=('-translate-x-full' if hour == 24) style="left: #{hour * 100 / 24.0}%" = hour

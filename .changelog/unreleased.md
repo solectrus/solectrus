@@ -18,6 +18,8 @@ Keep every section, an empty one included.
 
 ## New features
 
+- An electricity price can have up to three price tiers per day, such as HT and NT, each with its energy price and its time windows by day of the week, months and holidays. A time-variable grid fee, like the one of § 14a EnWG module 3, can add up to three price tiers of its own on top. Every kWh costs the energy price of the price tier in which it came from the grid, with the difference of the price tier of the grid fee. Some months can have other amounts, like a winter price. (#4832, #6250)
+
 ## Improvements
 
 - The pages look the same everywhere now: one set of colors, text sizes and corners, also in dark mode. Cards, hints and buttons share one style.

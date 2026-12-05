@@ -6,9 +6,9 @@
       = helpers.icon icon_name, class: "text-faint #{classes(:icon)}"
   p.max-w-prose.text-fg-secondary class=classes(:title)
     = title
-  - if text
+  - Array(text).each do |paragraph|
     p.max-w-prose.text-muted class=classes(:text)
-      = text
+      = paragraph
   - if content.present?
     .mt-2
       = content

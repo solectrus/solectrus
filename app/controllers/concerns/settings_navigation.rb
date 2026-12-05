@@ -76,11 +76,13 @@ module SettingsNavigation
       ]
     end
 
-    # The pages of the tariffs: the price of the grid and the price of the
+    # The pages of the tariffs: the price of the grid, the time-variable grid
+    # fee as an optional layer on it (see PriceTiers), and the price of the
     # feed-in
     helper_method def tariff_nav_items
       [
         { name: Price.human_enum_name(:name, :electricity), title: t('settings.titles.electricity'), href: settings_prices_path(name: 'electricity'), icon: 'bolt' },
+        { name: Price.human_enum_name(:name, :grid_fee), title: t('settings.titles.grid_fee'), href: settings_prices_path(name: 'grid_fee'), icon: 'plug' },
         { name: Price.human_enum_name(:name, :feed_in), title: t('settings.titles.feed_in'), href: settings_prices_path(name: 'feed_in'), icon: 'hand-holding-dollar' },
       ]
     end
