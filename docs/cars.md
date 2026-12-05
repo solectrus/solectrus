@@ -351,7 +351,8 @@ comment and the classes it names hold the rules. These are the decisions behind 
   of a session, the session takes the grid share of the cycles that it split already.
   Otherwise the rest of a running charge counts as PV, also at night. A session before the
   first split has no grid share yet.
-- The grid share costs the electricity price and the PV share the feed-in price of the day.
+- The grid share costs the electricity price by the price tiers of the tariff (see
+  `docs/tariffs.md`), and the PV share the feed-in price of the day.
   Without the power splitter, `kwh_grid` stays NULL, and the full energy gets the
   electricity price. Without a price, `cost` stays NULL, because zero is a wrong number.
   The car page then names the missing price.
@@ -702,7 +703,7 @@ comparison leaves out the distance of a car. `Car::Comparison` gives three colum
 
 - The car: the driving cost of its days.
 - The car without the PV system: the same window, but each kWh of the wallbox costs the
-  electricity price of its day. An offsite session keeps its cost.
+  electricity price of its day and its tier. An offsite session keeps its cost.
 - The combustion car: the distance × l/100 km × the fuel price of each day, and its tax.
 
 The column without the PV system shows only on demand. A day counts only when it has a
