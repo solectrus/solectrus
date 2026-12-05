@@ -39,6 +39,65 @@ describe McpServer::Tools::Prices do
       expect(feed_in[:effective]).to eq(0.08)
     end
 
+    context 'with tiers' do
+      before do
+        Price.find_by!(name: 'electricity', starts_at: '2025-01-01').update!(
+          tier_amounts: [0.22],
+          tier_labels: %w[HT NT],
+          holidays: %w[12-25 easter+1],
+          windows: [
+            { tier: 2, day_type: 'weekday', from: '22:00', to: '24:00', months: [1, 2] },
+            { tier: 2, day_type: 'sunday', from: '00:00', to: '24:00' },
+          ],
+        )
+      end
+
+      it 'reports each tier with its windows, and the holidays of the price' do
+        response = described_class.call(server_context: nil, date: '2025-06-15')
+        data = JSON.parse(response.content.first[:text], symbolize_names: true)
+        entry = data[:prices].find { _1[:name] == 'electricity' }
+
+        expect(entry[:effective]).to eq(0.35)
+        expect(entry[:effective_tiers]).to eq(
+          [
+            { tier: 1, value: 0.35, label: 'HT' },
+            {
+              tier: 2,
+              value: 0.22,
+              label: 'NT',
+              windows: [{ days: 'weekday', from: '22:00', to: '24:00', months: [1, 2] }, { days: 'sunday', from: '00:00', to: '24:00' }],
+            },
+          ],
+        )
+        expect(entry[:history].find { _1[:starts_at] == '2024-01-01' }).not_to have_key(:tiers)
+        expect(entry[:effective_holidays]).to eq(%w[easter+1 12-25])
+      end
+
+      it 'reports the amounts of some months, and the ones of the month of the date as effective' do
+              Price.find_by!(name: 'electricity', starts_at: '2025-01-01').update!(season_amounts: { '11' => [0.4, nil], '12' => [0.4, nil] })
+
+              entry = electricity(date: '2025-11-15')
+              history = entry[:history].find { _1[:starts_at] == '2025-01-01' }
+
+              expect(entry[:effective]).to eq(0.4)
+              expect(entry[:effective_tiers].pluck(:value)).to eq([0.4, 0.22])
+              expect(entry).not_to have_key(:seasons)
+              expect(history[:value]).to eq(0.35)
+              expect(history[:seasons]).to eq([{ months: [11, 12], values: [0.4] }])
+              expect(electricity(date: '2025-06-15')[:effective]).to eq(0.35)
+      end
+
+      it 'reports an empty list of holidays' do
+        Price.find_by!(name: 'electricity', starts_at: '2025-01-01').update!(holidays: [])
+
+        response = described_class.call(server_context: nil, date: '2025-06-15')
+        data = JSON.parse(response.content.first[:text], symbolize_names: true)
+        entry = data[:prices].find { _1[:name] == 'electricity' }
+
+        expect(entry[:effective_holidays]).to eq([])
+      end
+    end
+
     context 'with a base fee' do
       before do
         Price

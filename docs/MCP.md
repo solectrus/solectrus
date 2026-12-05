@@ -37,7 +37,9 @@ setup guide instead, for the admin alone.)
 - `get_prices` — electricity tariff and feed-in compensation (time-dependent);
   per price type the value `effective` on the requested date, the change
   `history` up to that date. For a past date, the changes up to today follow
-  under `later`. A change after today is scheduled and comes under `upcoming`
+  under `later`. A change after today is scheduled and comes under `upcoming`.
+  A tariff with price tiers, like HT and NT, lists each tier with its rate and its
+  time windows, and the holidays of each price
 - `get_current_values` — current live readings, each with freshness metadata
   (`last_seen_at` and `age_seconds`, on every entry — a reported value carries
   them as much as a null one)
