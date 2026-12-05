@@ -28,6 +28,13 @@
   @apply flex items-center gap-3;
 }
 
+/* A part of the row above it, like a price tier of the energy from the grid.
+   Its label stands below the label of that row, past the swatch, and is
+   quieter than it. */
+.insights-row-part .insights-row-main {
+  @apply text-muted pl-5;
+}
+
 /* A row that leads on dims while pressed. A highlight to the edge of the
    group would take the separator along, which stands indented. */
 .insights-row-link {

@@ -210,6 +210,7 @@ en:
     grid_short: Grid
     pv_percent: '%{percent} % from PV'
     total: Power consumption
+    without_tiers: Without price tiers
     costs_note:
       battery_charging_power: Grid electricity is attributed to the consumers.
   heatpump_comparison:

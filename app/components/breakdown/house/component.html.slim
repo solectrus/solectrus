@@ -43,7 +43,8 @@
                     grid_costs: data.house_costs_grid,
                     pv_costs: data.house_costs_pv,
                     base_fee: (data.try(:grid_base_fee) if Sensor::Registry[:house_power].costs_carry_base_fee?),
-                  )
+                  ) do
+                  = render EnergySources::Component.new(timeframe:, sensor_name: :house_power, total: data.house_power)
 
         button.mb-3[
           class=Ui::Button::Component.classes(style: :chart, icon_only: true)

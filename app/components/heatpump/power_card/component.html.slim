@@ -15,9 +15,9 @@
     #tooltip-content-heatpump_power.hidden data-tooltip-target= 'html'
       .tooltip-layout.tooltip-layout-table
         .tooltip-group
-          - tooltip_rows.zip(tooltip_values.parts).each_with_index do |(row, value), index|
-            = render Ui::Tooltip::Row::Component.new(label: row[:label], color_class: row[:bg], operator: index.zero? ? '' : '+') do
-              = render Sensor::Value::Component.new(value, row[:sensor], **tooltip_values.options)
+          - tooltip_rows.each do |row|
+            = render Ui::Tooltip::Row::Component.new(label: row[:label], color_class: row[:bg], operator: row[:operator], part: row[:part]) do
+              = render Sensor::Value::Component.new(row[:value], :heatpump_power, **tooltip_values.options)
 
           .label-value-row.tooltip-result.tooltip-total
             strong

@@ -61,10 +61,14 @@
           - elsif costs || power_grid_ratio
             / The battery has a grid share but no costs of its own -- what it
             / stores is billed to the consumers taking it back out
-            = render SplittedCosts::Component.new(power_grid_ratio:, costs:, grid_costs: costs_grid, pv_costs: costs_pv, base_fee:, note: costs_note)
+            = render SplittedCosts::Component.new(power_grid_ratio:, costs:, grid_costs: costs_grid, pv_costs: costs_pv, base_fee:, note: costs_note) do
+              = render EnergySources::Component.new(timeframe:, sensor_name: sensor.name, total: data.public_send(sensor.name))
 
           - elsif grid_costs_breakdown
             = render grid_costs_breakdown
+
+          - if sensor.name == :grid_import_power && !now?
+            = render GridImport::Tiers::Component.new(timeframe:)
 
           - if sensor.name == :inverter_power && Sensor::Config.multi_inverter?
             .tooltip-group
