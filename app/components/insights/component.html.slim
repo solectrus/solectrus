@@ -56,7 +56,7 @@
     - if (costs = splitted_costs)
       = render costs do
         - power_sources&.each do |source, value|
-          = render Insights::Row::Component.new(label: t("splitter.#{source}")) do |row|
+          = render Insights::Row::Component.new(label: t("splitter.#{source}_short")) do |row|
             - row.with_swatch
               .label-value-swatch class= "bg-sensor-#{source}"
             = render Sensor::Value::Component.new(value, sensor.name, **total_format.except(:unit))

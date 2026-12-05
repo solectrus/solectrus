@@ -22,6 +22,7 @@ Keep every section, an empty one included.
 
 - The pages look the same everywhere now: one set of colors, text sizes and corners, also in dark mode. Cards, hints and buttons share one style.
 - The states of charge in the balance and the share of PV of the heat pump and of a charge now set a space before the percent sign, like every other figure. Before, they read "64%" beside "43 %".
+- The details of a consumer on a phone and the tooltip of the heat pump name the energy by source in short, "PV" and "Grid", so each row fits on one line.
 - The texts of the app no longer address the reader, apart from the sponsoring. They state the fact instead, like "The registration requires the login as an administrator".
 - Gray labels are a little darker in light mode, so they are easier to read on a gray ground.
 - Green, amber and red figures and the red count of new notifications are a little darker in light mode, and the text on the bars of the balance picks dark or light by the color of the bar. All are easier to read now.

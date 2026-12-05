@@ -206,6 +206,8 @@ de:
   splitter:
     grid: Energie aus Netzbezug
     pv: Energie aus Photovoltaik
+    pv_short: Photovoltaik
+    grid_short: Netzbezug
     pv_percent: '%{percent} % aus Photovoltaik'
     total: Stromverbrauch
     costs_note:
