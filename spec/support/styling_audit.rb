@@ -3,7 +3,7 @@
 # text sizes of their own (`text-[0.65rem]`), loose corners, loose focus rings and
 # the look of a part built by hand outside the Ui:: kit.
 # spec/design_system/styling_spec.rb
-# compares the counts with a baseline, so they can only go down.
+# compares the counts with a baseline. A count goes up only for a reason.
 module StylingAudit
   PALETTE = 'slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|' \
             'sky|blue|indigo|violet|purple|fuchsia|pink|rose|mauve|olive|mist|taupe'.freeze
@@ -120,7 +120,7 @@ module StylingAudit
   def self.write_baseline(counts)
     BASELINE.write(
       "# Written by `UPDATE_BASELINE=1 bin/rspec spec/design_system`, see\n" \
-      "# spec/support/styling_audit.rb. A count may only go down.\n" \
+      "# spec/support/styling_audit.rb. A count goes up only for a reason.\n" \
       "#{counts.to_yaml.delete_prefix("---\n")}",
     )
   end

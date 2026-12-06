@@ -1,5 +1,5 @@
 # Written by `UPDATE_BASELINE=1 bin/rspec spec/design_system`, see
-# spec/support/styling_audit.rb. A count may only go down.
+# spec/support/styling_audit.rb. A count goes up only for a reason.
 components/amortization:
   own_look: 4
 components/balance:
