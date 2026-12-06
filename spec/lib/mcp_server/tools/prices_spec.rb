@@ -169,6 +169,37 @@ describe McpServer::Tools::Prices do
       expect(electricity[:effective]).to eq(0.35)
     end
 
+    context 'with a dynamic price' do
+      before { Price.create!(name: 'electricity', starts_at: '2025-06-01', dynamic: true, spot_factor: 1.19, spot_surcharge: 0.15) }
+
+      it 'names the sensor of the rates instead of a value' do
+        price = electricity(date: '2025-06-15')
+
+        expect(price[:effective]).to be_nil
+        expect(price[:effective_price_sensor]).to eq('public_grid_price')
+        expect(price[:history].first).to include(dynamic: true, price_sensor: 'public_grid_price', spot_factor: 1.19, spot_surcharge: 0.15, value: nil)
+        expect(price[:history].second).not_to have_key(:dynamic)
+      end
+
+      # A mean of the rates is not the price paid, so no total
+      it 'offers the sensor for its current value and its curve alone' do
+        expect(McpServer::SupportedTools.code(Sensor::Registry[:electricity_price_1])).to eq('cs')
+      end
+
+      it 'leaves the sensor out for a date with a fixed price' do
+        expect(electricity(date: '2025-03-01')).not_to have_key(:effective_price_sensor)
+      end
+
+      it 'sorts the dynamic entry by value after the fixed ones, in either order' do
+        descending = electricity(date: '2025-06-15', sort: 'value')[:history].pluck(:value)
+        ascending = electricity(date: '2025-06-15', sort: 'value', order: 'asc')[:history].pluck(:value)
+
+        expect(descending.first(2)).to eq([0.35, 0.3])
+        expect(descending.last).to be_nil
+        expect(ascending.last(2)).to eq([0.35, nil])
+      end
+    end
+
     it 'clamps the limit into 1..100' do
       response = described_class.call(server_context: nil, limit: 0)
 
