@@ -28,6 +28,7 @@ module Sensor
         #   data.battery_soc  # => 95.0
         class Total < Base
           include FinanceCalculation
+          prepend PricePeriods
 
           def initialize(timeframe, &block)
             unless block
@@ -178,9 +179,10 @@ module Sensor
           # Tier 1 of each price is the rest of the total. The segments
           # around the boundaries of the tiers are split exactly (see
           # RangeIntegrals), so no part of them falls to tier 1 alone.
-          # It needs nothing of the main query, so it runs beside it.
+          # It needs nothing of the main query, so it runs beside it. Over a
+          # change of the prices, each period reads its own (see PricePeriods).
           def fetch_raw_data
-            @tier_energy = Concurrent::Future.execute { fetch_tier_energy } if tariff && finance_sensors.any?
+            @tier_energy = Concurrent::Future.execute { fetch_tier_energy } if tariff && finance_sensors.any? && price_periods.one?
             super
           end
 

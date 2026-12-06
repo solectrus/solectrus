@@ -237,4 +237,62 @@ describe 'Finance from InfluxDB with price tiers' do # rubocop:disable RSpec/Des
       end
     end
   end
+
+  # A new electricity price and a new feed-in price from Friday 00:00. The
+  # timeframe from Thursday 21:00 to Friday 01:00 has tier 1 of the old
+  # price (21:00-22:00), tier 2 of the old price (22:00-24:00) and tier 1 of
+  # the new price (00:00-01:00). 1000 W of grid import and 500 W of feed-in.
+  context 'with a change of the prices in the timeframe' do
+    let(:now) { Time.zone.local(2026, 10, 2, 1, 0) }
+    let(:grid_import) { (0..240).index_with(1000) }
+
+    before do
+      Price.create!(
+        name: :electricity,
+        starts_at: '2026-10-02',
+        amount_per_kwh: 0.40,
+        tier_amounts: [0.20],
+        windows: [{ tier: 2, day_type: 'weekday', from: '22:00', to: '24:00' }],
+      )
+      Price.create!(name: :feed_in, starts_at: '2026-01-01', amount_per_kwh: 0.08)
+      Price.create!(name: :feed_in, starts_at: '2026-10-02', amount_per_kwh: 0.05)
+
+      influx_batch do
+        (0..240).each do |minute|
+          add_influx_point(name: Sensor::Config.measurement(:grid_export_power), fields: { Sensor::Config.field(:grid_export_power) => 500 }, time: now - minute.minutes)
+        end
+      end
+    end
+
+    describe Sensor::Query::Helpers::Influx::Total do
+      subject(:data) do
+        described_class.new(Timeframe.new('P4H')) do |q|
+          q.sum :grid_import_power
+          q.sum :grid_energy_costs
+          q.sum :grid_revenue
+        end.call
+      end
+
+      # The samples end at 00:59, so the new price has 59 minutes
+      it 'prices each part with its prices' do
+        expect(data.grid_energy_costs).to be_within(0.0001).of(((1000 * 0.30) + (2000 * 0.10) + (1000 * 59 / 60.0 * 0.40)) / 1000)
+        expect(data.grid_revenue).to be_within(0.0001).of(((500 * 3 * 0.08) + (500 * 59 / 60.0 * 0.05)) / 1000)
+      end
+
+      it 'keeps the energy of the timeframe' do
+        expect(data.grid_import_power).to be_within(0.01).of(1000 * 239 / 60.0)
+      end
+    end
+
+    describe Sensor::Query::Series do
+      subject(:data) { described_class.new(%i[grid_export_power grid_revenue], Timeframe.new('P4H')).call }
+
+      it 'gives each point the prices of its date' do
+        revenue = data.grid_revenue(:avg, :avg).compact
+
+        expect(revenue.select { |time, _| time < Time.zone.local(2026, 10, 1, 23, 55) }.values).to all(be_within(0.0001).of(0.04))
+        expect(revenue.select { |time, _| time > Time.zone.local(2026, 10, 2, 0, 10) }.values).to all(be_within(0.0001).of(0.025))
+      end
+    end
+  end
 end

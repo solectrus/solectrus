@@ -82,7 +82,7 @@ module Sensor
 
         if data.is_a?(Sensor::Data::Series)
           # The instant of the point, for the price of its tier of the tariff
-          # (see Helpers::Influx::FinanceCalculation#tier_time)
+          # (see Helpers::Influx::FinanceCalculation#point_time)
           data.points.zip(data.reporting_sensor_names, data.timestamps) do |point, names, time|
             @point_time = time
             process_calculated_sensors_for_point(point, names)

@@ -13,9 +13,11 @@ module Sensor
         #
         # With a tariff of tiers (#6250), each kWh costs the amount of its tier,
         # with the difference of the tier of the grid fee (see PriceTiers). A
-        # point of a chart gets the amount of its bucket (see #tier_time). The
-        # hourly totals split the timeframe at the tier boundaries and price
-        # each tier on its own (see #tier_energy).
+        # point of a chart gets the prices of its date and the amount of its
+        # bucket (see #point_time). The hourly totals split the timeframe at
+        # the tier boundaries and price each tier on its own (see
+        # #tier_energy). A timeframe over a change of the prices is priced in
+        # parts (see #priced_range and Influx::PricePeriods).
         module FinanceCalculation
           protected
 
@@ -42,9 +44,14 @@ module Sensor
           # declarations alone, like #prices: a query whose sensors carry no
           # fee - a feed-in chart, say - never touches the price table for it.
           def base_fee
-            @base_fee ||=
-              finance_sensors.any?(&:carries_base_fee?) ? base_fee_for(timeframe) : 0
+            (@base_fee ||= {})[priced_range] ||=
+              finance_sensors.any?(&:carries_base_fee?) ? base_fee_for(priced_range) : 0
           end
+
+          # The time range whose prices apply: the timeframe, or a part of it
+          # between two changes of the prices (see Influx::Total). It answers
+          # #beginning, #ending and #date like a timeframe.
+          def priced_range = timeframe
 
           # The fee in the unit of the values the query hands to the sensors.
           # This one integrates power into energy for the whole timeframe, so
@@ -54,29 +61,35 @@ module Sensor
             BaseFee.for(timeframe)
           end
 
-          # Loaded once per query, and only the price types the involved sensors
-          # actually declare: a pure grid_costs query has no business reading the
-          # feed-in price. A point of a chart takes the amount of the tier of
-          # its time.
+          # Loaded once per date, and only the price types the involved
+          # sensors actually declare: a pure grid_costs query has no business
+          # reading the feed-in price. A point of a chart takes the prices of
+          # its date, with the amount of the tier of its time.
           def prices
-            time = tier_time
-            return fixed_prices unless time && fixed_prices.key?(:electricity)
+            time = point_time
+            return fixed_prices unless time
 
-            (@tier_prices ||= {})[time] ||= fixed_prices.merge(electricity: tariff.electricity_amount_at(time))
+            (@point_prices ||= {})[time] ||= begin
+              fixed = fixed_prices_on(time.to_date)
+              tariff && fixed.key?(:electricity) ? fixed.merge(electricity: tariff.electricity_amount_at(time)) : fixed
+            end
           end
 
-          def fixed_prices
-            @fixed_prices ||=
+          def fixed_prices = fixed_prices_on(priced_range.date.to_date)
+
+          def fixed_prices_on(date)
+            (@fixed_prices ||= {})[date] ||=
               finance_sensors
                 .flat_map(&:required_prices)
                 .uniq
-                .index_with { |name| Price.at(name:, date: timeframe.date) }
+                .index_with { |name| Price.at(name:, date:) }
           end
 
-          # The time whose tier prices the current point of a series, nil for a
-          # single price or a point of a whole day (see Sensor::Query::Base)
-          def tier_time
-            return unless @point_time.is_a?(Time) && tariff
+          # The time whose prices apply to the current point of a series, nil
+          # for a single value or a point of a whole day (see
+          # Sensor::Query::Base)
+          def point_time
+            return unless @point_time.is_a?(Time)
 
             @point_time - point_offset
           end
@@ -109,7 +122,7 @@ module Sensor
 
             # The date of an hourly timeframe is a time. A Date compares with
             # a time at midnight UTC, so the local date names the price.
-            amounts = tariff.tier_amounts(timeframe.date.to_date).transform_values { it || [] }
+            amounts = tariff.tier_amounts(priced_range.date.to_date).transform_values { it || [] }
             electricity, grid_fee = tiers.partition { |aggregation, _| price_of(aggregation).first == :electricity }.map(&:to_h)
             parts = electricity_parts(sensor, electricity, dependency_values, amounts[:electricity]) +
                     grid_fee_parts(sensor, grid_fee, dependency_values, amounts)
