@@ -773,7 +773,7 @@ en:
         name: Name
         names:
           electricity: Electricity price
-          feed_in: Feed-in
+          feed_in: Feed-in tariff
           grid_fee: Grid fee
         starts_at: Effective from
         amount_per_kwh: Amount

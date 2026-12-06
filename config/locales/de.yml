@@ -773,7 +773,7 @@ de:
         name: Name
         names:
           electricity: Strompreis
-          feed_in: Einspeisung
+          feed_in: Einspeisevergütung
           grid_fee: Netzentgelt
         starts_at: Gültig ab
         amount_per_kwh: Betrag
