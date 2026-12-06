@@ -69,6 +69,42 @@ describe Sensor::SummaryInvalidator do
       end
     end
 
+    # The summaries store the money of a dynamic price at the prices of its
+    # sensor
+    context 'when a sensor of the spot prices reads another field' do
+      before do
+        Setting.summary_config = current_config
+        Sensor::Config.setup(ENV.to_hash.merge('INFLUX_SENSOR_ELECTRICITY_PRICE_1' => 'my-prices:total'))
+      end
+
+      after { Sensor::Config.setup(ENV) }
+
+      it 'deletes all summaries' do
+        expect { validation }.to change(Summary, :count).from(1).to(0)
+      end
+    end
+
+    context 'when a sensor of the spot prices is added' do
+      before do
+        Setting.summary_config = current_config
+        Sensor::Config.setup(ENV.to_hash.merge('INFLUX_SENSOR_FEED_IN_PRICE_2' => 'other-prices:feed_in'))
+      end
+
+      after { Sensor::Config.setup(ENV) }
+
+      it 'does not delete summaries' do
+        expect { validation }.not_to change(Summary, :count)
+      end
+    end
+
+    context 'when the stored config knows no sensors of the spot prices' do
+      before { Setting.summary_config = current_config.except(:price_sensors) }
+
+      it 'does not delete summaries' do
+        expect { validation }.not_to change(Summary, :count)
+      end
+    end
+
     context 'when a sensor is added to the configuration' do
       before do
         Setting.summary_config = current_config

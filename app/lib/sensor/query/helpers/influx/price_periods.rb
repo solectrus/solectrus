@@ -91,9 +91,9 @@ module Sensor
           end
 
           # The prices of a day: the amounts of the prices that the finance
-          # sensors read, with the tiers of the tariff
+          # sensors read, with the tiers of the tariff and its dynamic prices
           def price_key(date)
-            [fixed_prices_on(date), tariff&.tier_amounts(date)]
+            [fixed_prices_on(date), tariff&.tier_amounts(date), tariff&.spot_terms_on(date)]
           end
         end
       end

@@ -513,6 +513,34 @@ describe ChargingSession do
     end
   end
 
+  describe '.sums with a dynamic price' do
+    before { Price.create!(name: :electricity, starts_at: '2026-01-01', dynamic: true) }
+
+    def wallbox(kwh:, money:)
+      start = Time.zone.local(2026, 1, 15, 12) + described_class.count.hours
+      described_class.create!(
+        kind: :wallbox, origin: :detection, car:, started_at: start, ended_at: start + 30.minutes, kwh:, kwh_tiers: money ? { sum_dynamic: money } : {},
+      )
+    end
+
+    it 'sums the money only while each session with energy has it' do
+      wallbox(kwh: 10, money: 1.5)
+      wallbox(kwh: 2, money: 0.5)
+
+      expect(described_class.sums.kwh_tiers).to eq(sum_dynamic: 2.0)
+
+      wallbox(kwh: 5, money: nil)
+
+      expect(described_class.sums.kwh_tiers).to eq({})
+    end
+
+    it 'keeps a money of zero' do
+      wallbox(kwh: 4, money: 0)
+
+      expect(described_class.sums.kwh_tiers).to eq(sum_dynamic: 0.0)
+    end
+  end
+
   describe '.daily_sums' do
     def wallbox(start, kwh:, kwh_grid: nil, cost: nil, cost_grid: nil)
       described_class.create!(kind: :wallbox, origin: :detection, car:, started_at: start, ended_at: start + 1.hour, kwh:, kwh_grid:, cost:, cost_grid:)

@@ -247,12 +247,14 @@ class Heatpump::Comparison
   end
 
   # { date => { sum_tier2: Wh, ... } } of the heat pump in tier 2 and up of
-  # the tariff, from the summaries. Empty while no price has tiers.
+  # the tariff, with the money of a dynamic electricity price (see
+  # Sensor::SummaryDynamic), from the summaries. Empty while no price has
+  # tiers and none is dynamic.
   def power_tiers
     @power_tiers ||=
-      if Price.tiers_in_use?
+      if Price.tiers_in_use? || Price.dynamic_in_use?(:electricity)
         SummaryValue
-          .where(field: :heatpump_power, aggregation: Sensor::SummaryTiers::STORED_TIERS.values, date: timeframe.effective_dates)
+          .where(field: :heatpump_power, aggregation: [*Sensor::SummaryTiers::STORED_TIERS.values, Sensor::SummaryDynamic::AGGREGATIONS[:electricity]], date: timeframe.effective_dates)
           .pluck(:date, :aggregation, :value)
           .each_with_object(Hash.new { |hash, key| hash[key] = {} }) do |(date, aggregation, value), result|
             result[date][aggregation.to_sym] = value

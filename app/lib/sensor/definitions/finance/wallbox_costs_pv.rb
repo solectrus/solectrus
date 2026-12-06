@@ -8,7 +8,7 @@ class Sensor::Definitions::WallboxCostsPv < Sensor::Definitions::FinanceBase
   def sql_calculation
     # PV power for wallbox consumption = max(wallbox_power - wallbox_power_grid, 0)
     # Similar to house_costs_pv but for wallbox
-    'GREATEST(COALESCE(wallbox_power_sum,0) - COALESCE(wallbox_power_grid_sum,0), 0) / 1000.0 * pf_money_per_kwh'
+    feed_in_cost_sql { "#{pv_part_sql(:wallbox_power, :wallbox_power_grid, it)} / 1000.0" }
   end
 
   def calculate_with_prices(wallbox_power:, wallbox_power_grid:, prices:)

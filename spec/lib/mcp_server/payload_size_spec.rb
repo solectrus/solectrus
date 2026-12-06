@@ -130,7 +130,11 @@ describe 'MCP payload size' do # rubocop:disable RSpec/DescribeClass
       # Without them, a model reads the amount of tier 1 as the price of every
       # kWh, and adds tier 1 of the grid fee to the electricity price, which
       # holds it already.
-      'tool definitions + instructions' => 49_200,
+      #
+      # The age of a live price in get_current_values raised it from 49_200,
+      # by ~30 bytes. A price holds for its hour, so without the note a model
+      # takes a price of 40 minutes for a source that stopped.
+      'tool definitions + instructions' => 49_300,
       'get_current_values (all sensors)' => 13_500,
       'list_sensors' => 17_100,
       'get_sensor_details (3 sensors)' => 1_000,

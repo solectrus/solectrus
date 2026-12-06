@@ -48,13 +48,27 @@ module Sensor
       # rest of the sum.
       def tier_sensor_names
         Sensor::Config.instance.memo(:tier_sensor_names) do
-          priced =
-            Sensor::Config
-              .sensors_for_build
-              .select { it.is_a?(Sensor::Definitions::FinanceBase) && !it.calculated? }
-              .flat_map(&:electricity_sensors)
-          sum_sensor_names & priced
+          sum_sensor_names & priced_sensor_names(:electricity_sensors)
         end
+      end
+
+      # The sensors that the feed-in price applies to. On a day with a dynamic
+      # feed-in price, the summary stores their money as sum_feed_in_dynamic
+      # (see Sensor::SummaryDynamic). Unlike the tiers, a stored sum of other
+      # sensors counts too, like the generation of several inverters.
+      def feed_in_sensor_names
+        Sensor::Config.instance.memo(:feed_in_sensor_names) do
+          sensors_for_summary_aggregation(:sum).filter_map { it.name if it.unit == :watt } & priced_sensor_names(:feed_in_sensors)
+        end
+      end
+
+      # The sensors that the finance sensors of the build price, from the
+      # list of each finance sensor, like :electricity_sensors
+      def priced_sensor_names(list)
+        Sensor::Config
+          .sensors_for_build
+          .select { it.is_a?(Sensor::Definitions::FinanceBase) && !it.calculated? }
+          .flat_map(&list)
       end
 
       def aggregation_sensor_names
@@ -156,8 +170,9 @@ module Sensor
     # queries are run here, one day at a time. `meter_diffs` is the
     # Influx::DailyDiffs of the batch. `states` is the
     # Influx::DailyStates of the batch. `tiers` is the Influx::DailyTiers of
-    # the build, nil while no price has tiers.
-    def initialize(timeframe, prefetched: nil, meter_diffs: nil, states: nil, tiers: nil)
+    # the build, nil while no price has tiers. `dynamic` is the
+    # Sensor::SummaryDynamic of the build, nil while no price is dynamic.
+    def initialize(timeframe, prefetched: nil, meter_diffs: nil, states: nil, tiers: nil, dynamic: nil)
       raise ArgumentError unless timeframe.day?
 
       @timeframe = timeframe
@@ -165,12 +180,16 @@ module Sensor
       @meter_diffs = meter_diffs
       @states = states
       @tiers = tiers
+      @dynamic = dynamic
     end
 
     attr_reader :timeframe, :prefetched
 
     # The energy per tier of the tariff after #call (see #tier_values_of)
     attr_reader :tier_values
+
+    # The money of a dynamic price after #call (see Sensor::SummaryDynamic)
+    attr_reader :dynamic_values
 
     def call
       raw_data = collect_all_sensor_data
@@ -183,6 +202,7 @@ module Sensor
       clean_invalid_sensor_values(all_data)
       apply_value_corrections(all_data)
       @tier_values = tier_values_of(raw_data, all_data)
+      @dynamic_values = @dynamic ? @dynamic.values(timeframe.date, all_data) : {}
 
       Sensor::Data::Single.new(all_data, timeframe:)
     end

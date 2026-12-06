@@ -43,6 +43,13 @@ class Sensor::SummaryInvalidator
       # If any sensor configuration changes, the summaries become invalid
       sensors_in_summary: sensors_in_summary_config,
       #
+      # The sensors of the spot prices with their configuration. The summaries
+      # store the money of a dynamic price at the prices of its sensor (see
+      # Sensor::SummaryDynamic), so another field makes them invalid. An added
+      # sensor changes nothing, as no entry reads it yet, and a removed one
+      # has no prices for a rebuild.
+      price_sensors: price_sensors_config,
+      #
       # Version of each step of the daily build with something to do (see
       # Summary::Steps). A day holds the records of each step, so a new
       # version invalidates the summaries
@@ -74,6 +81,17 @@ class Sensor::SummaryInvalidator
       .to_h
   end
 
+  private_class_method def self.price_sensors_config
+    Sensor::Config
+      .sensors_for_build
+      .select { it.unit == :money_per_kwh }
+      .filter_map do |sensor|
+        mapping = Sensor::Config.mapping(sensor.name)
+        [sensor.name, mapping] if mapping
+      end
+      .to_h
+  end
+
   private_class_method def self.normalize_config(config)
     # Normalize config for comparison by converting to JSON and parsing back
     # This ensures consistent string keys and values regardless of source format
@@ -85,7 +103,8 @@ class Sensor::SummaryInvalidator
     base_keys = %w[version time_zone excluded_from_house_power]
     return true if base_keys.any? { |key| old_config[key] != new_config[key] }
 
-    changed_step?(old_config, new_config) || changed_sensors?(old_config, new_config)
+    changed_step?(old_config, new_config) || changed_sensors?(old_config, new_config) ||
+      changed_sensor?(old_config['price_sensors'] || {}, new_config['price_sensors'] || {})
   end
 
   # A sensor that reads another field, or that is added or removed with

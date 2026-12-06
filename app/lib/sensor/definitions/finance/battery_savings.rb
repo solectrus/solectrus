@@ -22,7 +22,7 @@ class Sensor::Definitions::BatterySavings < Sensor::Definitions::FinanceBase
   # The grid shares are optional: without them nothing is attributed to the
   # grid, and the whole flow counts as PV, as it always did.
   #
-  # #pv_share_sql has to ask the same question, because a column it references
+  # #pv_sql has to ask the same question, because a column it references
   # only gets built when the sensor is part of the dependencies -- so both go
   # through here rather than each calling Sensor::Config on its own.
   def grid_dependencies
@@ -47,6 +47,13 @@ class Sensor::Definitions::BatterySavings < Sensor::Definitions::FinanceBase
     [:battery_discharging_power, *grid]
   end
 
+  # The charge at the feed-in price: the charge and its grid share, whose
+  # difference is the PV share
+  def feed_in_sensors
+    grid = Sensor::Config.exists?(:battery_charging_power_grid, check_policy: false) ? [:battery_charging_power_grid] : []
+    [:battery_charging_power, *grid]
+  end
+
   def sql_calculation
     # Resolved once: every #grid_dependencies asks Sensor::Config, which
     # resolves the feature flag behind the Power Splitter sensors.
@@ -55,7 +62,8 @@ class Sensor::Definitions::BatterySavings < Sensor::Definitions::FinanceBase
     # Savings from discharging (what you save by not buying from grid)
     # minus lost revenue from charging PV (what you lose by not feeding in)
     discharge = electricity_cost_sql { discharge_sql(it, grid_deps) }
-    "(#{discharge} - #{pv_share_sql(:battery_charging_power, grid_deps)} * pf_money_per_kwh) / 1000.0"
+    charge = feed_in_cost_sql { pv_sql(:battery_charging_power, it, grid_deps) }
+    "(#{discharge} - #{charge}) / 1000.0"
   end
 
   def calculate_with_prices(
@@ -94,17 +102,18 @@ class Sensor::Definitions::BatterySavings < Sensor::Definitions::FinanceBase
 
     discharge_grid = grid_energy_sql(:battery_discharging_power_grid, aggregation, grid_deps)
     charge_grid = grid_energy_sql(:battery_charging_power_grid, aggregation, grid_deps)
-    "(#{greatest("#{discharge} - #{discharge_grid}")} + #{discharge_grid} - #{charge_grid})"
+    discharge_pv = pv_sql(:battery_discharging_power, aggregation, grid_deps)
+    "(#{discharge_pv} + #{discharge_grid} - #{charge_grid})"
+  end
+
+  # The PV share of the energy of a sensor of the battery, for an
+  # aggregation of the summaries: all of it without its grid share
+  def pv_sql(sensor_name, aggregation, grid_deps)
+    grid = :"#{sensor_name}_grid"
+    grid_deps.include?(grid) ? pv_part_sql(sensor_name, grid, aggregation) : energy_sql(sensor_name, aggregation)
   end
 
   def grid_energy_sql(sensor_name, aggregation, grid_deps)
     grid_deps.include?(sensor_name) ? energy_sql(sensor_name, aggregation) : '0'
-  end
-
-  def pv_share_sql(base, grid_deps)
-    total = coalesce("#{base}_sum")
-    return total if grid_deps.exclude?(:"#{base}_grid")
-
-    greatest("#{total} - #{coalesce("#{base}_grid_sum")}")
   end
 end

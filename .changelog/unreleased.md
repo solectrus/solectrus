@@ -19,6 +19,7 @@ Keep every section, an empty one included.
 ## New features
 
 - An electricity price can have up to three price tiers per day, such as HT and NT, each with its energy price and its time windows by day of the week, months and holidays. A time-variable grid fee, like the one of § 14a EnWG module 3, can add up to three price tiers of its own on top. Every kWh costs the energy price of the price tier in which it came from the grid, with the difference of the price tier of the grid fee. Some months can have other amounts, like a winter price. The tooltip of the grid import shows the energy of each price tier, to compare with the registers of a bill. The tooltip of a consumer shows its energy from PV and from the grid in each price tier (#4832, #6250)
+- An electricity price or a feed-in price can be dynamic, with a price for each quarter hour from the spot market, like the one of Tibber or aWATTar. Each kWh costs or earns the price of its quarter hour. An entry takes the exchange price from public data, which HELIOS sets up for the currency euro, except in a country with more than one bidding zone, like Italy or Sweden. A factor adds the VAT, and a surcharge per kWh adds the grid fee, the levies and the surcharge of the supplier, or takes off the fee of a direct marketer. An entry can also take the final price of the supplier from a sensor, like the one of tibber-collector, for example from the start of the contract on. A time-variable grid fee adds its price tiers on top, as with a fixed price (#2150, #4947)
 
 ## Improvements
 
@@ -70,4 +71,4 @@ Keep every section, an empty one included.
 
 ## Maintenance
 
-- After a downgrade to an older version and a new upgrade, the summaries need one reset in the system settings, because an older version keeps the energy per price tier as it was (#4832, #6250)
+- After a downgrade to an older version and a new upgrade, the summaries need one reset in the system settings, because an older version keeps the energy per price tier and the money of a dynamic price as it was (#2150, #4832, #4947, #6250)

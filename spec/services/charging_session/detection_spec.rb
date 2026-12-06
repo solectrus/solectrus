@@ -100,6 +100,66 @@ describe ChargingSession::Detection do
     end
   end
 
+  # 0.20 per kWh before 14:00, 0.40 after it, for both prices. The session
+  # 13:00-15:00 has half of its energy in each part.
+  context 'with dynamic prices' do
+    before do
+      Price.electricity.create!(starts_at: day - 1.month, dynamic: true)
+      Price.feed_in.create!(starts_at: day - 1.month, dynamic: true)
+
+      sensors = %i[public_grid_price]
+      influx_batch do
+        (0...96).each do |quarter|
+          time = day.in_time_zone + (quarter * 15).minutes
+          sensors.each do |sensor|
+            add_influx_point(name: Sensor::Config.measurement(sensor), fields: { Sensor::Config.field(sensor) => time.hour < 14 ? 0.20 : 0.40 }, time:)
+          end
+        end
+      end
+    end
+
+    it 'stores the money of the energy at the amounts of its quarter hours' do
+      session = sessions.second
+
+      expect(session.kwh_tiers[:sum_dynamic]).to be_within(0.01).of(session.kwh * 0.30)
+      expect(session.kwh_grid_tiers[:sum_dynamic]).to be_within(0.01).of(session.kwh_grid * 0.30)
+      expect(session.cost_grid).to eq(session.kwh_grid_tiers[:sum_dynamic].round(2))
+      # The PV share earns the feed-in money of all minus the one of the grid share
+      expect(session.cost).to eq((session.kwh_grid_tiers[:sum_dynamic] + session.kwh_tiers[:sum_feed_in_dynamic] - session.kwh_grid_tiers[:sum_feed_in_dynamic]).round(2))
+    end
+
+    it 'takes the factor and the surcharge of each price' do
+      Price.electricity.last.update!(spot_factor: 1.19, spot_surcharge: 0.15)
+      Price.feed_in.last.update!(spot_surcharge: -0.01)
+      session = sessions.second
+      pv = session.kwh - session.kwh_grid
+
+      expect(session.cost_grid).to eq(((session.kwh_grid_tiers[:sum_dynamic] * 1.19) + (session.kwh_grid * 0.15)).round(2))
+      expect(session.cost - session.cost_grid).to be_within(0.011).of(session.kwh_tiers[:sum_feed_in_dynamic] - session.kwh_grid_tiers[:sum_feed_in_dynamic] - (pv * 0.01))
+    end
+
+    it 'prices a session in one part at its amount' do
+      expect(sessions.first.cost_grid).to be_within(0.01).of(sessions.first.kwh_grid * 0.20)
+    end
+
+    # 6 kW from 17:00 to 17:20: three quarters of the energy fall into the
+    # quarter hour of 0.20, one quarter into the one of 0.40
+    it 'weights the quarter hours at the edges of a session by their energy' do
+      influx_batch do
+        (0...20).each do |minute|
+          time = day.in_time_zone.change(hour: 17) + minute.minutes
+          add_influx_point(name: Sensor::Config.measurement(:wallbox_power), fields: { Sensor::Config.field(:wallbox_power) => 6_000 }, time:)
+          add_influx_point(name: Sensor::Config.measurement(:wallbox_power_grid), fields: { Sensor::Config.field(:wallbox_power_grid) => 1_500 }, time:)
+        end
+        add_influx_point(name: Sensor::Config.measurement(:public_grid_price), fields: { Sensor::Config.field(:public_grid_price) => 0.20 }, time: day.in_time_zone.change(hour: 17))
+      end
+      session = sessions.find { it.started_at.in_time_zone.hour == 17 }
+
+      expect(session.kwh_tiers[:sum_dynamic] / session.kwh).to be_within(0.005).of(0.25)
+      expect(session.kwh_grid_tiers[:sum_dynamic] / session.kwh_grid).to be_within(0.005).of(0.25)
+    end
+  end
+
   it 'costs the grid share at the electricity price and the PV share at the feed-in price' do
     first = sessions.first
 

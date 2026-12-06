@@ -28,7 +28,8 @@ module McpServer
         # and how long ago that was.
         #
         # age_seconds accompanies a reported value too. "Fresh by construction"
-        # only means "within 15 minutes" (Sensor::Query::Latest::MAX_AGE), and a car sensor
+        # only means "within 15 minutes" (Sensor::Query::Latest::MAX_AGE), a price
+        # within its hour, and a car sensor
         # holds its state at any age - wide enough that two live readings can
         # describe states minutes or days apart, and a client comparing them has
         # to know by how much. Deriving it from last_seen_at requires the client to know

@@ -14,12 +14,18 @@
 #
 # One query reads all prices with their holidays when the schedule is made,
 # so the questions need no database.
+#
+# A dynamic price (see PriceDynamic) has an amount for each quarter hour from
+# its price sensor, which InfluxDB answers (see Price::SpotPrices). Its
+# amounts of a date are nil, so a reader that asks for the amount of a day
+# finds none. The rate of a quarter hour is its spot price times the factor
+# plus the surcharge of the entry (see PriceDynamic).
 class Price::Schedule
   # One price entry, newest first in #entries
-  Entry = Data.define(:starts_at, :amounts, :windows, :holidays, :season_amounts)
+  Entry = Data.define(:starts_at, :amounts, :windows, :holidays, :season_amounts, :spot_terms)
   private_constant :Entry
 
-  COLUMNS = %i[name starts_at value tier_amounts tier_windows holidays season_amounts].freeze
+  COLUMNS = %i[name starts_at value tier_amounts tier_windows holidays season_amounts dynamic spot_factor spot_surcharge spot_sensor].freeze
   private_constant :COLUMNS
 
   def initialize
@@ -34,7 +40,34 @@ class Price::Schedule
     @holiday_dates = {}
   end
 
+  # The amounts of the dynamic prices (see Price::SpotPrices), read when a
+  # question needs them, each from the sensor of its entry
+  def spot_prices = @spot_prices ||= Price::SpotPrices.new(->(name, date) { spot_terms(name, date)&.sensor })
+
+  # The Price::SpotTerms of a dynamic price on the date, nil for a fixed
+  # price
+  def spot_terms(name, date) = entry(name, date)&.spot_terms
+
+  # Whether the price of the name is dynamic on the date
+  def dynamic?(name, date) = !spot_terms(name, date).nil?
+
+  # { name => Price::SpotTerms } of the prices that are dynamic on the date
+  def spot_terms_on(date) = PriceDynamic::SENSORS.keys.index_with { spot_terms(it, date) }.compact
+
+  # { date => [name, ...] } of the dates with a dynamic price
+  def dynamic_plans(dates) = dates.index_with { spot_terms_on(it).keys }.reject { |_, names| names.empty? }
+
+  # Whether a price of the names is dynamic on a date of the range, like
+  # the days of a timeframe
+  def dynamic_within?(names, dates)
+    names.any? { |name| entries(name).any?(&:spot_terms) } && dates.any? { |date| names.any? { dynamic?(it, date) } }
+  end
+
+  # Whether a price of the name applies on the date, a fixed or a dynamic one
+  def priced?(name, date) = entry(name, date).present?
+
   # Price per kWh of tier 1 on the given date, nil before the first price
+  # and for a dynamic price
   def at(name, date)
     amounts(name, date)&.first
   end
@@ -58,7 +91,7 @@ class Price::Schedule
   # `tiers` holds the energy of tier 2 and up by its aggregation. Nil before
   # the first price.
   def electricity_cost(date, energy, tiers = {})
-    Sensor::Definitions::FinanceBase.electricity_cost(energy, tier_amounts(date), tiers)
+    Sensor::Definitions::FinanceBase.electricity_cost(energy, tier_amounts(date).merge(electricity_spot: spot_terms(:electricity, date)), tiers)
   end
 
   # The windows of tier 2 and up of a price on a date, as minutes after
@@ -89,19 +122,42 @@ class Price::Schedule
     windows_on(name, time.to_date).find { |_, ranges| ranges.any? { |from, to| minute.between?(from, to - 1) } }&.first || 1
   end
 
-  # Price per kWh at a time: the amount of the tier of the price at that time
+  # Price per kWh at a time: the amount of the tier of the price at that
+  # time, or the amount of its quarter hour for a dynamic price. Nil without
+  # a price.
   def amount_at(name, time)
-    amounts(name, time.in_time_zone.to_date)&.dig(tier_at(name, time) - 1)
+    date = time.in_time_zone.to_date
+    return spot_terms(name, date).rate(spot_prices.at(name, time)) if dynamic?(name, date)
+
+    amounts(name, date)&.dig(tier_at(name, time) - 1)
   end
 
   # The electricity price per kWh at a time, with the difference of the tier
   # of the grid fee to its tier 1 (see PriceTiers)
   def electricity_amount_at(time)
-    amount = amount_at(:electricity, time)
-    grid_fee = amounts(:grid_fee, time.in_time_zone.to_date)
-    return amount unless amount && grid_fee
+    with_grid_fee(amount_at(:electricity, time), time)
+  end
 
-    amount + grid_fee[tier_at(:grid_fee, time) - 1] - grid_fee.first
+  # The price per kWh of the name for a time range on one day, like the
+  # bucket of a chart: the mean of the quarter hours of a dynamic price, the
+  # price of the middle otherwise. The electricity price has the grid fee of
+  # the middle. A quarter hour without a spot price takes the mean of its
+  # day (see Price::SpotPrices#billed). Nil on a day without any price.
+  def mean_price(name, from, to)
+    spot_price_at(name, from + ((to - from) / 2)) { spot_prices.mean(name, from, to) }
+  end
+
+  # The amount of the price of the name at a time, the electricity price
+  # with the grid fee
+  def price_at(name, time)
+    name.to_s == 'electricity' ? electricity_amount_at(time) : amount_at(name, time)
+  end
+
+  # The price of the name at a time for the money of an energy: a quarter
+  # hour without a spot price takes the mean of its day (see
+  # Price::SpotPrices#billed), else like #price_at
+  def billed_price_at(name, time)
+    spot_price_at(name, time) { spot_prices.billed_at(name, time) }
   end
 
   # Whether a price with tiers has windows on the date
@@ -144,7 +200,8 @@ class Price::Schedule
     amounts = [row[:value], *row[:tier_amounts]].map { it&.to_f }
     season_amounts = row[:season_amounts].transform_values { |list| amounts.each_with_index.map { |amount, index| list[index]&.to_f || amount } }
     windows = row[:tier_windows].map { Price::Window.from_h(it) }
-    Entry.new(starts_at: row[:starts_at], amounts:, windows:, holidays: row[:holidays], season_amounts:)
+    spot_terms = Price::SpotTerms.new(row[:spot_factor].to_f, row[:spot_surcharge].to_f, Price.price_sensor_of(row[:name], row[:spot_sensor])) if row[:dynamic]
+    Entry.new(starts_at: row[:starts_at], amounts:, windows:, holidays: row[:holidays], season_amounts:, spot_terms:)
   end
 
   # The local time of a minute after midnight. 24:00 is the start of the next
@@ -178,6 +235,26 @@ class Price::Schedule
   end
 
   def entries(name) = @entries.fetch(name.to_s, [])
+
+  # The rate at a time of the spot price that the block gives, the
+  # electricity price with the grid fee. #price_at while the price is not
+  # dynamic.
+  def spot_price_at(name, time)
+    date = time.in_time_zone.to_date
+    return price_at(name, time) unless dynamic?(name, date)
+
+    amount = spot_terms(name, date).rate(yield)
+    name.to_s == 'electricity' ? with_grid_fee(amount, time) : amount
+  end
+
+  # The amount with the difference of the tier of the grid fee to its tier
+  # 1 at a time (see PriceTiers)
+  def with_grid_fee(amount, time)
+    grid_fee = amounts(:grid_fee, time.in_time_zone.to_date)
+    return amount unless amount && grid_fee
+
+    amount + grid_fee[tier_at(:grid_fee, time) - 1] - grid_fee.first
+  end
 
   def entry(name, date)
     entries(name).find { it.starts_at <= date }

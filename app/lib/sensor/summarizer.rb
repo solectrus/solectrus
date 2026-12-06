@@ -79,13 +79,15 @@ module Sensor
       # build of the values. It needs no database once made.
       dates = pending.map(&:first)
       steps = start_steps(dates)
-      tiers = tiers_for(dates)
+      schedule = schedule_for_build
+      tiers = tiers_for(dates, schedule)
+      dynamic = dynamic_for(dates, schedule)
       batch = batch_for(dates)
 
       # Building the values needs no transaction, and holding one open across
       # every InfluxDB query of a chunk would keep it running for as long as
       # the slowest of them.
-      built = build(pending, batch ? batch.call : {}, batch, tiers)
+      built = build(pending, batch ? batch.call : {}, batch, tiers:, dynamic:)
       steps.each(&:result)
       persist(built, steps, revision) ? built.size : 0
     end
@@ -95,6 +97,7 @@ module Sensor
     # number of tiers is read again (see Price.tier_count_in_use).
     def read_tariff
       Current.tier_count_in_use = nil
+      Current.dynamic_names = nil
       Price::Invalidation.revision
     end
 
@@ -124,8 +127,9 @@ module Sensor
       steps.map { StepRun.new(it, dates, shared) }
     end
 
-    # Each day reads the meters and the states from the batch, and the tiers
-    def build(pending, prefetched, batch, tiers)
+    # Each day reads the meters and the states from the batch, the tiers and
+    # the money of a dynamic price
+    def build(pending, prefetched, batch, tiers:, dynamic:)
       pending.map do |date, summary|
         builder =
           Sensor::SummaryBuilder.new(
@@ -134,11 +138,13 @@ module Sensor
             meter_diffs: batch&.meter_diffs,
             states: batch&.states,
             tiers:,
+            dynamic:,
           )
         data = builder.call
 
-        # The energy per tier comes on top (see Sensor::SummaryBuilder#tier_values)
-        records = summary_records(date, data.raw_data) + summary_records(date, builder.tier_values)
+        # The energy per tier and the money of a dynamic price come on top
+        # (see Sensor::SummaryBuilder#tier_values and #dynamic_values)
+        records = [data.raw_data, builder.tier_values, builder.dynamic_values].sum([]) { summary_records(date, it) }
 
         {
           date:,
@@ -166,15 +172,29 @@ module Sensor
       )
     end
 
+    # The prices of the tiers and of the dynamic prices, shared by both. A
+    # fixed tariff reads no prices for the build.
+    def schedule_for_build
+      Price::Schedule.new if Price.tiers_in_use? || Price.dynamic_in_use?
+    end
+
     # The energy per tier of the tariff (see Influx::DailyTiers), nil while
     # no price has tiers. It starts at once, so it runs beside the other
     # queries of the chunk.
-    def tiers_for(dates)
+    def tiers_for(dates, schedule)
       return unless Price.tiers_in_use?
 
-      Sensor::Query::Helpers::Influx::DailyTiers.new(dates, Sensor::SummaryBuilder.tier_sensor_names, schedule: Price::Schedule.new).tap do |tiers|
+      Sensor::Query::Helpers::Influx::DailyTiers.new(dates, Sensor::SummaryBuilder.tier_sensor_names, schedule:).tap do |tiers|
         Concurrent::Future.execute { tiers.call } if tiers.plans.any?
       end
+    end
+
+    # The money of the days with a dynamic price (see Sensor::SummaryDynamic),
+    # nil while no price is dynamic. Its queries start at once as well.
+    def dynamic_for(dates, schedule)
+      return unless Price.dynamic_in_use?
+
+      Sensor::SummaryDynamic.new(dates, schedule:).start
     end
 
     # ============================================

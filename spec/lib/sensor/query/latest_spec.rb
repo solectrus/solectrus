@@ -146,6 +146,21 @@ describe Sensor::Query::Latest do
         expect(result.heatpump_power).to be_nil
         expect(result.house_power).to eq(1800.0)
       end
+
+      # A collector of hourly prices stamps each price at the start of its hour
+      it 'keeps a price up to an hour' do
+        influx_batch do
+          add_influx_point(
+            name: Sensor::Config.measurement(:public_grid_price),
+            fields: {
+              Sensor::Config.field(:public_grid_price) => 0.12,
+            },
+            time: 30.minutes.ago,
+          )
+        end
+
+        expect(described_class.new(:public_grid_price).call.public_grid_price).to eq(0.12)
+      end
     end
 
     context 'with car_battery_soc_1, which is a state' do

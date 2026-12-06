@@ -9,6 +9,12 @@
 # stores its energy in tier 2 and up, of all of it and of its grid share, so
 # a price prices it again from stored data.
 #
+# With a dynamic price, the session stores the money of its energy at the
+# amounts of its quarter hours beside the tiers, of all of it and of its grid
+# share at the spot prices (see ChargingSession::Detection::Dynamic). The
+# PV share earns the feed-in money of all of it minus the one of its grid
+# share, with the factor and the surcharge of the entry (see PriceDynamic).
+#
 # The detection prices a session when it finds it, and a change of a price
 # prices the sessions of its days again (see ChargingSession.reprice).
 class ChargingSession::Cost
@@ -23,17 +29,33 @@ class ChargingSession::Cost
   # `kwh_tiers` and `kwh_grid_tiers` hold the energy of tier 2 and up, as
   # { aggregation => kWh } (see Price::Schedule#electricity_cost)
   def call(date, kwh, kwh_grid, kwh_tiers = {}, kwh_grid_tiers = {})
-    return [nil, nil] unless prices.at(:electricity, date)
-    return [prices.electricity_cost(date, kwh, kwh_tiers).round(2), nil] unless kwh_grid
-
-    feed_in = prices.at(:feed_in, date)
-    return [nil, nil] unless feed_in
+    return [nil, nil] unless prices.priced?(:electricity, date)
+    return [prices.electricity_cost(date, kwh, kwh_tiers)&.round(2), nil] unless kwh_grid
 
     grid = prices.electricity_cost(date, kwh_grid, kwh_grid_tiers)
-    [(grid + ((kwh - kwh_grid) * feed_in)).round(2), grid.round(2)]
+    pv = feed_in_money(date, kwh - kwh_grid, kwh_tiers, kwh_grid_tiers)
+    return [nil, nil] unless grid && pv
+
+    [(grid + pv).round(2), grid.round(2)]
   end
 
   private
 
   attr_reader :prices
+
+  DYNAMIC = Sensor::SummaryDynamic::AGGREGATIONS[:feed_in]
+  private_constant :DYNAMIC
+
+  # What the PV share earns at the feed-in price, nil without one
+  def feed_in_money(date, kwh_pv, kwh_tiers, kwh_grid_tiers)
+    return unless prices.priced?(:feed_in, date)
+    return kwh_pv * prices.at(:feed_in, date) unless prices.dynamic?(:feed_in, date)
+    # The money of all of the energy and the one of its grid share come from
+    # the shapes of two windows, so they differ even without a PV share (see
+    # FinanceBase#pv_part_sql)
+    return 0.0 unless kwh_pv.positive?
+
+    total, grid = [kwh_tiers, kwh_grid_tiers].pluck(DYNAMIC)
+    prices.spot_terms(:feed_in, date).money(total - grid, kwh_pv) if total && grid
+  end
 end

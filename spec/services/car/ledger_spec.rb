@@ -57,8 +57,10 @@ describe Car::Ledger do
   end
 
   it 'reads the sessions and the summaries in one query each' do
-    # The number of tiers in use is read once per request (see Current)
+    # The number of tiers and the dynamic prices in use are read once per
+    # request (see Current)
     Price.tier_count_in_use(:electricity)
+    Price.dynamic_names
     queries = []
     ActiveSupport::Notifications.subscribed(->(*, payload) { queries << payload[:name] }, 'sql.active_record') do
       ledger.sessions(january)
