@@ -4,7 +4,7 @@ The electricity price, the feed-in price and the grid fee of SOLECTRUS ([#4832](
 
 ## Price entries
 
-A price entry is valid from its start date until the start date of the next entry of the same name. The entry has an amount per kWh, an optional base fee per month and a note. Only the electricity price has a base fee. The name of an entry stays as it was created, because the summaries and the charging sessions hold their energy and their cost by the name of the price.
+A price entry is valid from its start date until the start date of the next entry of the same name. The entry has an amount per kWh, an optional base fee per month and a note. Only the electricity price has a base fee. The start date lies between January 1, 2000 and two years after today. The name of an entry stays as it was created, because the summaries and the charging sessions hold their energy and their cost by the name of the price.
 
 An electricity price or a grid fee has one tier or up to three tiers. Each tier has an amount and an optional label. The amount of tier 1 is the column `value`, which an older version reads alone. The amounts of tier 2 and up follow in order in the list `tier_amounts`, so the number of tiers is one more than the length of the list. Each of these tiers needs its amount.
 

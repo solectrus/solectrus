@@ -825,6 +825,9 @@ de:
               inactive: liegt nicht in der Nutzungszeit des Autos
         price:
           attributes:
+            starts_at:
+              too_early: darf nicht vor dem Jahr 2000 liegen
+              too_far_ahead: darf höchstens zwei Jahre in der Zukunft liegen
             tier_amounts:
               too_long: erlaubt höchstens %{count} Preisstufen
             tier_windows:

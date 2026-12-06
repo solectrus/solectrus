@@ -93,6 +93,24 @@ describe Price do
 
     it { is_expected.to validate_uniqueness_of(:starts_at).scoped_to(:name) }
 
+    it 'accepts a start two years ahead' do
+      expect(described_class.electricity.new(amount_per_kwh: 0.30, starts_at: 2.years.from_now.to_date)).to be_valid
+    end
+
+    it 'rejects a start before 2000' do
+      price = described_class.electricity.new(amount_per_kwh: 0.30, starts_at: Date.new(1000, 1, 1))
+
+      expect(price).not_to be_valid
+      expect(price.errors[:starts_at]).to eq([I18n.t('activerecord.errors.models.price.attributes.starts_at.too_early')])
+    end
+
+    it 'rejects a start further ahead' do
+      price = described_class.electricity.new(amount_per_kwh: 0.30, starts_at: Date.new(202_027, 1, 1))
+
+      expect(price).not_to be_valid
+      expect(price.errors[:starts_at]).to eq([I18n.t('activerecord.errors.models.price.attributes.starts_at.too_far_ahead')])
+    end
+
     it 'accepts a base fee on the electricity tariff' do
       price =
         described_class.electricity.new(

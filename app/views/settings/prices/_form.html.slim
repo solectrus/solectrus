@@ -11,7 +11,9 @@
   = f.group(compact: true) do
     .lg:grid.lg:grid-cols-2.lg:gap-4.ui-form-contents
       .ui-form-contents
-        = f.date_field :starts_at, autofocus: true, class: 'lg:min-w-0'
+        / The max limits the year to four digits. The limit of the start is
+          for the validation of Price, with its own message.
+        = f.date_field :starts_at, max: '9999-12-31', autofocus: true, class: 'lg:min-w-0'
       .ui-form-contents
         - if price.electricity?
           = f.number_field :amount_per_month,

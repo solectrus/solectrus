@@ -825,6 +825,9 @@ en:
               inactive: is not in the period of use of the car
         price:
           attributes:
+            starts_at:
+              too_early: cannot be before the year 2000
+              too_far_ahead: can be at most two years in the future
             tier_amounts:
               too_long: allows at most %{count} price tiers
             tier_windows:

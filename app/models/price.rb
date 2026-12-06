@@ -32,8 +32,27 @@ class Price < ApplicationRecord
   # release that no longer needs to be compatible with them.
   alias_attribute :amount_per_kwh, :value
 
+  # A price starts from 2000 and at most two years ahead. A date outside is a
+  # typo, like a year of six digits, which the date field of a browser takes.
+  EARLIEST_START = Date.new(2000, 1, 1)
+  private_constant :EARLIEST_START
+
+  def self.latest_start = Date.current.advance(years: 2)
+
   validates :name, presence: true
   validates :starts_at, presence: true, uniqueness: { scope: :name }
+  validates :starts_at,
+            comparison: {
+              greater_than_or_equal_to: EARLIEST_START,
+              message: :too_early,
+              allow_nil: true,
+            }
+  validates :starts_at,
+            comparison: {
+              less_than_or_equal_to: -> { latest_start },
+              message: :too_far_ahead,
+              allow_nil: true,
+            }
   validates :amount_per_kwh,
             presence: true,
             numericality: {
