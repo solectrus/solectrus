@@ -4,10 +4,15 @@
 #
 #  id               :bigint           not null, primary key
 #  amount_per_month :decimal(8, 2)
+#  holidays         :string           default([]), not null, is an Array
 #  name             :string           not null
 #  note             :string
 #  origin           :string           default("user"), not null
+#  season_amounts   :jsonb            not null
 #  starts_at        :date             not null
+#  tier_amounts     :decimal(8, 5)    default([]), not null, is an Array
+#  tier_labels      :string           default([]), not null, is an Array
+#  tier_windows     :jsonb            not null
 #  value            :decimal(8, 5)    not null
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null
@@ -18,14 +23,36 @@
 #
 class Price < ApplicationRecord
   include Origin
+  include PriceTiers
+  include PriceHolidays
+  include PriceSeasons
 
   # The database column is still called `value`. Renaming it would break older
   # SOLECTRUS versions that a user can roll back to, so the rename waits for a
   # release that no longer needs to be compatible with them.
   alias_attribute :amount_per_kwh, :value
 
+  # A price starts from 2000 and at most two years ahead. A date outside is a
+  # typo, like a year of six digits, which the date field of a browser takes.
+  EARLIEST_START = Date.new(2000, 1, 1)
+  private_constant :EARLIEST_START
+
+  def self.latest_start = Date.current.advance(years: 2)
+
   validates :name, presence: true
   validates :starts_at, presence: true, uniqueness: { scope: :name }
+  validates :starts_at,
+            comparison: {
+              greater_than_or_equal_to: EARLIEST_START,
+              message: :too_early,
+              allow_nil: true,
+            }
+  validates :starts_at,
+            comparison: {
+              less_than_or_equal_to: -> { latest_start },
+              message: :too_far_ahead,
+              allow_nil: true,
+            }
   validates :amount_per_kwh,
             presence: true,
             numericality: {
@@ -43,7 +70,9 @@ class Price < ApplicationRecord
               unless: :electricity?,
             }
 
-  enum :name, electricity: 'electricity', feed_in: 'feed_in'
+  # The grid fee is a layer of tiers on top of the electricity price (see
+  # PriceTiers). Without an entry, the electricity price stands alone.
+  enum :name, electricity: 'electricity', feed_in: 'feed_in', grid_fee: 'grid_fee'
 
   scope :list_for, ->(name) { where(name:).order(starts_at: :desc) }
 
@@ -53,7 +82,7 @@ class Price < ApplicationRecord
         ->(date) { where(starts_at: ..date).order(starts_at: :desc) }
 
   after_destroy :reprice_sessions
-  after_save :reprice_sessions, if: -> { saved_change_to_value? || saved_change_to_starts_at? || saved_change_to_name? }
+  after_save :reprice_sessions, if: :repricing_change?
 
   def self.seed!
     { electricity: 0.2545, feed_in: 0.0832 }.each do |name, amount|
@@ -63,17 +92,27 @@ class Price < ApplicationRecord
     end
   end
 
-  # A tariff always keeps at least one price, so its last one cannot go.
+  # A tariff always keeps at least one price, so its last one cannot go. The
+  # grid fee is optional, so it can go entirely.
   def destroyable?
-    persisted? && Price.where(name:).many?
+    persisted? && (grid_fee? || Price.where(name:).many?)
   end
 
-  # Get the price valid for a specific date
+  # Get the price valid for a specific date, with the amount of its month
+  # (see PriceSeasons)
   def self.at(name:, date:)
-    where(name:).in_force_on(date).pick(:amount_per_kwh)
+    amount, seasons = where(name:).in_force_on(date).pick(:amount_per_kwh, :season_amounts)
+    seasons&.dig(date.month.to_s, 0)&.to_d || amount
   end
 
   private
+
+  # A change of an amount or of the start changes the cost of the
+  # sessions. A change of the windows changes their energy per tier, which
+  # the build of the days finds again (see Price::Invalidation).
+  def repricing_change?
+    %w[value tier_amounts season_amounts starts_at].any? { saved_change_to_attribute?(it) }
+  end
 
   # A wallbox session stores its cost from the prices of its day, so the
   # sessions get a new cost on each day whose price changes (see

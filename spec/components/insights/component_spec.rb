@@ -164,7 +164,36 @@ describe Insights::Component, type: :component do
       let(:sensor) { Sensor::Registry[:heatpump_power] }
 
       it 'adds up to the total of the heading' do
-        expect(component.power_sources).to eq(pv: 7_700, grid: 2_300)
+        expect(component.power_sources).to eq([[I18n.t('splitter.pv_short'), :pv, 7_700, false], [I18n.t('splitter.grid_short'), :grid, 2_300, false]])
+      end
+
+      context 'with tiers of the tariff' do
+        before do
+          Price.create!(
+            name: :electricity,
+            starts_at: '2024-01-01',
+            amount_per_kwh: 0.32,
+            tier_amounts: [0.22],
+            tier_labels: %w[HT NT],
+            windows: [{ tier: 2, day_type: 'weekday', from: '00:00', to: '06:00' }],
+          )
+          # The new price deletes the summaries of its days
+          create_summary(
+            date: Date.new(2025, 1, 1),
+            values: [[:heatpump_power, :sum, 10_000], [:heatpump_power_grid, :sum, 2_346], [:heatpump_power_grid, :sum_tier2, 1_234]],
+          )
+        end
+
+        it 'lists the grid share with its tiers below it' do
+          expect(component.power_sources).to eq(
+            [
+              [I18n.t('splitter.pv_short'), :pv, 7_700, false],
+              [I18n.t('splitter.grid_short'), :grid, 2_300, false],
+              ['NT', :grid, 1_200, true],
+              ['HT', :grid, 1_100, true],
+            ],
+          )
+        end
       end
     end
 

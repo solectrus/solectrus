@@ -280,15 +280,6 @@
       "seconds": 134.5,
       "failures": {}
     },
-    "write_price_from_bill / haiku": {
-      "runs": 10,
-      "passed": 10,
-      "tool_calls": 2.0,
-      "context_tokens": 20308.1,
-      "cost_usd": 0.01881628,
-      "seconds": 103.0,
-      "failures": {}
-    },
     "write_cash_flow_with_number / haiku": {
       "runs": 10,
       "passed": 10,

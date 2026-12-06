@@ -60,6 +60,19 @@
 }
 
 /*
+ * A row that splits the row above it, like a price tier of the energy from the
+ * grid. Its label stands below the label of that row, past the swatch, and is
+ * quieter than it.
+ */
+.label-value-part {
+  @apply pl-5;
+
+  > :first-child {
+    @apply text-muted;
+  }
+}
+
+/*
  * The line that separates a group of rows from a total or from the next group.
  * The space around the line belongs to the place that uses it, because a
  * tooltip needs less of it than a card.

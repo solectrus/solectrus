@@ -1,2 +1,8 @@
 en:
   per_kwh: /kWh
+  seasons: Other amounts in some months
+  # Only the grid fee can have no entry (see Price#destroyable?)
+  empty_title: Only needed when the grid fee changes by the time of day
+  empty:
+    - For example with module 3 of § 14a EnWG.
+    - The usual grid fee is part of the electricity price.

@@ -1,0 +1,18 @@
+.label-value-row
+  span.flex.items-center.gap-2
+    .label-value-swatch.bg-sensor-pv
+    = t('splitter.pv_short')
+  span.tabular-nums
+    = render Sensor::Value::Component.new(pv, sensor_name, **energy.options)
+.label-value-row
+  span.flex.items-center.gap-2
+    .label-value-swatch.bg-sensor-grid
+    = t('splitter.grid_short')
+  span.tabular-nums
+    = render Sensor::Value::Component.new(grid, sensor_name, **energy.options)
+/ The tiers split the grid share, so they stand below its name
+- tiers.each do |name, value|
+  .label-value-row.label-value-part
+    span = tier_label(name)
+    span.tabular-nums
+      = render Sensor::Value::Component.new(value, sensor_name, **energy.options)

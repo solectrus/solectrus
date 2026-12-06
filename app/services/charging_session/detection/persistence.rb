@@ -20,7 +20,7 @@
 class ChargingSession::Detection::Persistence
   # Each session of the upsert writes these columns. #merge has put the
   # changes of the user into them already.
-  UPDATED_COLUMNS = %i[ended_at kwh kwh_grid cost cost_grid car_id guest assigned_manually note soc_from soc_to].freeze
+  UPDATED_COLUMNS = %i[ended_at kwh kwh_grid kwh_tiers kwh_grid_tiers cost cost_grid car_id guest assigned_manually note soc_from soc_to].freeze
   private_constant :UPDATED_COLUMNS
 
   # The rank of a holder. A holder replaces the holder of a row with the same

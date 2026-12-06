@@ -73,20 +73,29 @@ module Sensor
       pending = pending_summaries(chunk)
       return 0 if pending.empty?
 
+      revision = read_tariff
+
       # Each step waits for InfluxDB, so it overlaps with the queries and the
       # build of the values. It needs no database once made.
       dates = pending.map(&:first)
       steps = start_steps(dates)
+      tiers = tiers_for(dates)
       batch = batch_for(dates)
 
       # Building the values needs no transaction, and holding one open across
       # every InfluxDB query of a chunk would keep it running for as long as
       # the slowest of them.
-      built = build(pending, batch ? batch.call : {}, batch&.meter_diffs, batch&.states)
+      built = build(pending, batch ? batch.call : {}, batch, tiers)
       steps.each(&:result)
-      persist(built, steps)
+      persist(built, steps, revision) ? built.size : 0
+    end
 
-      built.size
+    # The tariff as it is now, before the chunk queries InfluxDB. A change of
+    # a price during an earlier chunk of the same run counts as well, so the
+    # number of tiers is read again (see Price.tier_count_in_use).
+    def read_tariff
+      Current.tier_count_in_use = nil
+      Price::Invalidation.revision
     end
 
     # Days whose summary is missing or stale, paired with the record to write.
@@ -115,18 +124,21 @@ module Sensor
       steps.map { StepRun.new(it, dates, shared) }
     end
 
-    # Each day reads the meters and the states from the batch
-    def build(pending, prefetched, meter_diffs, states)
+    # Each day reads the meters and the states from the batch, and the tiers
+    def build(pending, prefetched, batch, tiers)
       pending.map do |date, summary|
-        data =
+        builder =
           Sensor::SummaryBuilder.new(
             Timeframe.new(date.iso8601),
             prefetched: prefetched[date],
-            meter_diffs:,
-            states:,
-          ).call
+            meter_diffs: batch&.meter_diffs,
+            states: batch&.states,
+            tiers:,
+          )
+        data = builder.call
 
-        records = summary_records(date, data)
+        # The energy per tier comes on top (see Sensor::SummaryBuilder#tier_values)
+        records = summary_records(date, data.raw_data) + summary_records(date, builder.tier_values)
 
         {
           date:,
@@ -154,6 +166,17 @@ module Sensor
       )
     end
 
+    # The energy per tier of the tariff (see Influx::DailyTiers), nil while
+    # no price has tiers. It starts at once, so it runs beside the other
+    # queries of the chunk.
+    def tiers_for(dates)
+      return unless Price.tiers_in_use?
+
+      Sensor::Query::Helpers::Influx::DailyTiers.new(dates, Sensor::SummaryBuilder.tier_sensor_names, schedule: Price::Schedule.new).tap do |tiers|
+        Concurrent::Future.execute { tiers.call } if tiers.plans.any?
+      end
+    end
+
     # ============================================
     # Database persistence
     # ============================================
@@ -163,10 +186,19 @@ module Sensor
     # committed on its own.
     #
     # The steps write in the same transaction (see StepRun#persist)
-    def persist(built, steps)
+    #
+    # A change of the tariff while the chunk waited for InfluxDB deleted its
+    # days, and the values of the chunk follow the old tariff. The chunk
+    # then writes nothing, so its days stay missing and build again later.
+    # False in that case.
+    def persist(built, steps, revision)
       ActiveRecord::Base.transaction do
+        Price::Invalidation.lock
+        raise ActiveRecord::Rollback if Price::Invalidation.revision != revision
+
         Writer.new(built).call
         steps.each(&:persist)
+        true
       end
     end
 
@@ -174,23 +206,21 @@ module Sensor
     # Record building
     # ============================================
 
-    def summary_records(date, summary_data)
+    def summary_records(date, values)
       # Direct enumeration with each_with_object for better performance
-      summary_data
-        .raw_data
-        .each_with_object([]) do |(key, value), records|
-          next unless key.is_a?(Array) && key.length == 2
+      values.each_with_object([]) do |(key, value), records|
+        next unless key.is_a?(Array) && key.length == 2
 
-          sensor_name, aggregation = key
-          next unless sensor_name.is_a?(Symbol) && aggregation.is_a?(Symbol)
+        sensor_name, aggregation = key
+        next unless sensor_name.is_a?(Symbol) && aggregation.is_a?(Symbol)
 
-          records << {
-            field: sensor_name.to_s,
-            aggregation: aggregation.to_s,
-            value: (value if recorded?(sensor_name, date)),
-            date:,
-          }
-        end
+        records << {
+          field: sensor_name.to_s,
+          aggregation: aggregation.to_s,
+          value: (value if recorded?(sensor_name, date)),
+          date:,
+        }
+      end
     end
 
     # A day on which the sensor records nothing, like a car outside its period

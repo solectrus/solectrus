@@ -1,15 +1,17 @@
-class TailwindFormBuilder < ActionView::Helpers::FormBuilder
+class TailwindFormBuilder < ActionView::Helpers::FormBuilder # rubocop:disable Metrics/ClassLength
   attr_reader :template, :options, :object_name
 
   # The ui-form classes make a group a card of cells on a phone, see
   # ui_form.css. A stacked group puts each label above its input there. The
   # footer explains the group below the card. A flush group has no space of
-  # its own on a wide screen, for a layout that spaces its groups itself.
-  def group(title: nil, stacked: false, footer: nil, flush: false, &)
+  # its own on a wide screen, for a layout that spaces its groups itself. A
+  # compact group has less, for a long form like the one of a price.
+  def group(title: nil, stacked: false, footer: nil, flush: false, compact: false, &)
+    top, bottom = (compact ? %w[pt-2 mb-6] : %w[pt-4 mb-10]) unless flush
     safe_join(
       [
         (tag.div(title, class: 'ui-form-header text-muted text-callout md:text-body') if title),
-        tag.div(class: ['ui-form-group grid grid-cols-1 gap-4', ('pt-4' unless flush), ('mb-10' unless footer || flush), ('ui-form-stacked' if stacked)], &),
+        tag.div(class: ['ui-form-group grid grid-cols-1 gap-4', top, (bottom unless footer), ('ui-form-stacked' if stacked)], &),
         (tag.p(multiline(footer), class: 'ui-form-footer mt-3 mb-10 text-caption text-muted') if footer),
       ].compact,
     )

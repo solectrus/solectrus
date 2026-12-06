@@ -19,6 +19,7 @@ problem outside it, name it in one sentence and leave that code alone.
 - `docs/MCP.md` — the built-in MCP server and the tools it exposes
 - `docs/cars.md` — car support: numbered cars, charging sessions, rates and costs
 - `docs/heatpump.md` — the comparison of the heat pump with an oil or a gas heating
+- `docs/tariffs.md` — the electricity price with price tiers (HT/NT), the holidays and the energy per tier
 
 Keep a document here to its substance: no filler sections, no repeated
 summaries.

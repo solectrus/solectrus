@@ -674,6 +674,27 @@ data.traditional_costs(:sum, :sum)
 # => { Date(2025,1,1) => 195.45, Date(2025,2,1) => 178.23, ... }
 ```
 
+### 9. Price Tiers
+
+While an electricity price has tiers (see [tariffs.md](tariffs.md)), a query with the electricity price reads the energy of tier 2 and up as more columns per tier sensor, and their amounts from the same price join. It reads the tiers up to the highest number of tiers of a price, so with three tiers:
+
+```sql
+SUM(sv.value) FILTER (WHERE sv.aggregation = 'sum_tier2' AND sv.field = 'grid_import_power') AS grid_import_power_sum_tier2,
+SUM(sv.value) FILTER (WHERE sv.aggregation = 'sum_tier3' AND sv.field = 'grid_import_power') AS grid_import_power_sum_tier3,
+MAX(pb.money_per_kwh_2) AS pb_money_per_kwh_2,
+MAX(pb.money_per_kwh_3) AS pb_money_per_kwh_3
+```
+
+`grid_energy_costs` then becomes:
+
+```sql
+(COALESCE(grid_import_power_sum,0) * pb_money_per_kwh
+  + COALESCE(COALESCE(grid_import_power_sum_tier2,0) * (pb_money_per_kwh_2 - pb_money_per_kwh), 0)
+  + COALESCE(COALESCE(grid_import_power_sum_tier3,0) * (pb_money_per_kwh_3 - pb_money_per_kwh), 0)) / 1000.0
+```
+
+The price CTE takes the amounts from the list `tier_amounts`: `tier_amounts[1]` is tier 2, because a PostgreSQL array counts from 1. A day without tier rows adds zero, so its money is the same as before the tiers. Without a price with tiers, the query has neither the columns nor the terms.
+
 ## Implementation Details
 
 ### Architecture Principles

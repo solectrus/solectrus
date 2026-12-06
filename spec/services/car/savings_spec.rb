@@ -13,6 +13,9 @@ describe Car::Savings do
 
   before do
     allow(Rails).to receive(:cache).and_return(ActiveSupport::Cache::MemoryStore.new)
+    # Every day has a summary, so the cache takes the amounts (see
+    # Summary.cache_fetch)
+    allow(Summary).to receive(:complete?).and_return(true)
     travel_to Time.zone.local(2026, 5, 15, 12)
     allow(Sensor::Query::FuelPrices).to receive(:new).and_return(instance_double(Sensor::Query::FuelPrices, call: [[Date.new(2026, 1, 5), 1.80]]))
     allow(Car::ComparisonAmounts).to receive(:new).with(comparison).and_return(

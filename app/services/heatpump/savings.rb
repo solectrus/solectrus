@@ -36,7 +36,7 @@ class Heatpump::Savings
     return @amounts if defined?(@amounts)
     return @amounts = nil unless heating.configured?
 
-    values = Rails.cache.fetch(cache_key, expires_in: 1.day) { compute }
+    values = Summary.cache_fetch(cache_key, dates: timeframe.effective_dates, expires_in: 1.day) { compute }
     @amounts = (Amounts.new(**values) if values)
   end
 

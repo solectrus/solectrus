@@ -25,7 +25,9 @@ class Breakdown::House::Tooltip::Component < ViewComponent::Base
     return if timeframe.now?
     return unless costs
 
-    render SplittedCosts::Component.new(power_grid_ratio:, costs:, grid_costs:, pv_costs:, base_fee:)
+    render SplittedCosts::Component.new(power_grid_ratio:, costs:, grid_costs:, pv_costs:, base_fee:) do
+      render EnergySources::Component.new(timeframe:, sensor_name: sensor.name, total: data.public_send(sensor.name))
+    end
   end
 
   def costs

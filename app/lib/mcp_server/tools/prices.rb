@@ -37,6 +37,23 @@ module McpServer
         `effective_base_fee_per_month` beside `effective`. Both are absent
         where the tariff has none. The fee is part of the grid costs and is
         prorated by day, so a get_totals figure already contains it.
+
+        A tariff with price tiers (like HT/NT) lists them in `tiers` and
+        `effective_tiers`: `value`, `label`, and from tier 2 on `windows`
+        (`days`: weekday = Mon-Fri, saturday, sunday = Sunday or a day of
+        `holidays`; local `from`/`to`; optional `months`). Tier 1 is the rest
+        of the day and the rate of `effective` and `value`. get_totals prices
+        each kWh at its tier. `holidays`: MM-DD, easter+N, repentance (Wed
+        before Nov 23). `seasons`: other `values` per tier in some `months`
+        (null = as the tier). `effective*` use the month of `date`.
+
+        `grid_fee` is an optional layer of tiers on the electricity price,
+        like the time-variable grid fee of §14a EnWG module 3. Its tier 1 is
+        the standard grid fee, which the electricity price holds already, so
+        it is never added on top. Each other tier changes the electricity
+        price by its difference to tier 1, a cheap tier lowers it. get_totals
+        contains these differences. Without an entry, the electricity price
+        stands alone.
       TEXT
       input_schema(
         properties: {
@@ -108,8 +125,9 @@ module McpServer
               # "current", which claimed today's tariff even when `date` asked
               # about 2023.
               effective:
-                Precision.round(effective&.amount_per_kwh, :money_per_kwh),
+                Precision.round(effective&.amounts_in(on.month)&.first, :money_per_kwh),
               **base_fee_of(effective, key: :effective_base_fee_per_month),
+              **tiers_of(effective, prefix: 'effective_', month: on.month),
               history: sort_history(records.map { serialize(it) }, sort:, order:),
               **changes_after(name, on:, limit: capped),
             }
@@ -154,14 +172,14 @@ module McpServer
       end
       private_class_method :sort_history
 
-      # An entry as get_prices lists it, which set_price answers with as well
-      # A price as get_prices lists it, which set_price answers with as well
+      # A price as get_prices lists it
       def self.serialize(price)
         {
           id: price.id,
           starts_at: price.starts_at&.iso8601,
           value: Precision.round(price.amount_per_kwh, :money_per_kwh),
           **base_fee_of(price),
+          **tiers_of(price),
           note: price.note,
           origin: price.origin,
         }
@@ -178,6 +196,41 @@ module McpServer
         { key => Precision.round(amount, :money) }
       end
       private_class_method :base_fee_of
+
+      # The tiers of a tariff with more than one, left out otherwise. With a
+      # month, the rates are the ones of that month, otherwise the history
+      # lists the other rates of some months in `seasons`.
+      def self.tiers_of(price, prefix: nil, month: nil)
+        return {} unless price&.tiered?
+
+        amounts = month ? price.amounts_in(month) : (1..price.tier_count).map { price.amount_of(it) }
+        tiers =
+          (1..price.tier_count).map do |tier|
+            {
+              tier:,
+              value: Precision.round(amounts[tier - 1], :money_per_kwh),
+              label: price.label_of(tier),
+              windows: (price.windows_of(tier).map { window_of(it) } if tier > 1),
+            }.compact
+          end
+        # An empty list of holidays stays in: it says that no other day
+        # counts as a Sunday
+        { "#{prefix}tiers": tiers, "#{prefix}holidays": price.holidays, **seasons_of(price, month) }
+      end
+      private_class_method :tiers_of
+
+      def self.seasons_of(price, month)
+        return {} if month || price.season_amounts.empty?
+
+        seasons = price.seasons.map { |months, amounts| { months:, values: amounts.map { Precision.round(it, :money_per_kwh) } } }
+        { seasons: }
+      end
+      private_class_method :seasons_of
+
+      def self.window_of(window)
+        { days: window.day_type, from: window.from_text, to: window.to_text, months: window.months.presence }.compact
+      end
+      private_class_method :window_of
     end
   end
 end

@@ -2,36 +2,52 @@
   up. Below, the same cells form a grouped list: the date and the
   note at the left, the price per kWh and its change at the right. The base
   fee shows in the form.
-.grid.gap-x-4.lg:select-text.text-fg.max-lg:block.ui-list-card class=grid_columns
-  / The header sticks to the top while the list scrolls. It has the
-    background of the page, so no row shows through.
-  .ui-list-head.p-2
-    div
-      = Price.human_attribute_name(:starts_at)
-    div
-    .text-right
-      = amount_label
-    div
-    - if base_fee_column?
+- if prices.any?
+  .grid.gap-x-4.lg:select-text.text-fg.max-lg:block.ui-list-card class=grid_columns
+    / The header sticks to the top while the list scrolls. It has the
+      background of the page, so no row shows through.
+    .ui-list-head.p-2
+      div
+        = Price.human_attribute_name(:starts_at)
+      div
       .text-right
-        = Price.human_attribute_name(:amount_per_month)
-
-  - prices.each_with_index do |price, index|
-    = render Ui::TableRow::Component.new(href: edit_settings_price_path(price), form_sheet: true, css_class: 'lg:p-2 lg:tabular-nums max-lg:gap-y-0.5') do |row|
-      / The place of the mark of an AI client at the end of the column of the
-        date
-      = row.link css_class: 'flex items-center gap-2 max-lg:col-start-1 max-lg:row-start-1 max-lg:text-headline max-lg:text-fg' do
-        time.whitespace-nowrap datetime= price.starts_at.iso8601
-          = l price.starts_at
-        = render OriginBadge::Component.new(record: price)
-      .w-0.min-w-full.truncate.text-callout.text-muted.max-lg:col-start-1.max-lg:row-start-2.max-lg:text-subhead.max-lg:text-muted.max-lg:empty:hidden
-        = price.note
-      .whitespace-nowrap.text-right.tabular-nums.max-lg:col-start-2.max-lg:row-start-1.max-lg:text-muted
-        = number_to_currency(price.amount_per_kwh, precision: nil, unit: Currency.symbol)
-        span.lg:hidden = t('.per_kwh')
-      .whitespace-nowrap.text-callout.min-w-10.text-right.max-lg:col-start-2.max-lg:row-start-2.max-lg:empty:hidden
-        = render Price::List::Change::Component.new(price:, previous: prices[index + 1])
+        = amount_label
+      div
       - if base_fee_column?
-        .whitespace-nowrap.text-right.max-lg:hidden
-          - if price.amount_per_month
-            = number_to_currency(price.amount_per_month, precision: 2, unit: Currency.symbol)
+        .text-right
+          = Price.human_attribute_name(:amount_per_month)
+
+    - prices.each_with_index do |price, index|
+      = render Ui::TableRow::Component.new(href: edit_settings_price_path(price), form_sheet: true, css_class: 'lg:p-2 lg:tabular-nums max-lg:gap-y-0.5') do |row|
+        / The place of the mark of an AI client at the end of the column of the
+          date
+        = row.link css_class: 'flex items-center gap-2 max-lg:col-start-1 max-lg:row-start-1 max-lg:text-headline max-lg:text-fg' do
+          time.whitespace-nowrap datetime= price.starts_at.iso8601
+            = l price.starts_at
+          = render OriginBadge::Component.new(record: price)
+        .w-0.min-w-full.truncate.text-callout.text-muted.max-lg:col-start-1.max-lg:row-start-2.max-lg:text-subhead.max-lg:text-muted.max-lg:empty:hidden
+          = price.note
+        .whitespace-nowrap.text-right.tabular-nums.max-lg:col-start-2.max-lg:row-start-1.max-lg:text-muted
+          / The names of the tiers in a column of their own, so the amounts line
+            up
+          - if price.tiered?
+            .inline-grid.gap-x-3 class="grid-cols-[auto_auto]"
+              - tier_amounts(price).each do |name, amount, last|
+                span.text-left.text-muted = name
+                span
+                  = amount
+                  = unit(shown: last)
+            / The amounts of some months stay in the form, the list names them
+            - if price.season_amounts.present?
+              .col-span-2.text-caption.text-muted = t('.seasons')
+          - else
+            = amount_text(price.amount_per_kwh)
+            = unit
+        .whitespace-nowrap.text-callout.min-w-10.text-right.max-lg:col-start-2.max-lg:row-start-2.max-lg:empty:hidden
+          = render Price::List::Change::Component.new(price:, previous: prices[index + 1])
+        - if base_fee_column?
+          .whitespace-nowrap.text-right.max-lg:hidden
+            - if price.amount_per_month
+              = number_to_currency(price.amount_per_month, precision: 2, unit: Currency.symbol)
+- else
+  = render Ui::EmptyState::Component.new(icon: 'plug', title: t('.empty_title'), text: t('.empty'))

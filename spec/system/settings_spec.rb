@@ -161,7 +161,7 @@ describe 'Settings' do
           expect(page).to have_text('0,2545 €')
         end
 
-        click_on 'Einspeisung'
+        click_on 'Einspeisevergütung'
         expect(page).to have_current_path('/settings/prices/feed_in')
         within '#list' do
           expect(page).to have_text(I18n.l(installation_date, locale: :de))

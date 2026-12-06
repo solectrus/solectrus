@@ -1,0 +1,9 @@
+- groups.each do |title, rows, energy|
+  .tooltip-group
+    - if title
+      .text-caption.text-muted = title
+    - rows.zip(energy.parts).each do |(name, _), value|
+      .label-value-row
+        span = name || t('.without_tiers')
+        span.tabular-nums
+          = render Sensor::Value::Component.new(value, :grid_import_power, **energy.options)

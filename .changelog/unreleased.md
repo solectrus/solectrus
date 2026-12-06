@@ -18,10 +18,13 @@ Keep every section, an empty one included.
 
 ## New features
 
+- An electricity price can have up to three price tiers per day, such as HT and NT, each with its energy price and its time windows by day of the week, months and holidays. A time-variable grid fee, like the one of § 14a EnWG module 3, can add up to three price tiers of its own on top. Every kWh costs the energy price of the price tier in which it came from the grid, with the difference of the price tier of the grid fee. Some months can have other amounts, like a winter price. The tooltip of the grid import shows the energy of each price tier, to compare with the registers of a bill. The tooltip of a consumer shows its energy from PV and from the grid in each price tier (#4832, #6250)
+
 ## Improvements
 
 - The pages look the same everywhere now: one set of colors, text sizes and corners, also in dark mode. Cards, hints and buttons share one style.
 - The states of charge in the balance and the share of PV of the heat pump and of a charge now set a space before the percent sign, like every other figure. Before, they read "64%" beside "43 %".
+- The details of a consumer on a phone and the tooltip of the heat pump name the energy by source in short, "PV" and "Grid", so each row fits on one line.
 - The texts of the app no longer address the reader, apart from the sponsoring. They state the fact instead, like "The registration requires the login as an administrator".
 - Gray labels are a little darker in light mode, so they are easier to read on a gray ground.
 - Green, amber and red figures and the red count of new notifications are a little darker in light mode, and the text on the bars of the balance picks dark or light by the color of the bar. All are easier to read now.
@@ -31,9 +34,13 @@ Keep every section, an empty one included.
 - An empty list of charging sessions shows the icon of its kind and a short title, with the name of the car below it.
 - The settings on a desktop list their sections in a column at the side instead of a row of tabs, with the pages of the current section below it. The buttons Save and Discard stay at the bottom right of a form, dimmed while nothing changed. A button for a new entry stands beside the title of the page.
 - The page More on a phone is shorter. Language, theme, color palette and fullscreen moved to a page Appearance of their own, next to the settings. HELIOS moved to the group SOLECTRUS, and the comparison with a combustion car opens from the car page only. The state of the sponsorship no longer looks like a button when it leads nowhere.
+- The battery savings now count the grid energy that the battery takes in and gives out again. The grid energy that the battery loses no longer counts as a saving, so the costs of the consumers minus the battery savings match the grid costs (#4832, #6250)
+- AI agents can no longer add or change a price of the tariffs. A price is entered in the settings alone, because a wrong price changes every cost from its start.
 
 ## Fixes
 
+- The date "Effective from" of a price now takes a year of four digits, from 2000 to at most two years ahead. Before, a typo like the year 202027 was saved, so the price never applied.
+- The costs and the revenue of a timeframe of hours, like the last 24 hours, and the points of its chart now use the prices of each day when a new price starts within the timeframe. Before, the prices of today applied to the whole timeframe.
 - A label in a tooltip that takes two lines now stays left-aligned beside its color square. Before, its lines were centered.
 - The tables of the house consumption and of the generation now scroll when they have more rows than fit in the window, and the amortization page now fits in the window. Before, a short window, like a tablet in landscape, cut off their lower part (#6254).
 - A new car now gets the wallbox charges of its period of use. Before, a new car without past data got no charges from the time before it was added, so they stayed unassigned (#6256).
@@ -61,3 +68,5 @@ Keep every section, an empty one included.
 - The comparison of the car with a combustion car now shows the savings per 100 km right below the savings on a phone. Before, an empty gap was left between them while the car without PV was hidden.
 
 ## Maintenance
+
+- After a downgrade to an older version and a new upgrade, the summaries need one reset in the system settings, because an older version keeps the energy per price tier as it was (#4832, #6250)

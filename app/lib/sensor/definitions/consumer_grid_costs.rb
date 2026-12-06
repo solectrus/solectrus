@@ -34,7 +34,7 @@ module Sensor::Definitions::ConsumerGridCosts
   end
 
   def sql_calculation
-    with_base_fee_sql("#{power_sensor}_sum * pb_money_per_kwh / 1000.0")
+    with_base_fee_sql("#{electricity_cost_sql { energy_sql(power_sensor, it, coalesce: false) }} / 1000.0")
   end
 
   # The fee itself, where the includer carries it, is added by

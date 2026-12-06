@@ -206,8 +206,11 @@ de:
   splitter:
     grid: Energie aus Netzbezug
     pv: Energie aus Photovoltaik
+    pv_short: Photovoltaik
+    grid_short: Netzbezug
     pv_percent: '%{percent} % aus Photovoltaik'
     total: Stromverbrauch
+    without_tiers: Ohne Preisstufen
     costs_note:
       battery_charging_power: Netzstrom wird den Verbrauchern zugerechnet.
   heatpump_comparison:
@@ -497,6 +500,7 @@ de:
       cash_flows: Zahlungen für die Amortisation
       electricity: Preis für den Strom aus dem Netz
       feed_in: Vergütung für die Einspeisung
+      grid_fee: Zeitvariables Netzentgelt
       generators: Erzeugung und Prognose
       consumers: Verbraucher im Haus
       battery: Batteriespeicher
@@ -526,7 +530,7 @@ de:
       locations_hint: KI-Agenten können dann die Geo-Koordinaten der Autos und die Adressen ihrer Ladevorgänge lesen. Die Daten gehen an den KI-Anbieter und zeigen, wo jemand war.
       write: Schreibzugriff erlauben
       write_term: Schreibzugriff
-      write_hint: KI-Agenten können dann Strompreise, Zahlungen und Auswärtsladungen eintragen und ändern, aber nichts löschen.
+      write_hint: KI-Agenten können dann Zahlungen und Auswärtsladungen eintragen und ändern, aber nichts löschen.
     system:
       name: System
       summaries:
@@ -540,13 +544,17 @@ de:
           flash: Zusammenfassungen wurden zurückgesetzt.
     tariffs:
       name: Tarife
+    tiers:
+      tier: Preisstufe %{tier}
     prices:
       edit:
         electricity: Strompreis bearbeiten
         feed_in: Einspeisevergütung bearbeiten
+        grid_fee: Netzentgelt bearbeiten
       new:
         electricity: Neuer Strompreis
         feed_in: Neue Einspeisevergütung
+        grid_fee: Neues Netzentgelt
     cars:
       name: E-Autos
       vehicles: Fahrzeuge
@@ -765,17 +773,22 @@ de:
         name: Name
         names:
           electricity: Strompreis
-          feed_in: Einspeisung
+          feed_in: Einspeisevergütung
+          grid_fee: Netzentgelt
         starts_at: Gültig ab
         amount_per_kwh: Betrag
         amounts_per_kwh:
           electricity: Arbeitspreis
           feed_in: Vergütungssatz
+          grid_fee: Netzentgelt
         amount_per_month: Grundpreis
         note: Notiz
-        electricity_amount: Arbeitspreis pro kWh
         electricity_amount_per_month: Grundpreis im Monat
         feed_in_amount: Vergütungssatz pro kWh
+        tier_amounts: Arbeitspreis
+        tier_windows: Zeitfenster
+        season_amounts: Beträge der Monate
+        holidays: Feiertage
       cash_flow:
         date: Datum
         amount: Betrag
@@ -810,6 +823,19 @@ de:
           attributes:
             date:
               inactive: liegt nicht in der Nutzungszeit des Autos
+        price:
+          attributes:
+            starts_at:
+              too_early: darf nicht vor dem Jahr 2000 liegen
+              too_far_ahead: darf höchstens zwei Jahre in der Zukunft liegen
+            tier_amounts:
+              too_long: erlaubt höchstens %{count} Preisstufen
+            tier_windows:
+              invalid: enthalten eine ungültige Angabe
+              overlap: überschneiden sich
+              blank: fehlen für %{tiers}
+            holidays:
+              invalid_days: 'enthalten kein gültiges Datum: %{days}'
         charging_session:
           attributes:
             guest:

@@ -12,6 +12,9 @@ describe Heatpump::Savings do
 
   before do
     allow(Rails).to receive(:cache).and_return(ActiveSupport::Cache::MemoryStore.new)
+    # Every day has a summary, so the cache takes the amounts (see
+    # Summary.cache_fetch)
+    allow(Summary).to receive(:complete?).and_return(true)
     travel_to Date.new(2026, 1, 20).in_time_zone.change(hour: 12)
     create_summary(date: Date.new(2026, 1, 10))
     allow(Heatpump::Comparison).to receive(:new).and_return(comparison)

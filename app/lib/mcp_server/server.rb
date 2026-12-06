@@ -22,7 +22,6 @@ module McpServer
       Tools::HeatpumpPayments,
       Tools::ListMeasurements,
       Tools::RawSeries,
-      Tools::SetPrice,
       Tools::SetCarPayment,
       Tools::SetHeatpumpPayment,
       Tools::SetCashFlow,

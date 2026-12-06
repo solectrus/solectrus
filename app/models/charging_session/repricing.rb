@@ -12,9 +12,9 @@ module ChargingSession::Repricing
       rows =
         wallbox
           .on_dates(dates)
-          .pluck(:id, :origin, :started_at, :ended_at, :kwh, :kwh_grid)
-          .map do |id, origin, started_at, ended_at, kwh, kwh_grid|
-            session_cost, cost_grid = cost.call(started_at.in_time_zone.to_date, kwh.to_f, kwh_grid&.to_f)
+          .pluck(:id, :origin, :started_at, :ended_at, :kwh, :kwh_grid, :kwh_tiers, :kwh_grid_tiers)
+          .map do |id, origin, started_at, ended_at, kwh, kwh_grid, kwh_tiers, kwh_grid_tiers| # rubocop:disable Metrics/ParameterLists
+            session_cost, cost_grid = cost.call(started_at.in_time_zone.to_date, kwh.to_f, kwh_grid&.to_f, kwh_tiers, kwh_grid_tiers)
             # The upsert updates the cost alone, but the new row must pass the
             # checks of the table
             { id:, origin:, started_at:, ended_at:, kind: 'wallbox', kwh:, cost: session_cost, cost_grid: }

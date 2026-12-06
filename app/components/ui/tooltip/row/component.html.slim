@@ -2,8 +2,8 @@
   .flex.items-center.gap-2
     - unless operator.nil?
       span.tooltip-operator = operator
-    div class= ['label-value-swatch', color_class] style= swatch_style
-    span.tooltip-row-label
+    div class= ['label-value-swatch', color_class, ('invisible' if part)] style= swatch_style
+    span class= ['tooltip-row-label', ('text-muted' if part)]
       = label
   span.font-semibold.whitespace-nowrap
     = content

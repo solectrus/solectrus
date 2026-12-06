@@ -777,6 +777,9 @@ describe AmortizationCalculator do
 
     before do
       allow(Rails).to receive(:cache).and_return(memory_store)
+      # Every day has a summary, so the cache takes the amounts (see
+      # Summary.cache_fetch)
+      allow(Summary).to receive(:complete?).and_return(true)
       Rails.cache.clear
 
       seed_steady_year

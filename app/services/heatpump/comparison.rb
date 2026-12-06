@@ -235,13 +235,31 @@ class Heatpump::Comparison
     end
   end
 
-  # A day with its prices, nil without an electricity price or a fuel price
+  # A day with its prices, nil without an electricity price or a fuel price.
+  # Without PV, each kWh of the heat pump costs the amount of its tier of the
+  # tariff, with the grid fee (#6250).
   def day_of(date, heat_wh, power_wh, cost)
-    electricity_price = schedule.at(:electricity, date)
     price = heating.fuel_prices.at(date)
-    return unless electricity_price && price
+    cost_without_pv = price && schedule.electricity_cost(date, power_wh, power_tiers.fetch(date, {}))
+    return unless cost_without_pv
 
-    Day.new(date:, heat_wh:, power_wh:, cost:, cost_without_pv: power_wh / 1000.0 * electricity_price, price:)
+    Day.new(date:, heat_wh:, power_wh:, cost:, cost_without_pv: cost_without_pv / 1000.0, price:)
+  end
+
+  # { date => { sum_tier2: Wh, ... } } of the heat pump in tier 2 and up of
+  # the tariff, from the summaries. Empty while no price has tiers.
+  def power_tiers
+    @power_tiers ||=
+      if Price.tiers_in_use?
+        SummaryValue
+          .where(field: :heatpump_power, aggregation: Sensor::SummaryTiers::STORED_TIERS.values, date: timeframe.effective_dates)
+          .pluck(:date, :aggregation, :value)
+          .each_with_object(Hash.new { |hash, key| hash[key] = {} }) do |(date, aggregation, value), result|
+            result[date][aggregation.to_sym] = value
+          end
+      else
+        {}
+      end
   end
 
   # The days with heat, compared or not

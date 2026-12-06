@@ -1,6 +1,7 @@
 # The place of a list, a map or a chart without content: an icon in a circle,
-# a title and an optional text below it. With `slashed: true`, the icon is
-# crossed out, for a state that is normal, like a day without a drive. A
+# a title and an optional text below it, or a list of texts for paragraphs.
+# With `slashed: true`, the icon is crossed out, for a state that is normal,
+# like a day without a drive. A
 # chart takes `size: :small`, so the note does not outweigh the cards beside
 # it. The content of the block comes last, for example a link to the settings.
 class Ui::EmptyState::Component < ViewComponent::Base

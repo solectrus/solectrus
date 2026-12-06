@@ -1,0 +1,72 @@
+en:
+  day_types:
+    weekday: Mon–Fri
+    saturday: Sat
+    sunday: Sun and holiday
+  amount:
+    electricity: Energy price
+    grid_fee: Grid fee
+  grid_fee_footer: |-
+    Standard is the usual grid fee from the price sheet of the grid operator. The electricity price holds it already, and here it is the reference.
+
+    Each other price tier, like off-peak or peak, changes the electricity price in its time windows by its difference to the standard. The amounts are gross, with VAT.
+  per_kwh: per kWh
+  standard_per_kwh: Standard per kWh
+  add_tier: Another price tier
+  remove_tier: Remove the price tier
+  label: Name of price tier %{tier}
+  amount_of:
+    electricity: Energy price per kWh of price tier %{tier}
+    grid_fee: Grid fee per kWh of price tier %{tier}
+  suggestions:
+    electricity:
+      '2': [Peak, Off-peak]
+    grid_fee:
+      '2': [Standard, Off-peak]
+      '3': [Standard, Off-peak, Peak]
+  times: Time windows
+  add_season: Other times or amounts for some months
+  all_year: All year
+  rest_months: Other months
+  no_rest_months: No other months
+  pick_months: No months chosen
+  rest_short: Rest
+  no_months: No months
+  seasons: Months
+  remove_season: Remove these months
+  season_amounts: Amounts in these months
+  season_amounts_hint: An empty field keeps the amount of the price tier above.
+  season_amount_of: Amount per kWh of price tier %{tier} in these months
+  rest_of_day: rest of the day
+  keys: 'Arrow keys: choose a quarter hour. Page Up and Page Down: one hour. Space: paint the chosen price tier. Shift with an arrow key: paint along the way.'
+  holidays: Holidays
+  holidays_count:
+    zero: none chosen
+    one: 1 chosen
+    other: '%{count} chosen'
+  extra_holidays: Further days
+  extra_holidays_placeholder: for example 17.06., 24.12.
+  holiday_names:
+    new_year: New Year
+    berchtold: Berchtold Day
+    epiphany: Epiphany
+    womens_day: International Women's Day
+    good_friday: Good Friday
+    easter_monday: Easter Monday
+    labour_day: Labour Day
+    ascension: Ascension Day
+    whit_monday: Whit Monday
+    corpus_christi: Corpus Christi
+    swiss_national_day: Swiss National Day
+    assumption: Assumption Day
+    childrens_day: World Children's Day
+    unity_day: German Unity Day
+    austrian_national_day: Austrian National Day
+    reformation_day: Reformation Day
+    all_saints: All Saints' Day
+    repentance_day: Day of Repentance and Prayer
+    immaculate_conception: Immaculate Conception
+    christmas_eve: Christmas Eve
+    christmas: Christmas Day
+    boxing_day: Boxing Day
+    new_years_eve: New Year's Eve

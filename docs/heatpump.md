@@ -9,7 +9,7 @@ The comparison answers one question: what did the heat pump save against a fossi
 The comparison has three columns:
 
 - The heat pump: its costs. Grid energy costs the electricity price, PV energy the lost feed-in revenue.
-- The heat pump without the PV system: the grid gives all its energy, at the electricity price of each day.
+- The heat pump without the PV system: the grid gives all its energy, at the electricity price of each day and tier.
 - The fossil heating: the fuel for the heat at the price of each day, and its running costs per year.
 
 The savings are the costs of the fossil heating less the costs of the heat pump. The comparison shows the savings without the PV system too.
