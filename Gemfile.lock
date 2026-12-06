@@ -240,11 +240,11 @@ GEM
     parser (3.3.14.0)
       ast (~> 2.4.1)
       racc
-    pg (1.7.0)
-    pg (1.7.0-aarch64-linux-musl)
-    pg (1.7.0-arm64-darwin)
-    pg (1.7.0-x86_64-linux)
-    pg (1.7.0-x86_64-linux-musl)
+    pg (1.7.1)
+    pg (1.7.1-aarch64-linux-musl)
+    pg (1.7.1-arm64-darwin)
+    pg (1.7.1-x86_64-linux)
+    pg (1.7.1-x86_64-linux-musl)
     playwright-ruby-client (1.65.1)
       base64
       concurrent-ruby (>= 1.1.6)
@@ -530,9 +530,6 @@ CONTENT ADDRESSES
   rubydex (0.4.4-aarch64-linux) 987027c9 abi=4.0
   rubydex (0.4.4-arm64-darwin) eb12dc89 abi=4.0
   rubydex (0.4.4-x86_64-linux) 2628331c abi=4.0
-
-RUBY ABIS
-  4.0
 
 RUBY VERSION
   ruby 4.0.10
