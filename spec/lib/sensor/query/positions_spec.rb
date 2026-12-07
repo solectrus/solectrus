@@ -228,6 +228,31 @@ describe Sensor::Query::Positions do
     end
   end
 
+  # The pivot joins the measurement and the field with "_", which gives
+  # "car_pos_lat" for both sensors
+  context 'with coordinates whose joined names are equal' do
+    let(:readings) { {} }
+
+    before do
+      Sensor::Config.setup(
+        ENV.to_h.merge('INFLUX_SENSOR_CAR_LATITUDE_1' => 'car:pos_lat', 'INFLUX_SENSOR_CAR_LONGITUDE_1' => 'car_pos:lat'),
+      )
+
+      influx_batch do
+        { '2026-09-21 23:00' => home, '2026-09-22 08:00' => work }.each do |time, (latitude, longitude)|
+          add_influx_point(name: 'car', fields: { 'pos_lat' => latitude }, time: Time.zone.parse(time))
+          add_influx_point(name: 'car_pos', fields: { 'lat' => longitude }, time: Time.zone.parse(time))
+        end
+      end
+    end
+
+    it 'keeps the latitude and the longitude apart' do
+      expect(segments.map { [it.from.strftime('%H:%M'), it.latitude, it.longitude] }).to eq(
+        [['00:00', *home], ['08:00', *work]],
+      )
+    end
+  end
+
   context 'without the longitude' do
     before { Sensor::Config.setup(ENV.to_h.merge('INFLUX_SENSOR_CAR_LATITUDE_1' => 'Trabant:latitude')) }
 

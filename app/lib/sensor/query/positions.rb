@@ -158,8 +158,19 @@ module Sensor
       def cache_options(**) = nil
 
       # The pivot names a column after the measurement and the field, so the
-      # two sensors can come from different measurements.
+      # two sensors can come from different measurements. Joined with "_",
+      # the names of the two sensors can be equal, like "car" with "pos_lat"
+      # and "car_pos" with "lat". Their fields then differ, so the field
+      # alone names the column.
       def column(sensor_name)
+        shared_column? ? Sensor::Config.field(sensor_name) : joined_name(sensor_name)
+      end
+
+      def column_key = shared_column? ? '["_field"]' : '["_measurement", "_field"]'
+
+      def shared_column? = joined_name(latitude) == joined_name(longitude)
+
+      def joined_name(sensor_name)
         "#{Sensor::Config.measurement(sensor_name)}_#{Sensor::Config.field(sensor_name)}"
       end
 
@@ -182,7 +193,7 @@ module Sensor
         <<~FLUX
           pair = (tables=<-) => tables
             |> group()
-            |> pivot(rowKey: ["_time"], columnKey: ["_measurement", "_field"], valueColumn: "_value")
+            |> pivot(rowKey: ["_time"], columnKey: #{column_key}, valueColumn: "_value")
             |> sort(columns: ["_time"])
             |> fill(column: "#{lat}", usePrevious: true)
             |> fill(column: "#{lon}", usePrevious: true)
