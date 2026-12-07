@@ -71,6 +71,7 @@ Keep every section, an empty one included.
 - The dots of the sensors in the details of a figure on a phone now stand out in dark mode. Before, a dark color like the one of the wallbox sank into the sheet.
 - The pages of the settings on a desktop now react to the next click and to the mouse as soon as a page shows. Before, some pages, like the tariffs and the sensors, ignored both for a quarter of a second.
 - The comparison of the car with a combustion car now shows the savings per 100 km right below the savings on a phone. Before, an empty gap was left between them while the car without PV was hidden.
+- The live view now updates at the rate of the measurements. Before, a request for the current value of a forecast or a price, like one of an AI agent, could slow the updates down to one per minute.
 
 ## Maintenance
 

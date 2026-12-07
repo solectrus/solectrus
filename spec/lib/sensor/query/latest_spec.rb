@@ -225,4 +225,40 @@ describe Sensor::Query::Latest do
       end
     end
   end
+
+  # The live view polls at the rate of the readings (see Influx::PollInterval)
+  describe 'the rate of the live data' do
+    before do
+      allow(Influx::PollInterval).to receive(:record)
+
+      influx_batch do
+        add_influx_point(
+          name: Sensor::Config.measurement(:public_grid_price),
+          fields: {
+            Sensor::Config.field(:public_grid_price) => 0.12,
+          },
+          time: 50.minutes.ago,
+        )
+        add_influx_point(
+          name: Sensor::Config.measurement(:inverter_power_forecast),
+          fields: {
+            Sensor::Config.field(:inverter_power_forecast) => 3000.0,
+          },
+          time: 30.seconds.ago,
+        )
+      end
+    end
+
+    it 'takes the time of the newest reading' do
+      described_class.new(%i[house_power public_grid_price inverter_power_forecast]).call
+
+      expect(Influx::PollInterval).to have_received(:record).with(be_within(1.second).of(1.minute.ago))
+    end
+
+    it 'takes no time of a price or a forecast' do
+      described_class.new(%i[public_grid_price inverter_power_forecast]).call
+
+      expect(Influx::PollInterval).to have_received(:record).with(nil)
+    end
+  end
 end
