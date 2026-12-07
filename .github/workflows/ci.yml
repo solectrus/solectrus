@@ -60,7 +60,7 @@ jobs:
       # Checks the workflows themselves, and runs shellcheck on every
       # `run:` block in them.
       - name: Lint GitHub Actions workflows
-        uses: raven-actions/actionlint@3d39aea434753780c3b3d4a1a31c854b4dbf49d7 # v2.2.0
+        uses: raven-actions/actionlint@b2c081142d48083ced1b35912160cab58b91b816 # v2.3.0
 
   unit-test:
     runs-on: ubuntu-26.04
@@ -321,7 +321,7 @@ jobs:
           path: coverage-parts
 
       - name: Set up Ruby
-        uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
+        uses: ruby/setup-ruby@dded702b094698505298fa97dd589e6cd7f0db38 # v1.347.0
         with:
           bundler-cache: true
 
