@@ -268,6 +268,10 @@ describe 'Charging sessions' do
 
   context 'with a wallbox session that is not assigned' do
     before do
+      # The list builds the missing days first, and the detection of a build
+      # replaces the session. Whether the days are missing depends on the
+      # specs before, so the list builds none.
+      allow(Summary).to receive(:missing_or_stale_days_for).and_return([])
       # The car comes first, because a new car rebuilds the days of the
       # sessions without a car (see Car.configured)
       car
