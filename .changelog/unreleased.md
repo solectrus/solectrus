@@ -39,6 +39,7 @@ Keep every section, an empty one included.
 
 ## Fixes
 
+- The switches of the theme and of the color palette now slide their marking to the chosen option. Before, the marking faded out and showed again at the new place.
 - The date "Effective from" of a price now takes a year of four digits, from 2000 to at most two years ahead. Before, a typo like the year 202027 was saved, so the price never applied.
 - The costs and the revenue of a timeframe of hours, like the last 24 hours, and the points of its chart now use the prices of each day when a new price starts within the timeframe. Before, the prices of today applied to the whole timeframe.
 - A label in a tooltip that takes two lines now stays left-aligned beside its color square. Before, its lines were centered.
