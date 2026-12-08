@@ -132,7 +132,7 @@ describe 'MCP payload size' do # rubocop:disable RSpec/DescribeClass
       # holds it already.
       'tool definitions + instructions' => 49_200,
       'get_current_values (all sensors)' => 13_500,
-      'list_sensors' => 16_900,
+      'list_sensors' => 17_100,
       'get_sensor_details (3 sensors)' => 1_000,
       'get_system_info' => 400,
       # The grid fee is a third price, so the seed of each price raised it

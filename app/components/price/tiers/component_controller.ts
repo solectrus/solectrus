@@ -1,6 +1,7 @@
 import { Controller } from '@hotwired/stimulus';
 import { isReducedMotion } from '@/utils/device';
-import { EASE_GLIDE, EASE_QUICK } from '@/utils/motion';
+import { EASE_QUICK } from '@/utils/motion';
+import { resize } from '@/utils/resize';
 
 // The tiers of an electricity price in its form (see Price::Tiers::Component).
 //
@@ -36,7 +37,6 @@ const CELLS = 24 * CELLS_PER_HOUR;
 const MINUTES_PER_CELL = 60 / CELLS_PER_HOUR;
 const DAY_TYPES = ['weekday', 'saturday', 'sunday'] as const;
 
-const RESIZE_DURATION = 300;
 const APPEAR_DURATION = 250;
 const VANISH_DURATION = 150;
 
@@ -121,7 +121,12 @@ export default class extends Controller {
     'keys',
   ];
 
-  static readonly values = { texts: Object, colors: Object, looks: Object };
+  static readonly values = {
+    texts: Object,
+    colors: Object,
+    looks: Object,
+    switched: Boolean,
+  };
 
   declare readonly countTarget: HTMLInputElement;
   declare readonly rowTargets: HTMLElement[];
@@ -142,6 +147,9 @@ export default class extends Controller {
   declare readonly textsValue: Texts;
   declare readonly colorsValue: Record<string, string>;
   declare readonly looksValue: Looks;
+  // The kind of the price switches between one tier and more (see
+  // price_kind_controller.ts), so one tier offers no button for another
+  declare readonly switchedValue: boolean;
 
   private seasons: Season[] = [];
   private brush = 2;
@@ -154,13 +162,55 @@ export default class extends Controller {
   private cursor = 0;
   private resizing?: Animation;
   private vanishing = false;
+  // The number of tiers before the switch to one, which a switch back brings
+  private kept?: number;
+  // The number of tiers and the times as the page brought them, which a
+  // reset of the form brings back
+  private initialCount = '';
+  private initialSchedule = '';
+  private form?: HTMLFormElement | null;
 
   connect() {
+    this.initialCount = this.countTarget.value;
+    this.initialSchedule = this.inputTarget.value;
     this.seasons = this.parse(this.inputTarget.value);
     this.selected = this.seasons.length > 1 ? 1 : 0;
     this.brush = this.count > 1 ? 2 : 1;
     this.update();
     this.render();
+
+    this.form = this.element.closest('form');
+    this.form?.addEventListener('reset', this.handleReset);
+  }
+
+  disconnect() {
+    this.form?.removeEventListener('reset', this.handleReset);
+  }
+
+  // The discard button resets the form. A reset leaves the hidden fields as
+  // the script set them, so the tiers bring back their own. The kind of the
+  // price does it for them, if there is one (see price_kind_controller.ts).
+  // The event fires before the fields change, so the restore waits for them.
+  private readonly handleReset = () => {
+    if (this.switchedValue) return;
+
+    setTimeout(() => this.resize(() => this.restore()));
+  };
+
+  restore() {
+    this.countTarget.value = this.initialCount;
+    this.inputTarget.value = this.initialSchedule;
+    this.seasons = this.parse(this.initialSchedule);
+    this.selected = this.seasons.length > 1 ? 1 : 0;
+    this.brush = this.count > 1 ? 2 : 1;
+    this.kept = undefined;
+    this.update();
+    this.render();
+    this.holidayCountTarget
+      .closest('details')
+      ?.dispatchEvent(new Event('change'));
+    // The form-dirty controller compares the data of the form again
+    this.inputTarget.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
   // Shows the rows, the brushes and the times of the number of tiers
@@ -174,7 +224,25 @@ export default class extends Controller {
     for (const element of this.singleTargets) element.hidden = count > 1;
     for (const element of this.multiTargets) element.hidden = count === 1;
     this.timesTarget.hidden = count === 1;
-    this.addTierCellTarget.hidden = count >= this.rowTargets.length;
+    this.addTierCellTarget.hidden =
+      count >= this.rowTargets.length || (count === 1 && this.switchedValue);
+    this.dispatch('count', { detail: { count } });
+  }
+
+  // The switch of the kind of the price, to more than one tier or to one.
+  // The tiers above tier 1 keep their names, amounts and times while they
+  // hide, so a switch back brings them again. The switch resizes the whole
+  // form, so the tiers change here without a resize of their own.
+  tiered(on: boolean) {
+    if (on === this.count > 1) return;
+
+    if (!on) this.kept = this.count;
+    const count = on ? (this.kept ?? 2) : 1;
+    this.countTarget.value = String(count);
+    if (on && !this.kept) this.suggestLabels(count);
+    this.brush = count > 1 ? 2 : 1;
+    this.update();
+    this.changed();
   }
 
   addTier() {
@@ -226,6 +294,8 @@ export default class extends Controller {
       }
     }
 
+    // The removed tiers are gone, so a switch back starts anew
+    this.kept = undefined;
     this.resize(() => {
       this.countTarget.value = String(count - 1);
       if (this.brush >= tier) this.brush = Math.max(this.brush - 1, 1);
@@ -1011,24 +1081,9 @@ export default class extends Controller {
   // Motion
 
   // Makes a change of the form and lets it grow or shrink from its old
-  // height to the new one. A change during a resize starts from the height
-  // of that moment.
+  // height to the new one
   private resize(change: () => void) {
-    if (isReducedMotion()) return change();
-
-    const from = this.extent();
-    this.resizing?.cancel();
-    change();
-    const to = this.extent();
-    if (Math.abs(from - to) < 1) return;
-
-    this.resizing = this.element.animate(
-      [
-        { height: `${from}px`, overflow: 'clip' },
-        { height: `${to}px`, overflow: 'clip' },
-      ],
-      { duration: RESIZE_DURATION, easing: EASE_GLIDE },
-    );
+    this.resizing = resize(this.element as HTMLElement, change, this.resizing);
   }
 
   // A part that comes fades in and glides down a little
@@ -1066,27 +1121,5 @@ export default class extends Controller {
     await Promise.allSettled(animations.map((animation) => animation.finished));
     this.vanishing = false;
     return () => animations.forEach((animation) => animation.cancel());
-  }
-
-  // The height that the form takes up to the part after it. The margin of
-  // its last group juts out below it and merges with the margin of that
-  // part. A fixed height during a resize keeps the margin inside, so the
-  // resize runs to this height, or the part after it jumps at the end. An
-  // empty marker with the margin of that part finds the merged edge.
-  private extent() {
-    let next = this.element.nextElementSibling;
-    while (next && !next.getClientRects().length)
-      next = next.nextElementSibling;
-    const gap = next ? getComputedStyle(next).marginTop : '0px';
-
-    const marker = el('div');
-    marker.style.marginTop = gap;
-    this.element.after(marker);
-    const extent =
-      marker.getBoundingClientRect().top -
-      this.element.getBoundingClientRect().top -
-      parseFloat(gap);
-    marker.remove();
-    return extent;
   }
 }

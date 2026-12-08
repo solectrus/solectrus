@@ -134,6 +134,7 @@ module PriceTiers
   def tiers_changed
     Current.tier_count_in_use = nil
     Current.seasons_in_use = nil
+    Current.dynamic_names = nil
     Price::Invalidation.price_changed(self)
   end
 

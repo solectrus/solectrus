@@ -454,4 +454,22 @@ describe Sensor::Config do
       expect(described_class.exists?(:wallbox_power_grid)).to be false
     end
   end
+
+  it 'reads the price of PublicGrid from its fixed source' do
+    allow(Rails.logger).to receive(:info)
+    described_class.setup(env.merge('INFLUX_SENSOR_PUBLIC_GRID_PRICE' => 'spot:price'))
+
+    expect(Rails.logger).not_to have_received(:info).with(/PUBLIC_GRID_PRICE/)
+
+    expect(described_class.measurement(:public_grid_price)).to eq('PublicGrid')
+    expect(described_class.field(:public_grid_price)).to eq('price')
+  end
+
+  # Energy-Charts quotes the exchange price in euros alone
+  it 'has no price of PublicGrid for another currency' do
+    allow(Rails.application.config.x).to receive(:currency).and_return('CHF')
+    described_class.setup(env)
+
+    expect(described_class.configured?(:public_grid_price)).to be false
+  end
 end

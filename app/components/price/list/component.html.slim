@@ -30,7 +30,9 @@
         .whitespace-nowrap.text-right.tabular-nums.max-lg:col-start-2.max-lg:row-start-1.max-lg:text-muted
           / The names of the tiers in a column of their own, so the amounts line
             up
-          - if price.tiered?
+          - if price.dynamic?
+            = t('.dynamic')
+          - elsif price.tiered?
             .inline-grid.gap-x-3 class="grid-cols-[auto_auto]"
               - tier_amounts(price).each do |name, amount, last|
                 span.text-left.text-muted = name

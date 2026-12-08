@@ -64,6 +64,30 @@ describe McpServer::Tools::SystemInfo do
         expect(data[:age_seconds]).to be > 2.days
       end
 
+      # The collector of public data writes the prices a day ahead
+      it 'leaves out a price of now' do
+        seen = 3.days.ago
+        add_influx_point(
+          name: Sensor::Config.measurement(:house_power),
+          fields: {
+            Sensor::Config.field(:house_power) => 500.0,
+          },
+          time: seen,
+        )
+        add_influx_point(
+          name: Sensor::Config.measurement(:public_grid_price),
+          fields: {
+            Sensor::Config.field(:public_grid_price) => 0.1,
+          },
+          time: 5.minutes.ago,
+        )
+
+        response = described_class.call(server_context: nil)
+        data = JSON.parse(response.content.first[:text], symbolize_names: true)[:data]
+
+        expect(Time.iso8601(data[:last_seen_at])).to be_within(1.second).of(seen)
+      end
+
       it 'reports nulls before the first data point' do
         response = described_class.call(server_context: nil)
         data = JSON.parse(response.content.first[:text], symbolize_names: true)[:data]

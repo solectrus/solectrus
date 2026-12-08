@@ -66,6 +66,7 @@ class Sensor::Config # rubocop:disable Metrics/ClassLength
 
     parse_configurations
     auto_configure_power_splitter_sensors
+    auto_configure_public_grid_price
     @car_warnings = Sensor::Cars.config_warnings(@env)
 
     log_configurations
@@ -289,6 +290,9 @@ class Sensor::Config # rubocop:disable Metrics/ClassLength
 
   def parse_configurations
     Sensor::Registry.all.each do |sensor| # rubocop:disable Rails/FindEach
+      # Its source is fixed (see auto_configure_public_grid_price)
+      next if sensor.name == :public_grid_price
+
       env_var = "INFLUX_SENSOR_#{sensor.name.upcase}"
       value = @env[env_var]
       next if value.blank?
@@ -318,6 +322,18 @@ class Sensor::Config # rubocop:disable Metrics/ClassLength
           field: sensor.name.to_s,
         )
       end
+  end
+
+  # The collector of public data runs in every installation, like the power
+  # splitter. So its price has a fixed source and no variable. Energy-Charts
+  # quotes it in euros alone, so another currency has no exchange price.
+  def auto_configure_public_grid_price
+    return unless Rails.application.config.x.currency == 'EUR'
+
+    configurations[:public_grid_price] = ConfigEntry.new(
+      measurement: Sensor::Definitions::PublicGridPrice::MEASUREMENT,
+      field: Sensor::Definitions::PublicGridPrice::FIELD,
+    )
   end
 
   def parse_exclude_from_house_power

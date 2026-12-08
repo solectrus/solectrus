@@ -1,6 +1,7 @@
 en:
   per_kwh: /kWh
   seasons: Other amounts in some months
+  dynamic: Dynamic
   # Only the grid fee can have no entry (see Price#destroyable?)
   empty_title: Only needed when the grid fee changes by the time of day
   empty:

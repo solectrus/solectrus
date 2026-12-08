@@ -4,32 +4,78 @@
   = render OriginNote::Component.new(record: price) unless form_in_modal?
   = f.hidden_field :name
 
-  / The date and the amount side by side on the desktop, in two columns of
-    the same width, and cells of the group on a phone (see ui_form.css).
-    Each has a wrapper of its own, so the date keeps its column apart from
-    the amount there.
-  = f.group(compact: true) do
-    .lg:grid.lg:grid-cols-2.lg:gap-4.ui-form-contents
-      .ui-form-contents
-        / The max limits the year to four digits. The limit of the start is
-          for the validation of Price, with its own message.
-        = f.date_field :starts_at, max: '9999-12-31', autofocus: true, class: 'lg:min-w-0'
-      .ui-form-contents
-        - if price.electricity?
-          = f.number_field :amount_per_month,
-                           in: 0..999,
-                           step: '0.01',
-                           label: t('activerecord.attributes.price.electricity_amount_per_month'),
-                           currency: true
-        - elsif price.feed_in?
-          = f.number_field :amount_per_kwh,
-                           in: 0..2,
-                           step: '0.00001',
-                           label: t('activerecord.attributes.price.feed_in_amount'),
-                           currency: true
+  / The kind of the price shows the part of a dynamic price or the amounts
+    and tiers, also before saving, and sets the number of tiers (see
+    Price::Kind::Component)
+  div data=(price.dynamicable? ? { controller: 'price-kind', action: 'price--tiers--component:count->price-kind#count', 'price-kind-public-grid-value': PriceDynamic::PUBLIC_GRID_SENSOR, 'price-kind-price--tiers--component-outlet': '[data-controller~="price--tiers--component"]' } : {})
+    / The date and the amount side by side on the desktop, in two columns of
+      the same width, and cells of the group on a phone (see ui_form.css).
+      Each has a wrapper of its own, so the date keeps its column apart from
+      the amount there.
+    = f.group(compact: true) do
+      .lg:grid.lg:grid-cols-2.lg:gap-4.ui-form-contents
+        .ui-form-contents
+          / The max limits the year to four digits. The limit of the start is
+            for the validation of Price, with its own message.
+          = f.date_field :starts_at, max: '9999-12-31', autofocus: true, class: 'lg:min-w-0'
+        .ui-form-contents
+          - if price.electricity?
+            = f.number_field :amount_per_month,
+                             in: 0..999,
+                             step: '0.01',
+                             label: t('activerecord.attributes.price.electricity_amount_per_month'),
+                             currency: true
+          - elsif price.feed_in?
+            fieldset.ui-form-contents data-price-kind-target='other' hidden=price.dynamic? disabled=price.dynamic?
+              = f.number_field :amount_per_kwh,
+                               in: 0..2,
+                               step: '0.00001',
+                               label: t('activerecord.attributes.price.feed_in_amount'),
+                               currency: true
 
-  - if price.tierable?
-    = render Price::Tiers::Component.new(form: f, price:)
+    - if price.dynamicable?
+      - sensors = Price.price_sensors(price.name)
+      / A saved sensor that is no longer configured stays the choice, so the
+        validation names it instead of a silent switch to another sensor. A
+        number without a sensor of its own has no label and stays out.
+      - sensors = sensors.merge(price.spot_sensor => price.price_sensor) if price.dynamic? && !sensors.key?(price.spot_sensor) && Sensor::Registry.find(price.price_sensor)
+      = render Price::Kind::Component.new(form: f, price:)
+
+      / The rate of a quarter hour from the price of the sensor (see
+        PriceDynamic), only while the price is dynamic. A hidden part is a
+        disabled fieldset, so its fields stay out of the form (see conceal.ts).
+      fieldset.min-w-0[
+        data-price-kind-target='dynamic'
+        hidden=!price.dynamic?
+        disabled=!price.dynamic?
+      ]
+        / The entry picks the price of PublicGrid or the sensor of its
+          supplier. A sensor of a supplier shows its measurement and field.
+          PublicGrid has a fixed source, so it shows its name alone.
+        = f.group(compact: true) do
+          = f.select :spot_sensor,
+                     sensors.map { |n, name| [Sensor::Registry[name].display_name.then { n == PriceDynamic::PUBLIC_GRID_SENSOR || !Sensor::Config.configured?(name) ? it : "#{it} (#{Sensor::Config.mapping(name)})" }, n] },
+                     { hint: t(".spot_sensor_hint.#{price.name}") },
+                     { data: { price_kind_target: 'sensor', action: 'price-kind#toggle' } }
+        / The factor and the surcharge, only for the price of PublicGrid.
+          Their hints tell how they work together. On a phone the group is
+          the last child here and loses its margin, so the fieldset keeps the
+          space below the card.
+        fieldset.min-w-0.max-lg:mb-8 data-price-kind-target='terms' hidden=!price.public_grid_price? disabled=!price.public_grid_price?
+          = f.group(compact: true) do
+            .lg:grid.lg:grid-cols-2.lg:gap-4.ui-form-contents
+              .ui-form-contents
+                = f.number_field :spot_factor, in: PriceDynamic::SPOT_FACTORS, step: '0.0001', hint: t(".spot_factor_hint.#{price.name}")
+              .ui-form-contents
+                = f.number_field :spot_surcharge,
+                                 in: (price.name == 'electricity' ? 0 : -999)..999,
+                                 step: '0.00001',
+                                 currency: true,
+                                 hint: t(".spot_surcharge_hint.#{price.name}")
+
+    - if price.tierable?
+      fieldset.min-w-0 data-price-kind-target=('other' if price.dynamicable?) hidden=price.dynamic? disabled=price.dynamic?
+        = render Price::Tiers::Component.new(form: f, price:)
 
   = f.group(compact: true) do
     = f.text_field :note

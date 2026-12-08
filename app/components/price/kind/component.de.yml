@@ -1,0 +1,7 @@
+de:
+  label:
+    electricity: Art des Arbeitspreises
+    feed_in: Art des Vergütungssatzes
+  fixed: Fest
+  tiered: Zeitvariabel
+  dynamic: Dynamisch

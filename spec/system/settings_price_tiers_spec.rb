@@ -29,8 +29,9 @@ describe 'Settings of the price tiers' do
 
     within('dialog') do
       expect(page).to have_no_field('price_tier_amount_2')
+      expect(page).to have_no_button('Weitere Preisstufe')
 
-      click_on 'Weitere Preisstufe'
+      find('label', text: 'Zeitvariabel').click
       expect(page).to have_field('price_tier_label_1', with: 'HT')
       expect(page).to have_field('price_tier_label_2', with: 'NT')
       fill_in 'price_tier_amount_2', with: '0.22'
@@ -62,7 +63,7 @@ describe 'Settings of the price tiers' do
     within('#list') { click_on I18n.l(price.starts_at, locale: :de) }
 
     within('dialog') do
-      click_on 'Weitere Preisstufe'
+      find('label', text: 'Zeitvariabel').click
       fill_in 'price_tier_amount_2', with: '0.22'
 
       bar = find("[data-day='weekday'][role=slider]")
@@ -89,6 +90,99 @@ describe 'Settings of the price tiers' do
     expect(price.reload.windows.map { [it.day_type, it.from_text, it.to_text] }).to eq(
       [%w[weekday 00:00 01:00], %w[weekday 01:15 02:00]],
     )
+  end
+
+  it 'switches the kind of the price' do
+    visit settings_prices_path(name: 'electricity')
+    within('#list') { click_on I18n.l(price.starts_at, locale: :de) }
+
+    within('dialog') do
+      find('label', text: 'Zeitvariabel').click
+      fill_in 'price_tier_amount_2', with: '0.22'
+
+      # Fixed hides the tiers, and time-variable brings them back
+      find('label', text: 'Fest').click
+      expect(page).to have_no_field('price_tier_amount_2')
+      find('label', text: 'Zeitvariabel').click
+      expect(page).to have_field('price_tier_amount_2', with: '0.22')
+
+      # Without its last but one tier, the price is fixed
+      find("button[data-action='price--tiers--component#removeTier'][data-tier='2']").click
+      expect(page).to have_checked_field('price_kind_fixed', visible: :all)
+      expect(page).to have_no_field('price_tier_amount_2')
+
+      find('label', text: 'Dynamisch').click
+      expect(page).to have_field('price_spot_factor')
+      expect(page).to have_no_field('price_amount_per_kwh')
+    end
+  end
+
+  it 'discards a switch of the kind' do
+    visit settings_prices_path(name: 'electricity')
+    within('#list') { click_on I18n.l(price.starts_at, locale: :de) }
+
+    within('dialog') do
+      find('label', text: 'Zeitvariabel').click
+      fill_in 'price_tier_amount_2', with: '0.22'
+      expect(page).to have_button('Speichern', disabled: false)
+
+      find('[type=reset]').click
+
+      expect(page).to have_checked_field('price_kind_fixed', visible: :all)
+      expect(page).to have_no_field('price_tier_amount_2')
+      expect(page).to have_button('Speichern', disabled: true)
+    end
+  end
+
+  # The switch to dynamic swaps the fields at the end of its fade
+  it 'discards a switch to dynamic' do
+    visit settings_prices_path(name: 'electricity')
+    within('#list') { click_on I18n.l(price.starts_at, locale: :de) }
+
+    within('dialog') do
+      find('label', text: 'Dynamisch').click
+      expect(page).to have_field('price_spot_factor')
+      expect(page).to have_button('Speichern', disabled: false)
+
+      find('[type=reset]').click
+
+      expect(page).to have_field('price_amount_per_kwh')
+      expect(page).to have_button('Speichern', disabled: true)
+    end
+  end
+
+  it 'shows the factor and the surcharge only for the price of PublicGrid' do
+    price.update!(dynamic: true)
+
+    visit settings_prices_path(name: 'electricity')
+    within('#list') { click_on I18n.l(price.starts_at, locale: :de) }
+
+    within('dialog') do
+      expect(page).to have_field('price_spot_factor')
+
+      select 'Dynamischer Strompreis 2', from: 'price_spot_sensor'
+      expect(page).to have_no_field('price_spot_factor')
+
+      select 'Börsenpreis', from: 'price_spot_sensor'
+      expect(page).to have_field('price_spot_factor')
+    end
+  end
+
+  # The browser checks no hidden field, which it could not show
+  it 'saves with an invalid factor that the sensor hides' do
+    price.update!(dynamic: true)
+
+    visit settings_prices_path(name: 'electricity')
+    within('#list') { click_on I18n.l(price.starts_at, locale: :de) }
+
+    within('dialog') do
+      fill_in 'price_spot_factor', with: '19'
+      select 'Dynamischer Strompreis 2', from: 'price_spot_sensor'
+      click_on 'Speichern'
+    end
+
+    expect(page).to have_no_css('dialog[open]')
+    expect(price.reload).to have_attributes(spot_sensor: 2, spot_factor: 1)
   end
 
   it 'moves the tiers above a removed one down' do
@@ -173,5 +267,20 @@ describe 'Settings of the price tiers' do
 
     expect(page).to have_no_css('dialog[open]')
     expect(price.reload.season_amounts).to eq('11' => [nil, 0.15], '12' => [nil, 0.15])
+  end
+
+  # The dialog keeps its upper edge while the form grows. On a narrow screen
+  # the sheet sits at the bottom again.
+  it 'lets the sheet go on a narrow screen' do
+    visit settings_prices_path(name: 'electricity')
+    within('#list') { click_on I18n.l(price.starts_at, locale: :de) }
+    within('dialog') { find('label', text: 'Zeitvariabel').click }
+
+    expect(page).to have_css('dialog .bottom-sheet-panel[style*="align-self: flex-start"]')
+
+    page.current_window.resize_to(375, 812)
+    expect(page).to have_no_css('dialog .bottom-sheet-panel[style*="align-self"]')
+  ensure
+    page.current_window.resize_to(1280, 800)
   end
 end

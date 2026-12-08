@@ -49,7 +49,7 @@ components/status:
 components/summary:
   own_look: 1
 components/theme:
-  own_look: 3
+  own_look: 2
 components/timeframe:
   off_scale_text: 2
   own_look: 24

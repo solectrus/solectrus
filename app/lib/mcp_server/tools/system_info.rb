@@ -84,8 +84,12 @@ module McpServer
       # longer the outage lasts, the more confident the wrong answer becomes.
       # An empty live window, and only that, is therefore worth the scan back
       # to the installation date. A delivering instance never reaches it.
+      #
+      # The spot prices come a day ahead from a collector of their own, and
+      # the one of PublicGrid is in every installation. A price of now tells
+      # nothing about the readings of the installation, so prices do not count.
       def self.last_delivery
-        live = McpServer::Sensors.all.select { McpServer::SupportedTools.supports?(it, :current) }
+        live = McpServer::Sensors.all.select { McpServer::SupportedTools.supports?(it, :current) && it.unit != :money_per_kwh }
         return if live.empty?
 
         names = live.map(&:name)

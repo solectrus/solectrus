@@ -4,16 +4,20 @@
 #
 #  id               :bigint           not null, primary key
 #  amount_per_month :decimal(8, 2)
+#  dynamic          :boolean          default(FALSE), not null
 #  holidays         :string           default([]), not null, is an Array
 #  name             :string           not null
 #  note             :string
 #  origin           :string           default("user"), not null
 #  season_amounts   :jsonb            not null
+#  spot_factor      :decimal(6, 4)    default(1.0), not null
+#  spot_sensor      :integer          default(0), not null
+#  spot_surcharge   :decimal(8, 5)    default(0.0), not null
 #  starts_at        :date             not null
 #  tier_amounts     :decimal(8, 5)    default([]), not null, is an Array
 #  tier_labels      :string           default([]), not null, is an Array
 #  tier_windows     :jsonb            not null
-#  value            :decimal(8, 5)    not null
+#  value            :decimal(8, 5)
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null
 #
@@ -38,7 +42,7 @@ describe Price do
     it do
       is_expected.to have_db_column(:value).of_type(
         :decimal,
-      ).with_options(precision: 8, scale: 5, null: false)
+      ).with_options(precision: 8, scale: 5, null: true)
     end
 
     it do
@@ -71,6 +75,7 @@ describe Price do
     it { is_expected.to validate_presence_of(:name) }
     it { is_expected.to validate_presence_of(:starts_at) }
     it { is_expected.to validate_presence_of(:amount_per_kwh) }
+    it { is_expected.to have_db_column(:dynamic).of_type(:boolean).with_options(null: false, default: false) }
 
     it do
       is_expected.to validate_numericality_of(
@@ -461,6 +466,188 @@ describe Price do
       first.update!(value: 0.31)
 
       expect(offsite.reload.cost).to eq(5.0)
+    end
+  end
+
+  describe 'a dynamic price' do
+    it 'has no amount, no tiers and no seasons' do
+      price =
+        described_class.electricity.create!(
+          starts_at: Date.current,
+          dynamic: true,
+          amount_per_kwh: 0.30,
+          amount_per_month: 12,
+          tier_count: 2,
+          tier_amounts: [0.20],
+          windows: [{ tier: 2, day_type: 'weekday', from: '00:00', to: '06:00' }],
+        )
+
+      expect(price).to have_attributes(amount_per_kwh: nil, tier_amounts: [], tier_windows: [], season_amounts: {}, amount_per_month: 12)
+    end
+
+    it 'needs a factor from 0.5 to 2' do
+      expect(described_class.electricity.new(starts_at: Date.current, dynamic: true, spot_factor: 1.19)).to be_valid
+      expect(described_class.feed_in.new(starts_at: Date.current, dynamic: true, spot_factor: 0.5)).to be_valid
+
+      [0, 0.19, 19].each do |spot_factor|
+        price = described_class.electricity.new(starts_at: Date.current, dynamic: true, spot_factor:)
+
+        expect(price).not_to be_valid
+        expect(price.errors[:spot_factor]).to eq(['must be between 0.5 and 2'])
+      end
+    end
+
+    it 'needs a surcharge of an electricity price without a credit' do
+      expect(described_class.electricity.new(starts_at: Date.current, dynamic: true, spot_surcharge: -0.01)).not_to be_valid
+      expect(described_class.feed_in.new(starts_at: Date.current, dynamic: true, spot_surcharge: -0.01)).to be_valid
+    end
+
+    it 'reads the price of PublicGrid or one of the configured sensors of its name' do
+      expect(described_class.price_sensors(:electricity)).to eq(0 => :public_grid_price, 1 => :electricity_price_1, 2 => :electricity_price_2)
+      expect(described_class.price_sensors(:feed_in)).to eq(0 => :public_grid_price, 1 => :feed_in_price_1)
+      expect(described_class.electricity.new(starts_at: Date.current, dynamic: true).price_sensor).to eq(:public_grid_price)
+      expect(described_class.electricity.new(starts_at: Date.current, dynamic: true, spot_sensor: 2).price_sensor).to eq(:electricity_price_2)
+
+      price = described_class.electricity.new(starts_at: Date.current, dynamic: true, spot_sensor: 3)
+
+      expect(price).not_to be_valid
+      expect(price.errors[:spot_sensor]).to eq(['needs the sensor INFLUX_SENSOR_ELECTRICITY_PRICE_3'])
+      expect(described_class.electricity.new(starts_at: Date.current, dynamic: true, spot_sensor: 6)).not_to be_valid
+    end
+
+    context 'with another currency than euro' do
+      before do
+        allow(Rails.application.config.x).to receive(:currency).and_return('CHF')
+        Sensor::Config.setup(ENV)
+      end
+
+      after { Sensor::Config.setup(ENV) }
+
+      it 'has no exchange price' do
+        price = described_class.electricity.new(starts_at: Date.current, dynamic: true)
+
+        expect(described_class.price_sensors(:electricity)).not_to have_key(0)
+        expect(price).not_to be_valid
+        expect(price.errors[:spot_sensor]).to eq(['is available for the currency euro alone'])
+      end
+    end
+
+    it 'needs a surcharge that fits its column' do
+      expect(described_class.feed_in.new(starts_at: Date.current, dynamic: true, spot_surcharge: 1000)).not_to be_valid
+    end
+
+    it 'takes the factor and the surcharge only for the price of PublicGrid' do
+      public_grid = described_class.electricity.create!(starts_at: Date.current, dynamic: true, spot_factor: 1.19, spot_surcharge: 0.15)
+      supplier = described_class.electricity.create!(starts_at: Date.tomorrow, dynamic: true, spot_factor: 1.19, spot_surcharge: 0.15, spot_sensor: 2)
+
+      expect(public_grid).to be_public_grid_price
+      expect(public_grid).to have_attributes(spot_factor: 1.19, spot_surcharge: 0.15)
+      expect(supplier).not_to be_public_grid_price
+      expect(supplier).to have_attributes(spot_factor: 1, spot_surcharge: 0)
+    end
+
+    # An older version saves an amount into a dynamic entry
+    it 'becomes fixed with the amount of an older version' do
+      price = described_class.electricity.create!(starts_at: Date.current, dynamic: true, spot_factor: 1.19, spot_surcharge: 0.15)
+      price.update_column(:value, 0.30) # rubocop:disable Rails/SkipsModelValidations
+      other = described_class.feed_in.create!(starts_at: Date.current, dynamic: true)
+
+      described_class.adopt_rollback_amounts!
+
+      expect(price.reload).to have_attributes(dynamic: false, amount_per_kwh: 0.30, spot_factor: 1, spot_surcharge: 0)
+      expect(other.reload).to have_attributes(dynamic: true, amount_per_kwh: nil)
+    end
+
+    # The boot goes on, so an invalid amount leaves the entry as it is
+    it 'stays dynamic when the amount of an older version is invalid' do
+      price = described_class.electricity.create!(starts_at: Date.current, dynamic: true)
+      price.update_column(:value, -0.30) # rubocop:disable Rails/SkipsModelValidations
+      allow(Rails.logger).to receive(:warn)
+
+      described_class.adopt_rollback_amounts!
+
+      expect(price.reload).to have_attributes(dynamic: true, amount_per_kwh: -0.30)
+      expect(Rails.logger).to have_received(:warn).with(/Price #{price.id} keeps its dynamic kind/)
+    end
+
+    it 'goes on when the database refuses the update' do
+      price = described_class.electricity.create!(starts_at: Date.current, dynamic: true)
+      price.update_column(:value, 0.30) # rubocop:disable Rails/SkipsModelValidations
+      allow_any_instance_of(described_class).to receive(:update).and_raise(ActiveRecord::LockWaitTimeout) # rubocop:disable RSpec/AnyInstance
+      allow(Rails.logger).to receive(:warn)
+
+      expect { described_class.adopt_rollback_amounts! }.not_to raise_error
+      expect(Rails.logger).to have_received(:warn).with(/Price #{price.id} keeps its dynamic kind/)
+    end
+
+    it 'drops the factor and the surcharge when it becomes fixed' do
+      price = described_class.electricity.create!(starts_at: Date.current, dynamic: true, spot_factor: 1.19, spot_surcharge: 0.15, spot_sensor: 2)
+      price.update!(dynamic: false, amount_per_kwh: 0.30)
+
+      expect(price).to have_attributes(spot_factor: 1, spot_surcharge: 0, spot_sensor: 0)
+    end
+
+    it 'keeps the amounts of the form when the switch to dynamic fails' do
+      price = described_class.electricity.create!(starts_at: Date.current, amount_per_kwh: 0.30, tier_count: 2, tier_amounts: [0.20], windows: [{ tier: 2, day_type: 'weekday', from: '00:00', to: '06:00' }], holidays: ['12-25'])
+
+      expect(price.update(dynamic: true, spot_factor: 19)).to be(false)
+      expect(price).to have_attributes(amount_per_kwh: 0.30, tier_count_choice: 2, tier_amounts: [0.20], spot_factor: 19, holidays: ['12-25'])
+      expect(price.windows.map(&:from)).to eq([0])
+      expect(price.reload).to have_attributes(dynamic: false, amount_per_kwh: 0.30)
+    end
+
+    it 'keeps the terms of the form when the switch to fixed fails' do
+      price = described_class.electricity.create!(starts_at: Date.current, dynamic: true, spot_factor: 1.19, spot_surcharge: 0.15)
+
+      expect(price.update(dynamic: false, amount_per_kwh: nil)).to be(false)
+      expect(price).to have_attributes(spot_factor: 1.19, spot_surcharge: 0.15)
+    end
+
+    it 'is possible for the feed-in price' do
+      expect(described_class.feed_in.new(starts_at: Date.current, dynamic: true)).to be_valid
+    end
+
+    it 'tells its kind from dynamic and the number of tiers' do
+      price = described_class.electricity.new(starts_at: Date.current, amount_per_kwh: 0.30)
+      expect(price.kind).to eq(:fixed)
+
+      price.tier_amounts = [0.22]
+      expect(price.kind).to eq(:tiered)
+
+      price.kind = 'dynamic'
+      expect(price).to have_attributes(dynamic: true, kind: :dynamic)
+
+      price.kind = 'tiered'
+      expect(price).to have_attributes(dynamic: false, kind: :tiered)
+    end
+
+    it 'is not possible for the grid fee' do
+      price = described_class.grid_fee.new(starts_at: Date.current, amount_per_kwh: 0.08, dynamic: true)
+
+      expect(price).not_to be_valid
+      expect(price.errors.details[:dynamic]).to eq([{ error: :present }])
+    end
+
+    it 'needs its price sensor' do
+      allow(Sensor::Config).to receive(:configured?).and_call_original
+      allow(Sensor::Config).to receive(:configured?).with(:electricity_price_1).and_return(false)
+      price = described_class.electricity.new(starts_at: Date.current, dynamic: true, spot_sensor: 1)
+
+      expect(price).not_to be_valid
+      expect(price.errors[:spot_sensor]).to eq(['needs the sensor INFLUX_SENSOR_ELECTRICITY_PRICE_1'])
+    end
+
+    it 'has no price of a date' do
+      described_class.electricity.create!(starts_at: Date.current, dynamic: true)
+
+      expect(described_class.at(name: :electricity, date: Date.current)).to be_nil
+    end
+
+    it 'is in use by its name' do
+      described_class.feed_in.create!(starts_at: Date.current, dynamic: true)
+
+      expect(described_class).to be_dynamic_in_use(:feed_in)
+      expect(described_class).not_to be_dynamic_in_use(:electricity)
     end
   end
 
