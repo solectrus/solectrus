@@ -1,6 +1,12 @@
 exceptions:
   ignore:
     - 'ForbiddenError'
+  # Honeybadger refuses a report above 256 KB. A report holds the backtrace
+  # of the error and of each cause, each line with its source. An error of
+  # the database in a view has two causes and about 350 lines, so the report
+  # grows beyond the limit and gets lost. The first lines hold the frames of
+  # the app, the rest is Rack and Puma.
+  backtrace_limit: 100
 
 logging:
   path: 'STDOUT'
