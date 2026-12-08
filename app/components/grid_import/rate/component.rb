@@ -42,9 +42,16 @@ class GridImport::Rate::Component < ViewComponent::Base
 
   delegate :now?, to: :timeframe
 
-  # The price paid of a timeframe is a mean
   def figure
-    safe_join([('Ø ' unless now?), render(Sensor::Value::Component.new(value, :electricity_rate, precision: 2))].compact)
+    safe_join([('Ø ' if mean?), render(Sensor::Value::Component.new(value, :electricity_rate, precision: 2))].compact)
+  end
+
+  # The price paid of a timeframe is a mean, except with one price for the
+  # whole timeframe
+  def mean?
+    return false if now?
+
+    !Price::Schedule.new.one_electricity_price?(timeframe.effective_dates)
   end
 
   # A click opens the chart of the price. The live chart takes its point

@@ -20,7 +20,7 @@
 # amounts of a date are nil, so a reader that asks for the amount of a day
 # finds none. The rate of a quarter hour is its spot price times the factor
 # plus the surcharge of the entry (see PriceDynamic).
-class Price::Schedule
+class Price::Schedule # rubocop:disable Metrics/ClassLength
   # One price entry, newest first in #entries
   Entry = Data.define(:starts_at, :amounts, :windows, :labels, :holidays, :season_amounts, :spot_terms)
   private_constant :Entry
@@ -180,6 +180,24 @@ class Price::Schedule
     PriceTiers::TIERED_NAMES.any? { windows_on(it, date).any? }
   end
 
+  # Whether the electricity price with the grid fee is the same at any time
+  # of the dates: no dynamic price, no windows of a tier and one amount. A
+  # date before the first price has no amount and does not count. Without
+  # windows, the grid fee adds nothing to tier 1 (see #with_grid_fee).
+  #
+  # An amount can only change where an entry starts or a month begins, so
+  # those dates stand for the days between them. The windows depend on the
+  # day, so the days count from the first entry with windows on.
+  def one_electricity_price?(dates)
+    starts = change_dates(dates)
+    return false if starts.any? { dynamic?(:electricity, it) }
+
+    tiered_from = starts.find { |date| PriceTiers::TIERED_NAMES.any? { tiered?(entry(it, date)) } }
+    return false if tiered_from && (tiered_from..dates.last).any? { tiered_on?(it) }
+
+    starts.filter_map { at(:electricity, it) }.uniq.one?
+  end
+
   # The parts of a time range, each in one tier of a price:
   # [[from, to, tier], ...]. Midnight is the start of a day, 24:00 the start
   # of the next day. The windows belong to local days, so the dates come from
@@ -277,6 +295,14 @@ class Price::Schedule
 
   # A price has windows only with tier 2 and up (see PriceTiers)
   def tiered?(entry) = entry.present? && entry.windows.any?
+
+  # The first date of the range, the first day of each month in it and the
+  # start of each entry in it, in order
+  def change_dates(dates)
+    months = (dates.first.next_month.beginning_of_month..dates.last).step(1.month)
+    starts = PriceTiers::TIERED_NAMES.flat_map { entries(it).map(&:starts_at) }.select { dates.cover?(it) }
+    [dates.first, *months, *starts].uniq.sort
+  end
 
   def split(from, to, cuts)
     result = []

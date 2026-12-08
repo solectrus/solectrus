@@ -95,11 +95,11 @@ describe 'Stats' do
         expect(GridImport::Rate::Component).to have_received(:value_for).once
       end
 
-      it 'shows the mean price paid of a timeframe' do
+      it 'shows the price paid of a timeframe' do
         create_summary(date: Date.new(2025, 5, 10), values: [[:grid_import_power, :sum, 2000.0]])
         request_stats('2025')
 
-        expect(response.body).to match(%r{class="rate focus-ring-inset".*?Ø\s*<span class="sensor-value sensor-electricity-rate"><span class="sensor-value-number"><strong class="font-medium">0</strong><small class="sensor-value-decimal">.30</small>}m)
+        expect(response.body).to match(%r{class="rate focus-ring-inset".*?<span class="sensor-value sensor-electricity-rate"><span class="sensor-value-number"><strong class="font-medium">0</strong><small class="sensor-value-decimal">.30</small>}m)
         expect(response.body).not_to include('data-sensor-name="electricity_rate"')
       end
 
@@ -107,7 +107,7 @@ describe 'Stats' do
         create_summary(date: Date.new(2025, 5, 10), values: [[:grid_import_power, :sum, 2000.0]])
         request_stats('2025')
 
-        expect(response.body).to match(%r{id="tooltip-content-grid_import_power".*?<span>Electricity price</span><span class="tabular-nums">Ø\s*<span class="sensor-value sensor-electricity-rate">}m)
+        expect(response.body).to match(%r{id="tooltip-content-grid_import_power".*?<span>Electricity price</span><span class="tabular-nums"><span class="sensor-value sensor-electricity-rate">}m)
       end
     end
 

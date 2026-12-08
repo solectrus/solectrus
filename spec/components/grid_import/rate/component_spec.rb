@@ -44,6 +44,64 @@ describe GridImport::Rate::Component, type: :component do
     end
   end
 
+  describe 'the sign of the mean' do
+    before { Price.delete_all }
+
+    def figure(timeframe) = render_inline(described_class.new(value: 0.31, timeframe:)).text
+
+    it 'leaves it out on a day with one price' do
+      Price.create!(name: :electricity, starts_at: '2026-01-01', amount_per_kwh: 0.31)
+
+      expect(figure(Timeframe.new('2026-04-08'))).not_to include('Ø')
+    end
+
+    it 'shows it on a day with windows of a tier' do
+      Price.create!(name: :electricity, starts_at: '2026-01-01', amount_per_kwh: 0.32, tier_amounts: [0.12], windows: [{ tier: 2, day_type: 'weekday', from: '13:00', to: '15:00' }])
+
+      expect(figure(Timeframe.new('2026-04-08'))).to include('Ø')
+    end
+
+    it 'shows it on a day with a dynamic price' do
+      Price.create!(name: :electricity, starts_at: '2026-01-01', dynamic: true)
+
+      expect(figure(Timeframe.new('2026-04-08'))).to include('Ø')
+    end
+
+    it 'leaves it out for a week with one price' do
+      Price.create!(name: :electricity, starts_at: '2026-01-01', amount_per_kwh: 0.31)
+
+      expect(figure(Timeframe.new('2026-W15'))).not_to include('Ø')
+    end
+
+    it 'shows it for a week with a new price' do
+      Price.create!(name: :electricity, starts_at: '2026-01-01', amount_per_kwh: 0.31)
+      Price.create!(name: :electricity, starts_at: '2026-04-08', amount_per_kwh: 0.33)
+
+      expect(figure(Timeframe.new('2026-W15'))).to include('Ø')
+    end
+
+    it 'leaves it out for a weekend without windows' do
+      Price.create!(name: :electricity, starts_at: '2026-01-01', amount_per_kwh: 0.31, tier_amounts: [0.21], windows: [{ tier: 2, day_type: 'weekday', from: '00:00', to: '06:00' }])
+
+      expect(figure(Timeframe.new('2026-10-24..2026-10-25'))).not_to include('Ø')
+    end
+
+    # The windows apply on weekdays alone, but the amount changes with the
+    # month
+    it 'shows it for a weekend with the amount of a new month' do
+      Price.create!(name: :electricity, starts_at: '2026-01-01', amount_per_kwh: 0.31, tier_amounts: [0.21], windows: [{ tier: 2, day_type: 'weekday', from: '00:00', to: '06:00' }], season_amounts: { '11' => [0.34, nil] })
+
+      expect(figure(Timeframe.new('2026-10-31..2026-11-01'))).to include('Ø')
+    end
+
+    it 'shows it for a week with tiers of the grid fee' do
+      Price.create!(name: :electricity, starts_at: '2026-01-01', amount_per_kwh: 0.31)
+      Price.create!(name: :grid_fee, starts_at: '2026-01-01', amount_per_kwh: 0.08, tier_amounts: [0.05], windows: [{ tier: 2, day_type: 'weekday', from: '13:00', to: '15:00' }])
+
+      expect(figure(Timeframe.new('2026-W15'))).to include('Ø')
+    end
+  end
+
   # A click with the middle button fires no click, and the link of the
   # segment around the price must not take it
   it 'opens the chart of the price on a click with the middle button' do
