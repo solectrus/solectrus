@@ -4,10 +4,14 @@ module SystemHelpers
 
     # Optimized cookie-based login: cache once, reuse for subsequent tests
     if cached_admin_cookie
-      # Fast path: set cookie directly via JavaScript
-      page.execute_script(
-        "document.cookie = 'admin=#{cached_admin_cookie}; path=/';",
-      )
+      # Fast path: hand the cookie to the browser context. Playwright returns
+      # once the browser has stored it. A write to document.cookie reaches the
+      # cookie store asynchronously, so the next visit could go out without it.
+      page.driver.with_playwright_page do |pw|
+        pw.context.add_cookies(
+          [{ name: 'admin', value: cached_admin_cookie, url: URI.join(pw.url, '/').to_s }],
+        )
+      end
     else
       # First time: perform normal login and cache cookie
       fill_in 'admin_user_password', with: Rails.configuration.x.admin_password
