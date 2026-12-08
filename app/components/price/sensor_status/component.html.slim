@@ -1,0 +1,13 @@
+span.block.mt-2[
+  data-controller='price--sensor-status--component'
+  data-price--sensor-status--component-sensors-value=sensors.to_json
+  data-price--sensor-status--component-starts-value=starts.to_json
+  data-price--sensor-status--component-texts-value=texts.to_json
+  data-price--sensor-status--component-variables-value=variables.to_json
+  data-price--sensor-status--component-today-value=today
+]
+  - states.each do |state, (icon_name, color)|
+    span data-price--sensor-status--component-target='state' data-state=state hidden=true
+      = render Ui::Badge::Component.new(color:, caps: false) do
+        = icon icon_name, class: 'fa-fw'
+        span data-price--sensor-status--component-target='text' data-state=state

@@ -50,12 +50,15 @@
         disabled=!price.dynamic?
       ]
         / The entry picks the price of PublicGrid or the sensor of its
-          supplier. A sensor of a supplier shows its measurement and field.
-          PublicGrid has a fixed source, so it shows its name alone.
+          supplier. The hint ends with whether the chosen sensor has prices
+          for the period of the entry. A sensor of a supplier shows its
+          measurement and field. PublicGrid has a fixed source, so it shows
+          its name alone.
+        - status = render Price::SensorStatus::Component.new(price:, coverage: Price::SensorCoverage.of(price.name))
         = f.group(compact: true) do
           = f.select :spot_sensor,
                      sensors.map { |n, name| [Sensor::Registry[name].display_name.then { n == PriceDynamic::PUBLIC_GRID_SENSOR || !Sensor::Config.configured?(name) ? it : "#{it} (#{Sensor::Config.mapping(name)})" }, n] },
-                     { hint: t(".spot_sensor_hint.#{price.name}") },
+                     { hint: safe_join([t(".spot_sensor_hint.#{price.name}"), status]) },
                      { data: { price_kind_target: 'sensor', action: 'price-kind#toggle' } }
         / The factor and the surcharge, only for the price of PublicGrid.
           Their hints tell how they work together. On a phone the group is

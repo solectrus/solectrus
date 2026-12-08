@@ -14,10 +14,13 @@ module Sensor
     # empty for every sensor at once.
     class LastSeen < Helpers::Influx::Base
       # `before` ends the search at a time, for example at the start of a
-      # chart. A search that ends in the past stays cached.
-      def initialize(sensor_names, before: nil)
+      # chart. A search that ends in the past stays cached. The search starts
+      # at the year of the installation date. `since` starts it earlier, like
+      # for the prices of a sensor before the installation.
+      def initialize(sensor_names, before: nil, since: nil)
         super(sensor_names, Timeframe.new('all'))
         @before = before
+        @since = since
       end
 
       # { sensor_name => Time }, omitting sensors that never delivered.
@@ -38,7 +41,7 @@ module Sensor
       def build_flux_query
         <<~FLUX
           #{from_bucket}
-          |> #{range(start: @timeframe.beginning, stop: @before || @timeframe.ending)}
+          |> #{range(start: @since || @timeframe.beginning, stop: @before || @timeframe.ending)}
           |> #{filter}
           |> last()
         FLUX

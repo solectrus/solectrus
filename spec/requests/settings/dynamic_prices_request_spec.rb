@@ -47,6 +47,35 @@ describe 'Settings of a dynamic price' do
       expect(body.css('select#price_spot_sensor option').map(&:text)).to eq(['Exchange price'])
     end
 
+    it 'gives the prices of each price sensor and the other entries' do
+      allow(Price::SensorCoverage).to receive(:of).with('electricity').and_return(
+        1 => Price::SensorCoverage.new(Time.zone.local(2026, 3, 1), Time.zone.local(2026, 5, 31, 23)),
+      )
+      Price.create!(name: :electricity, starts_at: '2026-06-01', amount_per_kwh: 0.3)
+      price.update!(dynamic: true)
+
+      get "/settings/prices/#{price.id}/edit"
+
+      status = response.parsed_body.at_css('.label-hint [data-controller="price--sensor-status--component"]')
+      values = ->(name) { JSON.parse(status["data-price--sensor-status--component-#{name}-value"]) }
+      expect(values.call(:sensors)).to eq('1' => { 'first' => '2026-03-01', 'last' => '2026-05-31', 'current' => false, 'from' => '2026-03-01', 'to' => '2026-05-31' })
+      expect(values.call(:starts)).to include('date' => '2026-06-01', 'end' => '2026-05-31')
+      expect(values.call(:texts)['from']).to start_with('Prices available only from ')
+    end
+
+    # The save needs the variable, so the form names it before
+    it 'names the variable of a saved sensor that is not configured' do
+      price.update!(dynamic: true)
+      price.update_columns(spot_sensor: 3) # rubocop:disable Rails/SkipsModelValidations
+
+      get "/settings/prices/#{price.id}/edit"
+
+      body = response.parsed_body
+      status = body.at_css('[data-controller="price--sensor-status--component"]')
+      expect(JSON.parse(status['data-price--sensor-status--component-variables-value'])).to include('3' => 'INFLUX_SENSOR_ELECTRICITY_PRICE_3')
+      expect(body.at_css('select#price_spot_sensor option[selected]')['value']).to eq('3')
+    end
+
     context 'with another currency than euro' do
       before do
         allow(Rails.application.config.x).to receive(:currency).and_return('CHF')

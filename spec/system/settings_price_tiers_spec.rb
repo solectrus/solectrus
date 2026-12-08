@@ -151,6 +151,50 @@ describe 'Settings of the price tiers' do
     end
   end
 
+  it 'tells whether the price sensor covers the period' do
+    first = Date.current - 60
+    allow(Price::SensorCoverage).to receive(:of).with('electricity').and_return(
+      0 => Price::SensorCoverage.new(first.in_time_zone, 10.minutes.ago),
+      2 => Price::SensorCoverage.new(nil, nil),
+    )
+    price.update!(dynamic: true, starts_at: first - 30)
+
+    visit settings_prices_path(name: 'electricity')
+    within('#list') { click_on I18n.l(price.starts_at, locale: :de) }
+
+    within('dialog') do
+      expect(page).to have_text("Preise erst ab dem #{I18n.l(first, locale: :de)} vorhanden")
+
+      fill_in 'price_starts_at', with: (first + 10).iso8601
+      expect(page).to have_text('Preise für den Zeitraum vorhanden')
+
+      select 'Dynamischer Strompreis 2', from: 'price_spot_sensor'
+      expect(page).to have_text('Keine Preise für den Zeitraum vorhanden')
+
+      select 'Börsenpreis', from: 'price_spot_sensor'
+      fill_in 'price_starts_at', with: (first - 400).iso8601
+      expect(page).to have_text("Preise erst ab dem #{I18n.l(first, locale: :de)} vorhanden")
+
+      fill_in 'price_starts_at', with: (Date.current + 10).iso8601
+      expect(page).to have_text('Nicht geprüft, der Zeitraum liegt in der Zukunft')
+    end
+  end
+
+  it 'names the variable of a saved sensor that is not configured' do
+    price.update!(dynamic: true)
+    price.update_columns(spot_sensor: 3) # rubocop:disable Rails/SkipsModelValidations
+
+    visit settings_prices_path(name: 'electricity')
+    within('#list') { click_on I18n.l(price.starts_at, locale: :de) }
+
+    within('dialog') do
+      expect(page).to have_text('Sensor nicht konfiguriert, INFLUX_SENSOR_ELECTRICITY_PRICE_3 fehlt')
+
+      select 'Börsenpreis', from: 'price_spot_sensor'
+      expect(page).to have_no_text('Sensor nicht konfiguriert')
+    end
+  end
+
   it 'shows the factor and the surcharge only for the price of PublicGrid' do
     price.update!(dynamic: true)
 
@@ -183,6 +227,27 @@ describe 'Settings of the price tiers' do
 
     expect(page).to have_no_css('dialog[open]')
     expect(price.reload).to have_attributes(spot_sensor: 2, spot_factor: 1)
+  end
+
+  it 'names the end of a period before the next entry' do
+    first = Date.current - 60
+    allow(Price::SensorCoverage).to receive(:of).with('electricity').and_return(
+      0 => Price::SensorCoverage.new(first.in_time_zone, 10.minutes.ago),
+    )
+    later = Price.create!(name: :electricity, starts_at: first + 30, amount_per_kwh: 0.3)
+    price.update!(dynamic: true, starts_at: first + 10)
+
+    visit settings_prices_path(name: 'electricity')
+    within('#list') { click_on I18n.l(price.starts_at, locale: :de) }
+
+    within('dialog') do
+      expect(page).to have_text("Preise bis zum #{I18n.l(first + 29, locale: :de)} vorhanden")
+
+      fill_in 'price_starts_at', with: (first - 10).iso8601
+      expect(page).to have_text("Preise nur vom #{I18n.l(first, locale: :de)} bis zum #{I18n.l(first + 29, locale: :de)} vorhanden")
+    end
+  ensure
+    Price.where(id: later&.id).delete_all
   end
 
   it 'moves the tiers above a removed one down' do

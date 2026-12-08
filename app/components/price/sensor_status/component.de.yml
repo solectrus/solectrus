@@ -1,0 +1,10 @@
+de:
+  covered: Preise für den Zeitraum vorhanden
+  covered_until: Preise bis zum %{end} vorhanden
+  from: Preise erst ab dem %{from} vorhanden
+  until: Preise nur bis zum %{to} vorhanden
+  between: Preise nur vom %{from} bis zum %{to} vorhanden
+  none: Keine Preise für den Zeitraum vorhanden
+  none_until: Keine Preise bis zum %{end} vorhanden
+  future: Nicht geprüft, der Zeitraum liegt in der Zukunft
+  missing: Sensor nicht konfiguriert, %{variable} fehlt
