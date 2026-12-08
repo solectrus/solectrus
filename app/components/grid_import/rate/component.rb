@@ -29,14 +29,14 @@ class GridImport::Rate::Component < ViewComponent::Base
   end
   private_class_method :paid
 
-  def initialize(value:, timeframe:, tooltip: false)
+  def initialize(value:, timeframe:, variant: :link)
     super()
     @value = value
     @timeframe = timeframe
-    @tooltip = tooltip
+    @variant = variant
   end
 
-  attr_reader :value, :timeframe, :tooltip
+  attr_reader :value, :timeframe, :variant
 
   def render? = !value.nil?
 

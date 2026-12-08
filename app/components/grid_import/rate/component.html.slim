@@ -1,8 +1,16 @@
-- if tooltip
+- case variant
+- when :tooltip
   / The tooltip repeats the price, for a bar too low to show it
   .tooltip-group
     .label-value-row
       span = Sensor::Registry[:electricity_rate].display_name
+      span.tabular-nums
+        = figure
+
+- when :sheet
+  / The sheet of the insights on a phone stands in for the tooltip
+  .tooltip-group
+    = render Insights::Row::Component.new(label: Sensor::Registry[:electricity_rate].display_name) do
       span.tabular-nums
         = figure
 

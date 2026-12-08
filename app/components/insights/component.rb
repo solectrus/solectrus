@@ -61,6 +61,11 @@ class Insights::Component < ViewComponent::Base
     end
   end
 
+  # The price of the grid import, as its tooltip shows it
+  def grid_import_rate
+    GridImport::Rate::Component.value_for(data:, timeframe:) if sensor.name == :grid_import_power
+  end
+
   # The strings show their values with the decimals of the largest one, so a
   # small value reads "2 kWh" below "5.831 kWh", not "1,7 kWh"
   def inverter_precision

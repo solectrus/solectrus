@@ -53,6 +53,9 @@
         = render Insights::Row::Component.new(label: Sensor::Registry[related].display_name) do
           = render Sensor::Value::Component.new(data, related, context: :total)
 
+    - if (rate = grid_import_rate)
+      = render GridImport::Rate::Component.new(value: rate, timeframe:, variant: :sheet)
+
     - if (costs = splitted_costs)
       = render costs do
         - power_sources&.each do |label, source, value, part|

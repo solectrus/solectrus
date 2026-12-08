@@ -107,6 +107,14 @@ describe 'Insights' do
       expect(page).to have_css('.text-callout', text: 'Balance')
     end
 
+    it 'shows the price paid per kWh of the grid import' do
+      Price.create!(name: :electricity, starts_at: Date.new(2024, 1, 1), amount_per_kwh: 0.3)
+      create_summary(date: Date.new(2025, 1, 2), values: [[:grid_import_power, :sum, 3_000]])
+      get_insights('grid_import_power')
+
+      expect(page).to have_css('.insights-row', text: %r{Electricity price\s*0.30 €/kWh})
+    end
+
     it 'shows the grid share of a consumer' do
       get_insights('custom_power_01')
 

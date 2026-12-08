@@ -71,7 +71,7 @@
             = render grid_costs_breakdown
 
           - if sensor.name == :grid_import_power
-            = render GridImport::Rate::Component.new(value: grid_import_rate, timeframe:, tooltip: true)
+            = render GridImport::Rate::Component.new(value: grid_import_rate, timeframe:, variant: :tooltip)
 
           - if sensor.name == :grid_import_power && !now?
             = render GridImport::Tiers::Component.new(timeframe:)
