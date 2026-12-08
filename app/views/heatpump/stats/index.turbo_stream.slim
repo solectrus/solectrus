@@ -56,7 +56,7 @@
                           stats_with_chart__component_chart_url_param: heatpump_charts_path(sensor_name: 'heatpump_costs', timeframe:),
                         } do
                 = render Ui::StatTile::Component.new(label: t('sensors.heatpump_costs_short'), class: 'h-full rounded-l-none justify-center px-3 md:px-4 max-lg:group-has-[.savings-compact]:rounded-br-none') do
-                  = render Sensor::Value::Component.new(data.heatpump_costs, :total_costs, sign: :negative)
+                  = render Sensor::Value::Component.new(data.heatpump_costs, :total_costs, sign: :value_based_reverse)
                 #tooltip-content-heatpump_costs.hidden data-tooltip-target= 'html'
                   .tooltip-layout.tooltip-layout-table
                     = render SplittedCosts::Component.new( \

@@ -12,7 +12,7 @@
                 title: (missing_price?(:grid_revenue) ? t('.missing_price') : nil),
                 class: 'click-animation tiny:hidden' do
         .value
-          = render Sensor::Value::Component.new(data, :grid_revenue, sign: :positive)
+          = render Sensor::Value::Component.new(data, :grid_revenue, sign: :value_based)
         .title
           = Sensor::Registry[:grid_revenue].display_name(:short)
 
@@ -31,7 +31,7 @@
               title: (missing_price?(:grid_costs) ? t('.missing_price') : nil),
               class: 'click-animation' do
       .value
-        = render Sensor::Value::Component.new(data, :grid_costs, sign: :negative)
+        = render Sensor::Value::Component.new(data, :grid_costs, sign: :value_based_reverse)
       .title
         = Sensor::Registry[:grid_costs].display_name(:short)
 

@@ -7,20 +7,18 @@ class GridCosts::Graph::Component < ViewComponent::Base
 
   attr_reader :costs, :revenue
 
+  # A negative amount, like the costs at a negative price, has no bar. Its
+  # value stands beside the empty bar instead.
   def max
-    @max ||= [costs, revenue].max
+    @max ||= [costs, revenue, 0].max
   end
 
   def costs_width
-    return 0 if max.zero?
-
-    (costs.fdiv(max) * 100).round
+    width_of(costs)
   end
 
   def revenue_width
-    return 0 if max.zero?
-
-    (revenue.fdiv(max) * 100).round
+    width_of(revenue)
   end
 
   # Costs, revenue and their balance share one rounding, so they visibly add
@@ -28,5 +26,13 @@ class GridCosts::Graph::Component < ViewComponent::Base
   # and the revenue takes the rest.
   def amounts
     @amounts ||= RoundedSum.new([-costs, revenue], unit: :money)
+  end
+
+  private
+
+  def width_of(amount)
+    return 0 unless max.positive? && amount.positive?
+
+    (amount.fdiv(max) * 100).round
   end
 end

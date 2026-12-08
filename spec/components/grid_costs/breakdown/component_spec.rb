@@ -36,6 +36,20 @@ describe GridCosts::Breakdown::Component, type: :component do
     end
   end
 
+  # A negative dynamic price makes the energy costs negative, and with them
+  # the grid costs
+  context 'with negative energy costs' do
+    let(:base_fee) { 12.79 }
+    let(:grid_costs) { -3.54 }
+
+    it 'shows the energy costs and the grid costs as a credit in green' do
+      expect(page).to have_css('.sensor-grid-base-fee.text-signal-negative')
+      expect(page).to have_css('.sensor-grid-energy-costs.text-signal-positive')
+      expect(page).to have_css('.sensor-grid-costs.text-signal-positive')
+      expect(numbers).to eq(%w[12.79 16.33 3.54])
+    end
+  end
+
   # Rounding every row on its own reads "0.57 + 0.63 = 1.21"
   context 'with parts that round away from their sum' do
     let(:grid_costs) { 1.2065 }

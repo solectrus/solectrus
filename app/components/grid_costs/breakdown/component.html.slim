@@ -2,19 +2,19 @@
   .tooltip-group
     .label-value-row
       span = t('sensors.grid_base_fee_short')
-      = render Sensor::Value::Component.new(costs.parts.first, :grid_base_fee, sign: :negative, **costs.options)
+      = render Sensor::Value::Component.new(costs.parts.first, :grid_base_fee, sign: :value_based_reverse, **costs.options)
 
     .label-value-row
       span
         |&plus;&nbsp;
         = t('sensors.grid_energy_costs_short')
-      = render Sensor::Value::Component.new(costs.parts.last, :grid_energy_costs, sign: :negative, **costs.options)
+      = render Sensor::Value::Component.new(costs.parts.last, :grid_energy_costs, sign: :value_based_reverse, **costs.options)
 
     .label-value-row.label-value-separator.tooltip-total
       strong.font-semibold
         |&#61;&nbsp;
         = t('sensors.grid_costs_short')
-      = render Sensor::Value::Component.new(costs.sum, :grid_costs, sign: :negative, **costs.options)
+      = render Sensor::Value::Component.new(costs.sum, :grid_costs, sign: :value_based_reverse, **costs.options)
 
 - else
-  = render Sensor::Value::Component.new(data, :grid_costs, sign: :negative, class: 'text-xl')
+  = render Sensor::Value::Component.new(data, :grid_costs, sign: :value_based_reverse, class: 'text-xl')

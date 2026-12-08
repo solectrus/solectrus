@@ -23,20 +23,20 @@
           span
             = operator(nil)
             = t('sensors.grid_base_fee_short')
-          = render Sensor::Value::Component.new(base_fee, :total_costs, sign: :negative, precision:)
+          = render Sensor::Value::Component.new(base_fee, :total_costs, sign: :value_based_reverse, precision:)
 
         .label-value-row
           span
             = operator('+')
             = t('sensors.grid_energy_costs_short')
-          = render Sensor::Value::Component.new(energy_costs, :total_costs, sign: :negative, precision:)
+          = render Sensor::Value::Component.new(energy_costs, :total_costs, sign: :value_based_reverse, precision:)
 
       - if grid_costs
         .label-value-row
           span
             = operator('=')
             = t('.grid_costs')
-          = render Sensor::Value::Component.new(grid_costs, :total_costs, sign: :negative, precision:)
+          = render Sensor::Value::Component.new(grid_costs, :total_costs, sign: :value_based_reverse, precision:)
 
       - if pv_costs
         .label-value-row
@@ -46,7 +46,7 @@
             - elsif grid_costs
               |&plus;&nbsp;
             = t('.opportunity_costs')
-          = render Sensor::Value::Component.new(pv_costs, :total_costs, sign: :negative, precision:)
+          = render Sensor::Value::Component.new(pv_costs, :total_costs, sign: :value_based_reverse, precision:)
 
       div class= ('label-value-row label-value-separator splitted-costs-total tooltip-total' if breakdown?)
         - if breakdown?
@@ -56,4 +56,4 @@
             - else
               |&#61;&nbsp;
             = t('.total_costs')
-        = render Sensor::Value::Component.new(costs, :total_costs, sign: :negative, precision:, class: 'splitted-costs-amount')
+        = render Sensor::Value::Component.new(costs, :total_costs, sign: :value_based_reverse, precision:, class: 'splitted-costs-amount')

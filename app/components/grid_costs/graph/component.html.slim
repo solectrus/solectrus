@@ -5,7 +5,7 @@
     .flex-1.flex.flex-col.items-end.gap-2
       .w-full.flex.gap-2.items-center.justify-end.text-2xl
         - if costs_width <= 33
-          = render Sensor::Value::Component.new(amounts.parts.first.abs, :grid_costs, **amounts.options, class: 'text-signal-negative')
+          = render Sensor::Value::Component.new(amounts.parts.first, :grid_costs, sign: :value_based, **amounts.options)
         .flex.items-center.justify-start.h-10.rounded-l-full.text-left.pl-3[
           class= [sensor.color_background]
           style= "width: #{costs_width}%"
@@ -23,7 +23,7 @@
           - if revenue_width > 33
             = render Sensor::Value::Component.new(amounts.parts.last, :grid_revenue, **amounts.options, class: 'text-on-sensor')
         - if revenue_width <= 33
-          = render Sensor::Value::Component.new(amounts.parts.last, :grid_revenue, **amounts.options, class: 'text-signal-positive')
+          = render Sensor::Value::Component.new(amounts.parts.last, :grid_revenue, sign: :value_based, **amounts.options)
 
   .mt-4.flex.flex-col.text-2xl.text-center
     .text-callout = t('.balance')

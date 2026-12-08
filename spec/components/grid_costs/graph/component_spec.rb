@@ -15,6 +15,33 @@ describe GridCosts::Graph::Component, type: :component do
 
       it { is_expected.to eq(0) }
     end
+
+    # Negative costs, like at a negative price, have no bar
+    context 'with negative costs' do
+      let(:costs) { -20 }
+
+      it { is_expected.to eq(0) }
+    end
+  end
+
+  describe 'rendering' do
+    before { render_inline(component) }
+
+    context 'with negative costs' do
+      let(:costs) { -20 }
+
+      it 'shows the costs as a credit in green' do
+        expect(page).to have_css('.sensor-grid-costs.text-signal-positive', text: '20')
+      end
+    end
+
+    context 'with negative revenue' do
+      let(:revenue) { -20 }
+
+      it 'shows the revenue in red' do
+        expect(page).to have_css('.sensor-grid-revenue.text-signal-negative', text: '20')
+      end
+    end
   end
 
   describe '#revenue_width' do

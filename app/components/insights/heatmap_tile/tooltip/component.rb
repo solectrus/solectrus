@@ -1,15 +1,10 @@
 class Insights::HeatmapTile::Tooltip::Component < ViewComponent::Base
   # The two parts of a grid balance. Each part takes the label of the sensor
-  # that shows the same direction, and the sign it is shown with.
+  # that shows the same direction. Its color follows its sign in the balance,
+  # so costs at a negative price show as a credit.
   GRID_FIELDS = {
-    grid_revenue: {
-      label: :grid_export_power,
-      sign: :positive,
-    },
-    grid_costs: {
-      label: :grid_import_power,
-      sign: :negative,
-    },
+    grid_revenue: :grid_export_power,
+    grid_costs: :grid_import_power,
   }.freeze
   private_constant :GRID_FIELDS
 
