@@ -22,6 +22,7 @@
 #                       oauth_token POST             /oauth/token(.:format)                                                  oauth/tokens#create
 #                          forecast GET              /forecast(.:format)                                                     forecast/home#index
 #                     forecast_full GET              /forecast/full(.:format)                                                forecast/home#index {range: "full"}
+#              forecast_price_strip GET              /forecast/price_strip(.:format)                                         forecast/price_strips#show
 #                    forecast_chart GET              /forecast/:id(.:format)                                                 forecast/charts#show {id: /inverter_power|outdoor_temp/}
 #                  cars_fuel_prices GET              /cars(/:car)/savings/fuel_prices(/:timeframe)(.:format)                 cars/fuel_prices#index {car: /\d/, timeframe: /\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2}|P\d{1,2}H|\d{4}-\d{2}-\d{2}|P\d{1,3}D|\d{4}-W\d{2}|\d{4}-\d{2}|P\d{1,2}M|\d{4}|P\d{1,2}Y|now|day|week|month|year|all/}
 #                      cars_savings GET              /cars(/:car)/savings(/:timeframe)(.:format)                             cars/savings#index {car: /\d/, timeframe: /\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2}|P\d{1,2}H|\d{4}-\d{2}-\d{2}|P\d{1,3}D|\d{4}-W\d{2}|\d{4}-\d{2}|P\d{1,2}M|\d{4}|P\d{1,2}Y|now|day|week|month|year|all/}
@@ -211,6 +212,7 @@ Rails.application.routes.draw do
   get '/forecast/full', to: 'forecast/home#index', as: :forecast_full, defaults: { range: 'full' }
 
   scope :forecast, module: :forecast do
+    get '/price_strip', to: 'price_strips#show', as: :forecast_price_strip
     get '/:id',
         to: 'charts#show',
         as: :forecast_chart,

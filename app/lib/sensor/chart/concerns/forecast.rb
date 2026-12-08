@@ -11,7 +11,14 @@ module Sensor
         # The step of the time series in both forecast charts
         SERIES_INTERVAL = 15.minutes
 
-        public_constant :BOUNDARY_INTERVAL, :NOON_HOUR, :MS_PER_SECOND, :SERIES_INTERVAL
+        # The width of the y-axis, so the charts and the strip of the price
+        # line up (see ElectricityRateForecast)
+        Y_AXIS_WIDTH = 50
+
+        # The time axis of the forecast
+        TIME_OPTIONS = { tooltipFormat: 'cccc, HH:mm', unit: 'day' }.freeze
+
+        public_constant :BOUNDARY_INTERVAL, :NOON_HOUR, :MS_PER_SECOND, :SERIES_INTERVAL, :Y_AXIS_WIDTH, :TIME_OPTIONS
 
         def type
           'line'
@@ -75,9 +82,7 @@ module Sensor
             &.tap { |result| add_series_boundaries!(result.raw_data) }
         end
 
-        def x_time_options
-          { tooltipFormat: 'cccc, HH:mm', unit: 'day' }
-        end
+        def x_time_options = TIME_OPTIONS
 
         def x_scale_options
           return super unless forecast_sensor_data
@@ -102,7 +107,7 @@ module Sensor
         def y_scale_options
           return super unless forecast_sensor_data
 
-          super.merge(fixedWidth: 50)
+          super.merge(fixedWidth: Y_AXIS_WIDTH)
         end
 
         def x_axis_labels

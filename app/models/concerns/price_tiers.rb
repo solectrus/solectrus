@@ -60,6 +60,11 @@ module PriceTiers
     end
 
     def tiers_in_use? = TIERED_NAMES.any? { tier_count_in_use(it) > 1 }
+
+    # The label of a tier from the labels of a price, or its number
+    def tier_name_in(labels, tier)
+      labels[tier - 1].presence || I18n.t('settings.tiers.tier', tier:)
+    end
   end
 
   # Whether the price can have tiers
@@ -89,9 +94,7 @@ module PriceTiers
   end
 
   # The label of a tier, or its number
-  def tier_name(tier)
-    label_of(tier) || I18n.t('settings.tiers.tier', tier:)
-  end
+  def tier_name(tier) = self.class.tier_name_in(tier_labels, tier)
 
   def windows
     tier_windows.map { Price::Window.from_h(it) }

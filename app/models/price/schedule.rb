@@ -22,10 +22,10 @@
 # plus the surcharge of the entry (see PriceDynamic).
 class Price::Schedule
   # One price entry, newest first in #entries
-  Entry = Data.define(:starts_at, :amounts, :windows, :holidays, :season_amounts, :spot_terms)
+  Entry = Data.define(:starts_at, :amounts, :windows, :labels, :holidays, :season_amounts, :spot_terms)
   private_constant :Entry
 
-  COLUMNS = %i[name starts_at value tier_amounts tier_windows holidays season_amounts dynamic spot_factor spot_surcharge spot_sensor].freeze
+  COLUMNS = %i[name starts_at value tier_amounts tier_windows tier_labels holidays season_amounts dynamic spot_factor spot_surcharge spot_sensor].freeze
   private_constant :COLUMNS
 
   def initialize
@@ -120,6 +120,13 @@ class Price::Schedule
     tier_in(name, time.to_date, (time.hour * 60) + time.min)
   end
 
+  # The name of the tier of a price at a time (see PriceTiers#tier_name),
+  # nil while the price has no windows on its date
+  def tier_name_at(name, time)
+    date = time.in_time_zone.to_date
+    Price.tier_name_in(entry(name, date).labels, tier_at(name, time)) if windows_on(name, date).any?
+  end
+
   # The tier of a price at a minute of the clock on a date
   def tier_in(name, date, minute)
     windows_on(name, date).find { |_, ranges| ranges.any? { |from, to| minute.between?(from, to - 1) } }&.first || 1
@@ -209,7 +216,7 @@ class Price::Schedule
     season_amounts = row[:season_amounts].transform_values { |list| amounts.each_with_index.map { |amount, index| list[index]&.to_f || amount } }
     windows = row[:tier_windows].map { Price::Window.from_h(it) }
     spot_terms = Price::SpotTerms.new(row[:spot_factor].to_f, row[:spot_surcharge].to_f, Price.price_sensor_of(row[:name], row[:spot_sensor])) if row[:dynamic]
-    Entry.new(starts_at: row[:starts_at], amounts:, windows:, holidays: row[:holidays], season_amounts:, spot_terms:)
+    Entry.new(starts_at: row[:starts_at], amounts:, windows:, labels: row[:tier_labels], holidays: row[:holidays], season_amounts:, spot_terms:)
   end
 
   # The local time of a minute after midnight. 24:00 is the start of the next

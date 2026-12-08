@@ -13,17 +13,7 @@
 # tooltip names the price paid, the band and the extremes of the period.
 class Sensor::Chart::ElectricityRate < Sensor::Chart::Base
   # The band, as the one of the PV forecast (Concerns::ForecastBand)
-  BAND_STYLE = {
-    type: 'line',
-    borderWidth: 0,
-    pointRadius: 0,
-    pointHoverRadius: 0,
-    fillOpacity: 0.15,
-    fillOpacityBottom: 0.04,
-    # The faint fill vanishes on the dark background
-    darkFillOpacity: 0.35,
-    order: 1,
-  }.freeze
+  BAND_STYLE = { **BAND_FILL_STYLE, type: 'line', pointRadius: 0 }.freeze
   private_constant :BAND_STYLE
 
   PAID_STYLE = {
@@ -67,7 +57,7 @@ class Sensor::Chart::ElectricityRate < Sensor::Chart::Base
   def range_data
     dates = timeframe.effective_dates
     day_ranges = Price::ElectricityRanges.new(schedule).call(dates.to_a)
-    periods = dates.group_by { period_of(it) }
+    periods = dates.group_by { period_start(it) }
     ranges = periods.transform_values { price_range(it.filter_map { day_ranges[it] }) }.compact
     return if ranges.empty?
 
@@ -132,14 +122,6 @@ class Sensor::Chart::ElectricityRate < Sensor::Chart::Base
     }
   end
 
-  def period_of(date)
-    case sql_grouping_period
-    when :year then date.beginning_of_year
-    when :month then date.beginning_of_month
-    else date
-    end
-  end
-
   # [mean of the lowest, mean of the highest, lowest, highest] of the
   # [lowest, highest] prices of days, nil without one
   def price_range(day_ranges)
@@ -172,7 +154,7 @@ class Sensor::Chart::ElectricityRate < Sensor::Chart::Base
   # The spot prices of the days of the quarter hours, in one query instead
   # of one per day
   def preload_spot_prices(dates)
-    schedule.spot_prices.preload(%i[electricity], dates.select { schedule.dynamic?(:electricity, it) })
+    schedule.spot_prices.preload(%i[electricity], dates)
   end
 
   def rate_at(time) = schedule.price_at(:electricity, time)&.round(decimals)

@@ -53,12 +53,15 @@ export type DatasetWithId = ChartDataset & {
   tooltipOpacity?: number;
   tooltipAbs?: boolean;
   // False when the tooltip title names the dataset already, so its rows leave
-  // the label out.
+  // the label out. True when its rows name it also as the only dataset.
   tooltipPrefix?: boolean;
   // The key of the dataset's list in `averages`.
   sensorName?: string;
   // Lines of plain text below the value, one entry for each data point
   tooltipNotes?: (string[] | null)[];
+  // The row that a point shows in place of its value, such as the reason
+  // why a price is missing
+  tooltipTexts?: (string | null)[];
   // The rows that follow the value of a point, each as "label: value"
   tooltipRows?: (string[] | null)[];
   // Shows those rows faint, as a side note to the value

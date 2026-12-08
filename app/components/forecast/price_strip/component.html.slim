@@ -1,0 +1,9 @@
+= tag.div data: controller_data do
+  script type='application/json' data-chart-loader--component-target='data'
+    == chart.data.to_json
+
+  script type='application/json' data-chart-loader--component-target='options'
+    == chart.options.to_json
+
+  .relative.h-3.w-full data-chart-loader--component-target='container'
+    canvas role='img' aria-label=label data-chart-loader--component-target='canvas'

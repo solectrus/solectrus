@@ -34,6 +34,7 @@ import { CrosshairPlugin } from 'chartjs-plugin-crosshair';
 
 import { buildCustomXAxisPlugin } from '@/utils/chartPluginCustomXAxis';
 import { buildNowLinePlugin } from '@/utils/chartPluginNowLine';
+import { buildPriceStripPlugin } from '@/utils/chartPluginPriceStrip';
 import { buildRoundedStackTopPlugin } from '@/utils/chartPluginRoundedStackTop';
 
 // Axes & styling
@@ -381,6 +382,7 @@ export default class extends Controller<HTMLCanvasElement> {
     return [
       ...buildCustomXAxisPlugin(options),
       ...buildNowLinePlugin(options, this.getCssVar.bind(this)),
+      ...buildPriceStripPlugin(options, this.getCssVar.bind(this)),
       buildRoundedStackTopPlugin(),
       buildAverageMarksPlugin(this.getCssVar.bind(this)),
     ];

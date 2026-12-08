@@ -151,6 +151,9 @@ export const buildTooltipCallbacks = (
 
     label: (tooltipItem) => {
       const dataset = tooltipItem.dataset as DatasetWithId;
+      const text = dataset.tooltipTexts?.[tooltipItem.dataIndex];
+      if (text) return text;
+
       const tooltipFields = dataset.tooltipFields;
 
       if (tooltipFields?.length) {
@@ -191,12 +194,13 @@ export const buildTooltipCallbacks = (
       const range = tooltipRange(tooltipItem.chart.tooltip?.dataPoints);
 
       // Show label prefix when multiple datasets are displayed in tooltip, but
-      // not when the dataset says its title names it already.
+      // not when the dataset says its title names it already. A dataset can
+      // also ask for it on its own.
       const tooltipDatasets = data.datasets.filter(
         (ds) => (ds as DatasetWithId).tooltip !== false,
       );
       const label =
-        tooltipDatasets.length > 1 && dataset.tooltipPrefix !== false
+        (dataset.tooltipPrefix ?? tooltipDatasets.length > 1)
           ? `${tooltipItem.dataset.label}: `
           : '';
 

@@ -29,17 +29,7 @@ module Sensor
         def style_for_sensor(sensor)
           return super unless sensor.name.in?(BAND_SENSOR_NAMES)
 
-          super.merge(
-            borderWidth: 0,
-            fillOpacity: 0.15,
-            fillOpacityBottom: 0.04,
-            # The faint fill vanishes on the dark background
-            darkFillOpacity: 0.35,
-            pointHoverRadius: 0,
-            spanGaps: true,
-            order: 1,
-            **band_limit_style(sensor),
-          )
+          super.merge(**Sensor::Chart::Base::BAND_FILL_STYLE, spanGaps: true, **band_limit_style(sensor))
         end
 
         def band_limit_style(sensor)

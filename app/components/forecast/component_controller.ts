@@ -42,7 +42,7 @@ export default class extends Controller {
 
   private async reloadCharts() {
     const frames = this.element.querySelectorAll<Turbo.FrameElement>(
-      'turbo-frame#inverter-power-forecast-chart, turbo-frame#outdoor-temp-forecast-chart',
+      'turbo-frame#inverter-power-forecast-chart, turbo-frame#outdoor-temp-forecast-chart, turbo-frame#electricity-rate-forecast-chart',
     );
 
     await Promise.all(Array.from(frames).map((frame) => frame.reload()));

@@ -117,5 +117,40 @@ describe 'Forecast' do
         expect(response.body).to include('target="outdoor-temp-forecast-chart"')
       end
     end
+
+    context 'with a dynamic electricity price' do
+      before do
+        Price.delete_all
+        Price.create!(name: :electricity, starts_at: Date.current - 1.year, dynamic: true)
+        add_influx_point(name: Sensor::Config.measurement(:public_grid_price), fields: { Sensor::Config.field(:public_grid_price) => 0.2 }, time: Date.current.beginning_of_day + 1.hour)
+      end
+
+      it 'shows the strip of the price only for today and tomorrow' do
+        get forecast_path
+        expect(response.body).to include('turbo-frame id="electricity-rate-forecast-chart"')
+
+        get forecast_full_path
+        expect(response.body).not_to include('electricity-rate-forecast-chart')
+      end
+
+      it 'fills the strip with its own chart' do
+        get forecast_price_strip_path(days: 2), headers: { 'Turbo-Frame' => 'electricity-rate-forecast-chart' }
+
+        expect(response.body).to include('target="electricity-rate-forecast-chart"')
+        expect(response.body).to include('data-controller="chart-loader--component"')
+        expect(response.body).to include('priceStrip')
+      end
+
+      # A grey strip points to the missing prices
+      it 'keeps the strip while the price has no spot prices' do
+        delete_influx_data
+
+        get forecast_price_strip_path(days: 2), headers: { 'Turbo-Frame' => 'electricity-rate-forecast-chart' }
+
+        expect(response.body).not_to include('turbo-stream action="remove"')
+        expect(response.body).to include('priceStrip')
+        expect(response.body).to include('electricity_rate_gap')
+      end
+    end
   end
 end
