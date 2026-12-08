@@ -216,6 +216,7 @@
   --color-tag-red: var(--color-red-500);
   --color-tag-orange: var(--color-orange-500);
   --color-tag-amber: var(--color-amber-500);
+  --color-tag-gray: var(--color-slate-500);
 
   /* The type scale, by role. Each size brings its line height, so a class
      like `text-title` needs no `leading-*`. `body` is the running text,

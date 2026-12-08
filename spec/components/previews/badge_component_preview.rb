@@ -5,7 +5,7 @@
 class BadgeComponentPreview < ViewComponent::Preview
   # @label All hues
   def hues
-    render_with_template(locals: { hues: %i[indigo lime green teal emerald red orange amber] })
+    render_with_template(locals: { hues: %i[indigo lime green teal emerald red orange amber gray] })
   end
 
   # With the x that removes it from a filter
@@ -15,7 +15,7 @@ class BadgeComponentPreview < ViewComponent::Preview
 
   # @label Playground
   # @param text
-  # @param color select [indigo, lime, green, teal, emerald, red, orange, amber]
+  # @param color select [indigo, lime, green, teal, emerald, red, orange, amber, gray]
   # @param removable toggle
   # @display max_width 320px
   def playground(text: 'Investment', color: 'indigo', removable: false)
