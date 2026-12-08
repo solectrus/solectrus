@@ -95,12 +95,21 @@ describe 'Stats' do
         expect(GridImport::Rate::Component).to have_received(:value_for).once
       end
 
-      it 'shows the price paid of a timeframe' do
+      it 'shows the mean price paid of a timeframe with tiers' do
+        Price.create!(name: :electricity, starts_at: '2025-06-01', amount_per_kwh: 0.32, tier_amounts: [0.12], windows: [{ tier: 2, day_type: 'weekday', from: '13:00', to: '15:00' }])
         create_summary(date: Date.new(2025, 5, 10), values: [[:grid_import_power, :sum, 2000.0]])
         request_stats('2025')
 
-        expect(response.body).to match(%r{class="rate focus-ring-inset".*?<span class="sensor-value sensor-electricity-rate"><span class="sensor-value-number"><strong class="font-medium">0</strong><small class="sensor-value-decimal">.30</small>}m)
+        expect(response.body).to match(%r{class="rate focus-ring-inset".*?Ø\s*<span class="sensor-value sensor-electricity-rate"><span class="sensor-value-number"><strong class="font-medium">0</strong><small class="sensor-value-decimal">.30</small>}m)
         expect(response.body).not_to include('data-sensor-name="electricity_rate"')
+      end
+
+      it 'leaves a fixed price to the tooltip, also a new one' do
+        Price.create!(name: :electricity, starts_at: '2025-06-01', amount_per_kwh: 0.34)
+        create_summary(date: Date.new(2025, 5, 10), values: [[:grid_import_power, :sum, 2000.0]])
+        request_stats('2025')
+
+        expect(response.body).not_to include('class="rate focus-ring-inset"')
       end
 
       it 'repeats the price in the tooltip, for a bar too low to show it' do

@@ -38,7 +38,19 @@ class GridImport::Rate::Component < ViewComponent::Base
 
   attr_reader :value, :timeframe, :variant
 
-  def render? = !value.nil?
+  # The bar shows a price that changes within a day alone, a dynamic one or
+  # one with tiers. A fixed price tells no more than the tariff, also with a
+  # new price in the timeframe, so the tooltip and the sheet show it alone.
+  # The live view only hides it (#hidden?).
+  def render?
+    return false if value.nil?
+
+    variant != :link || now? || variable_price?
+  end
+
+  # The live chart of the price takes its point from the bar (#link_data),
+  # so the live view keeps it in the page
+  def hidden? = now? && !variable_price?
 
   delegate :now?, to: :timeframe
 
@@ -48,10 +60,17 @@ class GridImport::Rate::Component < ViewComponent::Base
 
   # The price paid of a timeframe is a mean, except with one price for the
   # whole timeframe
-  def mean?
-    return false if now?
+  def mean? = !now? && !one_price?
 
-    !Price::Schedule.new.one_electricity_price?(timeframe.effective_dates)
+  # One electricity price for the whole timeframe
+  def one_price? = schedule.one_electricity_price?(timeframe.effective_dates)
+
+  # A dynamic price or one with tiers in the timeframe, today in the live
+  # view
+  def variable_price?
+    return @variable_price if defined?(@variable_price)
+
+    @variable_price = schedule.variable_electricity_price?(timeframe.effective_dates)
   end
 
   # A click opens the chart of the price. The live chart takes its point
@@ -74,4 +93,8 @@ class GridImport::Rate::Component < ViewComponent::Base
       **live,
     }
   end
+
+  private
+
+  def schedule = @schedule ||= Price::Schedule.new
 end

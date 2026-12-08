@@ -18,5 +18,5 @@
   / The segment is a link to the chart of the grid import, and a link cannot
     hold another one. So the price is a link by its role, which opens the
     chart of the price and keeps the click from the segment.
-  = tag.span class: 'rate focus-ring-inset', role: 'link', tabindex: 0, title: Sensor::Registry[:electricity_rate].display_name, data: link_data
+  = tag.span class: ['rate focus-ring-inset', ('hidden!' if hidden?)], role: 'link', tabindex: 0, title: Sensor::Registry[:electricity_rate].display_name, data: link_data
     = figure

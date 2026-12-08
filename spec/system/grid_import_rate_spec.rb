@@ -1,7 +1,8 @@
 describe 'The electricity price in the segment of the grid import' do
   before do
     stub_feature(:finance_charts)
-    Price.create!(name: :electricity, starts_at: '2020-01-01', amount_per_kwh: 0.32)
+    # The bar shows a price that changes within a day alone
+    Price.create!(name: :electricity, starts_at: '2021-01-01', amount_per_kwh: 0.32, tier_amounts: [0.12], windows: [{ tier: 2, day_type: 'weekday', from: '13:00', to: '15:00' }])
   end
 
   # The segment is a link to the chart of the grid import. A click with the

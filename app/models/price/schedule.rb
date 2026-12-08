@@ -180,22 +180,26 @@ class Price::Schedule # rubocop:disable Metrics/ClassLength
     PriceTiers::TIERED_NAMES.any? { windows_on(it, date).any? }
   end
 
-  # Whether the electricity price with the grid fee is the same at any time
-  # of the dates: no dynamic price, no windows of a tier and one amount. A
-  # date before the first price has no amount and does not count. Without
-  # windows, the grid fee adds nothing to tier 1 (see #with_grid_fee).
+  # Whether the electricity price with the grid fee changes within a day of
+  # the dates: a dynamic price or windows of a tier.
   #
-  # An amount can only change where an entry starts or a month begins, so
-  # those dates stand for the days between them. The windows depend on the
-  # day, so the days count from the first entry with windows on.
-  def one_electricity_price?(dates)
+  # An entry can only change where it starts or a month begins, so those
+  # dates stand for the days between them. The windows depend on the day,
+  # so the days count from the first entry with windows on.
+  def variable_electricity_price?(dates)
     starts = change_dates(dates)
-    return false if starts.any? { dynamic?(:electricity, it) }
+    return true if starts.any? { dynamic?(:electricity, it) }
 
     tiered_from = starts.find { |date| PriceTiers::TIERED_NAMES.any? { tiered?(entry(it, date)) } }
-    return false if tiered_from && (tiered_from..dates.last).any? { tiered_on?(it) }
+    tiered_from.present? && (tiered_from..dates.last).any? { tiered_on?(it) }
+  end
 
-    starts.filter_map { at(:electricity, it) }.uniq.one?
+  # Whether the electricity price with the grid fee is the same at any time
+  # of the dates: not variable and one amount. A date before the first price
+  # has no amount and does not count. Without windows, the grid fee adds
+  # nothing to tier 1 (see #with_grid_fee).
+  def one_electricity_price?(dates)
+    !variable_electricity_price?(dates) && change_dates(dates).filter_map { at(:electricity, it) }.uniq.one?
   end
 
   # The parts of a time range, each in one tier of a price:

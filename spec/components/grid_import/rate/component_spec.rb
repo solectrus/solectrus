@@ -47,7 +47,7 @@ describe GridImport::Rate::Component, type: :component do
   describe 'the sign of the mean' do
     before { Price.delete_all }
 
-    def figure(timeframe) = render_inline(described_class.new(value: 0.31, timeframe:)).text
+    def figure(timeframe) = render_inline(described_class.new(value: 0.31, timeframe:, variant: :tooltip)).text
 
     it 'leaves it out on a day with one price' do
       Price.create!(name: :electricity, starts_at: '2026-01-01', amount_per_kwh: 0.31)
@@ -102,10 +102,50 @@ describe GridImport::Rate::Component, type: :component do
     end
   end
 
+  describe 'the price in the bar' do
+    before do
+      Price.delete_all
+      Price.create!(name: :electricity, starts_at: '2026-01-01', amount_per_kwh: 0.31)
+    end
+
+    def bar(timeframe) = render_inline(described_class.new(value: 0.31, timeframe:)).text
+
+    it 'leaves out one price for the whole timeframe' do
+      expect(bar(Timeframe.new('2026-W15'))).to be_empty
+    end
+
+    it 'leaves out a new fixed price in the timeframe' do
+      Price.create!(name: :electricity, starts_at: '2026-04-08', amount_per_kwh: 0.33)
+
+      expect(bar(Timeframe.new('2026-W15'))).to be_empty
+    end
+
+    it 'shows the mean of a price with tiers' do
+      Price.create!(name: :electricity, starts_at: '2026-04-08', amount_per_kwh: 0.32, tier_amounts: [0.12], windows: [{ tier: 2, day_type: 'weekday', from: '13:00', to: '15:00' }])
+
+      expect(bar(Timeframe.new('2026-W15'))).to include('Ø')
+    end
+
+    # The live chart of the price takes its point from the bar
+    it 'hides one price of today in the live view' do
+      render_inline(described_class.new(value: 0.31, timeframe: Timeframe.now))
+
+      expect(page).to have_css('[role=link].hidden\![data-sensor-name=electricity_rate]')
+    end
+
+    it 'shows the price of now on a day with windows of a tier' do
+      travel_to Time.zone.local(2026, 4, 8, 12, 0)
+      Price.create!(name: :electricity, starts_at: '2026-04-01', amount_per_kwh: 0.32, tier_amounts: [0.12], windows: [{ tier: 2, day_type: 'weekday', from: '13:00', to: '15:00' }])
+      render_inline(described_class.new(value: 0.12, timeframe: Timeframe.now))
+
+      expect(page).to have_css('[role=link]:not(.hidden\!)', text: '0.12')
+    end
+  end
+
   # A click with the middle button fires no click, and the link of the
   # segment around the price must not take it
   it 'opens the chart of the price on a click with the middle button' do
-    render_inline(described_class.new(value: 0.12, timeframe: Timeframe.day))
+    render_inline(described_class.new(value: 0.12, timeframe: Timeframe.now))
 
     expect(page.find('[role=link]')['data-action']).to include('auxclick->stats-with-chart--component#openInNewTab')
   end
