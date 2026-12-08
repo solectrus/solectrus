@@ -60,9 +60,10 @@ class ChargingSession::List::Component < ViewComponent::Base
   end
 
   # The Sums of the sessions that count, of the whole list and not only of
-  # its first page
+  # its first page. The sums count each charge once, so they take the
+  # sessions and not the joined charges, whose columns lack the tiers.
   def totals
-    @totals ||= ChargingSession.list_for(kind, timeframe:, filter: @selection.filter, public_only: public_only?).reorder(nil).sums
+    @totals ||= ChargingSession.listed(kind, timeframe:, filter: @selection.filter, public_only: public_only?).sums
   end
 
   # The sums in one line: the sessions, the energy and the cost. They stay

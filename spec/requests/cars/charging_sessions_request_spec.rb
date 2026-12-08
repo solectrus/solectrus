@@ -110,6 +110,16 @@ describe 'Charging sessions' do
       expect(response.parsed_body.at_css('.ui-keep-lit span.tabular-nums[title]')['title']).to eq(I18n.t('charging_sessions.cost_incomplete'))
     end
 
+    # The sums of a dynamic price read the money of each session
+    it 'sums the sessions with a dynamic price' do
+      allow(Summary).to receive(:missing_or_stale_days_for).and_return([])
+      Price.create!(name: :electricity, starts_at: '2020-01-01', amount_per_kwh: 0.3).update!(dynamic: true)
+      wallbox(2.days.ago, car:, cost: 2, kwh_tiers: { 'sum_dynamic' => 2 })
+      get page('wallbox')
+
+      expect(totals).to eq('1 charging session · 7.0 kWh · € 2.00')
+    end
+
     # The desktop has the state of charge before and after in a column
     it 'shows the state of charge of a session' do
       allow(Summary).to receive(:missing_or_stale_days_for).and_return([])
