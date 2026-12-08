@@ -11,7 +11,7 @@ describe 'Tooltip' do
 
     # The navigation puts its tooltip below itself, where the arrow hangs on
     # the upper edge and travels from left to right
-    first('a[aria-label="Prognose"]').hover
+    first('a[aria-label="Ausblick"]').hover
     expect(page).to have_css(".floating-tooltip.show[data-placement^='bottom']")
     expect(arrow_distance_from('top')).to be < 2
 

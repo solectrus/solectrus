@@ -32,7 +32,7 @@ de:
     car_comparison: E-Auto vs. Verbrenner
     amortization: Amortisation
     essentials: Einzelwerte
-    forecast: Prognose
+    forecast: Ausblick
     top10: Top 10
     about: Über SOLECTRUS
     fullscreen_on: Vollbild
@@ -367,7 +367,7 @@ de:
     car_no_driving_yet: Noch keine Fahrten
     car_no_charging_cost: Kein Preis für die Ladevorgänge hinterlegt
   forecast:
-    title: Prognose
+    title: Ausblick
     today: Heute
     next_days:
       one: Morgen
@@ -660,7 +660,7 @@ de:
       # The options below this group title name the page alone
       navigation: In der Navigation anbieten
       enable_multi_inverter: Erzeugung
-      enable_forecast: Prognose
+      enable_forecast: Ausblick
       enable_custom_consumer: Hausverbrauch
       enable_heatpump: Wärmepumpe
       enable_car: E-Auto

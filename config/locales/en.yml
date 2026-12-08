@@ -32,7 +32,7 @@ en:
     car_comparison: EV vs. combustion car
     amortization: Amortization
     essentials: Essentials
-    forecast: Forecast
+    forecast: Outlook
     top10: Top 10
     about: About SOLECTRUS
     fullscreen_on: Fullscreen
@@ -367,7 +367,7 @@ en:
     car_no_driving_yet: No drives yet
     car_no_charging_cost: No price for the charging sessions
   forecast:
-    title: Forecast
+    title: Outlook
     today: Today
     next_days:
       one: Tomorrow
@@ -660,7 +660,7 @@ en:
       # The options below this group title name the page alone
       navigation: Show in the navigation
       enable_multi_inverter: Generation
-      enable_forecast: Forecast
+      enable_forecast: Outlook
       enable_custom_consumer: House consumption
       enable_heatpump: Heat pump
       enable_car: Electric vehicle
