@@ -25,7 +25,7 @@ class BaseFee
   # into fee and energy asks this first: without a fee there is nothing to
   # split off, and a second segment would stay empty at every point.
   def self.any?(schedule = fee_schedule)
-    schedule.any? { |_, monthly| monthly&.positive? }
+    schedule.any? { |_, monthly| monthly&.nonzero? }
   end
 
   # Every electricity record, newest first: the first one starting on or before

@@ -93,7 +93,7 @@ describe Price do
     it do
       is_expected.to validate_numericality_of(
         :amount_per_month,
-      ).is_greater_than_or_equal_to(0).allow_nil
+      ).allow_nil
     end
 
     it { is_expected.to validate_uniqueness_of(:starts_at).scoped_to(:name) }
@@ -121,6 +121,19 @@ describe Price do
         described_class.electricity.new(
           amount_per_kwh: 0.30,
           amount_per_month: 15,
+          starts_at: Date.current,
+        )
+
+      expect(price).to be_valid
+    end
+
+    # A reduced grid fee (section 14a EnWG, module 1) can exceed the fixed
+    # charges
+    it 'accepts a negative base fee' do
+      price =
+        described_class.electricity.new(
+          amount_per_kwh: 0.30,
+          amount_per_month: -5.5,
           starts_at: Date.current,
         )
 

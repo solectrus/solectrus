@@ -175,6 +175,12 @@ describe BaseFee do
       expect(described_class).to be_any
     end
 
+    it 'is true for a negative base fee' do
+      create_price('2024-01-01', -5)
+
+      expect(described_class).to be_any
+    end
+
     # A record without an amount cancels an older one, but the history still
     # holds a fee, so the split stays meaningful for the older dates.
     it 'is true where only an older record carries a base fee' do

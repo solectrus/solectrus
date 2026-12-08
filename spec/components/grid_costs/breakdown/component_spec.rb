@@ -36,6 +36,19 @@ describe GridCosts::Breakdown::Component, type: :component do
     end
   end
 
+  # A reduced grid fee (section 14a EnWG, module 1) can turn the base fee
+  # into a credit
+  context 'with a negative base fee' do
+    let(:base_fee) { -5.0 }
+
+    it 'shows the fee as a credit in green' do
+      expect(page).to have_css('.sensor-grid-base-fee.text-signal-positive')
+      expect(page).to have_css('.sensor-grid-energy-costs.text-signal-negative')
+      expect(page).to have_css('.sensor-grid-costs.text-signal-negative')
+      expect(numbers).to eq(%w[5.00 55.00 50.00])
+    end
+  end
+
   # A negative dynamic price makes the energy costs negative, and with them
   # the grid costs
   context 'with negative energy costs' do

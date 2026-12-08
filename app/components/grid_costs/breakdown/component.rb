@@ -16,7 +16,7 @@ class GridCosts::Breakdown::Component < ViewComponent::Base
   # Only worth splitting where there is a fee to split off. An install without
   # a grid meter has no energy costs, and no breakdown either.
   def breakdown?
-    data.try(:grid_base_fee).to_f.positive? && raw_energy_costs.present?
+    data.try(:grid_base_fee).to_f.nonzero? && raw_energy_costs.present?
   end
 
   private

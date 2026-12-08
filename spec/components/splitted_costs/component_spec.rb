@@ -111,6 +111,22 @@ describe SplittedCosts::Component, type: :component do
       end
     end
 
+    # A reduced grid fee (section 14a EnWG, module 1) can turn the base fee
+    # into a credit
+    context 'with a negative fee' do
+      subject(:component) do
+        described_class.new(costs:, power_grid_ratio:, grid_costs:, pv_costs:, base_fee: -0.59)
+      end
+
+      it 'shows the fee as a credit in green' do
+        render_inline(component)
+
+        expect(page.text).to match(/Base fee.*\+\s*Energy costs.*=\s*Grid costs/m)
+        expect(page).to have_css('.text-signal-positive', text: '0.59')
+        expect(component.energy_costs).to eq(2.04)
+      end
+    end
+
     context 'without a fee' do
       subject(:component) do
         described_class.new(costs:, power_grid_ratio:, grid_costs:, pv_costs:, base_fee: 0)

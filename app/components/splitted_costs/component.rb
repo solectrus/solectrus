@@ -56,7 +56,7 @@ class SplittedCosts::Component < ViewComponent::Base
   end
 
   def base_fee?
-    @grid_costs && @base_fee&.positive?
+    @grid_costs && @base_fee&.nonzero?
   end
 
   # The sign in front of a row of the calculation. The first row has none, but

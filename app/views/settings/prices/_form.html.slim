@@ -21,7 +21,7 @@
         .ui-form-contents
           - if price.electricity?
             = f.number_field :amount_per_month,
-                             in: 0..999,
+                             in: -999..999,
                              step: '0.01',
                              label: t('activerecord.attributes.price.electricity_amount_per_month'),
                              currency: true

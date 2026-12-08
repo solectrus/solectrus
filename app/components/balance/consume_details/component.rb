@@ -30,7 +30,7 @@ class Balance::ConsumeDetails::Component < ViewComponent::Base
 
   # Only worth splitting where there is a fee to split off.
   def base_fee?
-    data.try(:grid_base_fee).to_f.positive? && raw_energy_costs.present?
+    data.try(:grid_base_fee).to_f.nonzero? && raw_energy_costs.present?
   end
 
   private

@@ -78,6 +78,18 @@ describe Balance::ConsumeDetails::Component, type: :component do
     end
   end
 
+  # A reduced grid fee (section 14a EnWG, module 1) can turn the base fee
+  # into a credit
+  context 'with a negative base fee' do
+    let(:base_fee) { -5.0 }
+
+    it 'adds the fee as a credit in green' do
+      expect(page.text).to match(/Energy costs.*\+[[:space:]]*Base fee.*=[[:space:]]*Import costs/m)
+      expect(page).to have_css('.sensor-grid-base-fee.text-signal-positive .sensor-value-number', text: '5')
+      expect(page).to have_css('.sensor-grid-energy-costs .sensor-value-number', text: '55')
+    end
+  end
+
   # Money hides the cents above 10, so a column printing each row by its own
   # rule reads "8.22 + 2.29 = 11". The widest precision any row asks for is the
   # one they all share.

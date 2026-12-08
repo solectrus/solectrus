@@ -66,10 +66,11 @@ class Price < ApplicationRecord
               allow_nil: true,
             }
   # A base fee belongs to the grid connection, so only the electricity tariff
-  # can carry one.
+  # can carry one. It can be negative: the reduced grid fee for a controllable
+  # consumer (section 14a EnWG, module 1) can exceed the fixed charges of the
+  # tariff.
   validates :amount_per_month,
             numericality: {
-              greater_than_or_equal_to: 0,
               allow_nil: true,
             },
             absence: {

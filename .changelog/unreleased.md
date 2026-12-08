@@ -39,6 +39,7 @@ Keep every section, an empty one included.
 - The settings on a desktop list their sections in a column at the side instead of a row of tabs, with the pages of the current section below it. The buttons Save and Discard stay at the bottom right of a form, dimmed while nothing changed. A button for a new entry stands beside the title of the page.
 - The page More on a phone is shorter. Language, theme, color palette and fullscreen moved to a page Appearance of their own, next to the settings. HELIOS moved to the group SOLECTRUS, and the comparison with a combustion car opens from the car page only. The state of the sponsorship no longer looks like a button when it leads nowhere.
 - The battery savings now count the grid energy that the battery takes in and gives out again. The grid energy that the battery loses no longer counts as a saving, so the costs of the consumers minus the battery savings match the grid costs (#4832, #6250)
+- The base fee of an electricity price can now be negative, like when the flat reduction of the grid fee of § 14a EnWG module 1 is higher than the fixed charges. The costs then show it in green, as a credit, and so grid costs below zero (#6287)
 - AI agents can no longer add or change a price of the tariffs. A price is entered in the settings alone, because a wrong price changes every cost from its start.
 
 ## Fixes
