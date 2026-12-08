@@ -148,6 +148,13 @@ class Segment::Component < ViewComponent::Base # rubocop:disable Metrics/ClassLe
     AMOUNTS[sensor.name]
   end
 
+  # The electricity price of the bar and of its tooltip, found once for both
+  def grid_import_rate
+    return @grid_import_rate if defined?(@grid_import_rate)
+
+    @grid_import_rate = GridImport::Rate::Component.value_for(data:, timeframe:)
+  end
+
   # The grid costs split into base fee and energy costs, where there is a fee.
   # It ends in the sum, so the header leaves the grid costs out then.
   def grid_costs_breakdown

@@ -96,6 +96,26 @@ class Price::SpotPrices
     billed(name, time.to_date)[self.class.quarter_seconds(time)]
   end
 
+  # { date => [[minute, lowest, highest], ...] } of the points of a name in
+  # windows, for a long timeframe that needs no amount of each quarter hour.
+  # The minute of a window is the clock time of its start. `minutes` gives
+  # the length of the windows of each date ({ date => minutes }), which
+  # splits its local day into whole windows. A date without a sensor or
+  # without points has no windows.
+  #
+  # InfluxDB calculates the extremes in its storage, which needs a source of
+  # its own for each aggregate and no time zone: the windows of a run of
+  # days start at local midnight through an offset instead.
+  def extremes(name, minutes)
+    runs = minutes.keys.sort.slice_when { |a, b| b != a.next_day || run_of(name, a, minutes) != run_of(name, b, minutes) }
+    streams = runs.flat_map { extreme_streams(run_of(name, it.first, minutes), it.first, it.last) }
+    return {} if streams.empty?
+
+    sensors = runs.filter_map { run_of(name, it.first, minutes).first }.uniq
+    rows = Sensor::Query::Helpers::Influx::FluxProgram.query(extremes_flux(streams), class_name: self.class.name, sensors:)
+    windows_from(rows, minutes.keys.sort)
+  end
+
   # The mean of the billed amounts of the quarter hours that a time range
   # touches, like a bucket of a chart of the money (see #billed). Nil if
   # one of them has no price.
@@ -161,6 +181,69 @@ class Price::SpotPrices
   # search, -1 without one
   def last_index_at(points, seconds)
     (points.bsearch_index { it.first > seconds } || points.size) - 1
+  end
+
+  # [sensor, minutes, offset] of a date: the days of a run share them. The
+  # offset moves the windows from midnight of UTC to local midnight.
+  def run_of(name, date, minutes)
+    every = minutes[date]
+    [@sensor_of.call(name, date), every, (-date.in_time_zone.utc_offset / 60) % every]
+  end
+
+  # The lowest and the highest point in each window of a run of days
+  def extreme_streams((sensor, every, offset), first, last)
+    return [] unless sensor && Sensor::Config.configured?(sensor)
+
+    program = Sensor::Query::Helpers::Influx::FluxProgram
+    range = program.range_args(first.in_time_zone, last.next_day.in_time_zone)
+    filter = Sensor::Query::Helpers::Influx::SensorFilter.predicate([sensor])
+    %w[min max].map do |function|
+      "from(bucket: \"#{program.bucket}\") |> range(#{range}) |> filter(fn: #{filter}) " \
+        "|> aggregateWindow(every: #{every}m, offset: #{offset}m, fn: #{function}, createEmpty: false, timeSrc: \"_start\") " \
+        "|> set(key: \"_field\", value: \"#{function}\")"
+    end
+  end
+
+  # Sorts the rows into the windows of their dates
+  def windows_from(rows, dates)
+    days = rows_by_day(rows, dates.map { it.in_time_zone.to_i })
+    dates.zip(days).reject { it.last.empty? }.to_h do |date, windows|
+      [date, clock_minutes(date, windows.keys).zip(windows.values).map(&:flatten)]
+    end
+  end
+
+  # [{ offset in seconds => [lowest, highest] }, ...] of the days that
+  # start at the seconds. Each row lies on one of the days, as the streams
+  # read only their days. A row finds its day by a binary search over the
+  # starts, which is faster than a time in the zone for each row. Time.new
+  # parses the times of InfluxDB (RFC 3339) much faster than Time.iso8601.
+  def rows_by_day(rows, starts)
+    days = Array.new(starts.size) { {} }
+    rows.each do |row|
+      time = Time.new(row['_time']).to_i
+      index = starts.bsearch_index { it > time }&.pred || (starts.size - 1)
+      window = days[index][time - starts[index]] ||= [nil, nil]
+      window[row['_field'] == 'min' ? 0 : 1] = row['_value'].to_f
+    end
+    days
+  end
+
+  # The minutes of the clock at offsets in seconds from local midnight. On
+  # the day of a change of the daylight saving time the two differ after
+  # the change.
+  def clock_minutes(date, offsets)
+    start = date.in_time_zone
+    return offsets.map { it / 60 } if date.next_day.in_time_zone - start == 1.day
+
+    offsets.map { (start + it).then { |time| (time.hour * 60) + time.min } }
+  end
+
+  def extremes_flux(streams)
+    names = Array.new(streams.size) { "e#{it}" }
+    <<~FLUX
+      #{names.zip(streams).map { |name, stream| "#{name} = #{stream}" }.join("\n")}
+      #{Sensor::Query::Helpers::Influx::FluxProgram.union(names)} |> keep(columns: ["_time", "_value", "_field"])
+    FLUX
   end
 
   # A stream for each range of each sensor, with the rows of its sensor

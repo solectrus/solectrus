@@ -153,6 +153,7 @@ en:
     case_temp: Case
     grid_export_limit: Limit
     electricity_price: Dynamic electricity price
+    electricity_rate: Electricity price
     feed_in_price: Dynamic feed-in price
     public_grid_price: Exchange price
     heatpump_power: Heat pump
@@ -332,6 +333,12 @@ en:
     all_years: All years
     all_months: All months
     average: Average
+    minimum: Minimum
+    maximum: Maximum
+    daily_range: Daily range
+    average_daily_range: Avg. daily range
+    extremes: Extremes
+    price_paid: Price paid
     months_across_years: Months across the years
     quarters_across_years: Quarters across the years
     quarter_with_year: Q%{quarter} %{year}
@@ -907,6 +914,7 @@ en:
     grid_power: 'Net grid power: export minus import. Positive = feed-in (export), negative = grid import.'
     grid_export_limit: 'Active feed-in limit applied to the inverter (percent of capacity).'
     electricity_price: 'Dynamic electricity price of each quarter hour from the spot market, gross per kWh.'
+    electricity_rate: 'Electricity price per kWh of each quarter hour, from the tariff: with price tiers, grid fee and dynamic price.'
     feed_in_price: 'Dynamic feed-in price of each quarter hour, gross per kWh.'
     public_grid_price: 'Exchange price of each quarter hour from the spot market, net per kWh.'
     battery_charging_power: 'Power flowing into the home battery (charging).'

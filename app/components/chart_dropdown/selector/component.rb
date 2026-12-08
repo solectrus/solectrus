@@ -133,7 +133,7 @@ class ChartDropdown::Selector::Component < ViewComponent::Base # rubocop:disable
       :usage
       # Finance (Finanzen) - costs, savings, revenue
     when :grid_costs, :savings, :grid_revenue, :solar_price, :traditional_costs,
-         :total_costs, :battery_savings
+         :total_costs, :battery_savings, :electricity_rate
       :finance
       # Everything else goes to "other"
     else

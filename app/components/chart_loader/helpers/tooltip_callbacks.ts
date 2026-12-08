@@ -40,6 +40,7 @@ export const buildTooltipCallbacks = (
 ): {
   title: (tooltipItems: TooltipItem<ChartType>[]) => string | undefined;
   label: (tooltipItem: TooltipItem<ChartType>) => string | string[];
+  afterLabel: (tooltipItem: TooltipItem<ChartType>) => string[];
   afterBody: (tooltipItems: TooltipItem<ChartType>[]) => string[] | undefined;
   labelColor: (
     tooltipItem: TooltipItem<ChartType>,
@@ -262,6 +263,12 @@ export const buildTooltipCallbacks = (
         )
       );
     },
+
+    // The rows that the server gives the data point below its value
+    afterLabel: (tooltipItem) =>
+      (tooltipItem.dataset as DatasetWithId).tooltipRows?.[
+        tooltipItem.dataIndex
+      ] ?? [],
 
     // The notes that the server gives the data point, such as the calculation
     // behind the value.

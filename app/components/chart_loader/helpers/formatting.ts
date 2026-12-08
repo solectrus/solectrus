@@ -156,7 +156,12 @@ export const formatNumber = (
   return `${numberAsString} ${kilo ? 'k' : ''}${options.unitValue}`;
 };
 
-// Formats a min/max interval using a shared formatter.
+// The unit after the number of a formatted value, like "€/kWh" of
+// "0,19 €/kWh", undefined without one
+const unitOf = (text: string): string | undefined => /\s(\D+)$/.exec(text)?.[1];
+
+// Formats a min/max interval using a shared formatter. Two ends of one unit
+// name it once, "0,19 – 0,41 €/kWh", so the interval fits in a tooltip.
 export const formatInterval = (
   min: number,
   max: number,
@@ -164,8 +169,10 @@ export const formatInterval = (
 ): string => {
   const formattedMin = formatter(min);
   const formattedMax = formatter(max);
+  if (formattedMin === formattedMax) return formattedMin;
 
-  return formattedMin === formattedMax
-    ? formattedMin
-    : `${formattedMin} - ${formattedMax}`;
+  const unit = unitOf(formattedMin);
+  return unit && unit === unitOf(formattedMax)
+    ? `${formattedMin.slice(0, -unit.length).trimEnd()} – ${formattedMax}`
+    : `${formattedMin} – ${formattedMax}`;
 };

@@ -396,6 +396,25 @@ html[aria-busy='true']:not(
   .is-pressed .click-animation {
     @apply scale-95;
   }
+
+  /* A target with a link inside, like the bar of the grid import with its
+     price, presses its other parts one by one, so that link stays still. A
+     press on that link leaves the other parts still. */
+  .click-animation:has(> [role='link']) {
+    @apply scale-100;
+
+    & > :not([role='link']) {
+      @apply transition-transform duration-100 group-active:scale-95;
+    }
+
+    .is-pressed & > :not([role='link']) {
+      @apply scale-95;
+    }
+
+    &:has(> [role='link']:active) > :not([role='link']) {
+      @apply scale-100;
+    }
+  }
 }
 
 /* The text of a segment: light, and dark only on a very light color, so a

@@ -49,6 +49,8 @@ export type DatasetWithId = ChartDataset & {
   // the points that are true
   hatchFill?: boolean | boolean[];
   tooltipColor?: string;
+  // The opacity of the swatch in the tooltip, so a faint band shows faint
+  tooltipOpacity?: number;
   tooltipAbs?: boolean;
   // False when the tooltip title names the dataset already, so its rows leave
   // the label out.
@@ -57,6 +59,10 @@ export type DatasetWithId = ChartDataset & {
   sensorName?: string;
   // Lines of plain text below the value, one entry for each data point
   tooltipNotes?: (string[] | null)[];
+  // The rows that follow the value of a point, each as "label: value"
+  tooltipRows?: (string[] | null)[];
+  // Shows those rows faint, as a side note to the value
+  tooltipRowsMuted?: boolean;
 };
 
 // A chart may state whether its fills cover each other instead of leaving that

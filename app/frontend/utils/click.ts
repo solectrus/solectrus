@@ -11,3 +11,16 @@ export function isModifiedClick(event: Event): boolean {
       event.button === 1)
   );
 }
+
+// An element that is a link by its role alone, like the price inside the link
+// of a segment, has no navigation of its own. So a click with a modifier opens
+// its target in a new tab, as the browser does for a real link.
+export function openLinkByRole(event: Event, element: HTMLElement): void {
+  if (element instanceof HTMLAnchorElement) return;
+
+  const href = element.dataset.href;
+  if (!href) return;
+
+  event.preventDefault();
+  window.open(href, '_blank', 'noopener');
+}

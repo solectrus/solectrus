@@ -71,6 +71,46 @@ describe 'Stats' do
       end
     end
 
+    # The segment of the grid import names the price below the energy
+    context 'with an electricity price' do
+      before do
+        Price.create!(name: :electricity, starts_at: '2025-01-01', amount_per_kwh: 0.30)
+      end
+
+      def request_stats(timeframe) = get(balance_stats_path(sensor_name: 'house_power', timeframe:), headers: { 'Turbo-Frame' => 'random-turbo-frame' })
+
+      it 'shows the price of now as the live value of its chart' do
+        add_influx_point(name: Sensor::Config.measurement(:house_power), fields: { Sensor::Config.field(:house_power) => 500 })
+        request_stats('now')
+
+        expect(response.body).to include('data-stats-with-chart--component-target="current" data-sensor-name="electricity_rate" data-value="0.3"')
+      end
+
+      it 'finds the price of now once for the bar and its tooltip' do
+        add_influx_point(name: Sensor::Config.measurement(:house_power), fields: { Sensor::Config.field(:house_power) => 500 })
+        allow(GridImport::Rate::Component).to receive(:value_for).and_call_original
+        request_stats('now')
+
+        expect(response.body.scan('<span class="sensor-value sensor-electricity-rate">').size).to eq(2)
+        expect(GridImport::Rate::Component).to have_received(:value_for).once
+      end
+
+      it 'shows the mean price paid of a timeframe' do
+        create_summary(date: Date.new(2025, 5, 10), values: [[:grid_import_power, :sum, 2000.0]])
+        request_stats('2025')
+
+        expect(response.body).to match(%r{class="rate focus-ring-inset".*?Ø\s*<span class="sensor-value sensor-electricity-rate"><span class="sensor-value-number"><strong class="font-medium">0</strong><small class="sensor-value-decimal">.30</small>}m)
+        expect(response.body).not_to include('data-sensor-name="electricity_rate"')
+      end
+
+      it 'repeats the price in the tooltip, for a bar too low to show it' do
+        create_summary(date: Date.new(2025, 5, 10), values: [[:grid_import_power, :sum, 2000.0]])
+        request_stats('2025')
+
+        expect(response.body).to match(%r{id="tooltip-content-grid_import_power".*?<span>Electricity price</span><span class="tabular-nums">Ø\s*<span class="sensor-value sensor-electricity-rate">}m)
+      end
+    end
+
     # Without inverter_as_total the balance shows each inverter instead of
     # the sum
     context 'with each inverter in the balance' do

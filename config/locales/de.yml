@@ -153,6 +153,7 @@ de:
     case_temp: Gehäuse
     grid_export_limit: Begrenzung
     electricity_price: Dynamischer Strompreis
+    electricity_rate: Strompreis
     feed_in_price: Dynamische Einspeisevergütung
     public_grid_price: Börsenpreis
     heatpump_power: Wärmepumpe
@@ -332,6 +333,12 @@ de:
     all_years: Alle Jahre
     all_months: Alle Monate
     average: Durchschnitt
+    minimum: Minimum
+    maximum: Maximum
+    daily_range: Tagesspanne
+    average_daily_range: Ø Tagesspanne
+    extremes: Extremwerte
+    price_paid: Bezahlter Preis
     months_across_years: Monate im Jahresvergleich
     quarters_across_years: Quartale im Jahresvergleich
     quarter_with_year: '%{quarter}. Quartal %{year}'
@@ -907,6 +914,7 @@ de:
     grid_power: 'Netto-Netzleistung: Einspeisung minus Netzbezug. Positiv = Einspeisung, negativ = Netzbezug.'
     grid_export_limit: 'Aktive Einspeisebegrenzung des Wechselrichters (Prozent der Leistung).'
     electricity_price: 'Dynamischer Strompreis je Viertelstunde vom Spotmarkt, brutto pro kWh.'
+    electricity_rate: 'Strompreis je kWh für jede Viertelstunde, aus dem Tarif: mit Preisstufen, Netzentgelt und dynamischem Preis.'
     feed_in_price: 'Dynamische Einspeisevergütung je Viertelstunde, brutto pro kWh.'
     public_grid_price: 'Börsenpreis je Viertelstunde vom Spotmarkt, netto pro kWh.'
     battery_charging_power: 'In den Hausakku fließende Ladeleistung.'

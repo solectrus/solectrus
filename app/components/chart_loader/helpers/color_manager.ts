@@ -89,7 +89,10 @@ export class ColorManager {
           datasetWithId.tintColor,
         );
         if (resolvedColor) {
-          datasetWithId.tooltipColor = resolvedColor;
+          datasetWithId.tooltipColor =
+            datasetWithId.tooltipOpacity === undefined
+              ? resolvedColor
+              : colorToRgba(resolvedColor, datasetWithId.tooltipOpacity);
           const isStacked = lineDataset.stack !== undefined;
           const baseLineColor = datasetWithId.contrastLine
             ? this.contrastColor(resolvedColor, isDarkTheme)

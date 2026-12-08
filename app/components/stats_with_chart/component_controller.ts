@@ -4,7 +4,7 @@ import * as Turbo from '@hotwired/turbo';
 import type { ChartDataset } from 'chart.js';
 import { Chart } from 'chart.js';
 import { IntervalTimer } from '@/utils/intervalTimer';
-import { isModifiedClick } from '@/utils/click';
+import { isModifiedClick, openLinkByRole } from '@/utils/click';
 
 type LineDatasetWithId = ChartDataset<'line'> & {
   id: string;
@@ -197,12 +197,15 @@ export default class extends Controller {
 
   // Load chart by setting the frame's src directly (avoids Turbo Frame Navigation issues in 8.0.21+).
   loadChart(event: ActionEvent) {
-    if (isModifiedClick(event)) return;
+    const element = event.currentTarget as HTMLElement;
+    if (isModifiedClick(event)) {
+      openLinkByRole(event, element);
+      return;
+    }
 
     event.preventDefault();
 
     // Support both link clicks and select option changes.
-    const element = event.currentTarget as HTMLElement;
     const historyUrl =
       element.getAttribute('href') ||
       element.getAttribute('data-href') ||
@@ -212,6 +215,16 @@ export default class extends Controller {
     if (event.params?.sensorName) this.selectedSensor = event.params.sensorName;
 
     this.applyChartUrl(historyUrl, event.params?.chartUrl);
+  }
+
+  // A click with the middle button fires no click, only an auxclick. On an
+  // element that is a link by its role alone, like the price inside the link
+  // of a segment, the browser would open the link around it instead.
+  openInNewTab(event: MouseEvent) {
+    if (event.button !== 1) return;
+
+    event.stopPropagation();
+    openLinkByRole(event, event.currentTarget as HTMLElement);
   }
 
   private stopLoop() {
@@ -553,7 +566,10 @@ export default class extends Controller {
   }
 
   // Datasets stay 1:1 aligned with `labels`, so labels and every dataset
-  // shift together when a point falls out of the rolling 1-hour window.
+  // shift together when a point falls out of the rolling 1-hour window. The
+  // last point before the window stays: the line then runs to the left edge,
+  // where the chart area clips it. A step, like the one of a price, holds
+  // its value from that point on.
   private removeOutdatedPoints(currentTime: Date) {
     const data = this.chart?.data;
     if (!data?.labels) return;
@@ -561,9 +577,9 @@ export default class extends Controller {
     const cutoff = currentTime.getTime() - ONE_HOUR_MS;
     const datasets = data.datasets as LineDatasetWithId[];
 
-    while (data.labels.length) {
-      const oldestMs = new Date(data.labels[0] as Date).getTime();
-      if (oldestMs >= cutoff) break;
+    while (data.labels.length > 1) {
+      const nextMs = new Date(data.labels[1] as Date).getTime();
+      if (nextMs > cutoff) break;
 
       data.labels.shift();
       for (const dataset of datasets) dataset.data.shift();

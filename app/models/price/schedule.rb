@@ -117,9 +117,12 @@ class Price::Schedule
   # wall-clock times, so the minute comes from the clock.
   def tier_at(name, time)
     time = time.in_time_zone
-    minute = (time.hour * 60) + time.min
+    tier_in(name, time.to_date, (time.hour * 60) + time.min)
+  end
 
-    windows_on(name, time.to_date).find { |_, ranges| ranges.any? { |from, to| minute.between?(from, to - 1) } }&.first || 1
+  # The tier of a price at a minute of the clock on a date
+  def tier_in(name, date, minute)
+    windows_on(name, date).find { |_, ranges| ranges.any? { |from, to| minute.between?(from, to - 1) } }&.first || 1
   end
 
   # Price per kWh at a time: the amount of the tier of the price at that
@@ -159,6 +162,11 @@ class Price::Schedule
   def billed_price_at(name, time)
     spot_price_at(name, time) { spot_prices.billed_at(name, time) }
   end
+
+  # The electricity price per kWh of a spot price at a minute of the clock
+  # on a dynamic date, with the grid fee of that minute, like the extreme
+  # of the spot prices in a window (see Price::ElectricityRanges)
+  def electricity_rate_in(date, minute, spot) = spot_price_at(:electricity, time_of(date, minute)) { spot }
 
   # Whether a price with tiers has windows on the date
   def tiered_on?(date)
