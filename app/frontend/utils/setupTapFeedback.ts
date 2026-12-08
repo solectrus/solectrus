@@ -41,7 +41,7 @@ export function setupTapFeedback() {
       if (event.pointerType === 'mouse') return;
 
       const target = (event.target as Element | null)?.closest?.(
-        'a[href], button',
+        'a[href], button, [role="link"]',
       );
       if (!target) return;
 

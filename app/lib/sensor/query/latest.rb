@@ -20,9 +20,9 @@ module Sensor
       def fetch_raw_data
         super.tap do |raw_data|
           # Feed the freshness of the just-fetched value into the adaptive
-          # poll-interval estimator. `:time` is the timestamp of the newest
-          # data point, so its age tells us how often InfluxDB is updated.
-          Influx::PollInterval.record(raw_data[:time])
+          # poll-interval estimator. The age of the newest reading tells us
+          # how often InfluxDB is updated.
+          Influx::PollInterval.record(reading_time(raw_data))
 
           add_older_states!(raw_data)
           drop_stale_values!(raw_data)
@@ -42,6 +42,20 @@ module Sensor
       end
 
       private
+
+      # The time of the newest reading that a collector writes as it measures.
+      # A state, a forecast, a spot price or a power splitter has a cycle of
+      # its own, up to an hour, which says nothing about the rate of the live
+      # data. A query of such sensors alone would slow down the live view.
+      def reading_time(raw_data)
+        (raw_data[:times] || {}).filter_map { |sensor_name, time| time if paces_live_data?(sensor_name) }.max
+      end
+
+      def paces_live_data?(sensor_name)
+        sensor = Sensor::Registry[sensor_name]
+
+        sensor.instantaneous? && !sensor.state? && !sensor.forecast? && sensor.unit != :money_per_kwh
+      end
 
       # A state holds until its next reading, at any age (see the DSL
       # `state`). The query looks back a day, so a state without a reading in
@@ -75,8 +89,14 @@ module Sensor
           time = times[sensor_name]
           next false if time.nil? || Sensor::Registry[sensor_name].state?
 
-          (now - time) > MAX_AGE
+          (now - time) > max_age(sensor_name)
         end
+      end
+
+      # A spot price holds up to an hour, as the price of an hour does (see
+      # Price::SpotPrices::HOLD)
+      def max_age(sensor_name)
+        Sensor::Registry[sensor_name].unit == :money_per_kwh ? Price::SpotPrices::HOLD : MAX_AGE
       end
 
       def build_flux_query

@@ -80,6 +80,20 @@
   font-size: 0;
 }
 
+/* The electricity price below the grid import shows from STATE 4. Hidden,
+   it takes no gap beside the value of STATE 3. */
+.segment .rate {
+  display: none;
+  @apply transition-transform duration-100;
+}
+
+/* The press of the price, apart from the press of the bar around it (see
+   .click-animation in application.css) */
+.segment .rate:active,
+.segment .rate.is-pressed {
+  @apply scale-95;
+}
+
 /* The warning of an active export limit shows from STATE 3, next to the value */
 @container (height < 40px) {
   .segment .limit {
@@ -122,6 +136,18 @@
 
   .segment .value {
     font-size: calc(var(--value-size) * 1.2);
+  }
+
+  .segment .rate {
+    @apply mt-3 block rounded-full px-3 py-1;
+    /* The opposite tone of the text: dark behind light text, light behind
+       dark text */
+    background: oklch(from currentColor calc(1 - l) 0 0 / 0.3);
+    font-size: var(--value-size);
+  }
+
+  .segment .rate:hover {
+    background: oklch(from currentColor calc(1 - l) 0 0 / 0.45);
   }
 }
 

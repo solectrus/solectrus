@@ -14,7 +14,8 @@ module ChargingSession::Repricing
           .on_dates(dates)
           .pluck(:id, :origin, :started_at, :ended_at, :kwh, :kwh_grid, :kwh_tiers, :kwh_grid_tiers)
           .map do |id, origin, started_at, ended_at, kwh, kwh_grid, kwh_tiers, kwh_grid_tiers| # rubocop:disable Metrics/ParameterLists
-            session_cost, cost_grid = cost.call(started_at.in_time_zone.to_date, kwh.to_f, kwh_grid&.to_f, kwh_tiers, kwh_grid_tiers)
+            # The JSON has keys as strings, the cost reads symbols
+            session_cost, cost_grid = cost.call(started_at.in_time_zone.to_date, kwh.to_f, kwh_grid&.to_f, kwh_tiers.symbolize_keys, kwh_grid_tiers.symbolize_keys)
             # The upsert updates the cost alone, but the new row must pass the
             # checks of the table
             { id:, origin:, started_at:, ended_at:, kind: 'wallbox', kwh:, cost: session_cost, cost_grid: }

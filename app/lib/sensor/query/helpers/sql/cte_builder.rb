@@ -4,9 +4,7 @@ module Sensor
       module Sql
         # Builds SQL Common Table Expressions (CTEs) for sensor queries
         class CteBuilder
-          # The alias of each price in the daily CTE, in the order of the joins
-          PRICE_ALIASES = { electricity: 'pb', grid_fee: 'pg', feed_in: 'pf' }.freeze
-          private_constant :PRICE_ALIASES
+          include PriceColumns
 
           def initialize(
             sensor_requests:,
@@ -40,7 +38,7 @@ module Sensor
                   starts_at,
                   LEAD(starts_at, 1, 'infinity'::date) OVER (PARTITION BY name#{', month' if seasons?} ORDER BY starts_at) AS next_start,
                   #{'month, ' if seasons?}#{season_amount(0, 'value')} AS money_per_kwh,
-                  #{tier_amounts_sql}amount_per_month::numeric AS money_per_month
+                  #{tier_amounts_sql}#{spot_terms_sql}amount_per_month::numeric AS money_per_month
                 FROM prices#{' CROSS JOIN generate_series(1, 12) AS months(month)' if seasons?}
                 WHERE name IN (#{price_names})
               ),
@@ -121,14 +119,17 @@ module Sensor
           end
 
           def build_sensor_filter_columns
-            field_agg_combinations = collect_field_aggregation_combinations.to_a
+            # With the money of a dynamic price of the fields
+            field_agg_combinations = collect_field_aggregation_combinations.to_a + Sensor::SummaryDynamic.columns(required_prices, required_fields)
             field_agg_combinations += tier_fields.product(tier_aggregations) if tier_fields.any?
 
             field_agg_combinations.map do |field_name, base_agg|
               column_name = "#{field_name}_#{base_agg}"
               filter_clause =
                 "WHERE sv.aggregation = '#{base_agg}' AND sv.field = '#{field_name}'"
-              "#{tier_fields.any? && tier_aggregations.include?(base_agg) ? 'SUM' : base_agg.to_s.upcase}(sv.value) FILTER (#{filter_clause}) AS #{column_name}"
+              # A tier and the money of a dynamic price are sums (sum_tier2,
+              # sum_dynamic)
+              "#{base_agg.to_s.split('_').first.upcase}(sv.value) FILTER (#{filter_clause}) AS #{column_name}"
             end
           end
 
@@ -144,49 +145,6 @@ module Sensor
             end
 
             combinations
-          end
-
-          def build_price_columns
-            columns = []
-            if required_prices.include?(:electricity)
-              columns << 'MAX(pb.money_per_kwh) AS pb_money_per_kwh'
-              columns.concat(tier_price_columns)
-              columns << base_fee_column
-            end
-            if required_prices.include?(:feed_in)
-              columns << 'MAX(pf.money_per_kwh) AS pf_money_per_kwh'
-            end
-            columns
-          end
-
-          # The amounts of the tiers of the electricity price, and of the grid
-          # fee with its tier 1 (see FinanceBase#electricity_cost_sql)
-          def tier_price_columns
-            return [] unless tiers?
-
-            columns = grid_fee? ? ['MAX(pg.money_per_kwh) AS pg_money_per_kwh'] : []
-            columns + Sensor::SummaryTiers.in_use.keys.map do |name, tier|
-              alias_name = name == :grid_fee ? 'pg' : 'pb'
-              "MAX(#{alias_name}.money_per_kwh_#{tier}) AS #{alias_name}_money_per_kwh_#{tier}"
-            end
-          end
-
-          # The share of the monthly base fee that falls on this day: the
-          # monthly amount divided by the length of its month. Over a full
-          # month the shares add up to exactly the monthly amount, over a
-          # partial one they prorate by day. BaseFee applies the same rule in the
-          # InfluxDB path.
-          #
-          # MAX is no maximum: join and GROUP BY share the key sv.date, so a
-          # group holds one price row only. PostgreSQL just wants an aggregate
-          # around a column outside the GROUP BY, as the money_per_kwh line
-          # above does.
-          def base_fee_column
-            <<~SQL.squish
-              MAX(pb.money_per_month)
-                / EXTRACT(DAY FROM (date_trunc('month', sv.date) + INTERVAL '1 month - 1 day'))
-                AS #{Sensor::Definitions::FinanceBase::BASE_FEE_COLUMN}
-            SQL
           end
 
           # The prices of the CTE, each joined under its alias
@@ -217,7 +175,7 @@ module Sensor
 
             # Aggregation filter
             if required_aggregations.any?
-              aggregations = required_aggregations.to_a + (tier_fields.any? ? tier_aggregations : [])
+              aggregations = required_aggregations.to_a + (tier_fields.any? ? tier_aggregations : []) + Sensor::SummaryDynamic.in_use.values
               agg_list = aggregations.map { |agg| "'#{agg}'" }.join(',')
               conditions << "sv.aggregation IN (#{agg_list})"
             end

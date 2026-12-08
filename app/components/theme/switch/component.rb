@@ -11,11 +11,10 @@ class Theme::Switch::Component < ViewComponent::Base
   FORM_CLASS = "#{Ui::SegmentedControl::Component::TRACK_CLASS} flex items-center".freeze
 
   # The tooltip opens above, as the strip stands at the foot of the side
-  # panel. The keyboard focus rings the segment, as the radio is hidden.
+  # panel
   SEGMENT_CLASS =
     'relative touch-target flex items-center justify-center rounded-segment cursor-pointer transition-colors ' \
-    'text-muted has-[:checked]:bg-control-thumb has-[:checked]:text-fg has-[:checked]:shadow-sm ' \
-    'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus'.freeze
+    "#{Ui::SegmentedControl::Component::RADIO_CLASS}".freeze
 
   SIZE_CLASSES = {
     normal: { form: 'justify-evenly w-40 p-2 rounded-tile', segment: 'h-10 px-2' },

@@ -32,7 +32,7 @@ de:
     car_comparison: E-Auto vs. Verbrenner
     amortization: Amortisation
     essentials: Einzelwerte
-    forecast: Prognose
+    forecast: Ausblick
     top10: Top 10
     about: Über SOLECTRUS
     fullscreen_on: Vollbild
@@ -152,6 +152,10 @@ de:
     car_odometer_short: km-Stand
     case_temp: Gehäuse
     grid_export_limit: Begrenzung
+    electricity_price: Dynamischer Strompreis
+    electricity_rate: Strompreis
+    feed_in_price: Dynamische Einspeisevergütung
+    public_grid_price: Börsenpreis
     heatpump_power: Wärmepumpe
     heatpump_power_short: Stromverbrauch
     heatpump_power_env: Energie aus Umgebung
@@ -329,6 +333,12 @@ de:
     all_years: Alle Jahre
     all_months: Alle Monate
     average: Durchschnitt
+    minimum: Minimum
+    maximum: Maximum
+    daily_range: Tagesspanne
+    average_daily_range: Ø Tagesspanne
+    extremes: Extremwerte
+    price_paid: Bezahlter Preis
     months_across_years: Monate im Jahresvergleich
     quarters_across_years: Quartale im Jahresvergleich
     quarter_with_year: '%{quarter}. Quartal %{year}'
@@ -357,7 +367,7 @@ de:
     car_no_driving_yet: Noch keine Fahrten
     car_no_charging_cost: Kein Preis für die Ladevorgänge hinterlegt
   forecast:
-    title: Prognose
+    title: Ausblick
     today: Heute
     next_days:
       one: Morgen
@@ -370,6 +380,10 @@ de:
     today_and_tomorrow: Heute und morgen
     range: Spanne
     average: Durchschnitt
+    price_tier: Preisstufe
+    price_gap:
+      pending: Strompreis noch nicht vorhanden
+      missing: Für diese Zeit ist kein Strompreis vorhanden
   login:
     title: Als Admin anmelden
     missing_password_error: Eine Anmeldung ist nicht möglich, da kein Passwort konfiguriert worden ist.
@@ -555,6 +569,16 @@ de:
         electricity: Neuer Strompreis
         feed_in: Neue Einspeisevergütung
         grid_fee: Neues Netzentgelt
+      form:
+        spot_sensor_hint:
+          electricity: Liefert den Preis jeder Viertelstunde. Jeder Eintrag kann einen anderen Sensor nutzen. Tage ohne Preise bleiben ohne Kosten. Der Börsenpreis reicht weiter zurück als der Sensor eines Lieferanten und bildet mit Faktor und Aufschlag auch den Tarif vieler Lieferanten ab.
+          feed_in: Liefert den Preis jeder Viertelstunde. Jeder Eintrag kann einen anderen Sensor nutzen. Tage ohne Preise bleiben ohne Ertrag. Eine Marktprämie ist nicht enthalten. Mit Marktprämie liegt ein fester Preis meist näher.
+        spot_factor_hint:
+          electricity: Multipliziert den Börsenpreis, etwa mit 1,19 für die MwSt.
+          feed_in: Multipliziert den Börsenpreis, etwa für einen Anteil am Marktwert.
+        spot_surcharge_hint:
+          electricity: Kommt je kWh zum Börsenpreis × Faktor hinzu, brutto. Üblicherweise Netzentgelt, Umlagen, Steuern und die Marge des Anbieters.
+          feed_in: Kommt je kWh zum Börsenpreis × Faktor hinzu. Negativ für eine Gebühr, etwa des Direktvermarkters.
     cars:
       name: E-Autos
       vehicles: Fahrzeuge
@@ -640,7 +664,7 @@ de:
       # The options below this group title name the page alone
       navigation: In der Navigation anbieten
       enable_multi_inverter: Erzeugung
-      enable_forecast: Prognose
+      enable_forecast: Ausblick
       enable_custom_consumer: Hausverbrauch
       enable_heatpump: Wärmepumpe
       enable_car: E-Auto
@@ -789,6 +813,10 @@ de:
         tier_windows: Zeitfenster
         season_amounts: Beträge der Monate
         holidays: Feiertage
+        dynamic: Dynamischer Preis
+        spot_factor: Faktor
+        spot_sensor: Preissensor
+        spot_surcharge: Aufschlag je kWh
       cash_flow:
         date: Datum
         amount: Betrag
@@ -828,6 +856,11 @@ de:
             starts_at:
               too_early: darf nicht vor dem Jahr 2000 liegen
               too_far_ahead: darf höchstens zwei Jahre in der Zukunft liegen
+            spot_factor:
+              in: muss zwischen 0,5 und 2 liegen
+            spot_sensor:
+              price_sensor: braucht den Sensor %{sensor}
+              public_grid_currency: gibt es nur für die Währung Euro
             tier_amounts:
               too_long: erlaubt höchstens %{count} Preisstufen
             tier_windows:
@@ -884,6 +917,10 @@ de:
     grid_export_power: 'In das öffentliche Netz eingespeiste Leistung (Einspeisung).'
     grid_power: 'Netto-Netzleistung: Einspeisung minus Netzbezug. Positiv = Einspeisung, negativ = Netzbezug.'
     grid_export_limit: 'Aktive Einspeisebegrenzung des Wechselrichters (Prozent der Leistung).'
+    electricity_price: 'Dynamischer Strompreis je Viertelstunde vom Spotmarkt, brutto pro kWh.'
+    electricity_rate: 'Strompreis je kWh für jede Viertelstunde, aus dem Tarif: mit Preisstufen, Netzentgelt und dynamischem Preis.'
+    feed_in_price: 'Dynamische Einspeisevergütung je Viertelstunde, brutto pro kWh.'
+    public_grid_price: 'Börsenpreis je Viertelstunde vom Spotmarkt, netto pro kWh.'
     battery_charging_power: 'In den Hausakku fließende Ladeleistung.'
     battery_discharging_power: 'Aus dem Hausakku entnommene Leistung (Entladung).'
     battery_power: 'Netto-Akkuleistung: Entnahme minus Beladung. Positiv = Entnahme, negativ = Beladung.'

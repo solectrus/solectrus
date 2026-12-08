@@ -16,12 +16,13 @@ module Sensor
 
           # Naming the selection once keeps the program small: it is by far
           # its longest part and would otherwise be repeated for every stream.
-          def self.source(predicate)
+          # `suffix` names a second selection in the same program.
+          def self.source(predicate, suffix: nil)
             <<~FLUX
-              sensors = #{predicate}
-              source = (start, stop) => from(bucket: "#{bucket}")
+              sensors#{suffix} = #{predicate}
+              source#{suffix} = (start, stop) => from(bucket: "#{bucket}")
                 |> range(start: start, stop: stop)
-                |> filter(fn: sensors)
+                |> filter(fn: sensors#{suffix})
             FLUX
           end
 
@@ -44,6 +45,11 @@ module Sensor
           # The runs of consecutive days among the dates, sorted
           def self.runs(dates)
             dates.sort.slice_when { |date, next_date| next_date > date.next_day }.to_a
+          end
+
+          # [[from, to], ...] of the local days of each run of the dates
+          def self.day_ranges(dates)
+            runs(dates).map { [it.first.in_time_zone, it.last.next_day.in_time_zone] }
           end
 
           def self.bucket

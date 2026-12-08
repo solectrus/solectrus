@@ -19,9 +19,13 @@ Keep every section, an empty one included.
 ## New features
 
 - An electricity price can have up to three price tiers per day, such as HT and NT, each with its energy price and its time windows by day of the week, months and holidays. A time-variable grid fee, like the one of § 14a EnWG module 3, can add up to three price tiers of its own on top. Every kWh costs the energy price of the price tier in which it came from the grid, with the difference of the price tier of the grid fee. Some months can have other amounts, like a winter price. The tooltip of the grid import shows the energy of each price tier, to compare with the registers of a bill. The tooltip of a consumer shows its energy from PV and from the grid in each price tier (#4832, #6250)
+- An electricity price or a feed-in price can be dynamic, with a price for each quarter hour from the spot market, like the one of Tibber or aWATTar. Each kWh costs or earns the price of its quarter hour. An entry takes the exchange price from public data, which HELIOS sets up for the currency euro, except in a country with more than one bidding zone, like Italy or Sweden. A factor adds the VAT, and a surcharge per kWh adds the grid fee, the levies and the surcharge of the supplier, or takes off the fee of a direct marketer. An entry can also take the final price of the supplier from a sensor, like the one of tibber-collector, for example from the start of the contract on. A time-variable grid fee adds its price tiers on top, as with a fixed price (#2150, #4947)
+- The balance offers a chart of the electricity price in the group Finance. A day shows the price of each quarter hour in steps, and the live view shows the last hour in the same way. A week, a month, a year and all years show the price paid per kWh of each day, month or year, in a band from the lowest to the highest price of a typical day. For a year and all years, the tooltip adds the lowest and the highest price of the period. The bar of the grid import and its tooltip show the price of now in the live view and the mean price paid per kWh of a timeframe. A click on the price in the bar opens the chart of the price (#2150)
+- With a dynamic electricity price or with price tiers, the outlook shows a strip of color below the PV forecast: green for the cheapest quarter hours, red for the most expensive ones. So the cheap hours and the sun show one above the other. The tooltip of the strip names the price (#2150)
 
 ## Improvements
 
+- The page Forecast is now called Outlook.
 - The pages look the same everywhere now: one set of colors, text sizes and corners, also in dark mode. Cards, hints and buttons share one style.
 - The states of charge in the balance and the share of PV of the heat pump and of a charge now set a space before the percent sign, like every other figure. Before, they read "64%" beside "43 %".
 - The details of a consumer on a phone and the tooltip of the heat pump name the energy by source in short, "PV" and "Grid", so each row fits on one line.
@@ -39,6 +43,7 @@ Keep every section, an empty one included.
 
 ## Fixes
 
+- The switches of the theme and of the color palette now slide their marking to the chosen option. Before, the marking faded out and showed again at the new place.
 - The date "Effective from" of a price now takes a year of four digits, from 2000 to at most two years ahead. Before, a typo like the year 202027 was saved, so the price never applied.
 - The costs and the revenue of a timeframe of hours, like the last 24 hours, and the points of its chart now use the prices of each day when a new price starts within the timeframe. Before, the prices of today applied to the whole timeframe.
 - A label in a tooltip that takes two lines now stays left-aligned beside its color square. Before, its lines were centered.
@@ -66,7 +71,8 @@ Keep every section, an empty one included.
 - The dots of the sensors in the details of a figure on a phone now stand out in dark mode. Before, a dark color like the one of the wallbox sank into the sheet.
 - The pages of the settings on a desktop now react to the next click and to the mouse as soon as a page shows. Before, some pages, like the tariffs and the sensors, ignored both for a quarter of a second.
 - The comparison of the car with a combustion car now shows the savings per 100 km right below the savings on a phone. Before, an empty gap was left between them while the car without PV was hidden.
+- The live view now updates at the rate of the measurements. Before, a request for the current value of a forecast or a price, like one of an AI agent, could slow the updates down to one per minute.
 
 ## Maintenance
 
-- After a downgrade to an older version and a new upgrade, the summaries need one reset in the system settings, because an older version keeps the energy per price tier as it was (#4832, #6250)
+- After a downgrade to an older version and a new upgrade, the summaries need one reset in the system settings, because an older version keeps the energy per price tier and the money of a dynamic price as it was (#2150, #4832, #4947, #6250)

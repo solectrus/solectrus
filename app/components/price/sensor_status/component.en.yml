@@ -1,0 +1,10 @@
+en:
+  covered: Prices available for the period
+  covered_until: Prices available up to %{end}
+  from: Prices available only from %{from} on
+  until: Prices available only up to %{to}
+  between: Prices available only from %{from} to %{to}
+  none: No prices available for the period
+  none_until: No prices available up to %{end}
+  future: Not checked, as the period lies in the future
+  missing: Sensor not configured, %{variable} is missing

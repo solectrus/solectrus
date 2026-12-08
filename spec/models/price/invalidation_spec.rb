@@ -114,10 +114,71 @@ describe Price::Invalidation do
       expect(summary_dates).to eq(days)
     end
 
+    # Its tiers are no neighbor of an electricity price
+    it 'keeps the summaries when an electricity price without tiers moves past it' do
+      tiered.update!(tier_count: 1)
+      days.each { create_summary(date: it, values: []) unless Summary.exists?(date: it) }
+
+      last.update!(starts_at: '2026-06-02')
+
+      expect(summary_dates).to eq(days)
+    end
+
     it 'deletes the summaries of its days when it goes' do
       grid_fee.destroy!
 
       expect(summary_dates).to eq([Date.new(2026, 2, 15), Date.new(2026, 3, 15)])
+    end
+  end
+
+  # A dynamic price has its money in the summaries (see PriceDynamic)
+  describe 'a dynamic price' do
+    it 'deletes the summaries of the days of a price that becomes dynamic' do
+      last.update!(dynamic: true)
+
+      expect(summary_dates).to eq(days.first(3))
+    end
+
+    it 'deletes the summaries of the days of a new dynamic price' do
+      Price.create!(name: :electricity, starts_at: '2026-02-01', dynamic: true)
+
+      expect(summary_dates).to eq(days.drop(1))
+    end
+
+    it 'deletes the summaries of the days of a dynamic feed-in price that goes' do
+      Price.create!(name: :feed_in, starts_at: '2026-01-01', amount_per_kwh: 0.08)
+      dynamic = Price.create!(name: :feed_in, starts_at: '2026-06-01', dynamic: true)
+      days.each { create_summary(date: it, values: [[:grid_import_power, :sum, 1000]]) unless Summary.exists?(date: it) }
+
+      dynamic.destroy!
+
+      expect(summary_dates).to eq(days.first(3))
+    end
+
+    it 'deletes the summaries of the days of a dynamic price that reads another sensor' do
+      last.update!(dynamic: true)
+      days.each { create_summary(date: it, values: [[:grid_import_power, :sum, 1000]]) unless Summary.exists?(date: it) }
+
+      last.update!(spot_sensor: 2)
+
+      expect(summary_dates).to eq(days.first(3))
+    end
+
+    it 'keeps the summaries when the base fee of a dynamic price changes' do
+      last.update!(dynamic: true)
+      days.each { create_summary(date: it, values: [[:grid_import_power, :sum, 1000]]) unless Summary.exists?(date: it) }
+
+      last.update!(amount_per_month: 15)
+
+      expect(summary_dates).to eq(days)
+    end
+
+    it 'keeps the summaries when a fixed feed-in price changes' do
+      feed_in = Price.create!(name: :feed_in, starts_at: '2026-01-01', amount_per_kwh: 0.08)
+
+      feed_in.update!(amount_per_kwh: 0.07)
+
+      expect(summary_dates).to eq(days)
     end
   end
 end

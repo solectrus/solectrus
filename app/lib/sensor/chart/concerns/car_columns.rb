@@ -29,15 +29,7 @@ module Sensor
         # The first column can start after the first day of its month or
         # year, on the installation date.
         def columns
-          @columns ||= report.dates.group_by { column_start(it) }.values.map { it.first..it.last }
-        end
-
-        def column_start(date)
-          case sql_grouping_period
-          when :year then date.beginning_of_year
-          when :month then date.beginning_of_month
-          else date
-          end
+          @columns ||= report.dates.group_by { period_start(it) }.values.map { it.first..it.last }
         end
 
         def labels
@@ -50,7 +42,7 @@ module Sensor
         # so it asks for the calendar period, which the first column can
         # start after.
         def partial?(column)
-          timeframe.partial_period?(column_start(column.begin), sql_grouping_period)
+          timeframe.partial_period?(period_start(column.begin), sql_grouping_period)
         end
 
         # Nil for an empty column, so it has no bar

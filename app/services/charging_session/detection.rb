@@ -19,7 +19,9 @@
 # the cost of its grid share as well, so its split needs no price when it is
 # read. On a day with tiers of the tariff (#6250), it also stores its energy
 # in tier 2 and up, of all of it and of its grid share, from the integral
-# over the part of the session in each tier.
+# over the part of the session in each tier. On a day with a dynamic price,
+# it stores the money of both at the amounts of their quarter hours (see
+# ChargingSession::Detection::Dynamic).
 #
 # The detection runs in two steps: #call queries InfluxDB outside the
 # transaction of the build, and #persist writes inside it (see
@@ -92,6 +94,8 @@ class ChargingSession::Detection
     spans = found.values.flatten(1).map { [it.from, it.to] }
     reading_edges = Concurrent::Promises.future { Edges.new(spans).call }
     tier_energies = Concurrent::Promises.future { Tiers.new(prices, method(:splitter_window)).call(found) }
+    prices.spot_prices # memoized before the thread
+    @dynamic = Concurrent::Promises.future { Dynamic.new(prices, method(:splitter_window)).call(found) }
     energies = integrals(spans)
 
     sessions_of(found, energies, tier_energies.value!, reading_edges.value!)
@@ -121,7 +125,7 @@ class ChargingSession::Detection
     # same cost (see ChargingSession.reprice)
     kwh = kwh.round(3)
     kwh_grid = kwh_grid(date, from, to, kwh, kwh_grid)&.clamp(0, kwh)&.round(3)
-    tier_kwh = Tiers.kwh(tiers.fetch([from, to], {}), kwh, kwh_grid)
+    tier_kwh = tier_kwh(date, from, to, kwh, kwh_grid, tiers)
     session_cost, cost_grid = cost.call(date, kwh, kwh_grid, *tier_kwh.values_at(:kwh_tiers, :kwh_grid_tiers))
     started_at, ended_at = edges || [from, to]
     Session.new(
@@ -135,6 +139,12 @@ class ChargingSession::Detection
       car_id: assignment.car_for(date, from, to)&.id,
       socs: state_of_charge.call(date, from, to),
     )
+  end
+
+  # The energy of tier 2 and up, with the money of a dynamic price
+  def tier_kwh(date, from, to, kwh, kwh_grid, tiers)
+    energy = Tiers.kwh(tiers.fetch([from, to], {}), kwh, kwh_grid)
+    energy.merge(@dynamic.value!.money(date, from, to, kwh, kwh_grid)) { |_, parts, money| parts.merge(money) }
   end
 
   # The periods of the day (see Periods::Period)

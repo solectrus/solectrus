@@ -7,13 +7,16 @@
 #
 # A change of the holidays of a price with tiers deletes the summaries of
 # the days that become a holiday or stop being one.
+#
+# A dynamic price (see PriceDynamic) has its money in the summaries. A
+# change to or from a dynamic entry, a new or a deleted dynamic entry, a new
+# start or another sensor of its spot prices deletes the summaries of its
+# days as well. The money cannot be calculated again from daily values.
 module Price::Invalidation
   # The summaries of the days of a price entry before and after its change
   def self.price_changed(price)
-    return unless price.tierable?
-
     starts = [price.starts_at, price.starts_at_before_last_save].compact
-    if relevant_change?(price, starts)
+    if relevant_change?(price, starts) || dynamic_change?(price, starts)
       delete(days_around(price, starts))
     elsif price.tiered? && price.saved_change_to_holidays?
       before, after = price.saved_change_to_holidays
@@ -25,11 +28,35 @@ module Price::Invalidation
   # number of tiers changes the windows as well, because each tier above 1
   # has windows (see PriceTiers).
   def self.relevant_change?(price, starts)
+    return false unless price.tierable?
+
     tiered_before = price.attribute_before_last_save('tier_amounts').present?
-    changed = price.destroyed? || price.previously_new_record? || price.saved_change_to_starts_at? || windows_changed?(price)
-    changed && (price.tiered? || tiered_before || neighbor_tiered?(price, starts))
+    changed = moved?(price) || windows_changed?(price)
+    changed && (price.tiered? || tiered_before || neighbor?(price, starts, Price.tiered))
   end
   private_class_method :relevant_change?
+
+  # A new, deleted or moved entry, a switch to or from a dynamic price, or
+  # another sensor of the spot prices, where the entry or a neighbor is
+  # dynamic
+  def self.dynamic_change?(price, starts)
+    return false unless price.dynamicable?
+
+    changed = moved?(price) || price.saved_change_to_dynamic? || sensor_changed?(price)
+    changed && (price.dynamic? || price.attribute_before_last_save('dynamic') || neighbor?(price, starts, Price.where(dynamic: true)))
+  end
+  private_class_method :dynamic_change?
+
+  # Another sensor reads other spot prices
+  def self.sensor_changed?(price)
+    price.dynamic? && price.saved_change_to_spot_sensor?
+  end
+  private_class_method :sensor_changed?
+
+  def self.moved?(price)
+    price.destroyed? || price.previously_new_record? || price.saved_change_to_starts_at?
+  end
+  private_class_method :moved?
 
   # The form can give the windows in another order than before (see
   # Price::TierSchedule.from_windows). Another order alone is no change.
@@ -44,12 +71,14 @@ module Price::Invalidation
   # The entry before a moved, new or deleted entry ends on another day, so
   # its days change as well. These are the entry before the earlier start
   # and the entries between the two starts. An older entry keeps its days.
-  def self.neighbor_tiered?(price, starts)
+  # Whether one of them is in `scope`, like the prices with tiers. #and
+  # keeps the name, which #merge would replace by the names of the scope.
+  def self.neighbor?(price, starts, scope)
     others = Price.where(name: price.name).where.not(id: price.id)
     from = others.where(starts_at: ..starts.min).maximum(:starts_at)
-    others.tiered.exists?(starts_at: from...starts.max)
+    others.and(scope).exists?(starts_at: from...starts.max)
   end
-  private_class_method :neighbor_tiered?
+  private_class_method :neighbor?
 
   # The days from the start of the entry, before or after the change, to the
   # start of the entry after. A day before the earlier start keeps its entry,

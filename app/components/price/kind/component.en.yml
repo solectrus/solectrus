@@ -1,0 +1,7 @@
+en:
+  label:
+    electricity: Kind of energy price
+    feed_in: Kind of rate
+  fixed: Fixed
+  tiered: Time-variable
+  dynamic: Dynamic

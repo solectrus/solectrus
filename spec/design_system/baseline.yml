@@ -49,7 +49,7 @@ components/status:
 components/summary:
   own_look: 1
 components/theme:
-  own_look: 3
+  own_look: 2
 components/timeframe:
   off_scale_text: 2
   own_look: 24
@@ -71,7 +71,7 @@ lib:
   raw_value: 2
   own_look: 2
 stylesheets:
-  raw_value: 261
+  raw_value: 264
   dark_variant: 27
   off_scale_text: 9
 views/cars:

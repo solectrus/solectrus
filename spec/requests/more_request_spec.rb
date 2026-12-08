@@ -40,7 +40,7 @@ describe 'Page More' do
     end
 
     it 'lists the items beyond the tab bar in one group, the views first' do
-      expect(group_links('Other views').keys).to eq(['Generation', 'Forecast', 'Essentials', 'Top 10', 'Amortization'])
+      expect(group_links('Other views').keys).to eq(['Generation', 'Outlook', 'Essentials', 'Top 10', 'Amortization'])
     end
 
     # Each of them stands on its own, like a tab, so none slides in as a

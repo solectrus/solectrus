@@ -10,11 +10,17 @@
                                               class: 'flex-1 flex flex-col relative',
                                               loading: 'lazy'
 
-    .flex-1.flex.flex-col
+    .flex-1.flex.flex-col.gap-2
       = render Ui::LazyFrame::Component.new id: 'inverter-power-forecast-chart',
                                             src: helpers.forecast_chart_path(:inverter_power, days:),
                                             class: 'flex-1 flex flex-col relative',
                                             loading: 'lazy'
+
+      / Below the PV forecast, so a phone in landscape keeps it with that
+        chart. No spinner: the strip is too low for one.
+      - if show_price_strip?
+        = render Ui::LazyFrame::Component.new(id: 'electricity-rate-forecast-chart', src: helpers.forecast_price_strip_path(days:), class: 'block h-3', loading: 'lazy') do
+          .h-3
 - else
   .flex.flex-1.items-center.justify-center
     = render Ui::EmptyState::Component.new(icon: 'sun', title: t('data.blank'), size: :small)

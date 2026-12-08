@@ -41,6 +41,9 @@
       - if sensor.name == :grid_export_power && data.respond_to?(:grid_export_limit_active?) && data.grid_export_limit_active?
         = icon 'circle-exclamation', class: 'limit'
 
+      - if sensor.name == :grid_import_power
+        = render GridImport::Rate::Component.new(value: grid_import_rate, timeframe:)
+
       .hidden id="tooltip-content-#{sensor.name}" data-tooltip-target="html"
         .tooltip-layout.label-value-stacked
           = render Ui::Tooltip::Header::Component.new(title:, sensor_name: sensor.name, value: data, total: !now?) do |header|
@@ -66,6 +69,9 @@
 
           - elsif grid_costs_breakdown
             = render grid_costs_breakdown
+
+          - if sensor.name == :grid_import_power
+            = render GridImport::Rate::Component.new(value: grid_import_rate, timeframe:, tooltip: true)
 
           - if sensor.name == :grid_import_power && !now?
             = render GridImport::Tiers::Component.new(timeframe:)

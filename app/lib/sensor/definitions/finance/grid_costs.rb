@@ -41,6 +41,8 @@ class Sensor::Definitions::GridCosts < Sensor::Definitions::FinanceBase
     energy = Sensor::Registry[:grid_energy_costs].sql_calculation
     base_fee = Sensor::Registry[:grid_base_fee].sql_calculation
 
-    "(#{energy}) + (#{base_fee})"
+    # A dynamic day without spot prices has no energy costs (see
+    # FinanceBase#priced_sql), but its fee stays, as in #calculate
+    "COALESCE((#{energy}) + (#{base_fee}), #{BASE_FEE_COLUMN})"
   end
 end

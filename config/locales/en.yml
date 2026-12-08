@@ -32,7 +32,7 @@ en:
     car_comparison: EV vs. combustion car
     amortization: Amortization
     essentials: Essentials
-    forecast: Forecast
+    forecast: Outlook
     top10: Top 10
     about: About SOLECTRUS
     fullscreen_on: Fullscreen
@@ -152,6 +152,10 @@ en:
     car_odometer_short: Odometer
     case_temp: Case
     grid_export_limit: Limit
+    electricity_price: Dynamic electricity price
+    electricity_rate: Electricity price
+    feed_in_price: Dynamic feed-in price
+    public_grid_price: Exchange price
     heatpump_power: Heat pump
     heatpump_power_short: Power consumption
     heatpump_power_env: Energy from the environment
@@ -329,6 +333,12 @@ en:
     all_years: All years
     all_months: All months
     average: Average
+    minimum: Minimum
+    maximum: Maximum
+    daily_range: Daily range
+    average_daily_range: Avg. daily range
+    extremes: Extremes
+    price_paid: Price paid
     months_across_years: Months across the years
     quarters_across_years: Quarters across the years
     quarter_with_year: Q%{quarter} %{year}
@@ -357,7 +367,7 @@ en:
     car_no_driving_yet: No drives yet
     car_no_charging_cost: No price for the charging sessions
   forecast:
-    title: Forecast
+    title: Outlook
     today: Today
     next_days:
       one: Tomorrow
@@ -370,6 +380,10 @@ en:
     today_and_tomorrow: Today and tomorrow
     range: Range
     average: Average
+    price_tier: Price tier
+    price_gap:
+      pending: Electricity price not available yet
+      missing: No electricity price is available for this time
   login:
     title: Log in as admin
     missing_password_error: Unable to log in because no password has been configured.
@@ -555,6 +569,16 @@ en:
         electricity: Add electricity price
         feed_in: Add feed-in tariff
         grid_fee: Add grid fee
+      form:
+        spot_sensor_hint:
+          electricity: Provides the price of each quarter hour. Each entry can use another sensor. Days without prices get no costs. The exchange price reaches further back than the sensor of a supplier, and with a factor and a surcharge it gives the tariff of many suppliers as well.
+          feed_in: Provides the price of each quarter hour. Each entry can use another sensor. Days without prices get no revenue. A market premium is not included. With a market premium, a fixed price usually comes closer.
+        spot_factor_hint:
+          electricity: Multiplies the exchange price, like by 1.19 for the VAT.
+          feed_in: Multiplies the exchange price, like for a share of the market value.
+        spot_surcharge_hint:
+          electricity: Added per kWh to the exchange price × factor, gross. Usually the grid fee, levies, taxes and the margin of the supplier.
+          feed_in: Added per kWh to the exchange price × factor. Negative for a fee, like the one of a direct marketer.
     cars:
       name: Electric vehicles
       vehicles: Vehicles
@@ -640,7 +664,7 @@ en:
       # The options below this group title name the page alone
       navigation: Show in the navigation
       enable_multi_inverter: Generation
-      enable_forecast: Forecast
+      enable_forecast: Outlook
       enable_custom_consumer: House consumption
       enable_heatpump: Heat pump
       enable_car: Electric vehicle
@@ -789,6 +813,10 @@ en:
         tier_windows: Time windows
         season_amounts: Amounts of the months
         holidays: Holidays
+        dynamic: Dynamic price
+        spot_factor: Factor
+        spot_sensor: Price sensor
+        spot_surcharge: Surcharge per kWh
       cash_flow:
         date: Date
         amount: Amount
@@ -828,6 +856,11 @@ en:
             starts_at:
               too_early: cannot be before the year 2000
               too_far_ahead: can be at most two years in the future
+            spot_factor:
+              in: must be between 0.5 and 2
+            spot_sensor:
+              price_sensor: needs the sensor %{sensor}
+              public_grid_currency: is available for the currency euro alone
             tier_amounts:
               too_long: allows at most %{count} price tiers
             tier_windows:
@@ -884,6 +917,10 @@ en:
     grid_export_power: 'Power fed into the public grid (feed-in).'
     grid_power: 'Net grid power: export minus import. Positive = feed-in (export), negative = grid import.'
     grid_export_limit: 'Active feed-in limit applied to the inverter (percent of capacity).'
+    electricity_price: 'Dynamic electricity price of each quarter hour from the spot market, gross per kWh.'
+    electricity_rate: 'Electricity price per kWh of each quarter hour, from the tariff: with price tiers, grid fee and dynamic price.'
+    feed_in_price: 'Dynamic feed-in price of each quarter hour, gross per kWh.'
+    public_grid_price: 'Exchange price of each quarter hour from the spot market, net per kWh.'
     battery_charging_power: 'Power flowing into the home battery (charging).'
     battery_discharging_power: 'Power drawn from the home battery (discharging).'
     battery_power: 'Net battery power: discharging minus charging. Positive = discharging, negative = charging.'

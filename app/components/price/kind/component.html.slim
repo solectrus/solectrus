@@ -1,0 +1,8 @@
+= form.group(compact: true) do
+  / The cell around the track, so the track keeps its own padding on a phone
+  div
+    div class=TRACK_CLASS role="radiogroup" aria-label=t(".label.#{price.name}") data-controller="segment-slide" data-action="click->segment-slide#move"
+      - kinds.each do |kind|
+        label class=SEGMENT_CLASS data-segment-slide-target="segment"
+          input.sr-only type="radio" name="price[kind]" id="price_kind_#{kind}" value=kind checked=checked?(kind) data-price-kind-target="radio" data-action="price-kind#change"
+          = t(".#{kind}")

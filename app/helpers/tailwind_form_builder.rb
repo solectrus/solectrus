@@ -188,8 +188,9 @@ class TailwindFormBuilder < ActionView::Helpers::FormBuilder # rubocop:disable M
     end
   end
 
-  # Render a hint below an input, honoring embedded newlines as line breaks
-  def hint_tag(hint) = tag.span(multiline(hint), class: 'mt-3 label-hint')
+  # Render a hint below an input, honoring embedded newlines as line breaks.
+  # A hint of markup, like a line of status before its text, stays as it is.
+  def hint_tag(hint) = tag.span(hint.html_safe? ? hint : multiline(hint), class: 'mt-3 label-hint')
 
   def multiline(text) = safe_join(text.split("\n"), tag.br)
 

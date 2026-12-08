@@ -8,7 +8,7 @@ import {
   hideTooltip,
   positionTooltipElement,
 } from './tooltip_utils';
-import type { TooltipConfigExtras } from './types';
+import type { DatasetWithId, TooltipConfigExtras } from './types';
 
 type TooltipBody = {
   before: string[];
@@ -19,6 +19,7 @@ type TooltipBody = {
 type TooltipDataPoint = {
   parsed: { x: number | null; y: number | null };
   raw?: unknown;
+  dataset?: unknown;
 };
 
 type TooltipModel = {
@@ -114,7 +115,12 @@ export default class GenericChartTooltip {
     const { body, labelColors, options } = tooltip;
     const showColors = options.displayColors === true;
 
-    const allLines = body.flatMap((b) => b.lines).filter(Boolean);
+    // The rows of a point, with the ones that follow its value
+    const linesOf = (bodyItem: TooltipBody) => [
+      ...bodyItem.lines,
+      ...(bodyItem.after ?? []),
+    ];
+    const allLines = body.flatMap(linesOf).filter(Boolean);
 
     // Single value without label: render as plain text
     if (allLines.length === 1 && !allLines[0].includes(': ')) {
@@ -125,7 +131,7 @@ export default class GenericChartTooltip {
       .flatMap((bodyItem, index) => {
         const color = labelColors[index];
         const dataPoint = tooltip.dataPoints?.[index];
-        return bodyItem.lines.map((line, lineIndex) =>
+        return linesOf(bodyItem).map((line, lineIndex) =>
           this.renderRow(
             line,
             showColors ? color : undefined,
@@ -150,6 +156,8 @@ export default class GenericChartTooltip {
     if (!line) return '';
 
     const isSubsequentLine = lineIndex > 0;
+    const dataset = dataPoint?.dataset as Partial<DatasetWithId> | undefined;
+    const muted = isSubsequentLine && dataset?.tooltipRowsMuted;
     const { label, value } = this.splitLabelValue(line);
 
     const valueColor = this.valueColor?.({
@@ -174,7 +182,7 @@ export default class GenericChartTooltip {
         : '';
 
     return `
-      <div class="label-value-row">
+      <div class="label-value-row${muted ? ' chart-tooltip-muted' : ''}">
         ${labelHtml}
         <div class="chart-tooltip-value"${valueStyle}>${escapeHtml(value)}</div>
       </div>

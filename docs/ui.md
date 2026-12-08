@@ -43,7 +43,7 @@ A page has one of two grounds on a phone. A list or a form stands on the gray pa
 - `Ui::Message`: A page for a message, like an error page, with slots for a symbol, a title, a text and a footer.
 - `Ui::EmptyState`: The place of a list, a map or a chart without content: an icon in a circle, a title and an optional text. It fills the free height and stands in its center. Every empty state uses it.
 - `Ui::FilterBar` and `Ui::FilterLink`: The notice above a filtered list and the chevron in a row that narrows the list. See "Lists with a filter". `Ui::RemoveLink` is the small x of a pill that removes a part of the filter.
-- `Ui::Badge`: A short label in a colored pill, like the category of an entry. With `remove_path:`, a `Ui::RemoveLink` follows the label.
+- `Ui::Badge`: A short label in a colored pill, like the category of an entry. With `remove_path:`, a `Ui::RemoveLink` follows the label. With `caps: false`, a label that is a sentence, like a status, keeps its case.
 - `Ui::Pill`: A short piece of information in a pill, in normal case, like the car of a charging session. `tone:` is `:neutral` or `:attention`, and `leading` comes before the content.
 - `Ui::CountBadge`: The count of new entries in a red circle. It renders nothing for zero.
 - `Ui::StatTile`: A figure with its label, centered on a tile, like the coefficient of performance. `size: :small` puts the label above a small figure, for a row of many tiles, like the amortization. `:medium` puts the label below a larger figure, as on the heat pump page. The `note` slot adds a line below the figure.

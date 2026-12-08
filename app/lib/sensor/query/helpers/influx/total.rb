@@ -183,13 +183,33 @@ module Sensor
           # change of the prices, each period reads its own (see PricePeriods).
           def fetch_raw_data
             @tier_energy = Concurrent::Future.execute { fetch_tier_energy } if tariff && finance_sensors.any? && price_periods.one?
+            @quarter_shapes = Concurrent::Future.execute { fetch_quarter_shapes } if dynamic_timeframe?
             super
           end
 
           def tier_energy = @tier_energy&.value!
 
+          def quarter_shapes = @quarter_shapes&.value!
+
+          # Whether a price of the finance sensors is dynamic on a day of the
+          # timeframe (see FinanceCalculation#dynamic_value)
+          def dynamic_timeframe?
+            return false unless tariff && finance_sensors.any?
+
+            names = finance_sensors.flat_map(&:required_prices).uniq
+            tariff.dynamic_within?(names, (timeframe.beginning.to_date..stop.to_date).to_a)
+          end
+
+          # The 15-minute means of the sensors that the finance sensors read
+          def fetch_quarter_shapes
+            names = finance_sensors.flat_map { dependencies_of(it) }.uniq.select { Sensor::Registry[it].unit == :watt }
+            QuarterShapes.new(names, [[timeframe.beginning, stop]]).call
+          end
+
+          # The end of the timeframe, but not after now
+          def stop = [timeframe.ending, Time.current].min
+
           def fetch_tier_energy
-            stop = [timeframe.ending, Time.current].min
             ranges = tariff.stored_ranges(timeframe.beginning, stop)
             return if ranges.empty?
 

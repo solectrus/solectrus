@@ -54,6 +54,9 @@ module McpServer
         price by its difference to tier 1, a cheap tier lowers it. get_totals
         contains these differences. Without an entry, the electricity price
         stands alone.
+
+        `dynamic: true`: no `value`, rate per quarter hour = `price_sensor`
+        (get_series) x `spot_factor` + `spot_surcharge`; `effective` null.
       TEXT
       input_schema(
         properties: {
@@ -127,6 +130,7 @@ module McpServer
               effective:
                 Precision.round(effective&.amounts_in(on.month)&.first, :money_per_kwh),
               **base_fee_of(effective, key: :effective_base_fee_per_month),
+              **price_sensor_of(effective, key: :effective_price_sensor),
               **tiers_of(effective, prefix: 'effective_', month: on.month),
               history: sort_history(records.map { serialize(it) }, sort:, order:),
               **changes_after(name, on:, limit: capped),
@@ -159,16 +163,19 @@ module McpServer
       private_class_method :changes_in
 
       def self.sort_history(entries, sort:, order:)
-        ascending = order.to_s == 'asc'
+        by_value = sort.to_s == 'value'
         # Sort by value with the date as a stable tie-breaker; otherwise by date.
         sorted =
-          if sort.to_s == 'value'
-            entries.sort_by { |entry| [entry[:value], entry[:starts_at]] }
+          if by_value
+            entries.sort_by { |entry| [entry[:value] || 0, entry[:starts_at]] }
           else
             entries.sort_by { |entry| entry[:starts_at] }
           end
+        sorted = sorted.reverse unless order.to_s == 'asc'
 
-        ascending ? sorted : sorted.reverse
+        # A dynamic entry has no value and sorts after the fixed ones, in
+        # either order
+        by_value ? sorted.partition { it[:value] }.flatten(1) : sorted
       end
       private_class_method :sort_history
 
@@ -179,6 +186,7 @@ module McpServer
           starts_at: price.starts_at&.iso8601,
           value: Precision.round(price.amount_per_kwh, :money_per_kwh),
           **base_fee_of(price),
+          **dynamic_of(price),
           **tiers_of(price),
           note: price.note,
           origin: price.origin,
@@ -196,6 +204,26 @@ module McpServer
         { key => Precision.round(amount, :money) }
       end
       private_class_method :base_fee_of
+
+      # A dynamic price with its sensor and the terms of its rate (see
+      # PriceDynamic), left out for a fixed price
+      def self.dynamic_of(price)
+        return {} unless price.dynamic?
+
+        {
+          dynamic: true,
+          **price_sensor_of(price),
+          spot_factor: price.spot_factor.to_f,
+          spot_surcharge: Precision.round(price.spot_surcharge, :money_per_kwh),
+        }
+      end
+      private_class_method :dynamic_of
+
+      # The sensor of the rates of a dynamic price, left out otherwise
+      def self.price_sensor_of(price, key: :price_sensor)
+        price&.dynamic? ? { key => price.price_sensor.to_s } : {}
+      end
+      private_class_method :price_sensor_of
 
       # The tiers of a tariff with more than one, left out otherwise. With a
       # month, the rates are the ones of that month, otherwise the history

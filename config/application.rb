@@ -121,6 +121,10 @@ module Solectrus
           # Initialize sensor system after database is ready
           Sensor::Registry.all
           Sensor::Config.setup(ENV, validate_summaries: true)
+
+          # After a rollback to an older version (see PriceDynamic). Before
+          # its migration, no entry can be dynamic.
+          Price.adopt_rollback_amounts! if ActiveRecord::Base.connection.column_exists?(:prices, :dynamic)
         end
       end
 

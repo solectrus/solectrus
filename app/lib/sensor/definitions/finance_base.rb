@@ -5,6 +5,12 @@ class Sensor::Definitions::FinanceBase < Sensor::Definitions::Base
   BASE_FEE_COLUMN = 'pb_base_fee_per_day'.freeze
   public_constant :BASE_FEE_COLUMN
 
+  # The alias of each price in the daily CTE, in the order of the joins. The
+  # columns of a price start with it, so the builder and the SQL here read
+  # the same strings.
+  PRICE_ALIASES = { electricity: 'pb', grid_fee: 'pg', feed_in: 'pf' }.freeze
+  public_constant :PRICE_ALIASES
+
   def unit
     :money
   end
@@ -49,6 +55,14 @@ class Sensor::Definitions::FinanceBase < Sensor::Definitions::Base
   # dependencies of a sensor with the electricity price.
   def electricity_sensors
     needs_price?(:electricity) ? dependencies : []
+  end
+
+  # The sensors whose energy this sensor prices at the feed-in price. On a
+  # day with a dynamic feed-in price, the summaries store the money of
+  # these sensors (see Sensor::SummaryDynamic). By default these are the
+  # dependencies of a sensor with the feed-in price.
+  def feed_in_sensors
+    needs_price?(:feed_in) ? dependencies : []
   end
 
   # Helper method to check if this finance definition needs a specific price type
@@ -102,17 +116,35 @@ class Sensor::Definitions::FinanceBase < Sensor::Definitions::Base
   # zero. Nil without an energy or an amount of tier 1 of the electricity
   # price. The unit follows the arguments.
   #
+  # On a day with a dynamic electricity price, tier 1 has no amount. The
+  # money of the energy at the spot prices of its quarter hours, in `tiers`
+  # as :sum_dynamic, takes the place of the energy times the amount, with
+  # the factor and the surcharge of the entry (see Sensor::SummaryDynamic).
+  # The tiers of the grid fee add their differences as before.
+  #
   # This is the one place of the tier formula for stored energy. Its SQL
   # twin is #electricity_cost_sql. The hourly totals of InfluxDB price each
   # tier through the calculation of the sensor instead, because that
   # calculation need not be linear (see
   # Sensor::Query::Helpers::Influx::FinanceCalculation#tiered_value).
   def self.electricity_cost(energy, amounts, tiers = {})
-    first = amounts&.dig(:electricity)&.first
-    return unless energy && first
+    base = energy && base_cost(energy, amounts, tiers)
+    return unless base
 
-    tiers.sum(energy * first) { |aggregation, tier_energy| tier_energy ? tier_energy * tier_difference(amounts, aggregation) : 0 }
+    tiers.sum(base) { |aggregation, tier_energy| tier_energy ? tier_energy * tier_difference(amounts, aggregation) : 0 }
   end
+
+  # The money of all of the energy at tier 1, or at the rates of a dynamic
+  # price: the stored money at the spot prices with the Price::SpotTerms
+  # that `amounts` holds as :electricity_spot.
+  def self.base_cost(energy, amounts, tiers)
+    first = amounts&.dig(:electricity)&.first
+    return energy * first if first
+
+    money = tiers[Sensor::SummaryDynamic::AGGREGATIONS[:electricity]]
+    amounts&.dig(:electricity_spot)&.money(money, energy) if money
+  end
+  private_class_method :base_cost
 
   # The difference of the amount of a stored tier to tier 1 of its price,
   # zero for a tier or a price that the amounts do not have
@@ -126,9 +158,7 @@ class Sensor::Definitions::FinanceBase < Sensor::Definitions::Base
 
   # The column of the amount of tier 1 of a price with tiers in the daily
   # CTE. Tier 2 and up add their number.
-  def self.amount_column(name)
-    name.to_sym == :grid_fee ? 'pg_money_per_kwh' : 'pb_money_per_kwh'
-  end
+  def self.amount_column(name) = "#{PRICE_ALIASES[name.to_sym]}_money_per_kwh"
 
   protected
 
@@ -139,8 +169,12 @@ class Sensor::Definitions::FinanceBase < Sensor::Definitions::Base
   # electricity price as pb_money_per_kwh and up, of the grid fee as
   # pg_money_per_kwh and up (see Sensor::Query::Helpers::Sql::CteBuilder). A
   # day without a grid fee has NULL, so its tiers add nothing.
-  def electricity_cost_sql
-    plain = "#{yield(:sum)} * pb_money_per_kwh"
+  #
+  # On a day with a dynamic electricity price, the amount is NULL, and the
+  # money that the summary stores takes the place of the plain product (see
+  # #priced_sql). The tiers of the grid fee add their differences as before.
+  def electricity_cost_sql(&)
+    plain = priced_sql(:electricity, &)
     return plain unless Price.tiers_in_use?
 
     tiers =
@@ -151,14 +185,60 @@ class Sensor::Definitions::FinanceBase < Sensor::Definitions::Base
     "(#{[plain, *tiers].join(' + ')})"
   end
 
+  # What energy earns at the feed-in price, the SQL like
+  # #electricity_cost_sql. The block gives the SQL of the energy for :sum
+  # and for :sum_feed_in_dynamic.
+  def feed_in_cost_sql(&) = priced_sql(:feed_in, &)
+
+  # The energy at the amount of a price in the daily CTE. While the price is
+  # dynamic somewhere, a day with a NULL amount takes the stored money of
+  # its energy at the spot prices instead (see Sensor::SummaryDynamic),
+  # times the factor of the entry, plus the energy times its surcharge (see
+  # PriceDynamic). Its unit is the energy times the amount as well.
+  # Otherwise the SQL stays as it was.
+  def priced_sql(name)
+    prefix = PRICE_ALIASES[name]
+    plain = "#{yield(:sum)} * #{prefix}_money_per_kwh"
+    aggregation = Sensor::SummaryDynamic.in_use[name]
+    return plain unless aggregation
+
+    "COALESCE(#{plain}, (#{yield(aggregation)} * #{prefix}_spot_factor) + (#{yield(:sum)} * #{prefix}_spot_surcharge))"
+  end
+
   # The column of a sensor in the daily CTE. A sensor without tiers has no
   # tier columns (see Sensor::Query::Helpers::Sql::CteBuilder), so its tiers
-  # above 1 are zero.
+  # above 1 are zero. Alike for the money of a dynamic price.
+  #
+  # The money of a sensor without energy is zero, like its energy. The money
+  # of a sensor with energy on a day without the amounts of its dynamic price
+  # is NULL, so the day has no money.
   def energy_sql(sensor_name, aggregation, coalesce: true)
-    return '0' if aggregation != :sum && Sensor::SummaryBuilder.tier_sensor_names.exclude?(sensor_name.to_sym)
+    return '0' if aggregation != :sum && !stored_aggregation?(sensor_name, aggregation)
 
     column = "#{sensor_name}_#{aggregation}"
-    coalesce ? "COALESCE(#{column},0)" : column
+    return column unless coalesce
+    return "COALESCE(#{column},0)" unless Sensor::SummaryDynamic.aggregation?(aggregation)
+
+    "COALESCE(#{column}, CASE WHEN COALESCE(#{sensor_name}_sum,0) = 0 THEN 0 END)"
+  end
+
+  # The PV share of a sensor, for an aggregation of the summaries: its energy
+  # minus its grid share, at least zero. The money of a dynamic price is the
+  # difference of the money of both where the energy has a PV share. A clamp
+  # of the money itself would cut a negative amount.
+  def pv_part_sql(sensor_name, grid_sensor_name, aggregation)
+    difference = "#{energy_sql(sensor_name, aggregation)} - #{energy_sql(grid_sensor_name, aggregation)}"
+    return greatest(difference) unless Sensor::SummaryDynamic.aggregation?(aggregation)
+
+    "CASE WHEN #{energy_sql(sensor_name, :sum)} > #{energy_sql(grid_sensor_name, :sum)} THEN #{difference} ELSE 0 END"
+  end
+
+  # Whether the summaries store the aggregation of the sensor, a tier or the
+  # money of a dynamic price
+  def stored_aggregation?(sensor_name, aggregation)
+    name = Sensor::SummaryDynamic::AGGREGATIONS.key(aggregation.to_sym)
+    list = name ? Sensor::SummaryDynamic.sensor_names(name) : Sensor::SummaryBuilder.tier_sensor_names
+    list.include?(sensor_name.to_sym)
   end
 
   # `expression` plus the base fee that falls on one day of the daily CTE, where

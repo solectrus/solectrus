@@ -18,6 +18,13 @@ module Sensor
         # the tier boundaries and price each tier on its own (see
         # #tier_energy). A timeframe over a change of the prices is priced in
         # parts (see #priced_range and Influx::PricePeriods).
+        #
+        # A dynamic price (see PriceDynamic) has an amount for each quarter
+        # hour. A point of a chart gets the amount of its bucket, the mean of
+        # the amounts of its quarter hours if the bucket is longer (see
+        # #point_amount). The hourly totals calculate the sensor for each
+        # quarter hour at its amounts, with the energy of the quarter hour from
+        # its 15-minute mean (see #dynamic_value).
         module FinanceCalculation
           protected
 
@@ -34,7 +41,7 @@ module Sensor
           def calculated_value(sensor, dependency_values, sensor_names_with_data)
             return super if sensor.calculated?
 
-            value = tiered_value(sensor, dependency_values) || sensor.calculate_with_prices(**dependency_values, prices:)
+            value = dynamic_value(sensor, dependency_values) || tiered_value(sensor, dependency_values) || sensor.calculate_with_prices(**dependency_values, prices:)
             sensor.with_base_fee(value, base_fee)
           end
 
@@ -64,14 +71,16 @@ module Sensor
           # Loaded once per date, and only the price types the involved
           # sensors actually declare: a pure grid_costs query has no business
           # reading the feed-in price. A point of a chart takes the prices of
-          # its date, with the amount of the tier of its time.
+          # its date, with the amount of its bucket: the mean of the quarter hours of
+          # a dynamic price, the amount of the tier of its time otherwise (see
+          # Price::Schedule#mean_price).
           def prices
             time = point_time
             return fixed_prices unless time
 
             (@point_prices ||= {})[time] ||= begin
               fixed = fixed_prices_on(time.to_date)
-              tariff && fixed.key?(:electricity) ? fixed.merge(electricity: tariff.electricity_amount_at(time)) : fixed
+              tariff ? fixed.to_h { |name, _| [name, tariff.mean_price(name, time - point_offset, time + point_offset)] } : fixed
             end
           end
 
@@ -101,11 +110,34 @@ module Sensor
           # nil for a single price. Influx::Total overrides it.
           def tier_energy = nil
 
-          # The tariff with its tiers, nil while no price has tiers
+          # The tariff with its tiers and its dynamic prices, nil while no
+          # price has tiers and none is dynamic
           def tariff
             return @tariff if defined?(@tariff)
 
-            @tariff = (Price::Schedule.new if Price.tiers_in_use?)
+            @tariff = (Price::Schedule.new if Price.tiers_in_use? || Price.dynamic_in_use?)
+          end
+
+          # The Influx::QuarterShapes of the timeframe while a price is dynamic in
+          # it, nil otherwise. Influx::Total overrides it.
+          def quarter_shapes = nil
+
+          # The sum of the sensor for each quarter hour of the priced range at the
+          # amounts of that quarter hour, while a price of the sensor is dynamic
+          # there. The energy of each dependency spreads over the quarter hours by
+          # its shape (see Price::QuarterMoney). Nil without a dynamic price, and if
+          # a quarter hour has no value, like one without an amount.
+          def dynamic_value(sensor, dependency_values)
+            shapes = quarter_shapes
+            return unless shapes
+
+            from = priced_range.beginning
+            to = [priced_range.ending, Time.current].min
+            dates = (from.in_time_zone.to_date..(to - 1).in_time_zone.to_date).to_a
+            return unless tariff.dynamic_within?(sensor.required_prices, dates)
+
+            money = shapes.split(dependency_values, from, to).map { |quarter, values| sensor.calculate_with_prices(**values, prices: sensor.required_prices.index_with { tariff.billed_price_at(it, Time.zone.at(quarter)) }) }
+            money.sum(0.0) if money.none?(&:nil?)
           end
 
           # The sum of the money of each tier, every tier at its amount. Tier 1

@@ -2,8 +2,9 @@
 # whether the change is good: a higher electricity price is bad, a higher
 # feed-in tariff is good. Nothing for the first price or after a price of zero.
 #
-# Nothing either where a price has tiers (see PriceTiers): what a kWh costs
-# then depends on the energy in each tier, so the amounts tell no change.
+# Nothing either where a price has tiers (see PriceTiers) or is dynamic (see
+# PriceDynamic): what a kWh costs then depends on the time of the energy, so
+# the amounts tell no change.
 class Price::List::Change::Component < ViewComponent::Base
   def initialize(price:, previous:)
     super()
@@ -12,7 +13,7 @@ class Price::List::Change::Component < ViewComponent::Base
   end
 
   def render?
-    @previous && !@previous.amount_per_kwh.zero? && !@price.tiered? && !@previous.tiered?
+    @previous && [@price, @previous].none? { it.tiered? || it.dynamic? } && !@previous.amount_per_kwh.zero?
   end
 
   def call

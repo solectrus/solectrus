@@ -1,6 +1,7 @@
 de:
   per_kwh: /kWh
   seasons: Andere Beträge in einigen Monaten
+  dynamic: Dynamisch
   # Only the grid fee can have no entry (see Price#destroyable?)
   empty_title: Nur nötig, wenn das Netzentgelt je nach Uhrzeit wechselt
   empty:

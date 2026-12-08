@@ -34,7 +34,7 @@ describe SummaryValue do
       it 'includes all aggregation types' do
         actual_aggregations = described_class.aggregations.keys
 
-        expect(actual_aggregations).to match_array(%w[sum max min avg last sum_tier2 sum_tier3 sum_grid_fee_tier2 sum_grid_fee_tier3])
+        expect(actual_aggregations).to match_array(%w[sum max min avg last sum_tier2 sum_tier3 sum_grid_fee_tier2 sum_grid_fee_tier3 sum_dynamic sum_feed_in_dynamic])
       end
     end
   end

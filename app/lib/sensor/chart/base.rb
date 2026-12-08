@@ -183,6 +183,18 @@ class Sensor::Chart::Base # rubocop:disable Metrics/ClassLength
   }.freeze
   public_constant :FORECAST_LINE_STYLE
 
+  # A faint band behind a line, like the range of the PV forecast
+  BAND_FILL_STYLE = {
+    borderWidth: 0,
+    fillOpacity: 0.15,
+    fillOpacityBottom: 0.04,
+    # The faint fill vanishes on the dark background
+    darkFillOpacity: 0.35,
+    pointHoverRadius: 0,
+    order: 1,
+  }.freeze
+  public_constant :BAND_FILL_STYLE
+
   def layout_options
     { padding: { right: FLASH_DOT_HEADROOM } } if timeframe.now?
   end
@@ -865,6 +877,15 @@ class Sensor::Chart::Base # rubocop:disable Metrics/ClassLength
   # InfluxDB aggregations - can be overridden
   def influx_aggregations_for_sensor(_sensor_name)
     %i[avg avg] # Default for InfluxDB series data
+  end
+
+  # The first day of the period of `sql_grouping_period` that holds the date
+  def period_start(date)
+    case sql_grouping_period
+    when :year then date.beginning_of_year
+    when :month then date.beginning_of_month
+    else date
+    end
   end
 
   # SQL grouping period - can be overridden

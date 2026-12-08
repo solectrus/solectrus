@@ -42,6 +42,11 @@ class Price::Tiers::Component < ViewComponent::Base
 
   def tier_count = price.tier_count_choice
 
+  # The kind of a price that can also be dynamic switches between one tier
+  # and more (see Price::Kind::Component), so one tier offers no button for
+  # another
+  def switched? = price.dynamicable?
+
   # The title of the amounts: the energy price, or the grid fee
   def amount_title = t(".amount.#{price.name}")
 

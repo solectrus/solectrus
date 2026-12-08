@@ -3,7 +3,7 @@ describe 'Forecast' do
     visit '/forecast'
 
     expect(page).to have_current_path('/forecast')
-    expect(page.title).to include('Prognose')
+    expect(page.title).to include('Ausblick')
 
     # Check that navigation links are present
     expect(page).to have_link('Aktuell')

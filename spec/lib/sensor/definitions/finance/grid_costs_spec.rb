@@ -9,10 +9,12 @@ describe Sensor::Definitions::GridCosts do # rubocop:disable RSpec/SpecFilePathF
   end
 
   describe '#sql_calculation' do
+    # Without energy costs, the fee stays (see #calculate)
     it 'sums the SQL of both halves' do
       expect(instance.sql_calculation).to eq(
-        "(#{Sensor::Registry[:grid_energy_costs].sql_calculation}) + " \
-          "(#{Sensor::Registry[:grid_base_fee].sql_calculation})",
+        "COALESCE((#{Sensor::Registry[:grid_energy_costs].sql_calculation}) + " \
+          "(#{Sensor::Registry[:grid_base_fee].sql_calculation}), " \
+          "#{Sensor::Definitions::FinanceBase::BASE_FEE_COLUMN})",
       )
     end
   end

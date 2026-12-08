@@ -38,11 +38,19 @@ class Ui::SegmentedControl::Component < ViewComponent::Base
   CURRENT_CLASS = 'bg-control-thumb text-fg shadow-sm'.freeze
 
   OTHER_CLASS = 'text-muted'.freeze
+
+  # A segment of a strip of radio buttons, raised like CURRENT_CLASS while
+  # its radio is checked (see Theme::Switch::Component). The keyboard focus
+  # rings the segment, as the radio is hidden.
+  RADIO_CLASS =
+    'text-muted has-[:checked]:bg-control-thumb has-[:checked]:text-fg has-[:checked]:shadow-sm ' \
+    'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus'.freeze
+
   # The segments of forms slide at the tap and hold while the form is sent
   FORM_DATA = { controller: 'segment-slide', action: 'click->segment-slide#move turbo:before-fetch-request->segment-slide#hold' }.freeze
 
   private_constant :ITEM_CLASS, :CURRENT_CLASS, :OTHER_CLASS, :FORM_DATA
-  public_constant :SIZE_CLASSES, :TRACK_CLASS
+  public_constant :SIZE_CLASSES, :TRACK_CLASS, :RADIO_CLASS
 
   def initialize(items:, label:, stretch: false, size: :normal)
     super()

@@ -21,4 +21,7 @@ class Current < ActiveSupport::CurrentAttributes
   # Whether a price has amounts of its own in some months (see
   # Price.seasons_in_use?)
   attribute :seasons_in_use
+
+  # The names of the prices with a dynamic entry (see Price.dynamic_names)
+  attribute :dynamic_names
 end

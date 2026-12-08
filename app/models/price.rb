@@ -4,16 +4,20 @@
 #
 #  id               :bigint           not null, primary key
 #  amount_per_month :decimal(8, 2)
+#  dynamic          :boolean          default(FALSE), not null
 #  holidays         :string           default([]), not null, is an Array
 #  name             :string           not null
 #  note             :string
 #  origin           :string           default("user"), not null
 #  season_amounts   :jsonb            not null
+#  spot_factor      :decimal(6, 4)    default(1.0), not null
+#  spot_sensor      :integer          default(0), not null
+#  spot_surcharge   :decimal(8, 5)    default(0.0), not null
 #  starts_at        :date             not null
 #  tier_amounts     :decimal(8, 5)    default([]), not null, is an Array
 #  tier_labels      :string           default([]), not null, is an Array
 #  tier_windows     :jsonb            not null
-#  value            :decimal(8, 5)    not null
+#  value            :decimal(8, 5)
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null
 #
@@ -26,6 +30,7 @@ class Price < ApplicationRecord
   include PriceTiers
   include PriceHolidays
   include PriceSeasons
+  include PriceDynamic
 
   # The database column is still called `value`. Renaming it would break older
   # SOLECTRUS versions that a user can roll back to, so the rename waits for a
@@ -53,8 +58,9 @@ class Price < ApplicationRecord
               message: :too_far_ahead,
               allow_nil: true,
             }
+  # A dynamic price has no amount of its own (see PriceDynamic)
+  validates :amount_per_kwh, presence: { unless: :dynamic? }
   validates :amount_per_kwh,
-            presence: true,
             numericality: {
               greater_than_or_equal_to: 0,
               allow_nil: true,
@@ -98,8 +104,28 @@ class Price < ApplicationRecord
     persisted? && (grid_fee? || Price.where(name:).many?)
   end
 
+  # The kind of the price, as its form offers it: fixed, time-variable or
+  # dynamic. Only dynamic is a column of its own (see PriceDynamic). The number
+  # of tiers tells fixed and time-variable apart (see PriceTiers).
+  def kind
+    if dynamic?
+      :dynamic
+    elsif tier_count_choice > 1
+      :tiered
+    else
+      :fixed
+    end
+  end
+
+  # The form sends the kind together with the number of tiers, so the kind
+  # sets only whether the price is dynamic.
+  def kind=(value)
+    self.dynamic = value.to_s == 'dynamic'
+  end
+
   # Get the price valid for a specific date, with the amount of its month
-  # (see PriceSeasons)
+  # (see PriceSeasons). Nil for a dynamic price, whose amount changes every
+  # quarter hour (see Price::Schedule).
   def self.at(name:, date:)
     amount, seasons = where(name:).in_force_on(date).pick(:amount_per_kwh, :season_amounts)
     seasons&.dig(date.month.to_s, 0)&.to_d || amount
@@ -111,7 +137,7 @@ class Price < ApplicationRecord
   # sessions. A change of the windows changes their energy per tier, which
   # the build of the days finds again (see Price::Invalidation).
   def repricing_change?
-    %w[value tier_amounts season_amounts starts_at].any? { saved_change_to_attribute?(it) }
+    %w[value tier_amounts season_amounts starts_at dynamic spot_factor spot_surcharge spot_sensor].any? { saved_change_to_attribute?(it) }
   end
 
   # A wallbox session stores its cost from the prices of its day, so the

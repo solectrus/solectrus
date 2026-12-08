@@ -1,6 +1,6 @@
 # Tariffs
 
-The electricity price, the feed-in price and the grid fee of SOLECTRUS ([#4832](https://github.com/solectrus/solectrus/issues/4832), [#6250](https://github.com/solectrus/solectrus/issues/6250)). An electricity price can have up to three price tiers per day, such as HT and NT. The grid fee is an optional layer with up to three tiers of its own on top of the electricity price. The feed-in price has one tier. The interface says "Preisstufe" in German and "price tier" in English.
+The electricity price, the feed-in price and the grid fee of SOLECTRUS ([#4832](https://github.com/solectrus/solectrus/issues/4832), [#6250](https://github.com/solectrus/solectrus/issues/6250)). An electricity price can have up to three price tiers per day, such as HT and NT. It can also be dynamic, with a price for each quarter hour from the spot market, like the one of Tibber or aWATTar ([#2150](https://github.com/solectrus/solectrus/issues/2150)). The feed-in price has one tier, or it is dynamic under direct marketing ([#4947](https://github.com/solectrus/solectrus/issues/4947)). The grid fee is an optional layer with up to three tiers of its own on top of the electricity price. The interface says "Preisstufe" in German and "price tier" in English.
 
 ## Price entries
 
@@ -10,11 +10,13 @@ An electricity price or a grid fee has one tier or up to three tiers. Each tier 
 
 The limit of three comes from the summaries, not from the tariffs. Each tier above 1 has an aggregation of its own (see below), and an enum value cannot be removed once it is released. Three tiers cover the HT and NT of a supplier, and the three tiers of §14a EnWG module 3 in the grid fee. A tariff whose price depends on a color of the day that the grid operator sets each day, like the French Tempo, has no fixed time plan. It belongs to the dynamic prices.
 
+An electricity price entry or a feed-in price entry can be dynamic. A dynamic entry has no amount per kWh, no tiers and no seasons. It keeps its base fee. Its amount is nil, never zero, because zero is a real spot price.
+
 ## The grid fee
 
 The grid fee is a layer of tiers on top of the electricity price, like the time-variable grid fee of §14a EnWG module 3. It has entries of its own, with their own start dates, windows and holidays. A grid operator changes its fees on January 1, and a supplier changes its prices on other dates. So each of the two changes without the other.
 
-Tier 1 of the grid fee is the standard grid fee. The electricity price holds it already, so tier 1 adds nothing. Each other tier changes the electricity price by its difference to tier 1. The admin enters each tier of the grid fee as the price sheet of the grid operator gives it, so the cheap tier is a lower amount and not a negative one. The form says that the amounts are gross.
+Tier 1 of the grid fee is the standard grid fee. The electricity price holds it already, so tier 1 adds nothing. Each other tier changes the electricity price by its difference to tier 1. The admin enters each tier of the grid fee as the price sheet of the grid operator gives it, so the cheap tier is a lower amount and not a negative one. The form says that the amounts are gross. A dynamic electricity price takes the layer in the same way, because its spot price holds the standard grid fee, like a fixed price does.
 
 Without an entry, the electricity price stands alone. The admin can delete the last entry of the grid fee, but not the last entry of the electricity price or of the feed-in price.
 
@@ -35,16 +37,6 @@ A price with tiers can have other amounts in some months, like the winter price 
 
 A price of one tier has no amounts of some months, because its form has no seasons. The admin enters a new price entry for such a change.
 
-## The form
-
-The form does not show the windows as a list. It shows a bar of 96 quarter hours for each type of day, with the color of the tier of each quarter hour. A drag over a bar paints the chosen tier. A tap paints the whole hour. A drag that starts on the chosen tier paints tier 1, so the same tier takes back what it painted. Each bar is also a slider for the keyboard: the arrow keys move a mark, Space paints the chosen tier at the mark, and an arrow key with Shift paints along. Because each quarter hour has one tier, two windows cannot overlap.
-
-The bars belong to seasons of months. The first season holds the months that no other season names, so it covers the whole year while it is the only one. Another season starts as a copy of the first one and names its own months. With more than one season, a switch shows one season at a time. Each segment of the switch names the months in short, like "Q1, Q4". The rest of the months comes last. `Price::TierSchedule` turns the bars into windows and back: each run of a tier above 1 is one window.
-
-A season besides the first one also has a field for the amount of each tier in its months. An empty field keeps the amount of the price, which the field shows as its placeholder. Months with amounts of their own stay a season in the form, also when their windows are the same as the ones of the first season.
-
-The form lists a row for each tier and adds one more with a button. A tier above 1 has a button that removes it. The tiers above it then move down one place, with their names, amounts and painted times. The painted times of the removed tier become tier 1. The second and the third tier fill the empty labels with the usual names. An electricity price with two tiers gets HT and NT. A grid fee gets ST and NT, or ST, NT and HT. Tier 1 of the grid fee is the rest of the day, which is the standard tier (ST) of §14a EnWG module 3. The form of the grid fee has no base fee, and a note below the amounts explains tier 1.
-
 ## Holidays
 
 Each electricity price and each grid fee with tiers has its own list of holidays, because each grid operator counts its own days. A holiday has the windows of a Sunday. A price of one tier has no list, because it does not read one.
@@ -57,9 +49,48 @@ A holiday is a rule that holds for every year, so the admin does not edit the li
 
 The form shows a box for each known holiday of the country of the installation, and a text for further fixed days. The variable `COUNTRY` names the country, and `config/holidays.yml` holds the holidays of Germany, Austria and Switzerland. The list has the holidays of each state or canton, and Christmas Eve and New Year's Eve, which some grid operators count. A holiday of a single town is a further day. Without `COUNTRY`, or for another country, the form shows all known holidays. A new price starts with the list of the latest price with tiers of the same name, else of the other name, or with the nationwide holidays of the country. For another country or without `COUNTRY`, these are the nationwide holidays of Germany. A list of a region is not part of the form, because it cannot match each grid operator.
 
+## Dynamic prices
+
+A dynamic price changes every 15 minutes with the spot market. The summaries store energy per tier, not money, and a query multiplies. That works because a day has at most three amounts per price. A dynamic day has 96 amounts. The energy of each quarter hour in PostgreSQL is a load profile, and that was rejected. So on a dynamic day, the build of the summaries calculates the money and stores it (see below). This path comes next to the tiers and does not replace them. A day without a dynamic price stays exactly as the tiers build it.
+
+The spot prices come from InfluxDB. Two kinds of sensors hold them:
+
+- The sensor `public_grid_price` reads the exchange price from the measurement `PublicGrid` and its field `price`. HELIOS sets up the collector of public data that writes it in every installation, like the power splitter. A country with more than one bidding zone, like Italy or Sweden, gets no exchange price. Energy-Charts quotes it in euros alone, so another currency gets none either, and the form then offers the sensors of a supplier alone. Without any price sensor, the form offers no dynamic kind. The sensor has a fixed source and no variable, and a configuration cannot change it. The exchange price is net and suits the customers of any dynamic supplier.
+- The sensors `electricity_price_1` to `electricity_price_5` and `feed_in_price_1` to `feed_in_price_5` hold the final price of a supplier. `INFLUX_SENSOR_*` maps them like every other sensor, so any collector works. `solectrus/tibber-collector` writes the gross price of each quarter hour, stamped at its start, for today and tomorrow.
+
+The rules for both kinds:
+
+- A dynamic entry picks the exchange price or one of the five sensors of its price. A new entry starts with the exchange price. So the past can read the exchange price, and the future the price of the supplier. Each sensor is read only over the days of its entries.
+- A price holds from its stamp until the next one, at most for the time since the price before it, and from 15 minutes up to one hour. So a collector of hourly prices works, and the last price of a collector of quarter hours holds for its quarter hour alone. A quarter hour without a price shows no price, never the last known one. Its money takes the mean of its day (see below).
+- The sensors have no aggregation, and the summaries never store them. A mean of the amounts is not the price that the user paid. That price is the money of a finance sensor divided by its energy.
+- A price sensor is never in `depends_on` of a finance sensor. Most installations have no collector, so their finance sensors then disappear.
+
+The sensor holds a spot price, and the entry turns it into the rate of the bill. The rate of a quarter hour is the spot price times the factor of the entry, plus its surcharge per kWh:
+
+- Only the exchange price takes a factor and a surcharge. Any other sensor holds the final price of a supplier, so the save sets the factor to 1 and the surcharge to 0.
+- For a net exchange price, a factor of 1.19 adds the VAT. A percentage of the supplier goes into the factor as well. The surcharge holds the other parts of the price per kWh, gross: the grid fee, the levies, the electricity tax and the surcharge of the supplier.
+- A feed-in price under direct marketing takes a negative surcharge for the fee of the marketer.
+- The factor must be from 0.5 to 2, so a percentage typed as such, like 19 for 1.19, fails. The surcharge of an electricity price is never negative.
+
+## The form
+
+The form of the electricity price has a switch of its kind: fixed, time-variable or dynamic. The feed-in price has fixed or dynamic. Fixed and time-variable both store an entry that is not dynamic. The number of tiers tells them apart. Time-variable shows two tiers. Fixed hides the tiers above tier 1, and a switch back to time-variable shows them again. The form of the grid fee has no switch. It adds a tier with a button.
+
+The form lists a row for each tier and adds one more with a button, up to three. The electricity price shows the button from two tiers on. A tier above 1 has a button that removes it. If the last tier above 1 goes, the electricity price is fixed again. The tiers above it then move down one place, with their names, amounts and painted times. The painted times of the removed tier become tier 1. The second and the third tier fill the empty labels with the usual names. An electricity price with two tiers gets HT and NT. A grid fee gets ST and NT, or ST, NT and HT. Tier 1 of the grid fee is the rest of the day, which is the standard tier (ST) of §14a EnWG module 3. The form of the grid fee has no base fee, and a note below the amounts explains tier 1.
+
+The form does not show the windows as a list. It shows a bar of 96 quarter hours for each type of day, with the color of the tier of each quarter hour. A drag over a bar paints the chosen tier. A tap paints the whole hour. A drag that starts on the chosen tier paints tier 1, so the same tier takes back what it painted. Each bar is also a slider for the keyboard: the arrow keys move a mark, Space paints the chosen tier at the mark, and an arrow key with Shift paints along. Because each quarter hour has one tier, two windows cannot overlap.
+
+The bars belong to seasons of months. The first season holds the months that no other season names, so it covers the whole year while it is the only one. Another season starts as a copy of the first one and names its own months. With more than one season, a switch shows one season at a time. Each segment of the switch names the months in short, like "Q1, Q4". The rest of the months comes last. `Price::TierSchedule` turns the bars into windows and back: each run of a tier above 1 is one window.
+
+A season besides the first one also has a field for the amount of each tier in its months. An empty field keeps the amount of the price, which the field shows as its placeholder. Months with amounts of their own stay a season in the form, also when their windows are the same as the ones of the first season.
+
+A dynamic entry offers the exchange price and the configured sensors of the price, also a single one. The form shows the factor and the surcharge only for the exchange price. It refuses a dynamic entry while its price sensor is not configured. A saved sensor that is no longer configured stays the choice, so the error names it. The hint says that days without prices get no costs. A collector of a supplier, like tibber-collector, does not backfill. The exchange price comes with its history, and with a factor and a surcharge it gives the tariff of many suppliers, so the hint offers it for the days before such a collector. The form tells whether the chosen sensor has prices from the start to the end of the period of the entry, for a part of it, or for none of it. The period runs to the next entry, or up to now. The form reads the first and the last price of the sensor alone, so it does not find a gap within the period. A sensor without a price in the last hour has ended. A period that starts in the future is not checked. A saved sensor that is no longer configured names its variable.
+
 ## The tariff object
 
-`Price::Schedule` answers which tier and which amount apply on a date or at a time. The amounts come from the month of the date. The build of the summaries, the hourly totals, the charts and the charging sessions ask this object. Each question names the price, and the tiers come from the windows of that price. The feed-in price has no windows, so it is tier 1 at any time. The electricity price at a time is the amount of its tier plus the difference of the tier of the grid fee.
+`Price::Schedule` answers which tier and which amount apply on a date or at a time. The amounts come from the month of the date. Each question names the price, and the tiers come from the windows of that price. The feed-in price has no windows, so it is tier 1 at any time. The electricity price at a time is the amount of its tier plus the difference of the tier of the grid fee. A dynamic price takes the rate of the quarter hour in place of the amount of its tier.
+
+Each path asks this object which amount applies at a time: the build of the summaries, the hourly totals, the points of a chart, the charging sessions and the comparisons without PV. No code expects that `amount_per_kwh` always has a value, because a dynamic entry has no fixed amount.
 
 ## Energy per tier in the summaries
 
@@ -75,27 +106,62 @@ The house power of InfluxDB holds the consumers that the configuration excludes 
 
 The grid shares of the consumers get the correction of the daily sums again for each stored tier (see `SummaryCorrector`). The target is the grid import of the tier plus the grid discharge of the battery in the tier. A consumer whose own energy has no tiers uses its corrected daily sum as the cap. The tiers of a price of a sensor never hold more than its corrected daily sum. If they do, after a meter failure for example, the tiers above 1 shrink by the same factor, so tier 1 is never negative.
 
+The tier values stay useful on a dynamic day. They let stored costs be calculated again after an amount of the grid fee changes, without a new build from InfluxDB.
+
+## Money of a dynamic day in the summaries
+
+On a dynamic day, each sensor whose energy a finance sensor prices gets the money of its energy as a value of its own. For the electricity price, these are the sensors that get the tier values. For the feed-in price, these are the grid export, the generation, and the sensors of the PV shares and of the battery.
+
+The money of a sensor is the energy of each quarter hour times its spot price, summed over the day. It holds no factor and no surcharge. The rate is linear, so the queries apply both later: the money times the factor, plus the energy times the surcharge. A new factor or surcharge thus needs no new build, like a new fixed amount. The money must match the stored energy, which the correction of the daily sums changed. So the 15-minute means give only the shape of the day. The build scales the shape to the corrected daily sum and then multiplies. A window integral per quarter hour adds the error at a tier boundary (see above) 96 times a day.
+
+- If no 15-minute mean is positive but the energy is, the energy spreads evenly over the quarter hours with data. Without any data, it spreads over the whole day.
+- A sensor without energy has no money to pay, so its money is zero.
+- A quarter hour without a price takes the mean of the prices of its day. So a gap of the collector costs the usual price of the day. Without the mean, the whole day gets no money, and its week, month and year leave it out silently.
+- A day without any price gets no money. Its energy stays. The build does not retry, because the prices are there a day ahead unless the collector was down. A later rebuild picks up prices that arrived later.
+
 ## Money
 
-The money stays a calculation at the time of the query. The summaries hold energy, not money. The helper in `FinanceBase` prices the energy of each tier at its amount, and adds the difference of each tier of the grid fee to its tier 1:
+The money of a tier stays a calculation at the time of the query. The summaries hold its energy, not its money. The helper in `FinanceBase` prices the energy of each tier at its amount, and adds the difference of each tier of the grid fee to its tier 1:
 
 ```
 (E - E2 - E3) * p1 + E2 * p2 + E3 * p3 + G2 * (g2 - g1) + G3 * (g3 - g1)
 ```
 
-`E2` and `E3` are the energy of the tiers of the electricity price, `G2` and `G3` the energy of the tiers of the grid fee. A missing tier, or a day without a grid fee, counts as zero. While a price has amounts of some months, the SQL joins the amounts of the month of each day. Otherwise the SQL stays as it was. The SQL twin is `electricity_cost_sql`, the Ruby twin is `FinanceBase.electricity_cost`. No sensor has a copy of the formula. Without a price with tiers, the SQL is the same as before the tiers.
+`E2` and `E3` are the energy of the tiers of the electricity price, `G2` and `G3` the energy of the tiers of the grid fee. A missing tier, or a day without a grid fee, counts as zero. While a price has amounts of some months, the SQL joins the amounts of the month of each day. Otherwise the SQL stays as it was. The SQL twin is `electricity_cost_sql`, the Ruby twin is `FinanceBase.electricity_cost`. No sensor has a copy of the formula. Without a price with tiers and without a dynamic price, the SQL is the same as before the tiers.
+
+On a dynamic day, the formula reads the stored money with the factor and the surcharge in place of the energy times the amount. The tiers of the grid fee add their differences as before. A PV share is the money of a sensor minus the money of its grid share, where the energy has a PV share. A clamp of the money itself cuts a negative price.
 
 The InfluxDB paths price by time:
 
 - A point of a chart gets the prices of its date, and the amount of the tier at the middle of its bucket with the difference of the tier of the grid fee. If a tier boundary lies inside the bucket, all energy of the bucket gets the tier of its middle. An example is the bucket from 06:00 to 07:00 of the resolution of one hour, with a boundary at 06:30.
-- The hourly totals read the energy of tier 2 and up of both prices in the timeframe. Each tier of the electricity price gets its amount, and tier 1 is the rest of the total. Unlike the summaries, they split the segment between the samples around a tier boundary at the boundary (see `RangeIntegrals`). The value at the boundary is the linear interpolation of the two samples. A timeframe of hours has few boundaries, so the two extra samples per boundary cost little. Each tier of the grid fee adds its difference. A sensor without the electricity price, like the lost feed-in revenue, prices the whole timeframe at once, as the daily sums do.
+- On a dynamic day, a point gets the price of its quarter hour. A bucket longer than 15 minutes gets the mean of the prices of its quarter hours. A quarter hour without a price takes the mean of its day, as in the build. On a day without any price, a point has no value, not zero.
+- The hourly totals read the energy of tier 2 and up of both prices in the timeframe. Each tier of the electricity price gets its amount, and tier 1 is the rest of the total. Unlike the summaries, they split the segment between the samples around a tier boundary at the boundary (see `RangeIntegrals`). The value at the boundary is the linear interpolation of the two samples. A timeframe of hours has few boundaries, so the two extra samples per boundary cost little. Each tier of the grid fee adds its difference. A sensor without the electricity price, like the lost feed-in revenue, prices the whole timeframe at once, as the daily sums do. The calculation of the sensor runs for each tier, because it need not be linear (see `FinanceCalculation#tiered_value`). So the same amount in each tier gives the figures of one tier, as in the summaries.
+- On a dynamic day, the hourly totals spread the energy of each sensor over the quarter hours by its 15-minute means, as the build does. They run the calculation of the sensor for each quarter hour at its price, as they do for each tier.
 - A timeframe of hours can cover a change of the prices: a new entry, or the amounts of another month. The prices change at midnight, so the timeframe then splits at that midnight. Each part reads its own energy and is priced with its own prices, and the money is the sum of the parts (see `PricePeriods`). A timeframe within one set of prices reads nothing more.
 
 The tooltip of the grid import shows the energy of each tier, so a user can compare it with the registers of a bill (see `Price::TierEnergy`). With tiers of both prices, it shows a group for each with its name, as a bill shows the energy price and the grid fee apart. A timeframe of hours reads the energy of each tier from InfluxDB, with the boundaries split as in the hourly totals. A timeframe can cover more than one price. The tiers of the same name, in any case, then make one row, and the days of a price without tiers make a row of their own.
 
-The tooltip of a consumer and its insights show its energy by source: the PV share first, then the grid share by the tiers of one price. Both show the grid share as one row, with its tiers below it. Two groups would each add up to the grid share, which reads as a double count. The price is the electricity price if it has tiers in the timeframe, else the grid fee. A heat pump with a flat energy price and the grid fee of module 3 then shows its energy in NT. The PV share is the energy of the consumer minus its grid share. The grid share of the rest of the house is the grid share of the house minus the grid shares of the consumers inside it.
+The tooltip of a consumer and its insights show its energy by source: the PV share first, then the grid share by the tiers of one price. Both show the grid share as one row, with its tiers below it. Two groups each add up to the grid share, which reads as a double count. The price is the electricity price if it has tiers in the timeframe, else the grid fee. A heat pump with a flat energy price and the grid fee of module 3 then shows its energy in NT. The PV share is the energy of the consumer minus its grid share. The grid share of the rest of the house is the grid share of the house minus the grid shares of the consumers inside it.
 
-A charging session of the own wallbox stores its energy in tier 2 and up of both prices, of all of it and of its grid share. The keys are the names of the aggregations, like `sum_grid_fee_tier2`. These are the tiers of the tariff that bills the energy of the wallbox, as in the summaries. A session has few tier boundaries, so the segment around each boundary inside the session is split at the boundary, as in the hourly totals. A change of an amount prices the sessions again from these stored values. The figures without PV of the car and of the heat pump price the energy by its tiers as well.
+A charging session of the own wallbox stores its energy in tier 2 and up of both prices, of all of it and of its grid share. The keys are the names of the aggregations, like `sum_grid_fee_tier2`. These are the tiers of the tariff that bills the energy of the wallbox, as in the summaries. A session has few tier boundaries, so the segment around each boundary inside the session is split at the boundary, as in the hourly totals. On a dynamic day, the session stores its money beside its energy per tier, with the wallbox as the shape. The grid share pays the electricity price. The PV share earns the feed-in money of all of the energy minus the one of the grid share. A change of an amount, a factor or a surcharge prices the sessions again from these stored values.
+
+The figures without PV of the car and of the heat pump price the energy by its tiers as well, and read the stored money of a dynamic day.
+
+`get_prices` of MCP lists a dynamic entry without a value, with its price sensor, its factor and its surcharge. The price sensors answer `get_current_values` and `get_series`, not `get_totals`.
+
+## The electricity price in the charts
+
+The balance has a chart of the electricity price in the group Finance. A timeframe of hours or a day shows the price of each quarter hour, with the difference of the tier of the grid fee. So a fixed price is a flat line, price tiers are steps, and a dynamic price is a curve. A quarter hour without a price is a gap. The live view shows the last hour in the same way.
+
+A week, a month, a year and all years show the price paid per kWh of each day, month or year. The price paid is the energy costs of the grid import divided by its energy. A mean of the amounts counts each quarter hour the same, also one without grid import. A period without grid import has no price paid.
+
+A faint band behind the price paid spans a typical day of the period: from the mean of the lowest prices of its days up to the mean of their highest prices. So one extreme quarter hour, like a negative spot price, does not stretch the band of a whole year. The tooltip also names the lowest and the highest price of the period. A dynamic day takes its lowest and its highest rate from the extremes of the spot prices.
+
+The bar of the grid import shows the electricity price below its energy, and its tooltip shows it as well. The live view shows the price of now. A timeframe shows the price paid per kWh, as the chart does. A click on the price opens the chart.
+
+The outlook shows the electricity price of each quarter hour as a strip of color below the PV forecast. The colors run from the cheapest to the most expensive price of the strip, so the cheap hours show also on an expensive day. The tooltip names the price and the tiers of the electricity price and of the grid fee. Only a day whose quarter hours have more than one price shows the strip, also by the tiers of the grid fee alone. Price tiers show the strip in the outlook of eight days as well.
+
+A dynamic price shows the strip only for today and tomorrow, because the spot prices reach only to tomorrow. If a day of the outlook of eight days has a dynamic price, the strip stays out there. A quarter hour of a dynamic day without a price shows grey, and its tooltip gives the reason: tomorrow, there is no price yet, today, the price is missing.
 
 ## Grid energy through the battery
 
@@ -105,32 +171,45 @@ The battery can charge from the grid in a cheap tier and discharge in an expensi
 
 ## Changes to a tariff
 
-- A change of an amount alone, also of an amount of some months, changes nothing in the summaries. The charging sessions of the days of the entry get a new cost from their stored energy per tier.
+- A change of an amount alone, also of an amount of some months, changes nothing in the summaries. The charging sessions of the days of the entry get a new cost from their stored energy per tier. A new factor or surcharge of a dynamic entry does the same.
 - A new entry, a deleted entry, a new start date, or a change of the tiers or of the windows can move the tiers of a day. If the entry has tiers, had tiers before, or comes after an entry with tiers, the change deletes the summaries from the start of the entry, before or after the change, to the start of the next entry. A day before that keeps its entry and its tiers. The deleted days build again like the missing days after a reset (see `Price::Invalidation`). The charging sessions of these days get their energy per tier again in the same build.
 - A change of the holidays of a price with tiers deletes the summaries of the days that become a holiday or stop being one.
 - These rules apply to the electricity price and to the grid fee, each among the entries of its own name.
+- A new or deleted dynamic entry, a change to or from a dynamic entry, a new start date, or another sensor deletes the summaries of the affected days of the electricity price or of the feed-in price. The stored money cannot be calculated again from daily values.
+- A price sensor that reads another measurement or field deletes all summaries. A price sensor that is added or removed changes nothing.
 - A build of the summaries that runs during a change of a price writes nothing for the days that it read with the old tariff. These days build again later.
-- While a day of their range has no summary, the amortization and the savings of the car and of the heat pump put no figure into the cache. A cached figure would show the money from before the rebuild.
+- While a day of their range has no summary, the amortization and the savings of the car and of the heat pump put no figure into the cache. A cached figure shows the money from before the rebuild.
+
+## Decided
+
+- One window of 15 minutes for a dynamic price, the resolution of the spot market. An hourly window removes the load shifting that a dynamic tariff is for.
+- No retry for days without spot prices.
+- A gap takes the mean of its day, never the last known price. The last price before a gap can be the highest or the lowest of the day.
+- No aggregation of the price sensors, so MCP does not offer `get_totals` for them.
+- A price sensor stays as long as an entry names it. A collector can end, like tibber-collector after its contract, but its prices stay in InfluxDB, and so must the mapping. The form refuses a save without the sensor and has no fallback.
+
+## Known limits
+
+- The new aggregations are final once released.
+- The grid shares of the Power Splitter are corrected per day, not per quarter hour. So on a dynamic day, the costs of the consumers minus the battery term match `grid_energy_costs` only approximately. The difference is in the size of the correction.
+- A collector that stops is found only after the hour that its last price holds.
+- The build of today on slow hardware is not measured yet.
 
 ## Rollback
 
-An older version reads the amount of tier 1 alone and does not know the grid fee. So it prices all energy at tier 1 of the electricity price, in each month. An older version does not know the aggregations of the tiers. If it builds a day again, the old tier values stay and are wrong. After a downgrade and a new upgrade, the summaries need one reset in the system settings. The release notes say so.
+An older version reads the amount of tier 1 alone and does not know the grid fee. So it prices all energy at tier 1 of the electricity price, in each month. An older version does not know the aggregations of the tiers. If it builds a day again, the old tier values stay and are wrong.
 
-## Room for dynamic prices
+An older version reads a dynamic entry as a price without an amount and shows no money for its days. It also does not keep the stored money true when it builds a day again. It does not know the column `dynamic`, so the entry stays dynamic. If the user gives the entry an amount there, the new version makes it a fixed entry with that amount at its next start. A dynamic entry of the new version never has an amount, so the amount can only come from the older version.
 
-Dynamic prices from the spot market are not part of this work, but it must not block them. A dynamic tariff has 96 prices per day, so it needs costs that the build of the summaries calculates and stores. That path comes next to the tiers and does not replace them. The tier values stay useful: they let stored costs be calculated again after an amount changes, without a new build from InfluxDB. A dynamic energy price can also combine with the layer of the grid fee (§14a EnWG module 3).
+After a downgrade and a new upgrade, the summaries need one reset in the system settings. The release notes say so.
 
-Three rules keep this possible:
+## Room for a rule per consumer
 
-1. Each path asks one place which amount applies at a time. The build of the summaries, the hourly totals, the charging sessions and the comparisons without PV ask `Price::Schedule`. A point of a chart asks `FinanceCalculation#prices`. A dynamic price takes its amounts from a price sensor and comes in at these places.
-2. For stored energy, the tier formula exists only in the helper in `FinanceBase`, in SQL and in Ruby. The hourly totals of InfluxDB price each tier through the calculation of the sensor, because that calculation need not be linear (see `FinanceCalculation#tiered_value`). On both paths, the same amount in each tier gives the figures of one tier.
-3. No new code expects that `amount_per_kwh` always has a value. A dynamic entry has no fixed amount.
-
-The same rules keep a separate rule for the savings of a consumer possible ([#4850](https://github.com/solectrus/solectrus/issues/4850)). A load that can move in time, like a water heater or a car, uses PV at noon. Without PV, it runs in the cheap tier. Its savings are then worth the amount of the cheap tier, not the amount of the tier at the time of use. A fixed tier per consumer, like NT all day, changes only the formula in `FinanceBase`. It needs the daily sum of the consumer and no new build of the summaries.
+A load that can move in time, like a water heater or a car, uses PV at noon ([#4850](https://github.com/solectrus/solectrus/issues/4850)). Without PV, it runs in the cheap tier. Its savings are then worth the amount of the cheap tier, not the amount of the tier at the time of use. A fixed tier per consumer, like NT all day, changes only the formula in `FinanceBase`. It needs the daily sum of the consumer and no new build of the summaries. That holds because the formula of the tiers exists only in that helper, in SQL and in Ruby.
 
 ## Room for tariffs per meter
 
-A consumer can also have a tariff of its own, like a heat pump with a meter of its own ([#4850](https://github.com/solectrus/solectrus/issues/4850)). This is not part of this work either. The tariff belongs to the meter, not to the consumer, because the wiring of the meters decides the bill:
+A consumer can also have a tariff of its own, like a heat pump with a meter of its own (#4850). This is not part of this work either. The tariff belongs to the meter, not to the consumer, because the wiring of the meters decides the bill:
 
 - In a cascade, the meter of the heat pump is behind the main meter. The bill is `(Z1 - Z2) * p_house + Z2 * p_heatpump`, with `Z1` the import of the main meter and `Z2` the reading of the meter of the heat pump. So the heat pump pays its own price for all of its energy, also for its PV share. Each kWh of PV that the installation uses itself saves the price of the house.
 - With a separate meter, the heat pump does not get PV. All of its energy is grid import at its own price, and the main meter does not count it.
@@ -142,4 +221,9 @@ Four rules keep this possible:
 3. The tier aggregations of a sensor are the tiers of the tariff that bills its energy, with its grid fee. Each meter gets its tiers from the windows of its own tariff, so the limit of three tiers applies to each price of each tariff.
 4. Each question to `Price::Schedule` names the price. A second tariff is a further name.
 
-Out of scope: dynamic prices, a separate tariff per consumer or per meter, and tiers for the feed-in price.
+## Not here
+
+- A separate tariff per consumer or per meter, and tiers for the feed-in price.
+- The market premium of the subsidized direct marketing (#4947). It changes every month with the market value of solar, and it pays nothing in a quarter hour with a negative price. A new entry each month comes close. The hint of a dynamic feed-in price says that it holds no market premium.
+- Energy sharing (#5334) splits the grid import and the grid export into a community part with its own price. It waits for a data source. The dynamic path must not prevent that.
+- A grid intensity for CO₂ that changes over the day (#3198) has the same shape as a dynamic price: energy per quarter hour times a series.

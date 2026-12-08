@@ -7,8 +7,8 @@ import { EASE_GLIDE } from '@/utils/motion';
 //
 // The segments are the elements that wear the marking: a label around a
 // radio, or a button. A segment is selected when its radio is checked, or
-// when it is a disabled button, like the current language. The classes of the template keep the look of the marking. This
-// copies the look onto an element of its own, which moves below the
+// when it is a disabled button, like the current language. This copies the
+// look of the marking onto an element of its own, which moves below the
 // segments, while the two segments show no marking themselves.
 //
 // A button that submits a form, like a change of the language, selects
@@ -30,6 +30,8 @@ export default class extends Controller<HTMLElement> {
 
   declare marking: HTMLElement | null;
   declare sliding: Promise<void> | null;
+  // The two segments of the slide, which wear no marking while it runs
+  private segments: HTMLElement[] = [];
 
   disconnect() {
     this.marking?.remove();
@@ -56,9 +58,12 @@ export default class extends Controller<HTMLElement> {
       if (this.sliding === sliding) this.sliding = null;
     });
 
-    // The radio changes after the click, and a new theme with it. So the
-    // marking takes its look from the next frame, before the browser paints.
-    requestAnimationFrame(() => this.slide(start, from, to, done));
+    // The marking takes over at once, while the old segment is still
+    // selected, so no frame shows the segments without it. The radio changes
+    // after the click, and a new theme with it, so the slide takes the look
+    // of the new segment in the next frame, before the browser paints.
+    const marking = this.mark(from, to, start);
+    requestAnimationFrame(() => this.slide(marking, start, to, done));
   }
 
   async hold(event: BeforeFetchRequestEvent) {
@@ -69,58 +74,58 @@ export default class extends Controller<HTMLElement> {
     event.detail.resume();
   }
 
-  private slide(
-    start: DOMRect,
-    from: HTMLElement,
-    to: HTMLElement,
-    done: () => void,
-  ) {
+  // Puts a marking with the look of the selected segment in its place. The
+  // segments show no marking themselves, without a transition, so their
+  // marking neither fades out at the start nor fades in at the end.
+  private mark(from: HTMLElement, to: HTMLElement, start: DOMRect) {
     this.marking?.remove();
+    this.restore();
 
-    const arrived = to.matches(SELECTED);
-    const style = getComputedStyle(arrived ? to : from);
-    const target = this.offset(to);
+    this.segments = [from, to];
+    this.segments.forEach((segment) => (segment.style.transition = 'none'));
 
     const marking = document.createElement('div');
     Object.assign(marking.style, {
       position: 'absolute',
       zIndex: '-1',
       pointerEvents: 'none',
-      top: `${target.top}px`,
-      height: `${target.height}px`,
-      backgroundColor: style.backgroundColor,
-      borderRadius: style.borderRadius,
-      boxShadow: style.boxShadow,
+      top: `${start.top}px`,
+      left: `${start.left}px`,
+      height: `${start.height}px`,
+      width: `${start.width}px`,
     });
+    this.copyLook(from, marking);
     this.element.prepend(marking);
     this.marking = marking;
 
-    // Without a transition, so the marking of a segment neither fades out
-    // at the start nor fades in at the end
-    const segments = [from, to];
-    segments.forEach((segment) =>
+    this.segments.forEach((segment) =>
       Object.assign(segment.style, {
-        transition: 'none',
         backgroundColor: 'transparent',
         boxShadow: 'none',
       }),
     );
+    return marking;
+  }
+
+  private slide(
+    marking: HTMLElement,
+    start: DOMRect,
+    to: HTMLElement,
+    done: () => void,
+  ) {
+    if (this.marking !== marking) return done();
+
+    const arrived = to.matches(SELECTED);
+    if (arrived) this.copyLook(to, marking);
+    const target = this.offset(to);
 
     const end = () => {
       done();
-      if (!arrived) return;
+      if (!arrived || this.marking !== marking) return;
 
-      segments.forEach((segment) => {
-        segment.style.removeProperty('background-color');
-        segment.style.removeProperty('box-shadow');
-      });
+      this.restore();
       marking.remove();
-      if (this.marking === marking) this.marking = null;
-      requestAnimationFrame(() =>
-        segments.forEach((segment) =>
-          segment.style.removeProperty('transition'),
-        ),
-      );
+      this.marking = null;
     };
 
     marking
@@ -132,6 +137,33 @@ export default class extends Controller<HTMLElement> {
         { duration: DURATION, easing: EASE_GLIDE, fill: 'forwards' },
       )
       .finished.then(end, end);
+  }
+
+  // Copies the look of the marking of a segment, which the slide hides on
+  // the segment for a moment to read it
+  private copyLook(segment: HTMLElement, marking: HTMLElement) {
+    const { backgroundColor, boxShadow } = segment.style;
+    segment.style.removeProperty('background-color');
+    segment.style.removeProperty('box-shadow');
+    const style = getComputedStyle(segment);
+    Object.assign(marking.style, {
+      backgroundColor: style.backgroundColor,
+      borderRadius: style.borderRadius,
+      boxShadow: style.boxShadow,
+    });
+    Object.assign(segment.style, { backgroundColor, boxShadow });
+  }
+
+  // The segments wear their marking again. The browser takes their look
+  // before the transition comes back, or the marking would fade in.
+  private restore() {
+    for (const segment of this.segments) {
+      segment.style.removeProperty('background-color');
+      segment.style.removeProperty('box-shadow');
+      void getComputedStyle(segment).backgroundColor;
+      segment.style.removeProperty('transition');
+    }
+    this.segments = [];
   }
 
   private selected() {

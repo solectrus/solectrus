@@ -2,7 +2,7 @@ module McpServer
   module Tools
     # Returns the latest live reading for each requested sensor (current power
     # flows, battery SOC, temperatures, ...), defaulting to all configured raw
-    # sensors. A stale reading (older than Sensor::Query::Latest::MAX_AGE) or a sensor
+    # sensors. A stale reading (older than Sensor::Query::Latest#max_age) or a sensor
     # without data yields a null value, distinct from a measured 0. A car
     # sensor is a state, which holds at any age (see the DSL `state`).
     class CurrentValues < Base
@@ -28,8 +28,8 @@ module McpServer
           - A null value WITH a last_seen_at means the source delivered before
             and is not delivering now — offline, or writing only sporadically.
             Only a null last_seen_at means it never delivered at all.
-          - "Live" only means "within 15 min", so two
-            entries can describe states minutes apart — compare their ages
+          - "Live" only means "within 15 min" (a price: within its hour), so
+            two entries can describe states minutes apart — compare their ages
             before comparing their values.
           - A car sensor keeps its last state at any age; check `age_seconds`.
             The top-level `time` is the newest of them, not an instant they
