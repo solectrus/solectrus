@@ -35,18 +35,28 @@
 /*
  * A chart tooltip uses the shared .label-value-row, but aligns it on the
  * middle and gives it more space between the two sides: every value there
- * stands in a column of a minimum width (see .chart-tooltip-value).
+ * stands in a column of 13 characters (see .chart-tooltip-value).
  */
 .chartjs-tooltip .label-value-row {
   @apply items-center gap-x-3;
 }
 
+/*
+ * The label keeps one line. Only a label wider than 14rem breaks, so that
+ * its value still fits beside it in a tooltip of at most 320px.
+ */
 .chartjs-tooltip .chart-tooltip-label {
-  @apply flex items-center gap-2 whitespace-nowrap;
+  @apply flex max-w-56 shrink-0 items-center gap-2;
 }
 
+/*
+ * The column of 13 characters keeps the width of the tooltip steady while
+ * the values change from bar to bar. Beside a long label, like "Entg.
+ * Einspeisevergütung", the column gives up its free space first, down to the
+ * width of its value.
+ */
 .chartjs-tooltip .chart-tooltip-value {
-  @apply min-w-[13ch] text-right whitespace-nowrap tabular-nums;
+  @apply w-[13ch] min-w-max text-right whitespace-nowrap tabular-nums;
 }
 
 .chartjs-tooltip .chart-tooltip-single {
