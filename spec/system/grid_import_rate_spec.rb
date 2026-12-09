@@ -1,9 +1,15 @@
 describe 'The electricity price in the segment of the grid import' do
-  before do
-    stub_feature(:finance_charts)
-    # The bar shows a price that changes within a day alone
+  # The bar shows a price that changes within a day alone
+  let!(:price) do
+    # A save of the price keeps the summaries of the seed (see Price::Invalidation)
+    allow(Price::Invalidation).to receive(:price_changed)
     Price.create!(name: :electricity, starts_at: '2021-01-01', amount_per_kwh: 0.32, tier_amounts: [0.12], windows: [{ tier: 2, day_type: 'weekday', from: '13:00', to: '15:00' }])
   end
+
+  before { stub_feature(:finance_charts) }
+
+  # A system spec runs without a transaction
+  after { Price.where(id: price.id).delete_all }
 
   # The segment is a link to the chart of the grid import. A click with the
   # middle button fires no click, so the price takes the auxclick, or the

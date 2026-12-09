@@ -1,7 +1,11 @@
 describe 'Settings of the price tiers' do
   let!(:price) { Price.create!(name: :electricity, starts_at: Date.new(2024, 3, 1), amount_per_kwh: 0.3) }
 
-  before { login_as_admin }
+  before do
+    # A save of the price keeps the summaries of the seed (see Price::Invalidation)
+    allow(Price::Invalidation).to receive(:price_changed)
+    login_as_admin
+  end
 
   # A system spec runs without a transaction
   after { Price.where(id: price.id).delete_all }
