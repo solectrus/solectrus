@@ -79,6 +79,8 @@ html.scroll-pt-4.scroll-pb-20 class= html_theme_classes lang= I18n.locale style=
       - if banner?
         = render Banner::Registration::Component.new registration_status: UpdateCheck.registration_status,
                                                      admin: admin?
+      - elsif outdated_stack?
+        = render Banner::OutdatedStack::Component.new(entries: outdated_stack, helios: HeliosCheck.available?)
 
       = render Nav::Top::Component.new(compact: fixed_nav, unread_count: unread_notifications_count) do |c|
         - c.with_primary_items desktop_primary_items

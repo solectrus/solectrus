@@ -1,0 +1,8 @@
+de:
+  outdated_html:
+    one: '%{components} ist veraltet.'
+    other: '%{components} sind veraltet.'
+  button: 'Einfacher mit HELIOS'
+  button_helios: 'In HELIOS aktualisieren'
+  button_open: 'HELIOS öffnen'
+  snooze: 'Später erinnern'

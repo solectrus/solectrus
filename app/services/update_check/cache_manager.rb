@@ -63,6 +63,16 @@ class UpdateCheck::CacheManager
     Rails.cache.write(banner_snooze_key, true, expires_in: duration)
   end
 
+  # The hint on the outdated database images has a switch of its own, so a
+  # "remind me later" given to it silences nothing else.
+  def snoozed_outdated_stack?
+    Rails.cache.read(outdated_stack_snooze_key) || false
+  end
+
+  def snooze_outdated_stack!(duration)
+    Rails.cache.write(outdated_stack_snooze_key, true, expires_in: duration)
+  end
+
   def cached_local?
     local_cache.present?
   end
@@ -89,6 +99,12 @@ class UpdateCheck::CacheManager
 
   def banner_snooze_key
     "UpdateCheck:BannerSnooze:#{Rails.configuration.x.git.commit_version}"
+  end
+
+  # No version in the key: an update of this app changes no database image, so
+  # it must not bring back the hint before the snooze ends.
+  def outdated_stack_snooze_key
+    'UpdateCheck:OutdatedStackSnooze'
   end
 
   def retry_throttle_key

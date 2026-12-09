@@ -1,0 +1,8 @@
+en:
+  outdated_html:
+    one: '%{components} is outdated.'
+    other: '%{components} are outdated.'
+  button: 'Easier with HELIOS'
+  button_helios: 'Update in HELIOS'
+  button_open: 'Open HELIOS'
+  snooze: 'Remind me later'

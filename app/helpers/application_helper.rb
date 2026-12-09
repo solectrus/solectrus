@@ -16,6 +16,22 @@ module ApplicationHelper
     UpdateCheck.registration_reminder_due?
   end
 
+  # The hint on the outdated database images, which only an admin can act on.
+  # The update server decides what lags behind, with or without HELIOS. The
+  # layout shows it only without the registration banner.
+  def outdated_stack?
+    return false unless admin?
+    return false if controller.is_a?(ErrorsController)
+    return false if UpdateCheck.snoozed_outdated_stack?
+
+    outdated_stack.any?
+  end
+
+  # Read once per page, because the layout asks twice
+  def outdated_stack
+    @outdated_stack ||= UpdateCheck.outdated_stack
+  end
+
   def extra_stimulus_controllers(*controller_names)
     content_for :extra_stimulus_controllers, controller_names.join(' ')
   end

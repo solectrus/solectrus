@@ -68,6 +68,7 @@
 #                      registration GET              /registration(/:status)(.:format)                                       registration#show
 #             registration_required GET              /registration-required(.:format)                                        registration_required#show
 #                        sponsoring GET              /sponsoring(.:format)                                                   sponsorings#show
+#             snooze_outdated_stack POST             /outdated-stack/snooze(.:format)                                        outdated_stack#snooze
 #                                   GET              /favicon.ico(.:format)                                                  redirect(301, /favicon-196.png)
 #                                   GET              /apple-touch-icon.png(.:format)                                         redirect(301, /apple-icon-180.png)
 #                                   GET              /apple-touch-icon-precomposed.png(.:format)                             redirect(301, /apple-icon-180.png)
@@ -356,6 +357,7 @@ Rails.application.routes.draw do
       to: 'registration_required#show',
       as: :registration_required
   get '/sponsoring', to: 'sponsorings#show', as: :sponsoring
+  post '/outdated-stack/snooze', to: 'outdated_stack#snooze', as: :snooze_outdated_stack
 
   get '/favicon.ico', to: redirect('/favicon-196.png')
   get '/apple-touch-icon.png', to: redirect('/apple-icon-180.png')

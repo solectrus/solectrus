@@ -38,6 +38,18 @@ describe 'HELIOS' do
 
       expect(response).to redirect_to("https://solectrus.de/install/?#{tracking}")
     end
+
+    it 'counts a click from the hint on outdated images' do
+      get '/helios', params: { campaign: 'outdated-stack' }
+
+      expect(response).to redirect_to(/utm_campaign=outdated-stack&/)
+    end
+
+    it 'counts an unknown campaign as the menu' do
+      get '/helios', params: { campaign: 'spam' }
+
+      expect(response).to redirect_to("https://solectrus.de/install/en/?#{tracking}")
+    end
   end
 
   # Watchtower restarts HELIOS on each of its releases

@@ -28,6 +28,8 @@ class UpdateCheck
              :snoozed_banner?,
              :snooze_banner!,
              :outdated_stack,
+             :snoozed_outdated_stack?,
+             :snooze_outdated_stack!,
              :latest_version,
              :registration_status,
              :kwp,
@@ -167,7 +169,17 @@ class UpdateCheck
     cache_manager.snooze_banner!(BANNER_SNOOZE)
   end
 
-  delegate :skipped_prompt?, :snoozed_banner?, to: :cache_manager
+  # How long the hint on the outdated database images stays away after a
+  # "remind me later". Long, because the hint is an offer and nothing depends
+  # on it.
+  OUTDATED_STACK_SNOOZE = 14.days
+  private_constant :OUTDATED_STACK_SNOOZE
+
+  def snooze_outdated_stack!
+    cache_manager.snooze_outdated_stack!(OUTDATED_STACK_SNOOZE)
+  end
+
+  delegate :skipped_prompt?, :snoozed_banner?, :snoozed_outdated_stack?, to: :cache_manager
 
   private
 

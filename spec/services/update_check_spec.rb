@@ -539,6 +539,37 @@ describe UpdateCheck do
     end
   end
 
+  describe '.snooze_outdated_stack!' do
+    include_context 'with cache'
+
+    it 'sets status for 14 days' do
+      expect { instance.snooze_outdated_stack! }.to change(
+        instance,
+        :snoozed_outdated_stack?,
+      ).from(false).to(true)
+
+      travel 14.days + 1 do
+        expect(instance.snoozed_outdated_stack?).to be false
+      end
+    end
+
+    it 'leaves the registration banner and the sponsoring prompt alone' do
+      instance.snooze_outdated_stack!
+
+      expect(instance.snoozed_banner?).to be false
+      expect(instance.skipped_prompt?).to be false
+    end
+
+    # An update of the app changes no database image
+    it 'outlives an update' do
+      instance.snooze_outdated_stack!
+
+      allow(Rails.configuration.x.git).to receive(:commit_version).and_return('def456')
+
+      expect(instance.snoozed_outdated_stack?).to be true
+    end
+  end
+
   describe '.skip_prompt!' do
     include_context 'with cache'
 

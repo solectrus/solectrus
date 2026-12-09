@@ -69,6 +69,58 @@ describe ApplicationHelper do
     end
   end
 
+  describe '#outdated_stack?' do
+    subject { helper.outdated_stack? }
+
+    let(:admin) { true }
+    let(:outdated_stack) { [{ component: 'influxdb', version: '2.7.12', reason: 'end_of_life' }] }
+
+    before do
+      without_partial_double_verification { allow(helper).to receive(:admin?).and_return(admin) }
+      allow(UpdateCheck).to receive(:outdated_stack).and_return(outdated_stack)
+    end
+
+    context 'when the update server names an outdated component' do
+      it { is_expected.to be(true) }
+
+      # The layout asks twice
+      it 'reads the entries once per page' do
+        helper.outdated_stack?
+
+        expect(helper.outdated_stack).to eq(outdated_stack)
+        expect(UpdateCheck).to have_received(:outdated_stack).once
+      end
+    end
+
+    context 'when the answer has no such field' do
+      let(:outdated_stack) { [] }
+
+      it { is_expected.to be(false) }
+    end
+
+    context 'when not admin' do
+      let(:admin) { false }
+
+      it { is_expected.to be(false) }
+    end
+
+    context 'when the hint is snoozed' do
+      include_context 'with cache'
+
+      before { UpdateCheck.snooze_outdated_stack! }
+
+      it { is_expected.to be(false) }
+    end
+
+    context 'when controller is an ErrorsController' do
+      before do
+        allow(helper).to receive(:controller).and_return(ErrorsController.new)
+      end
+
+      it { is_expected.to be(false) }
+    end
+  end
+
   describe '#extra_stimulus_controllers' do
     subject { helper.content_for(:extra_stimulus_controllers) }
 
