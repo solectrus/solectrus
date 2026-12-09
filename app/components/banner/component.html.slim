@@ -4,38 +4,18 @@
   .max-w-screen-xl.3xl:max-w-screen-2xl.mx-auto.sm:px-6.lg:px-8
     / The text wraps beside the button, which keeps its label on one line
     .flex.justify-between.items-center.gap-2
-      - if admin
-        / A tertiary button has no padding of its own, so the gap keeps the x
-          off the text
-        .flex.items-center.gap-3
+      / A tertiary button has no padding of its own, so the gap keeps the x
+        off the text
+      .flex.items-center.gap-3
+        - if dismiss
           = render Ui::Button::Component.new( \
-              href: registration_path(status: 'snooze'),
-              title: t('.snooze'),
               icon: 'xmark',
               style: :tertiary,
               class: 'text-on-attention/60 text-lg',
-              data: { turbo_prefetch: false },
+              **dismiss,
             )
 
-          - if pending?
-            = t('.pending')
+        / One flex item, so markup in the text flows as text
+        span = content
 
-          - elsif unregistered?
-            = t('.unregistered')
-
-        = render Ui::Button::Component.new( \
-            href: registration_path,
-            label: t('.button_to_register'),
-            icon: 'id-card',
-            class: 'shrink-0 whitespace-nowrap',
-            data: { turbo: 'false' },
-          )
-
-      - else
-        = t('.login_to_register')
-
-        = render Ui::Button::Component.new( \
-            href: new_session_path,
-            label: t('layout.login'),
-            class: 'shrink-0 whitespace-nowrap',
-          )
+      = render Ui::Button::Component.new(class: 'shrink-0 whitespace-nowrap', **button)

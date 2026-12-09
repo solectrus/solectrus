@@ -77,8 +77,8 @@ html.scroll-pt-4.scroll-pb-20 class= html_theme_classes lang= I18n.locale style=
 
     .flex.flex-col.min-h-dvh.bg-backdrop class=[('max-lg:h-dvh max-lg:overflow-hidden' if fixed_nav), ('h-dvh overflow-hidden max-lg:landscape:h-auto max-lg:landscape:overflow-visible' if full_height)]
       - if banner?
-        = render Banner::Component.new registration_status: UpdateCheck.registration_status,
-                                       admin: admin?
+        = render Banner::Registration::Component.new registration_status: UpdateCheck.registration_status,
+                                                     admin: admin?
 
       = render Nav::Top::Component.new(compact: fixed_nav, unread_count: unread_notifications_count) do |c|
         - c.with_primary_items desktop_primary_items

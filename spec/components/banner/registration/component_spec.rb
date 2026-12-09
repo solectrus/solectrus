@@ -1,4 +1,4 @@
-describe Banner::Component, type: :component do
+describe Banner::Registration::Component, type: :component do
   subject(:component) { described_class.new(registration_status:, admin:) }
 
   let(:registration_status) { 'unregistered' }
@@ -18,6 +18,13 @@ describe Banner::Component, type: :component do
       render_inline(component)
 
       expect(page).to have_link('Remind me later', href: '/registration/snooze')
+    end
+
+    # The status can change between ApplicationHelper#banner? and the render
+    context 'with a status that has no text' do
+      let(:registration_status) { 'complete' }
+
+      it { expect { render_inline(component) }.not_to raise_error }
     end
   end
 
