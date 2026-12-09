@@ -40,6 +40,17 @@
 #                                  update server knows from the registration.
 #                                  The yield per kWp needs it. Without it that
 #                                  yield is missing.
+#
+# Another one describes the images, for the hint on outdated images:
+#
+#   SIMULATE_OUTDATED_STACK        The components the update server finds
+#                                  outdated, like "influxdb,postgresql,helios".
+#                                  Each takes a reason after a colon, like
+#                                  "influxdb:end_of_life". Default:
+#                                  upgrade_available, for HELIOS
+#                                  patch_available. HELIOS shows only with
+#                                  SIMULATE_HELIOS. "Remind me later" hides the
+#                                  hint for 14 days, also here.
 return unless Rails.env.development?
 
 module UpdateCheckSimulation
@@ -52,6 +63,7 @@ module UpdateCheckSimulation
       **simulated_registration,
       **simulated_premium,
       kwp: simulated('KWP')&.to_f,
+      outdated_stack: simulated_outdated_stack,
     }.compact_blank.freeze
   end
 
@@ -89,6 +101,30 @@ module UpdateCheckSimulation
 
   def simulated?(name)
     simulated(name).in?(%w[true 1 yes])
+  end
+
+  # A version that runs here, or the hint drops the entry as replaced (see
+  # UpdateCheck#outdated_stack). An example where none runs, like Redis beside
+  # the memory store of development.
+  EXAMPLE_VERSIONS = { 'influxdb' => '2.7.12', 'postgresql' => '16.9', 'redis' => '7.4.2', 'helios' => 'v1.6.0' }.freeze
+  private_constant :EXAMPLE_VERSIONS
+
+  def simulated_outdated_stack
+    simulated('OUTDATED_STACK')&.split(',')&.map do |pair|
+      component, reason = pair.strip.split(':')
+      {
+        component:,
+        version: running_version(component) || EXAMPLE_VERSIONS[component],
+        reason: reason || (component == 'helios' ? 'patch_available' : 'upgrade_available'),
+      }
+    end
+  end
+
+  def running_version(component)
+    case component
+    when 'helios' then HeliosCheck.version
+    when 'influxdb', 'postgresql', 'redis' then ServiceVersions.public_send(component)&.to_s
+    end
   end
 
   def simulated_premium

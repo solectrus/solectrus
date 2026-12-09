@@ -9,14 +9,17 @@
 #                     running         = HELIOS answers, nothing to do
 #                     action_required = HELIOS answers and asks for the user
 #                     Without it no HELIOS runs, as before.
+#
+# The simulated HELIOS reports a version like a release of HELIOS.
 return unless Rails.env.development?
 
 module HeliosCheckSimulation
   STATES = %w[running action_required].freeze
-  private_constant :STATES
+  VERSION = 'v1.7.0'.freeze
+  private_constant :STATES, :VERSION
 
   def version(cached: true)
-    simulated ? Rails.configuration.x.git.commit_version : super
+    simulated ? VERSION : super
   end
 
   def action_required?
