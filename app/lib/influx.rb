@@ -81,9 +81,10 @@ class Influx
       true
     end
 
-    # The version that InfluxDB reports, for example "v2.9.1"
-    def version
-      JSON.parse(get(HEALTH_PATH))['version']
+    # The version that InfluxDB reports, for example "v2.9.1". `timeout` limits
+    # the connect and the read, each in seconds.
+    def version(timeout: nil)
+      JSON.parse(get(HEALTH_PATH, timeout:))['version']
     end
 
     # The pool stays the same object and opens fresh connections on the next
@@ -102,10 +103,12 @@ class Influx
 
     # A connection of its own, outside the pool: the health check must answer
     # also while the queries of a summary build hold every pooled connection
-    def get(path)
+    def get(path, timeout: nil)
       request = Net::HTTP::Get.new(path)
       request['User-Agent'] = USER_AGENT
-      build_connection.start do |http|
+      connection = build_connection
+      connection.open_timeout = connection.read_timeout = timeout if timeout
+      connection.start do |http|
         response = http.request(request)
         check_response(response, response.body, "Path: #{path}")
       end

@@ -22,6 +22,23 @@ class UpdateCheck::CacheManager
     end
   end
 
+  # The answer stays usable, but no longer counts as fresh: the next call asks
+  # the update server again (see UpdateCheck#running_versions).
+  #
+  # Read and write under one lock, so an answer that another thread stores
+  # meanwhile is not replaced by the older one read here.
+  def expire
+    @mutex.synchronize do
+      # The shared store first: another process may have stored a newer answer
+      entry = rails_cache || local_cache
+      next unless entry.is_a?(Hash) && entry[:usable_until].acts_like?(:time) && entry[:usable_until].future?
+
+      expired = entry.merge(fresh_until: Time.current)
+      memoize_local(expired)
+      Rails.cache.write(cache_key, expired, expires_in: (entry[:usable_until] - Time.current).seconds)
+    end
+  end
+
   def delete
     @mutex.synchronize do
       Rails.cache.delete(cache_key)

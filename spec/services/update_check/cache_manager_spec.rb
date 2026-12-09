@@ -123,6 +123,44 @@ describe UpdateCheck::CacheManager do
     end
   end
 
+  describe '#expire' do
+    before { cache_manager.set(test_data, fresh_until:, usable_until:) }
+
+    it 'keeps the answer usable, but no longer fresh' do
+      freeze_time do
+        cache_manager.expire
+
+        expect(cache_manager.get).to include(data: test_data, fresh_until: Time.current, usable_until:)
+        expect(Rails.cache.read(cache_key)).to include(fresh_until: Time.current)
+      end
+    end
+
+    context 'without an answer' do
+      before { cache_manager.delete }
+
+      it { expect { cache_manager.expire }.not_to raise_error }
+    end
+
+    # The store can keep an entry beyond its end. Written again, it would have
+    # no end at all.
+    context 'when the answer is no longer usable' do
+      let(:entry) { { data: test_data, fresh_until: 2.hours.ago, usable_until: 1.minute.ago } }
+
+      before do
+        cache_manager.delete
+        Rails.cache.write(cache_key, entry)
+      end
+
+      it 'leaves it alone' do
+        allow(Rails.cache).to receive(:write).and_call_original
+
+        cache_manager.expire
+
+        expect(Rails.cache).not_to have_received(:write)
+      end
+    end
+  end
+
   describe '#delete' do
     before { cache_manager.set(test_data, fresh_until:, usable_until:) }
 

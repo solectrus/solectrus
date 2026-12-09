@@ -32,8 +32,11 @@ class UpdateCheck::HttpClient
     { status: :error, error_message: message }
   end
 
+  # The User-Agent reads the versions of the services (see UserAgentBuilder),
+  # so it is built before the connection opens and waits for it
   def fetch_http_response
     uri = URI(update_url)
+    user_agent = UserAgentBuilder.instance.to_s
     Net::HTTP.start(
       uri.host,
       uri.port,
@@ -45,7 +48,7 @@ class UpdateCheck::HttpClient
       request = Net::HTTP::Get.new(uri.request_uri)
       request.initialize_http_header(
         'Accept' => 'application/json',
-        'User-Agent' => UserAgentBuilder.instance.to_s,
+        'User-Agent' => user_agent,
       )
 
       http.request(request)

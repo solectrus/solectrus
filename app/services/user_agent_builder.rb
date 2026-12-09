@@ -1,7 +1,10 @@
 class UserAgentBuilder
   include Singleton
 
+  # Each report names the versions that run now, not the ones from boot
   def to_s
+    ServiceVersions.reload!
+
     parts = [
       "#{app_name}/#{version}",
       "(#{sysname}; #{machine}; #{kernel_release}; #{setup_id})",

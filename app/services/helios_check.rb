@@ -56,10 +56,11 @@ class HeliosCheck
   end
 
   # `cached: false` asks HELIOS instead of the cache and renews the cache with
-  # the answer. For a caller that reports the version (see UserAgentBuilder):
-  # the cache can hold the version from before an update of HELIOS. Such a
-  # caller runs rarely and beside a request of its own, so the probe costs no
-  # page.
+  # the answer. For a caller that needs the version that runs now: the cache
+  # can hold the version from before an update of HELIOS. Such a caller runs
+  # rarely: the report to the update server (see UserAgentBuilder), and once a
+  # minute at most within a page while the hint on outdated images names
+  # HELIOS (see UpdateCheck#running_versions).
   #
   # Without an answer it returns nil and leaves the cache alone. Watchtower
   # restarts HELIOS on each of its releases, and a probe in that moment must

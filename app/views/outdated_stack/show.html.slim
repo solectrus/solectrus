@@ -1,0 +1,3 @@
+= turbo_frame_tag 'outdated_stack' do
+  - if outdated_stack?
+    = render Banner::OutdatedStack::Component.new(entries: outdated_stack, helios: HeliosCheck.available?)

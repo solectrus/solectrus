@@ -80,7 +80,9 @@ html.scroll-pt-4.scroll-pb-20 class= html_theme_classes lang= I18n.locale style=
         = render Banner::Registration::Component.new registration_status: UpdateCheck.registration_status,
                                                      admin: admin?
       - elsif outdated_stack?
-        = render Banner::OutdatedStack::Component.new(entries: outdated_stack, helios: HeliosCheck.available?)
+        / Checks again when the tab comes back (see OutdatedStackController)
+        = turbo_frame_tag 'outdated_stack', src: outdated_stack_path, complete: true, target: '_top', data: { controller: 'frame-reload', action: 'visibilitychange@document->frame-reload#reloadWhenVisible' }
+          = render Banner::OutdatedStack::Component.new(entries: outdated_stack, helios: HeliosCheck.available?)
 
       = render Nav::Top::Component.new(compact: fixed_nav, unread_count: unread_notifications_count) do |c|
         - c.with_primary_items desktop_primary_items

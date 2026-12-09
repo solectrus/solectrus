@@ -357,6 +357,7 @@ Rails.application.routes.draw do
       to: 'registration_required#show',
       as: :registration_required
   get '/sponsoring', to: 'sponsorings#show', as: :sponsoring
+  get '/outdated-stack', to: 'outdated_stack#show', as: :outdated_stack
   post '/outdated-stack/snooze', to: 'outdated_stack#snooze', as: :snooze_outdated_stack
 
   get '/favicon.ico', to: redirect('/favicon-196.png')

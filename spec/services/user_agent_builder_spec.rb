@@ -24,12 +24,19 @@ describe UserAgentBuilder, with_setup_id: 0 do
       )
 
       allow(UpdateCheck).to receive(:profile_code).and_return(0)
+      allow(ServiceVersions).to receive(:reload!)
     end
 
     it 'starts with the application, version and system info' do
       expect(user_agent.to_s).to start_with(
         'SOLECTRUS/v1.3.0 (Linux; aarch64; 6.1.0; 0)',
       )
+    end
+
+    # A database can be updated while the app runs
+    it 'reads the versions again for each report' do
+      user_agent.to_s
+      expect(ServiceVersions).to have_received(:reload!)
     end
 
     # An installation has one, a working copy has not.

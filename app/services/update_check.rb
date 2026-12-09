@@ -81,8 +81,19 @@ class UpdateCheck
   # its version and the reason (see Banner::OutdatedStack::Component). The
   # server sends the field only while something lags behind. An older answer
   # and the fallback_data have none.
-  def outdated_stack
-    Array.wrap(latest[:outdated_stack]).grep(Hash)
+  #
+  # The server judged the versions of the last report. An entry whose
+  # component runs another version by now is left out, so the hint does not
+  # wait for the next answer after an update (see #running_versions).
+  # `fresh: true` reads the running versions now, not within the minute they
+  # are kept, like when the admin returns from HELIOS (see
+  # OutdatedStackController#show)
+  def outdated_stack(fresh: false)
+    entries = Array.wrap(latest[:outdated_stack]).grep(Hash)
+    return entries if entries.empty?
+
+    running = running_versions(entries, fresh:)
+    entries.reject { replaced?(it, running) }
   end
 
   def trial_available?
@@ -192,6 +203,47 @@ class UpdateCheck
     cache_manager.delete
     # Also clear sensor cache since permissions may have changed
     Sensor::Config.clear_cache!
+  end
+
+  RUNNING_VERSIONS_KEY = 'UpdateCheck:RunningVersions'.freeze
+  RUNNING_VERSIONS_DURATION = 1.minute
+  private_constant :RUNNING_VERSIONS_KEY, :RUNNING_VERSIONS_DURATION
+
+  # The versions that run now, by component. Read only while the answer names
+  # an outdated component, and kept for a minute, so not every page reads.
+  #
+  # If a reading finds another version than the server judged, the answer is
+  # no longer fresh, and the next call asks again with the new versions. The
+  # answer stays usable meanwhile. Only a reading does this, so it happens once
+  # a minute at most.
+  #
+  # HELIOS is asked only while the answer names it, because the probe runs
+  # within the page. When the minute ends, one request reads again and the
+  # others keep the last reading meanwhile.
+  def running_versions(entries, fresh:)
+    Rails.cache.fetch(RUNNING_VERSIONS_KEY, expires_in: RUNNING_VERSIONS_DURATION, race_condition_ttl: 10.seconds, force: fresh) do
+      ServiceVersions.reload!
+      helios = entries.any? { it[:component] == 'helios' } && HeliosCheck.available?
+      running = {
+        'helios' => (HeliosCheck.version(cached: false) if helios),
+        'influxdb' => ServiceVersions.influxdb,
+        'postgresql' => ServiceVersions.postgresql,
+        'redis' => ServiceVersions.redis,
+      }.compact.transform_values(&:to_s)
+
+      cache_manager.expire if entries.any? { replaced?(it, running) }
+      running
+    end
+  end
+
+  # A component that cannot be read keeps its entry, and so does an entry
+  # without a version: it would count as replaced on every reading and ask
+  # the update server again each minute. HELIOS names its version with a
+  # "v", like v1.7.0.
+  def replaced?(entry, running)
+    judged = entry[:version].to_s.delete_prefix('v')
+    now = running[entry[:component]]
+    judged.present? && now.present? && now.delete_prefix('v') != judged
   end
 
   # Every moment in the answer is an ISO 8601 string.

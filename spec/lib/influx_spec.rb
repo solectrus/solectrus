@@ -19,6 +19,17 @@ describe Influx do
     it 'returns the version that InfluxDB reports' do
       expect(described_class.version).to match(/\Av?\d+\.\d+/)
     end
+
+    it 'waits no longer than the timeout' do
+      connections = []
+      allow(Net::HTTP).to receive(:new).and_wrap_original do |original, *args|
+        original.call(*args).tap { connections << it }
+      end
+
+      described_class.version(timeout: 2)
+
+      expect(connections.last).to have_attributes(open_timeout: 2, read_timeout: 2)
+    end
   end
 
   describe '.query' do

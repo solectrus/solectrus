@@ -397,6 +397,7 @@ describe UpdateCheck do
         allow(Rails.logger).to receive(:info)
         allow(HeliosCheck).to receive(:version).and_return(nil)
         allow(ServiceVersions).to receive_messages(
+          reload!: nil,
           influxdb: Gem::Version.new('2.7.12'),
           postgresql: Gem::Version.new('16.16'),
           redis: Gem::Version.new('7.4.2'),
@@ -411,6 +412,123 @@ describe UpdateCheck do
             { component: 'influxdb', version: '2.7.12', reason: 'end_of_life' },
           ],
         )
+      end
+    end
+
+    # The admin has updated a component since the last report
+    context 'when a component runs another version by now' do
+      include_context 'with signature verification'
+
+      before do
+        stub_request(:get, 'https://update.solectrus.de').to_return(
+          headers: { 'Cache-Control' => 'max-age=43200, private' },
+          body: signed_json(
+            version: 'v1.4.1',
+            registration_status: 'complete',
+            outdated_stack: [
+              { component: 'postgresql', version: '16.16', reason: 'upgrade_available' },
+              { component: 'helios', version: 'v1.7.0', reason: 'patch_available' },
+              { component: 'influxdb', version: '2.7.12', reason: 'end_of_life' },
+            ],
+          ),
+        )
+        allow(HeliosCheck).to receive_messages(available?: true, version: 'v1.7.1')
+        allow(ServiceVersions).to receive_messages(
+          reload!: nil,
+          influxdb: nil,
+          postgresql: Gem::Version.new('17.7'),
+          redis: nil,
+        )
+      end
+
+      it 'leaves out the replaced ones, and keeps the ones it cannot read' do
+        expect(instance.outdated_stack).to eq(
+          [{ component: 'influxdb', version: '2.7.12', reason: 'end_of_life' }],
+        )
+      end
+
+      it 'asks the server again with the new versions' do
+        instance.outdated_stack
+        instance.latest
+
+        expect(ServiceVersions).to have_received(:reload!).at_least(:once)
+        expect(a_request(:get, 'https://update.solectrus.de')).to have_been_made.twice
+      end
+    end
+
+    context 'when every component still runs the judged version' do
+      include_context 'with signature verification'
+
+      before do
+        stub_request(:get, 'https://update.solectrus.de').to_return(
+          headers: { 'Cache-Control' => 'max-age=43200, private' },
+          body: signed_json(
+            version: 'v1.4.1',
+            registration_status: 'complete',
+            outdated_stack: [{ component: 'postgresql', version: '16.16', reason: 'upgrade_available' }],
+          ),
+        )
+        allow(HeliosCheck).to receive(:version).and_return(nil)
+        allow(ServiceVersions).to receive_messages(reload!: nil, postgresql: Gem::Version.new('16.16'))
+      end
+
+      it 'keeps the answer' do
+        expect(instance.outdated_stack.size).to eq(1)
+        instance.latest
+
+        expect(a_request(:get, 'https://update.solectrus.de')).to have_been_made.once
+      end
+
+      # Only the report asks HELIOS, because no entry names it
+      it 'leaves HELIOS alone' do
+        allow(HeliosCheck).to receive_messages(available?: true, version: 'v1.7.0')
+
+        instance.outdated_stack
+
+        expect(HeliosCheck).to have_received(:version).with(cached: false).once
+      end
+
+      context 'when the component is updated within the minute' do
+        include_context 'with cache'
+
+        before do
+          instance.outdated_stack
+          allow(ServiceVersions).to receive(:postgresql).and_return(Gem::Version.new('17.7'))
+        end
+
+        it 'keeps the reading of the minute' do
+          expect(instance.outdated_stack.size).to eq(1)
+        end
+
+        it 'reads again when fresh' do
+          expect(instance.outdated_stack(fresh: true)).to be_empty
+        end
+      end
+    end
+
+    # Without a version nothing can be replaced, or every reading would ask
+    # the server again
+    context 'when an entry names no version' do
+      include_context 'with signature verification'
+
+      before do
+        stub_request(:get, 'https://update.solectrus.de').to_return(
+          headers: { 'Cache-Control' => 'max-age=43200, private' },
+          body: signed_json(
+            version: 'v1.4.1',
+            registration_status: 'complete',
+            outdated_stack: [{ component: 'postgresql', reason: 'end_of_life' }],
+          ),
+        )
+        allow(HeliosCheck).to receive(:version).and_return(nil)
+        allow(ServiceVersions).to receive_messages(reload!: nil, postgresql: Gem::Version.new('16.16'))
+      end
+
+      it 'keeps the answer' do
+        expect(instance.outdated_stack.size).to eq(1)
+        instance.latest
+
+        expect(a_request(:get, 'https://update.solectrus.de')).to have_been_made.once
       end
     end
 

@@ -8,22 +8,24 @@ describe ServiceVersions do
       let(:raw_version) { 'v2.8.0' }
 
       it { is_expected.to eq(Gem::Version.new('2.8.0')) }
+
+      # The report reads it under the lock of UpdateCheck
+      it 'asks with a short timeout' do
+        fetch_influxdb
+        expect(Influx).to have_received(:version).with(timeout: 2)
+      end
+
+      # At boot, for a remote InfluxDB that is slow to connect
+      it 'asks with the default timeouts when told so' do
+        described_class.fetch_influxdb(timeout: nil)
+        expect(Influx).to have_received(:version).with(timeout: nil)
+      end
     end
 
     context 'when Influx reports a version without v-prefix' do
       let(:raw_version) { '2.8.0' }
 
       it { is_expected.to eq(Gem::Version.new('2.8.0')) }
-    end
-
-    context 'when Influx reports a version below the recommended one' do
-      let(:raw_version) { 'v2.6.0' }
-
-      it 'returns the version and logs a warning' do
-        allow(Rails.logger).to receive(:warn)
-        expect(fetch_influxdb).to eq(Gem::Version.new('2.6.0'))
-        expect(Rails.logger).to have_received(:warn).with(/upgrading to 2.10/)
-      end
     end
 
     context 'when the health probe raises' do
@@ -62,36 +64,88 @@ describe ServiceVersions do
     end
   end
 
+  describe '.reload!' do
+    before do
+      allow(described_class).to receive_messages(
+        fetch_influxdb: Gem::Version.new('2.8.0'),
+        fetch_postgresql: Gem::Version.new('17.7'),
+        fetch_redis_info: { 'redis_version' => '8.2.1' },
+      )
+    end
+
+    # The versions read at boot are shared by every other spec
+    around do |example|
+      original = described_class.const_get(:VERSIONS).get
+      example.run
+    ensure
+      described_class.const_get(:VERSIONS).set(original)
+    end
+
+    it 'reads the versions again' do
+      described_class.reload!
+
+      expect(described_class.postgresql).to eq(Gem::Version.new('17.7'))
+      expect(described_class.redis).to eq(Gem::Version.new('8.2.1'))
+    end
+
+    # A short outage of InfluxDB
+    it 'keeps the known version when a reading fails' do
+      described_class.reload!
+      allow(described_class).to receive(:fetch_influxdb).and_return(nil)
+      described_class.reload!
+
+      expect(described_class.influxdb).to eq(Gem::Version.new('2.8.0'))
+    end
+  end
+
+  describe '.warn_if_old_influxdb' do
+    before do
+      allow(Rails.logger).to receive(:warn)
+      allow(described_class).to receive(:influxdb).and_return(version)
+    end
+
+    context 'with a version below the recommended one' do
+      let(:version) { Gem::Version.new('2.6.0') }
+
+      it 'logs a warning' do
+        described_class.warn_if_old_influxdb
+        expect(Rails.logger).to have_received(:warn).with(/upgrading to 2.10/)
+      end
+    end
+
+    context 'with the recommended version' do
+      let(:version) { Gem::Version.new('2.10') }
+
+      it 'logs nothing' do
+        described_class.warn_if_old_influxdb
+        expect(Rails.logger).not_to have_received(:warn)
+      end
+    end
+  end
+
   describe '.at_least?' do
     subject { described_class.at_least?(:influxdb, '2.2') }
 
-    around do |example|
-      original = described_class.instance_variable_get(:@influxdb)
-      example.run
-    ensure
-      described_class.instance_variable_set(:@influxdb, original)
-    end
-
     context 'when the version is greater' do
-      before { described_class.instance_variable_set(:@influxdb, Gem::Version.new('2.8.0')) }
+      before { allow(described_class).to receive(:influxdb).and_return(Gem::Version.new('2.8.0')) }
 
       it { is_expected.to be true }
     end
 
     context 'when the version is exactly equal' do
-      before { described_class.instance_variable_set(:@influxdb, Gem::Version.new('2.2')) }
+      before { allow(described_class).to receive(:influxdb).and_return(Gem::Version.new('2.2')) }
 
       it { is_expected.to be true }
     end
 
     context 'when the version is older' do
-      before { described_class.instance_variable_set(:@influxdb, Gem::Version.new('2.1.0')) }
+      before { allow(described_class).to receive(:influxdb).and_return(Gem::Version.new('2.1.0')) }
 
       it { is_expected.to be false }
     end
 
     context 'when the version is unknown' do
-      before { described_class.instance_variable_set(:@influxdb, nil) }
+      before { allow(described_class).to receive(:influxdb).and_return(nil) }
 
       it { is_expected.to be false }
     end

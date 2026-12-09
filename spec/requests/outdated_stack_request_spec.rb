@@ -21,6 +21,14 @@ describe 'Outdated stack' do
       expect(response.body).to include(helios_url(campaign: 'outdated-stack'))
     end
 
+    # Loaded again when the tab comes back
+    it 'puts the hint in a frame that checks again' do
+      get appearance_path
+
+      frame = response.parsed_body.at_css('turbo-frame#outdated_stack')
+      expect(frame.to_h).to include('src' => '/outdated-stack', 'complete' => anything, 'target' => '_top')
+    end
+
     # One bar at most
     it 'gives way to the registration banner' do
       allow(UpdateCheck).to receive_messages(
@@ -33,6 +41,52 @@ describe 'Outdated stack' do
 
       expect(response.body).to include('This SOLECTRUS installation is not registered yet')
       expect(response.body).not_to include('<strong>PostgreSQL</strong>')
+    end
+  end
+
+  describe 'GET /outdated-stack' do
+    let(:frame) { response.parsed_body.at_css('turbo-frame#outdated_stack') }
+
+    context 'when admin logged in' do
+      before { login_as_admin }
+
+      it 'reads the running versions now' do
+        get outdated_stack_path
+
+        expect(UpdateCheck).to have_received(:outdated_stack).with(fresh: true)
+        expect(frame.text).to include('are outdated')
+      end
+
+      context 'when the update is done' do
+        let(:outdated_stack) { [] }
+
+        it 'empties the frame' do
+          get outdated_stack_path
+
+          expect(frame.children).to be_empty
+        end
+      end
+
+      context 'when snoozed' do
+        before { allow(UpdateCheck).to receive(:snoozed_outdated_stack?).and_return(true) }
+
+        it 'empties the frame' do
+          get outdated_stack_path
+
+          expect(frame.children).to be_empty
+        end
+      end
+    end
+
+    # Like after the session ended: an empty frame, no redirect
+    context 'when admin NOT logged in' do
+      it 'empties the frame' do
+        get outdated_stack_path
+
+        expect(response).to have_http_status(:ok)
+        expect(frame.children).to be_empty
+        expect(UpdateCheck).not_to have_received(:outdated_stack)
+      end
     end
   end
 
