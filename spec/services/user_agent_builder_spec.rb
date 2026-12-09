@@ -85,6 +85,13 @@ describe UserAgentBuilder, with_setup_id: 0 do
       end
     end
 
+    # A variant of Redis, which the update server does not judge
+    context 'when the cache runs on Valkey' do
+      before { allow(ServiceVersions).to receive(:redis).and_return('valkey-8.1.4') }
+
+      it { expect(user_agent.to_s).to include('REDIS/valkey-8.1.4') }
+    end
+
     context 'when all service versions are available' do
       before do
         allow(HeliosCheck).to receive(:version).with(cached: false).and_return('v0.1.1-4-g6bebca2')

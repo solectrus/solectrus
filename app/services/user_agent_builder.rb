@@ -32,6 +32,7 @@ class UserAgentBuilder
     token_for('POSTGRESQL', ServiceVersions.postgresql)
   end
 
+  # Valkey as REDIS/valkey-8.1.4 (see ServiceVersions.fetch_redis)
   def redis_token
     token_for('REDIS', ServiceVersions.redis)
   end

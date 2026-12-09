@@ -95,6 +95,12 @@ describe ServiceVersions do
 
       it { is_expected.to be false }
     end
+
+    context 'when the cache runs on Valkey' do
+      before { allow(described_class).to receive(:redis).and_return('valkey-8.1.4') }
+
+      it { expect(described_class.at_least?(:redis, '7.2')).to be false }
+    end
   end
 
   describe '.fetch_redis' do
@@ -115,6 +121,19 @@ describe ServiceVersions do
       it { is_expected.to eq(Gem::Version.new('7.4.0')) }
     end
 
+    # Valkey reports a fixed redis_version for compatibility
+    context 'when the server is Valkey' do
+      let(:info) do
+        { 'redis_version' => '7.2.4', 'server_name' => 'valkey', 'valkey_version' => '8.1.4' }
+      end
+
+      it { expect(described_class.fetch_redis(info)).to eq('valkey-8.1.4') }
+    end
+
+    context 'when the version is no version' do
+      it { expect(described_class.fetch_redis('redis_version' => 'unknown')).to be_nil }
+    end
+
     context 'with a real Redis', :redis do
       it { is_expected.to be >= Gem::Version.new('7.2') }
     end
@@ -132,6 +151,21 @@ describe ServiceVersions do
       before do
         allow(Rails).to receive(:cache).and_return(redis_cache)
         allow(pool).to receive(:with).and_raise(Redis::CannotConnectError)
+      end
+
+      it { is_expected.to be_nil }
+    end
+
+    # .fetch_redis reads the answer outside the rescue
+    context 'when INFO answers no hash' do
+      let(:pool) { instance_double(ConnectionPool) }
+      let(:redis_cache) do
+        instance_double(ActiveSupport::Cache::RedisCacheStore, redis: pool)
+      end
+
+      before do
+        allow(Rails).to receive(:cache).and_return(redis_cache)
+        allow(pool).to receive(:with).and_return([{ 'redis_version' => '7.4.0' }])
       end
 
       it { is_expected.to be_nil }

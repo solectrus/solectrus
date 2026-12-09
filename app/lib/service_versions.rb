@@ -26,14 +26,35 @@ module ServiceVersions
     nil
   end
 
-  def self.fetch_redis
-    return unless Rails.cache.respond_to?(:redis)
+  # The section "server" of INFO, or an empty hash without a Redis cache.
+  # Never anything else, because .fetch_redis reads it outside this rescue.
+  def self.fetch_redis_info
+    return {} unless Rails.cache.respond_to?(:redis)
 
-    raw = Rails.cache.redis.with { |r| r.info('server')['redis_version'] }
-    Gem::Version.new(raw) if raw.present?
+    info = Rails.cache.redis.with { |r| r.info('server') }
+    info.is_a?(Hash) ? info : {}
   rescue StandardError
+    {}
+  end
+
+  # Valkey counts as a variant of Redis. It answers INFO like Redis, but its
+  # redis_version is always 7.2.4, for compatibility. So it is named by its own
+  # version, as text with its name in front, like "valkey-8.1.4". The update
+  # server reads no leading number there and does not judge it against the
+  # release lines of Redis.
+  def self.fetch_redis(info = fetch_redis_info)
+    valkey = version_from(info['valkey_version'])
+    return "valkey-#{valkey}" if valkey
+
+    version_from(info['redis_version'])
+  end
+
+  def self.version_from(raw)
+    Gem::Version.new(raw) if raw.present?
+  rescue ArgumentError
     nil
   end
+  private_class_method :version_from
 
   # Eagerly determined at module load (single-threaded by Zeitwerk), so the
   # `attr_reader` accessors below are thread-safe afterwards.
@@ -45,9 +66,10 @@ module ServiceVersions
     attr_reader :influxdb, :postgresql, :redis
   end
 
+  # Valkey is no Gem::Version (see .fetch_redis) and counts as unknown here
   def self.at_least?(service, version_string)
     current = public_send(service)
-    return false unless current
+    return false unless current.is_a?(Gem::Version)
 
     current >= Gem::Version.new(version_string)
   end
