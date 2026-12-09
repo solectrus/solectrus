@@ -1,0 +1,67 @@
+# Recorded against the live update server and left untouched. The spec
+# stands the clock at recorded_at, so the answer never expires. Re-record
+# with `VCR=all` when the format of outdated_stack changes, then move the
+# clock of the spec to the new recorded_at.
+---
+http_interactions:
+- request:
+    method: get
+    uri: https://update.solectrus.de/
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      Accept:
+      - application/json
+      User-Agent:
+      - SOLECTRUS/v1.5-beta-141-gf195dee (Darwin; arm64; 27.2.0; 1789377420) FEATURES/0
+        INFLUXDB/2.7.12 POSTGRESQL/16.16 REDIS/7.4.2
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Alt-Svc:
+      - h3=":443"; ma=2592000
+      Cache-Control:
+      - max-age=43200, private
+      Content-Type:
+      - application/json; charset=utf-8
+      Date:
+      - Wed, 09 Dec 2026 12:30:05 GMT
+      Etag:
+      - W/"c6bda68ab7f9de502f30d94a9f37c627"
+      Referrer-Policy:
+      - strict-origin-when-cross-origin
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      Vary:
+      - Accept,X-Requested-With,Accept-Encoding
+      X-Content-Type-Options:
+      - nosniff
+      X-Frame-Options:
+      - SAMEORIGIN
+      X-Permitted-Cross-Domain-Policies:
+      - none
+      X-Request-Id:
+      - 1d130ce8-4c71-4fba-8743-3772627dee34
+      X-Xss-Protection:
+      - 1; mode=block
+      Transfer-Encoding:
+      - chunked
+    body:
+      encoding: UTF-8
+      string: '{"version":"v1.4.1","registration_status":"unregistered","outdated_stack":[{"component":"postgresql","version":"16.16","reason":"upgrade_available"},{"component":"redis","version":"7.4.2","reason":"patch_available"},{"component":"influxdb","version":"2.7.12","reason":"end_of_life"}],"setup_id":"1789377420","expires_at":"2026-12-10T01:30:05+01:00","registration_reminder_at":"2026-09-17T11:17:00+02:00","registration_due_at":"2026-09-21T11:17:00+02:00","notifications":[{"id":15,"title":"Version
+        1.4 zeigt, was das E-Auto pro Kilometer kostet","published_at":"2026-11-28T11:09:00+01:00","body":"<div>Die
+        aktuelle Version 1.4 bringt u.a. diese Neuerungen:<br><br></div><ul><li>Neue
+        Seite fürs E-Auto: Kosten und Verbrauch pro 100 km, auch mit den Ladungen
+        an öffentlichen Ladesäulen</li><li>Ersparnis des E-Autos gegenüber einem Verbrenner
+        und der Wärmepumpe gegenüber Öl oder Gas, berechnet aus den eigenen Messwerten
+        und amtlichen Preisen</li><li>Die KI-Anbindung trägt jetzt auch Rechnungen
+        ein, etwa die Auswärtsladungen aus der PDF-Rechnung des Ladestromanbieters</li><li>Jahresvergleich:
+        jeder Monat neben demselben Monat der Vorjahre</li><li>Auf dem Smartphone
+        bedient sich SOLECTRUS jetzt (fast) wie eine native App</li><li>Dunkelmodus
+        und kontrastreiche Farben gibt es jetzt auch ohne Sponsoring</li></ul><div><br>Alle
+        Details mit Screenshots und Beispielen im Blog:<br><a href=\"https://solectrus.de/blog/version-1-4/\">https://solectrus.de/blog/version-1-4/<br></a><br></div>"}],"signature":"3LO2/Mw8wI/7MBbD+DCBu42wSCYG39G8hIoSVaszg6sPiIHh6QX9s9Z1Meo23hwNM+Ypch8S4bvJugTj1thSCg=="}'
+  recorded_at: Wed, 09 Dec 2026 12:30:05 GMT
+recorded_with: VCR 6.4.1

@@ -383,6 +383,58 @@ describe UpdateCheck do
     end
   end
 
+  describe '#outdated_stack' do
+    # The cassette holds an untouched answer of the live update server, signed
+    # with the real key. It expires twelve hours after the recording, so the
+    # clock stands at the moment of the recording.
+    context 'when the server names outdated components',
+            :recorded_answer,
+            vcr: {
+              cassette_name: 'version_outdated_stack',
+            } do
+      before do
+        travel_to Time.zone.parse('2026-12-09T12:30:05Z')
+        allow(Rails.logger).to receive(:info)
+        allow(HeliosCheck).to receive(:version).and_return(nil)
+        allow(ServiceVersions).to receive_messages(
+          influxdb: Gem::Version.new('2.7.12'),
+          postgresql: Gem::Version.new('16.16'),
+          redis: Gem::Version.new('7.4.2'),
+        )
+      end
+
+      it 'returns them, signed with the rest' do
+        expect(instance.outdated_stack).to eq(
+          [
+            { component: 'postgresql', version: '16.16', reason: 'upgrade_available' },
+            { component: 'redis', version: '7.4.2', reason: 'patch_available' },
+            { component: 'influxdb', version: '2.7.12', reason: 'end_of_life' },
+          ],
+        )
+      end
+    end
+
+    # An older answer, or nothing behind
+    context 'when the server sends no such field' do
+      include_context 'with signature verification'
+
+      before do
+        stub_request(:get, 'https://update.solectrus.de').to_return(
+          headers: { 'Cache-Control' => 'max-age=43200, private' },
+          body: signed_json(version: 'v1.3.0', registration_status: 'complete'),
+        )
+      end
+
+      it { expect(instance.outdated_stack).to eq([]) }
+    end
+
+    context 'with the fallback data' do
+      before { allow(described_class).to receive(:skip_http?).and_return(true) }
+
+      it { expect(instance.outdated_stack).to eq([]) }
+    end
+  end
+
   # Both deadlines come from the update server as absolute times. Nothing here
   # knows how long a phase lasts, so nothing here can be changed by moving the
   # local clock or the local setup_id.

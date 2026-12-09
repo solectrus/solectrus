@@ -27,6 +27,7 @@ class UpdateCheck
              :skip_prompt!,
              :snoozed_banner?,
              :snooze_banner!,
+             :outdated_stack,
              :latest_version,
              :registration_status,
              :kwp,
@@ -71,6 +72,15 @@ class UpdateCheck
 
   def premium_ends_at
     time_from(:premium_ends_at)
+  end
+
+  # The database images of this installation that lag behind the ones HELIOS
+  # installs, as the update server judges them. Each entry names a component,
+  # its version and the reason (see Banner::OutdatedStack::Component). The
+  # server sends the field only while something lags behind. An older answer
+  # and the fallback_data have none.
+  def outdated_stack
+    Array.wrap(latest[:outdated_stack]).grep(Hash)
   end
 
   def trial_available?
