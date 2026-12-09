@@ -14,6 +14,7 @@ class HeliosCheck
   BROWSER_URL_HEADER = 'X-Browser-Url'.freeze
   CACHE_KEY = 'HeliosCheck:version'.freeze
   CACHE_DURATION = 24.hours
+  ABSENT_CACHE_DURATION = 1.hour
   ACTION_REQUIRED_CACHE_KEY = 'HeliosCheck:action_required'.freeze
   ACTION_REQUIRED_CACHE_DURATION = 30.seconds
   NO_ACTION_CACHE_DURATION = 1.hour
@@ -28,6 +29,7 @@ class HeliosCheck
                    :BROWSER_URL_HEADER,
                    :CACHE_KEY,
                    :CACHE_DURATION,
+                   :ABSENT_CACHE_DURATION,
                    :ACTION_REQUIRED_CACHE_KEY,
                    :ACTION_REQUIRED_CACHE_DURATION,
                    :NO_ACTION_CACHE_DURATION,
@@ -58,17 +60,22 @@ class HeliosCheck
   # the cache can hold the version from before an update of HELIOS. Such a
   # caller runs rarely and beside a request of its own, so the probe costs no
   # page.
+  #
+  # Without an answer it returns nil and leaves the cache alone. Watchtower
+  # restarts HELIOS on each of its releases, and a probe in that moment must
+  # not hide HELIOS for a day. For the same reason, the cache holds "no
+  # HELIOS" for an hour only, like after an empty cache during such a restart.
   def version(cached: true)
     return if self.class.skip_http?
+    return renew_version unless cached
 
     Rails
       .cache
-      .fetch(
-        CACHE_KEY,
-        expires_in: CACHE_DURATION,
-        race_condition_ttl: CACHE_RACE_TTL,
-        force: !cached,
-      ) { probe(VERSION_HEADER).presence || false }
+      .fetch(CACHE_KEY, race_condition_ttl: CACHE_RACE_TTL) do |_key, options|
+        found = probe(VERSION_HEADER).presence
+        options.expires_in = found ? CACHE_DURATION : ABSENT_CACHE_DURATION
+        found || false
+      end
       .presence
   end
 
@@ -112,6 +119,10 @@ class HeliosCheck
   end
 
   private
+
+  def renew_version
+    probe(VERSION_HEADER).presence&.tap { Rails.cache.write(CACHE_KEY, it, expires_in: CACHE_DURATION) }
+  end
 
   def probe(header)
     response =

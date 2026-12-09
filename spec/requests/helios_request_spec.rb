@@ -40,6 +40,16 @@ describe 'HELIOS' do
     end
   end
 
+  # Watchtower restarts HELIOS on each of its releases
+  it 'opens HELIOS while it restarts' do
+    stub_request(:get, 'http://helios:3000/up').to_timeout
+    allow(HeliosCheck).to receive(:available?).and_return(true)
+
+    get '/helios'
+
+    expect(response).to redirect_to('http://www.example.com:3999')
+  end
+
   # The cache can hold "no HELIOS" from before HELIOS started
   it 'asks HELIOS again at the click' do
     Rails.cache.write('HeliosCheck:version', false)

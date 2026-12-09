@@ -58,6 +58,15 @@ describe HeliosCheck do
       before { stub_request(:get, 'http://helios:3000/up').to_timeout }
 
       it { is_expected.to be_nil }
+
+      # HELIOS may only restart, like for an update
+      it 'asks again after an hour' do
+        version
+        stub_request(:get, 'http://helios:3000/up').to_return(status: 200, headers: { 'X-Version' => '2.5.1' })
+
+        travel(59.minutes) { expect(instance.version).to be_nil }
+        travel(61.minutes) { expect(instance.version).to eq('2.5.1') }
+      end
     end
 
     context 'when running in test/development' do
@@ -88,12 +97,13 @@ describe HeliosCheck do
       expect(instance.version).to eq('2.5.1')
     end
 
+    # Watchtower restarts HELIOS on each of its releases
     context 'when helios is unreachable' do
       before { stub_request(:get, 'http://helios:3000/up').to_timeout }
 
-      it 'forgets the version' do
+      it 'keeps the version it knew' do
         expect(uncached_version).to be_nil
-        expect(instance).not_to be_available
+        expect(instance.version).to eq('2.5.0')
       end
     end
 

@@ -1,9 +1,10 @@
 # The menu item of HELIOS leads here. HeliosCheck asks HELIOS for its URL at
 # the click, so the link needs no cache and is never stale.
 #
-# Without an answer of HELIOS, the click leads to its installation. The
-# cache can hold "no HELIOS" for a day, like after a start of the dashboard
-# before HELIOS, so the click asks again.
+# Without an answer of HELIOS, the click leads to its installation, unless
+# the cache knows HELIOS: then HELIOS restarts, like for an update. The cache
+# can hold "no HELIOS" for an hour, like after a start of the dashboard before
+# HELIOS, so the click asks again.
 class HeliosController < ApplicationController
   INSTALL_URLS = {
     de: 'https://solectrus.de/install/',
@@ -12,7 +13,8 @@ class HeliosController < ApplicationController
   private_constant :INSTALL_URLS
 
   def show
-    target = HeliosCheck.version(cached: false) ? HeliosCheck.browser_url(request) : install_url
+    helios = HeliosCheck.version(cached: false) || HeliosCheck.available?
+    target = helios ? HeliosCheck.browser_url(request) : install_url
 
     redirect_to target, allow_other_host: true
   end
