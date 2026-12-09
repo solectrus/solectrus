@@ -10,6 +10,7 @@
         .flex.items-center.gap-3
           = render Ui::Button::Component.new( \
               href: registration_path(status: 'snooze'),
+              title: t('.snooze'),
               icon: 'xmark',
               style: :tertiary,
               class: 'text-on-attention/60 text-lg',

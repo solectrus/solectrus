@@ -12,6 +12,13 @@ describe Banner::Component, type: :component do
       expect(result.to_html).to include('This SOLECTRUS installation is not registered yet')
       expect(result.to_html).to include('Register now')
     end
+
+    # A screen reader names the x by its title
+    it 'names the x' do
+      render_inline(component)
+
+      expect(page).to have_link('Remind me later', href: '/registration/snooze')
+    end
   end
 
   context 'when not admin' do

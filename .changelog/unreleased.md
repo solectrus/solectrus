@@ -75,6 +75,7 @@ Keep every section, an empty one included.
 - The live view now updates at the rate of the measurements. Before, a request for the current value of a forecast or a price, like one of an AI agent, could slow the updates down to one per minute.
 - The tooltip of a chart now keeps every value in one column when a label is long, like the lost feed-in revenue of the heat pump. Before, its value stood out to the right of the others (#6289).
 - The menu entry of HELIOS now stays, or returns within an hour, when HELIOS does not answer for a moment, like while it restarts for an update. A click on it then opens HELIOS. Before, the entry could disappear for a day, and a click led to the installation of HELIOS.
+- A screen reader now names the x of the banner for the registration, "Remind me later". Before, it read the x as a link without a name.
 
 ## Maintenance
 
