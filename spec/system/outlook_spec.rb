@@ -1,8 +1,8 @@
-describe 'Forecast' do
-  it 'displays the forecast page with chart' do
-    visit '/forecast'
+describe 'Outlook' do
+  it 'displays the outlook with its charts' do
+    visit '/outlook'
 
-    expect(page).to have_current_path('/forecast')
+    expect(page).to have_current_path('/outlook')
     expect(page.title).to include('Ausblick')
 
     # Check that navigation links are present
@@ -13,8 +13,8 @@ describe 'Forecast' do
     expect(page).to have_link('Jahr')
     expect(page).to have_link('Gesamt')
 
-    # Check that forecast timeframe navigation is present
-    expect(page).to have_css('#forecast-timeframe')
+    # Check that the timeframe navigation of the outlook is present
+    expect(page).to have_css('#outlook-timeframe')
 
     # The page shows today and tomorrow first
     expect(page).to have_text('Heute und morgen')
@@ -30,22 +30,22 @@ describe 'Forecast' do
     end
   end
 
-  it 'switches between today and tomorrow and the full forecast' do
-    visit '/forecast'
+  it 'switches between today and tomorrow and the full outlook' do
+    visit '/outlook'
 
-    within('#forecast-timeframe') { find('a[data-nav=next]').click }
+    within('#outlook-timeframe') { find('a[data-nav=next]').click }
 
-    expect(page).to have_current_path('/forecast/full')
+    expect(page).to have_current_path('/outlook/full')
     expect(page).to have_text('Die nächsten 3 Tage')
 
-    within('#forecast-timeframe') { find('a[data-nav=prev]').click }
+    within('#outlook-timeframe') { find('a[data-nav=prev]').click }
 
-    expect(page).to have_current_path('/forecast')
+    expect(page).to have_current_path('/outlook')
     expect(page).to have_text('Heute und morgen')
   end
 
-  it 'navigates to day view from forecast page' do
-    visit '/forecast'
+  it 'navigates to day view from the outlook' do
+    visit '/outlook'
 
     # Find and click the "TAG" link
     first('a', text: 'TAG').click

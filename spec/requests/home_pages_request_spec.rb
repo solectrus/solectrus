@@ -117,7 +117,7 @@ describe 'Home pages' do
 
       get balance_home_path(sensor_name: 'inverter_power', timeframe: tomorrow)
 
-      expect(response).to redirect_to(forecast_path)
+      expect(response).to redirect_to(outlook_path)
     end
 
     it 'goes back to now on the house page' do

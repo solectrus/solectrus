@@ -1,4 +1,4 @@
-- strip = Forecast::PriceStrip::Component.new(timeframe:)
+- strip = Outlook::PriceStrip::Component.new(timeframe:)
 / A strip without prices leaves no gap below the charts
 - if strip.render?
   = turbo_stream.update 'electricity-rate-forecast-chart' do

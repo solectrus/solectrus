@@ -56,9 +56,9 @@ describe 'Lockup' do
       context 'with correct codeword and return_to' do
         it 'redirects to return_to path' do
           post '/lockup/unlock',
-               params: { lockup: { codeword:, return_to: '/forecast' } }
+               params: { lockup: { codeword:, return_to: '/outlook' } }
 
-          expect(response).to redirect_to('/forecast')
+          expect(response).to redirect_to('/outlook')
         end
       end
 

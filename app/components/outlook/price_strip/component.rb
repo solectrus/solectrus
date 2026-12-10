@@ -1,8 +1,8 @@
-# The strip of the electricity price below the charts of the forecast
+# The strip of the electricity price below the forecast charts of the outlook
 # (Sensor::Chart::ElectricityRateForecast). It drives the controller of
 # ChartLoader, without its frame: the strip has no title and no button for
 # the full screen.
-class Forecast::PriceStrip::Component < ViewComponent::Base
+class Outlook::PriceStrip::Component < ViewComponent::Base
   def initialize(timeframe:)
     super()
     @chart = Sensor::Chart::ElectricityRateForecast.new(timeframe:)

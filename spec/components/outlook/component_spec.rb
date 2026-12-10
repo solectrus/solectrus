@@ -1,4 +1,4 @@
-describe Forecast::Component do
+describe Outlook::Component do
   subject(:component) { described_class.new(days: 7) }
 
   let(:outdoor_temp_exists) { true }

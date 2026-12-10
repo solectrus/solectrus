@@ -27,9 +27,9 @@ class TimeframePage::Sensor
   # The name of the timeframe "all", nil for the default
   def label_for_all = nil
 
-  # Forward from today into the forecast
-  def forecast?
-    Sensor::HomePage.forecast?(@namespace.to_sym) && Sensor::Config.exists?(:inverter_power_forecast)
+  # Forward from today into the outlook
+  def outlook?
+    Sensor::HomePage.outlook?(@namespace.to_sym) && Sensor::Config.exists?(:inverter_power_forecast)
   end
 
   # Whether the page offers a kind of timeframe (see

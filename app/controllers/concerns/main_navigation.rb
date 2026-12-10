@@ -8,7 +8,7 @@ module MainNavigation # rubocop:disable Metrics/ModuleLength
       [
         root_item,
         (inverter_item if Setting.enable_multi_inverter),
-        (forecast_item if forecast_enabled?),
+        (outlook_item if outlook_enabled?),
         (house_item if Setting.enable_custom_consumer),
         (heatpump_item if Setting.enable_heatpump),
         (car_item if Sensor::HomePage.available?(:cars)),
@@ -23,7 +23,7 @@ module MainNavigation # rubocop:disable Metrics/ModuleLength
     end
 
     # First the views of the energy, in the order of their importance. All but
-    # the forecast share the timeframe, which looks ahead instead. Then the
+    # the outlook share the timeframe, which looks ahead instead. Then the
     # other pages. A phone shows the first of them in its tab bar, the primary
     # items, and lists the rest, the secondary items, in the page More.
     def build_mobile_items
@@ -33,7 +33,7 @@ module MainNavigation # rubocop:disable Metrics/ModuleLength
         (heatpump_item if Setting.enable_heatpump),
         (car_item if Sensor::HomePage.available?(:cars)),
         (inverter_item if Setting.enable_multi_inverter),
-        (forecast_item if forecast_enabled?),
+        (outlook_item if outlook_enabled?),
       ].compact.map { it.merge(view: true) }
 
       views + [
@@ -80,10 +80,10 @@ module MainNavigation # rubocop:disable Metrics/ModuleLength
       helpers.vite_asset_path('images/logo-full.svg')
     end
 
-    def forecast_enabled?
-      return @forecast_enabled if defined?(@forecast_enabled)
+    def outlook_enabled?
+      return @outlook_enabled if defined?(@outlook_enabled)
 
-      @forecast_enabled =
+      @outlook_enabled =
         Setting.enable_forecast &&
           Sensor::Config.exists?(:inverter_power_forecast)
     end
@@ -296,18 +296,18 @@ module MainNavigation # rubocop:disable Metrics/ModuleLength
       }
     end
 
-    def forecast_item
+    def outlook_item
       {
-        name: t('layout.forecast'),
+        name: t('layout.outlook'),
         icon: 'wand-magic-sparkles',
         icon_only: true,
-        href: forecast_path,
-        current: helpers.controller_namespace == 'forecast',
+        href: outlook_path,
+        current: helpers.controller_namespace == 'outlook',
       }
     end
 
     def computed_timeframe
-      if helpers.controller_namespace == 'forecast'
+      if helpers.controller_namespace == 'outlook'
         'day'
       elsif helpers.respond_to?(:timeframe)
         helpers.timeframe

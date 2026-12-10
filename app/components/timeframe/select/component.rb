@@ -25,29 +25,29 @@ class Timeframe::Select::Component < ViewComponent::Base
   public_constant :KINDS
 
   # `page` gives the address of the selected timeframe and tells which kinds
-  # and whether the forecast the page offers (see TimeframePage::Sensor).
+  # and whether the outlook the page offers (see TimeframePage::Sensor).
   # `comparisons` are the links to the comparisons of the years, if any.
-  # `forecast` says that the select belongs to the forecast, which none of
+  # `outlook` says that the select belongs to the outlook, which none of
   # the fields can mark.
-  def initialize(timeframe:, page:, comparisons: nil, forecast: false)
+  def initialize(timeframe:, page:, comparisons: nil, outlook: false)
     super()
     @timeframe = timeframe
     @page = page
     @comparisons = comparisons
-    @forecast = forecast
+    @outlook = outlook
   end
 
   attr_reader :timeframe, :comparisons
 
-  # The forecast, after the fields, as the arrow of today leads to it
-  def forecast_items
-    return [] unless @page.forecast?
+  # The outlook, after the fields, as the arrow of today leads to it
+  def outlook_items
+    return [] unless @page.outlook?
 
-    [{ name: t('.next_days'), href: helpers.forecast_path, current: @forecast }]
+    [{ name: t('.next_days'), href: helpers.outlook_path, current: @outlook }]
   end
 
-  # The forecast looks like the period of a field
-  def forecast_classes(item)
+  # The outlook looks like the period of a field
+  def outlook_classes(item)
     [
       'flex items-center px-3 py-2 max-lg:py-3 rounded-control text-callout max-lg:text-subhead max-lg:leading-6 cursor-pointer transition-colors focus-ring',
       item[:current] ? SELECTED_COLORS : UNSELECTED_COLORS,

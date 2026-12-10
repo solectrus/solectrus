@@ -22,7 +22,7 @@ module Sensor::HomePage
   # of the route helper of the page, so SensorPathHelper can build a path from
   # it. The car page has no hours view, because its numbers come from full
   # days, no chart in its live view, because its sensors report far less
-  # often, and no way forward into the PV forecast.
+  # often, and no way forward into the outlook.
   PAGES = {
     balance: {},
     heatpump: {
@@ -44,7 +44,7 @@ module Sensor::HomePage
       feature: :car,
       hours: false,
       live_chart: false,
-      forecast: false,
+      outlook: false,
     },
   }.freeze
   private_constant :PAGES
@@ -75,8 +75,8 @@ module Sensor::HomePage
     # hours timeframe to today, and the timeframe select hides it.
     def hours?(key) = page(key).fetch(:hours, true)
 
-    # Whether the timeframe navigation leads from today into the PV forecast
-    def forecast?(key) = page(key).fetch(:forecast, true)
+    # Whether the timeframe navigation leads from today into the outlook
+    def outlook?(key) = page(key).fetch(:outlook, true)
 
     # Whether the live view of the page has a chart. Without one, the address
     # of the live view has no sensor. A page that is no home page has its

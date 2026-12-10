@@ -22,7 +22,7 @@ class TimeframePage::List
 
   def label_for_all = I18n.t('timeframe.total')
 
-  def forecast? = false
+  def outlook? = false
 
   def offers?(kind) = @kinds.include?(kind)
 end

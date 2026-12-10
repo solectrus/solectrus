@@ -19,9 +19,9 @@ describe 'Sessions' do
     def return_to = response.parsed_body.at_css('input[name="return_to"]')['value']
 
     it 'returns to the page the user came from' do
-      get '/login', headers: { 'Referer' => 'http://www.example.com/forecast?x=1' }
+      get '/login', headers: { 'Referer' => 'http://www.example.com/outlook?x=1' }
 
-      expect(return_to).to eq('/forecast?x=1')
+      expect(return_to).to eq('/outlook?x=1')
     end
 
     it 'returns to the start for a referer that is no address' do
@@ -121,10 +121,10 @@ describe 'Sessions' do
                username: 'admin',
                password:,
              },
-             return_to: '/forecast',
+             return_to: '/outlook',
            }
 
-      expect(response).to redirect_to('/forecast')
+      expect(response).to redirect_to('/outlook')
     end
 
     context 'with malicious return_to' do
@@ -174,9 +174,9 @@ describe 'Sessions' do
 
     it 'redirects to return_to path' do
       login_as_admin
-      delete '/logout', params: { return_to: '/forecast' }
+      delete '/logout', params: { return_to: '/outlook' }
 
-      expect(response).to redirect_to('/forecast')
+      expect(response).to redirect_to('/outlook')
     end
 
     it 'redirects to root for a return_to that is no address' do
@@ -188,7 +188,7 @@ describe 'Sessions' do
 
     it 'redirects to root for an array as return_to' do
       login_as_admin
-      delete '/logout', params: { return_to: ['/forecast'] }
+      delete '/logout', params: { return_to: ['/outlook'] }
 
       expect(response).to redirect_to('/')
     end

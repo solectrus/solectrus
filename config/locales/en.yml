@@ -32,7 +32,7 @@ en:
     car_comparison: EV vs. combustion car
     amortization: Amortization
     essentials: Essentials
-    forecast: Outlook
+    outlook: Outlook
     top10: Top 10
     about: About SOLECTRUS
     fullscreen_on: Fullscreen
@@ -367,23 +367,24 @@ en:
     car_no_driving_yet: No drives yet
     car_no_charging_cost: No price for the charging sessions
   forecast:
-    title: Outlook
     today: Today
-    next_days:
-      one: Tomorrow
-      other: The next %{count} days
     approximately: About as expected
     better_html: '%{value} more than expected'
     worse_html: '%{value} less than expected'
     expect_html: '%{value} expected'
     expect_remaining_html: '%{value} still expected'
-    today_and_tomorrow: Today and tomorrow
     range: Range
     average: Average
     price_tier: Price tier
     price_gap:
       pending: Electricity price not available yet
       missing: No electricity price is available for this time
+  outlook:
+    title: Outlook
+    next_days:
+      one: Tomorrow
+      other: The next %{count} days
+    today_and_tomorrow: Today and tomorrow
   login:
     title: Log in as admin
     missing_password_error: Unable to log in because no password has been configured.

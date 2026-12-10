@@ -78,7 +78,7 @@ describe Sensor::Chart::InverterPowerForecast do
   describe '#data' do
     # Forecast data is sampled at 15-min intervals (see Concerns::Forecast).
     # The chart spans 7 days; the actual sensor only has data for today up
-    # to "now", matching the real shape on the /forecast page.
+    # to "now", matching the real shape on the /outlook page.
     def build_15min_forecast_series
       start = Date.current.beginning_of_day.in_time_zone
       timestamps = Array.new(7 * 24 * 4) { |i| start + (i * 15).minutes }

@@ -53,12 +53,12 @@
           = t('.year')
         = render Timeframe::Select::YearPicker::Component.new(min_date:, timeframe:, name: 'year-picker-input')
 
-    / Date range. Without the forecast beside it, it fills the row of a phone.
+    / Date range. Without the outlook beside it, it fills the row of a phone.
     - if offers?(:range)
       / Spacer with divider
       .hidden.lg:landscape:block.col-span-2.border-t.border-faint
 
-      div class=[TILE_CLASSES, ('col-span-2' if forecast_items.empty?)]
+      div class=[TILE_CLASSES, ('col-span-2' if outlook_items.empty?)]
         span[
           class= LABEL_CLASSES
           id= 'range-picker-input-button-label'
@@ -66,12 +66,12 @@
           = t('.date_range')
         = render Timeframe::Select::DayPicker::Component.new(min_date:, timeframe:, name: 'range-picker-input', range: true)
 
-    / The forecast beside the range on a phone. A wide screen has it after
+    / The outlook beside the range on a phone. A wide screen has it after
       today.
-    - forecast_items.each do |item|
+    - outlook_items.each do |item|
       .flex.flex-col.gap-1.min-w-0.lg:landscape:hidden
-        span class=LABEL_CLASSES = t('forecast.title')
-        = link_to item[:name], item[:href], class: forecast_classes(item), 'aria-current': ('page' if item[:current])
+        span class=LABEL_CLASSES = t('outlook.title')
+        = link_to item[:name], item[:href], class: outlook_classes(item), 'aria-current': ('page' if item[:current])
 
     / Spacer with divider
     .hidden.lg:landscape:block.col-span-2.border-t.border-faint

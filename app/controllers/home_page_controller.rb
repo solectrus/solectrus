@@ -18,18 +18,18 @@ class HomePageController < ApplicationController
     return redirect_to(future_path) if timeframe.future? && future_path
     return redirect_to(path_for(sensor_name, timeframe)) unless offered_selection?
 
-    remember_forecast_origin
+    remember_outlook_origin
     load_missing_or_stale_summary_days(timeframe)
   end
 
   private
 
-  # The forecast leads back to the page that leads to it, with its chart and
-  # its selection (see Forecast::HomeController#origin)
-  def remember_forecast_origin
-    return unless timeframe_page.forecast?
+  # The outlook leads back to the page that leads to it, with its chart and
+  # its selection (see Outlook::HomeController#origin)
+  def remember_outlook_origin
+    return unless timeframe_page.outlook?
 
-    session[:forecast_origin] = {
+    session[:outlook_origin] = {
       'namespace' => helpers.controller_namespace,
       'sensor_name' => chart_sensor_name.to_s,
       'params' => selection_params.compact.transform_keys(&:to_s),
@@ -85,9 +85,9 @@ class HomePageController < ApplicationController
   # same address without it.
   def offered_selection? = true
 
-  # Where a future timeframe goes. The forecast page takes it over, if the
-  # installation has a forecast at all. Pages without one override this.
+  # Where a future timeframe goes. The outlook takes it over, if the
+  # installation has a PV forecast at all. Pages without one override this.
   def future_path
-    forecast_path if Sensor::Config.exists?(:inverter_power_forecast)
+    outlook_path if Sensor::Config.exists?(:inverter_power_forecast)
   end
 end

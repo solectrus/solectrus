@@ -6,7 +6,7 @@ module McpServer
     # get_totals (which only knows measured actuals).
     #
     # The energy integration / day aggregation live in the shared domain classes
-    # Sensor::Forecast::Day / TodayAnalyzer (also used by the /forecast UI); this
+    # Sensor::Forecast::Day / TodayAnalyzer (also used by the /outlook UI); this
     # tool only fetches the series and formats the result.
     class Forecast < Base
       GENERATION_SENSOR = :inverter_power_forecast

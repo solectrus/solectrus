@@ -26,7 +26,7 @@ Keep every section, an empty one included.
 
 ## Improvements
 
-- The page Forecast is now called Outlook.
+- The page Forecast is now called Outlook, also in its address /outlook. The old address /forecast leads there, so bookmarks and the installed app keep working.
 - The pages look the same everywhere now: one set of colors, text sizes and corners, also in dark mode. Cards, hints and buttons share one style.
 - The states of charge in the balance and the share of PV of the heat pump and of a charge now set a space before the percent sign, like every other figure. Before, they read "64%" beside "43 %".
 - The details of a consumer on a phone and the tooltip of the heat pump name the energy by source in short, "PV" and "Grid", so each row fits on one line.

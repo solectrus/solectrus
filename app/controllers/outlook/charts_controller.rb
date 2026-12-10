@@ -1,6 +1,6 @@
-class Forecast::ChartsController < ApplicationController
+class Outlook::ChartsController < ApplicationController
   def show
-    redirect_to forecast_path and return unless turbo_frame_request?
+    redirect_to outlook_path and return unless turbo_frame_request?
 
     render formats: :turbo_stream
   end

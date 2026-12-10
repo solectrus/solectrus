@@ -8,10 +8,10 @@ describe TimeframePage::List do
     expect(page.url_template).to eq('/cars/unassigned/charging_sessions/wallbox/:timeframe')
   end
 
-  it 'offers the given kinds and no forecast' do
+  it 'offers the given kinds and no outlook' do
     page = described_class.new(route: :cars_visits_path, params: {}, kinds: %i[year all])
 
     expect(%i[year all hours].map { page.offers?(it) }).to eq([true, true, false])
-    expect(page).not_to be_forecast
+    expect(page).not_to be_outlook
   end
 end

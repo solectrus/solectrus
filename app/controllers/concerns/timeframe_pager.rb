@@ -13,7 +13,7 @@ module TimeframePager
       items = TimeframePagerItems.new(
         timeframe:,
         path: ->(timeframe) { path_with_timeframe(timeframe) },
-        forecast_path: (forecast_path if TimeframePage::Sensor.new(namespace: helpers.controller_namespace, sensor_name: nil).forecast?),
+        outlook_path: (outlook_path if TimeframePage::Sensor.new(namespace: helpers.controller_namespace, sensor_name: nil).outlook?),
       ).to_h.merge(timeframe:)
       year_comparison? ? items.merge(period: nil) : items
     end

@@ -39,13 +39,13 @@ describe 'Timeframe pager' do
 
       expect(pager['class']).to eq('hidden')
       expect(period).to be_nil
-      expect(arrows).to eq(%w[/inverter_power/2026-10-22 /forecast])
+      expect(arrows).to eq(%w[/inverter_power/2026-10-22 /outlook])
     end
 
     it 'turns today to yesterday and to the forecast' do
       get '/inverter_power/day'
 
-      expect(arrows).to eq(%w[/inverter_power/2026-10-22 /forecast])
+      expect(arrows).to eq(%w[/inverter_power/2026-10-22 /outlook])
     end
 
     it 'turns a day to the days around it' do
@@ -99,47 +99,47 @@ describe 'Timeframe pager' do
     def tabs = response.parsed_body.css('nav[data-tabs] a').map { URI(it['href']).path }
 
     it 'names the days of the forecast' do
-      get '/forecast'
+      get '/outlook'
 
       expect(period.text.squish).to eq('Today and tomorrow')
-      expect(URI(period['href']).path).to eq('/forecast')
+      expect(URI(period['href']).path).to eq('/outlook')
 
-      get '/forecast/full'
+      get '/outlook/full'
 
       expect(period.text.squish).to eq('The next 7 days')
-      expect(arrows).to eq(%w[/forecast])
+      expect(arrows).to eq(%w[/outlook])
     end
 
     it 'leads back to the page that led here' do
       get '/power_balance/2026-10-20'
-      get '/forecast'
+      get '/outlook'
 
       expect(tabs.first(2)).to eq(%w[/power_balance/now /power_balance/day])
-      expect(arrows).to eq(%w[/power_balance/day /forecast/full])
+      expect(arrows).to eq(%w[/power_balance/day /outlook/full])
     end
 
     it 'leads to the power balance of the inverter without a page before' do
-      get '/forecast'
+      get '/outlook'
 
       expect(tabs.first(2)).to eq(%w[/inverter_power/now /inverter_power/day])
-      expect(arrows).to eq(%w[/inverter_power/day /forecast/full])
+      expect(arrows).to eq(%w[/inverter_power/day /outlook/full])
     end
 
     # The timeframe select of the forecast marks the forecast alone, not the
     # period chosen last
     it 'marks the forecast in the timeframe select' do
       get '/inverter_power/2020'
-      get '/forecast?select=1', headers: { 'Turbo-Frame' => 'modal' }
+      get '/outlook?select=1', headers: { 'Turbo-Frame' => 'modal' }
 
       select = response.parsed_body.at_css('.timeframe-select')
-      expect(select.css('a[aria-current]').map { [it.text, it['href']] }).to eq([['Next days', '/forecast']])
+      expect(select.css('a[aria-current]').map { [it.text, it['href']] }).to eq([['Next days', '/outlook']])
       expect(select.at_css('[data-controller="timeframe--select--year-picker--component"]')['data-timeframe--select--year-picker--component-value-value']).to be_nil
       expect(select.css('a[href*="/all/by_"]').map(&:text)).to eq(%w[Months Quarters Seasons])
     end
 
     it 'selects a timeframe of the page that led here' do
       get '/power_balance/2026-10-20'
-      get '/forecast?select=1', headers: { 'Turbo-Frame' => 'modal' }
+      get '/outlook?select=1', headers: { 'Turbo-Frame' => 'modal' }
 
       expect(response.parsed_body.at_css('[data-timeframe--select--component-url-template-value]')['data-timeframe--select--component-url-template-value'])
         .to eq('/power_balance/:timeframe')
@@ -169,13 +169,13 @@ describe 'Timeframe pager' do
 
       expect(response.body).to include('Select timeframe')
       expect(comparisons).to be_empty
-      expect(response.parsed_body.css('.timeframe-select a[href="/forecast"]')).to be_empty
+      expect(response.parsed_body.css('.timeframe-select a[href="/outlook"]')).to be_empty
     end
 
     it 'offers the forecast' do
       get '/inverter_power/2026-10?select=1', headers: { 'Turbo-Frame' => 'modal' }
 
-      forecast = response.parsed_body.at_css('.timeframe-select a[href="/forecast"]')
+      forecast = response.parsed_body.at_css('.timeframe-select a[href="/outlook"]')
       expect(forecast.text).to eq('Next days')
       expect(forecast['aria-current']).to be_nil
     end

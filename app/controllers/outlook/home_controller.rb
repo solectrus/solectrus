@@ -1,4 +1,4 @@
-class Forecast::HomeController < ApplicationController
+class Outlook::HomeController < ApplicationController
   # The period of a phone opens the timeframe select here
   include TimeframeSelectModal
 
@@ -8,7 +8,7 @@ class Forecast::HomeController < ApplicationController
 
   def index
     return redirect_to(root_path) unless Sensor::Config.exists?(:inverter_power_forecast)
-    return redirect_to(forecast_path) if full? && !more_days?
+    return redirect_to(outlook_path) if full? && !more_days?
 
     # Render HTML page with lazy frame placeholders
     render
@@ -16,7 +16,7 @@ class Forecast::HomeController < ApplicationController
 
   private
 
-  # Only the route /forecast/full sets it, not a query parameter
+  # Only the route /outlook/full sets it, not a query parameter
   def full? = request.path_parameters[:range] == 'full'
 
   # Whether the forecast has days after tomorrow
@@ -43,7 +43,7 @@ class Forecast::HomeController < ApplicationController
   def period_name
     return title unless days
 
-    full? ? t('forecast.next_days', count: days) : t('forecast.today_and_tomorrow')
+    full? ? t('outlook.next_days', count: days) : t('outlook.today_and_tomorrow')
   end
 
   helper_method def timeframe
@@ -54,19 +54,19 @@ class Forecast::HomeController < ApplicationController
   end
 
   helper_method def title
-    t('forecast.title')
+    t('outlook.title')
   end
 
   # The period, as the home pages have it (see Timeframe::Pager::Component).
-  # It opens the timeframe select, which marks the forecast. The arrows lead
-  # from today to today and tomorrow, and from there to the full forecast.
+  # It opens the timeframe select, which marks the outlook. The arrows lead
+  # from today to today and tomorrow, and from there to the full outlook.
   # Back from today and tomorrow is the page that led here.
   helper_method def pager_items
     {
-      period: { name: period_name, href: forecast_path },
+      period: { name: period_name, href: outlook_path },
       arrows: {
-        prev: full? ? forecast_path : timeframe_page.path('day'),
-        next: (forecast_full_path if !full? && more_days?),
+        prev: full? ? outlook_path : timeframe_page.path('day'),
+        next: (outlook_full_path if !full? && more_days?),
       },
     }
   end
@@ -82,10 +82,10 @@ class Forecast::HomeController < ApplicationController
     )
   end
 
-  # The home page seen last that leads to the forecast (see
-  # HomePageController#remember_forecast_origin). Without one, the power
+  # The home page seen last that leads to the outlook (see
+  # HomePageController#remember_outlook_origin). Without one, the power
   # balance of the inverter.
-  def origin = session[:forecast_origin] || {}
+  def origin = session[:outlook_origin] || {}
 
   def timeframe_select_template = 'timeframe_select'
 

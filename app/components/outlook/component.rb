@@ -1,4 +1,4 @@
-class Forecast::Component < ViewComponent::Base
+class Outlook::Component < ViewComponent::Base
   def initialize(days:)
     super()
     @days = days

@@ -43,7 +43,7 @@ describe 'Administrator login' do
 
   context 'when coming from a specific page' do
     before do
-      visit '/forecast'
+      visit '/outlook'
       page.execute_script(
         "document.querySelector('a[href=\"/login\"]').click()",
       )
@@ -53,14 +53,14 @@ describe 'Administrator login' do
       fill_in 'admin_user_password', with: 'secret'
       click_on 'Anmelden'
 
-      expect(page).to have_current_path('/forecast')
+      expect(page).to have_current_path('/outlook')
       expect(page).to have_link(href: %r{/logout}, visible: :all)
     end
 
     it 'returns to that page when cancelling' do
       click_on 'Abbrechen'
 
-      expect(page).to have_current_path('/forecast')
+      expect(page).to have_current_path('/outlook')
       expect(page).to have_link(href: '/login', visible: :all)
     end
   end
@@ -81,12 +81,12 @@ describe 'Administrator login' do
     end
 
     it 'returns to the current page when logging out from a public page' do
-      visit '/forecast'
+      visit '/outlook'
       page.execute_script(
         "document.querySelector('a[href^=\"/logout\"]').click()",
       )
 
-      expect(page).to have_current_path('/forecast')
+      expect(page).to have_current_path('/outlook')
       expect(page).to have_link(href: '/login', visible: :all)
     end
 
@@ -95,7 +95,7 @@ describe 'Administrator login' do
     # frame to its spinner placeholder; without a reload it stays stuck. The
     # chart must come back after logout.
     it 'reloads lazy charts after logging out on a chart page' do
-      visit '/forecast'
+      visit '/outlook'
       within('#inverter-power-forecast-chart') do
         expect(page).to have_css('canvas')
       end
@@ -104,7 +104,7 @@ describe 'Administrator login' do
         "document.querySelector('a[href^=\"/logout\"]').click()",
       )
 
-      expect(page).to have_current_path('/forecast')
+      expect(page).to have_current_path('/outlook')
       expect(page).to have_link(href: '/login', visible: :all)
       within('#inverter-power-forecast-chart') do
         expect(page).to have_css('canvas')

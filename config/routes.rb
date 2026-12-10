@@ -20,10 +20,12 @@
 #                   oauth_authorize GET              /oauth/authorize(.:format)                                              oauth/authorizations#new
 #                                   POST             /oauth/authorize(.:format)                                              oauth/authorizations#create
 #                       oauth_token POST             /oauth/token(.:format)                                                  oauth/tokens#create
-#                          forecast GET              /forecast(.:format)                                                     forecast/home#index
-#                     forecast_full GET              /forecast/full(.:format)                                                forecast/home#index {range: "full"}
-#              forecast_price_strip GET              /forecast/price_strip(.:format)                                         forecast/price_strips#show
-#                    forecast_chart GET              /forecast/:id(.:format)                                                 forecast/charts#show {id: /inverter_power|outdoor_temp/}
+#                           outlook GET              /outlook(.:format)                                                      outlook/home#index
+#                      outlook_full GET              /outlook/full(.:format)                                                 outlook/home#index {range: "full"}
+#               outlook_price_strip GET              /outlook/price_strip(.:format)                                          outlook/price_strips#show
+#                     outlook_chart GET              /outlook/:id(.:format)                                                  outlook/charts#show {id: /inverter_power|outdoor_temp/}
+#                                   GET              /forecast(.:format)                                                     redirect(301, path: /outlook)
+#                                   GET              /forecast/*rest                                                         redirect(301, path: /outlook/%{rest})
 #                  cars_fuel_prices GET              /cars(/:car)/savings/fuel_prices(/:timeframe)(.:format)                 cars/fuel_prices#index {car: /\d/, timeframe: /\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2}|P\d{1,2}H|\d{4}-\d{2}-\d{2}|P\d{1,3}D|\d{4}-W\d{2}|\d{4}-\d{2}|P\d{1,2}M|\d{4}|P\d{1,2}Y|now|day|week|month|year|all/}
 #                      cars_savings GET              /cars(/:car)/savings(/:timeframe)(.:format)                             cars/savings#index {car: /\d/, timeframe: /\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2}|P\d{1,2}H|\d{4}-\d{2}-\d{2}|P\d{1,3}D|\d{4}-W\d{2}|\d{4}-\d{2}|P\d{1,2}M|\d{4}|P\d{1,2}Y|now|day|week|month|year|all/}
 #              heatpump_fuel_prices GET              /heatpump/savings/fuel_prices(/:timeframe)(.:format)                    heatpump/savings#fuel_prices {timeframe: /\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2}|P\d{1,2}H|\d{4}-\d{2}-\d{2}|P\d{1,3}D|\d{4}-W\d{2}|\d{4}-\d{2}|P\d{1,2}M|\d{4}|P\d{1,2}Y|now|day|week|month|year|all/}
@@ -208,19 +210,24 @@ Rails.application.routes.draw do
   # config/routes/mcp.rb
   draw :mcp
 
-  get '/forecast', to: 'forecast/home#index', as: :forecast
-  # The full forecast, while /forecast shows today and tomorrow
-  get '/forecast/full', to: 'forecast/home#index', as: :forecast_full, defaults: { range: 'full' }
+  get '/outlook', to: 'outlook/home#index', as: :outlook
+  # The full outlook, while /outlook shows today and tomorrow
+  get '/outlook/full', to: 'outlook/home#index', as: :outlook_full, defaults: { range: 'full' }
 
-  scope :forecast, module: :forecast do
-    get '/price_strip', to: 'price_strips#show', as: :forecast_price_strip
+  scope :outlook, module: :outlook do
+    get '/price_strip', to: 'price_strips#show', as: :outlook_price_strip
     get '/:id',
         to: 'charts#show',
-        as: :forecast_chart,
+        as: :outlook_chart,
         constraints: {
           id: /inverter_power|outdoor_temp/,
         }
   end
+
+  # The page was called Forecast before. Bookmarks and the start page of an
+  # installed app keep working.
+  get '/forecast', to: redirect(path: '/outlook')
+  get '/forecast/*rest', to: redirect(path: '/outlook/%{rest}'), format: false
 
   # The savings of the cars against a combustion car, with the selected car
   # in front. Before the home pages, because the car page would take

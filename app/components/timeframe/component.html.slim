@@ -1,5 +1,5 @@
 / The way to the insights of a home page stands left of its timeframe
-= render Timeframe::TrendsButton::Component.new(timeframe:, variant: :bar) unless forecast_mode?
+= render Timeframe::TrendsButton::Component.new(timeframe:, variant: :bar) unless outlook_mode?
 
 .flex-auto.max-w-full.grid.items-center.gap-4.text-on-chrome/85.tracking-wider.whitespace-nowrap.text-body class=(can_navigate? ? 'grid-cols-[1fr_auto_1fr]' : 'grid-cols-1') data-timeframe-label=period_name data-timeframe-dates=period_dates
   - if can_navigate?
@@ -11,7 +11,7 @@
         .lg:landscape:px-2.py-1
           = icon 'chevron-left', class: 'fa-lg opacity-50'
 
-  - if forecast_mode?
+  - if outlook_mode?
     div class=['px-2 py-2 leading-5', label_classes]
       = period_name
 

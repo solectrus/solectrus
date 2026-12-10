@@ -1,4 +1,4 @@
-describe Forecast::HomeController do
+describe Outlook::HomeController do
   let(:controller) { described_class.new }
 
   # The days the forecast has. The page shows two of them first, see the
