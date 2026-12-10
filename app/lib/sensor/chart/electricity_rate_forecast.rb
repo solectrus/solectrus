@@ -1,11 +1,11 @@
-# The electricity price of each quarter hour of the forecast as a strip of
-# color, below the chart of the PV forecast (#2150). So the cheap hours and
-# the sun show one above the other.
-# The strip colors each quarter hour from the cheapest to the most expensive
-# one (chartPluginPriceStrip.ts), and its tooltip names the price.
+# The electricity price of each quarter hour of the forecast as a low chart
+# in steps, below the chart of the PV forecast (#2150). So the cheap hours
+# and the sun show one above the other.
+# Each step takes a color from the cheapest to the most expensive quarter
+# hour (chartPluginPriceSteps.ts). The axis and the tooltip name the price.
 #
 # Its time axis and the width of its y-axis are those of the forecast charts,
-# so a quarter hour stands below the same one of the chart above.
+# so a quarter hour stands below the same one of the charts above.
 #
 # Only while the electricity price varies over a day: by a dynamic price or
 # by price tiers (see #supported?). A day with one fixed price for all of
@@ -22,7 +22,18 @@ class Sensor::Chart::ElectricityRateForecast < Sensor::Chart::Base
   GAP_ID = 'electricity_rate_gap'.freeze
   private_constant :GAP_ID
 
-  # Whether the strip shows: while a day of the chart has a price that
+  PADDING = 8
+  private_constant :PADDING
+
+  # Room above and below the prices, so the line keeps off the edges
+  GRACE = '10%'.freeze
+  private_constant :GRACE
+
+  # Few ticks: the chart is low
+  MAX_TICKS = 4
+  private_constant :MAX_TICKS
+
+  # Whether the chart shows: while a day of the chart has a price that
   # varies. A dynamic price shows only for today and tomorrow, because the
   # days after have no spot price yet and would be grey. The tiers are known
   # for every day.
@@ -37,20 +48,19 @@ class Sensor::Chart::ElectricityRateForecast < Sensor::Chart::Base
   def decimals = Sensor::Units[:money_per_kwh].exact_precision
 
   def options
+    step = FORECAST::SERIES_INTERVAL.in_milliseconds
     super.deep_merge(
-      layout: { autoPadding: false, padding: 0 },
+      # Room for the labels of the top and the bottom tick
+      layout: { autoPadding: false, padding: { top: PADDING, bottom: PADDING } },
       interaction: { intersect: false, mode: 'index' },
       plugins: {
-        priceStrip: {
-          enabled: true,
-          dataset: 'electricity_rate',
-          gapDataset: GAP_ID,
-          step: FORECAST::SERIES_INTERVAL.in_milliseconds,
-          darkOpacity: 0.85,
-        },
-        # At the bottom of the strip
-        tooltip: { position: 'fixedBottom', yAlign: 'top' },
+        priceSteps: { enabled: true, dataset: 'electricity_rate', gapDataset: GAP_ID, step: },
+        # As in the charts above
+        nowLine: FORECAST::NOW_LINE,
       },
+      # The gaps keep out of the axis of the prices, which would else reach
+      # down to their zero
+      scales: { GAP_ID => { axis: 'y', display: false } },
     )
   end
 
@@ -63,7 +73,7 @@ class Sensor::Chart::ElectricityRateForecast < Sensor::Chart::Base
     # colors and tell nothing
     varying = (dynamic_dates + tiered_dates).to_set
     rates = quarters.map { schedule.price_at(:electricity, it)&.round(decimals) if varying.include?(it.to_date) }
-    # Without any spot price, the grey strip stays and tells the reason
+    # Without any spot price, the grey chart stays and tells the reason
     gaps = gap_dataset(rates)
     return if rates.none? && gaps.nil?
 
@@ -85,8 +95,8 @@ class Sensor::Chart::ElectricityRateForecast < Sensor::Chart::Base
 
   def tier_kind(name) = name == :electricity ? I18n.t('forecast.price_tier') : Price.human_enum_name(:name, name)
 
-  # The quarter hours of the dynamic days without a price, which the strip
-  # fills grey. Each names its reason as the row of its tooltip: the spot
+  # The quarter hours of the dynamic days without a price, which the chart
+  # shades grey, on an axis of their own. Each names its reason as the row of its tooltip: the spot
   # prices of tomorrow come out in the afternoon of today, so a gap
   # tomorrow is one that is not published yet. A gap today is one of the
   # collector. Nil without a gap.
@@ -98,6 +108,7 @@ class Sensor::Chart::ElectricityRateForecast < Sensor::Chart::Base
       id: GAP_ID,
       label: '',
       data: reasons.map { 0 if it },
+      yAxisID: GAP_ID,
       tooltipTexts: reasons.map { I18n.t(it, scope: 'forecast.price_gap') if it },
       colorClass: 'bg-price-gap',
       showLine: false,
@@ -131,8 +142,8 @@ class Sensor::Chart::ElectricityRateForecast < Sensor::Chart::Base
     @quarters ||= Price::SpotPrices.quarters_between(days.first.beginning_of_day, days.last.tomorrow.beginning_of_day)
   end
 
-  # No line and no point: the strip shows the prices. The row of the
-  # tooltip names the price, as the strip has no title of its own.
+  # No line and no point: the plugin draws the steps in their colors. The
+  # row of the tooltip names the price, as the chart has no title of its own.
   def style_for_sensor(sensor)
     super.merge(showLine: false, fill: false, pointRadius: 0, pointHoverRadius: 0, tooltipPrefix: true)
   end
@@ -154,12 +165,17 @@ class Sensor::Chart::ElectricityRateForecast < Sensor::Chart::Base
     }
   end
 
-  # Takes the width of the y-axis of the forecast charts, without drawing
+  # The width of the y-axis of the charts above, so the time lines up.
+  # The axis spans the prices, not from zero: the chart is low, and the
+  # cheap hours shall stand out against the dear ones.
   def y_scale_options
     {
       fixedWidth: FORECAST::Y_AXIS_WIDTH,
-      ticks: { display: false },
-      grid: { display: false },
+      beginAtZero: false,
+      grace: GRACE,
+      # The top tick names the currency alone: the unit of a price per kWh
+      # would widen the axes of all charts. The tooltip names the full unit.
+      ticks: { maxTicksLimit: MAX_TICKS, callback: 'formatUnitAtTop', topUnit: Currency.symbol },
       border: { display: false },
     }
   end

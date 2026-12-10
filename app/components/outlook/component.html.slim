@@ -1,26 +1,32 @@
 - if days
-  / A phone in landscape has the width but not the height for two charts
-    below each other: their labels below the days would leave no room for the
-    curves. There the charts stand side by side.
-  .flex.flex-col.flex-1.gap-2.max-lg:landscape:flex-row.max-lg:landscape:gap-4 data={ controller: 'outlook--component' }
+  / Three charts on the same time axis: the temperature, the PV forecast and
+    the electricity price below it, so the cheap hours and the sun show one
+    above the other. A phone in landscape lacks the height for three charts
+    below each other, so the temperature stands beside the other two there,
+    and the PV forecast keeps a height of its own, even if the page scrolls.
+  .flex.flex-col.flex-1.gap-3.max-lg:landscape:flex-row.max-lg:landscape:gap-4 data={ controller: 'outlook--component' }
     - if show_outdoor_temp?
-      .flex-1.flex.flex-col
+      div class=[grow(:outdoor_temp), 'flex flex-col min-h-0']
         = render Ui::LazyFrame::Component.new id: 'outdoor-temp-forecast-chart',
                                               src: helpers.outlook_chart_path(:outdoor_temp, days:),
-                                              class: 'flex-1 flex flex-col relative',
+                                              class: 'flex-1 min-h-0 flex flex-col relative',
+                                              style: zoom_style(first: true),
                                               loading: 'lazy'
 
-    .flex-1.flex.flex-col.gap-2
-      = render Ui::LazyFrame::Component.new id: 'inverter-power-forecast-chart',
-                                            src: helpers.outlook_chart_path(:inverter_power, days:),
-                                            class: 'flex-1 flex flex-col relative',
-                                            loading: 'lazy'
+    div class=[grow(:inverter_power), 'flex flex-col gap-3 min-h-0']
+      div class='flex flex-col flex-[3] min-h-0 max-lg:landscape:min-h-40'
+        = render Ui::LazyFrame::Component.new id: 'inverter-power-forecast-chart',
+                                              src: helpers.outlook_chart_path(:inverter_power, days:),
+                                              class: 'flex-1 min-h-0 flex flex-col relative',
+                                              style: zoom_style(first: !show_outdoor_temp?),
+                                              loading: 'lazy'
 
-      / Below the PV forecast, so a phone in landscape keeps it with that
-        chart. No spinner: the strip is too low for one.
-      - if show_price_strip?
-        = render Ui::LazyFrame::Component.new(id: 'electricity-rate-forecast-chart', src: helpers.outlook_price_strip_path(days:), class: 'block h-3', loading: 'lazy') do
-          .h-3
+      / No spinner: the chart is too low for one. In landscape it is as low as
+        its axis allows, as the height leaves too little for a share.
+      - if show_price_chart?
+        .flex.flex-col.flex-1.min-h-0.max-lg:landscape:flex-none
+          = render Ui::LazyFrame::Component.new(id: 'electricity-rate-forecast-chart', src: helpers.outlook_price_chart_path(days:), class: 'flex-1 min-h-0 flex flex-col max-lg:landscape:flex-none max-lg:landscape:h-14', loading: 'lazy') do
+            .flex-1
 - else
   .flex.flex-1.items-center.justify-center
     = render Ui::EmptyState::Component.new(icon: 'sun', title: t('data.blank'), size: :small)

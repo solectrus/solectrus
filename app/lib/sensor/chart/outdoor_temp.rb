@@ -1,4 +1,16 @@
 class Sensor::Chart::OutdoorTemp < Sensor::Chart::MinmaxBase
+  # The temperature forecast: dashed like every forecast and faint. The dark
+  # colors of the scale vanish on the dark background, so the dark theme draws
+  # it stronger. The forecast has fewer points than the grid of the chart, so
+  # the line spans the empty points between them.
+  FORECAST_STYLE = {
+    borderDash: FORECAST_DASH,
+    opacity: 0.35,
+    darkOpacity: 0.8,
+    spanGaps: true,
+  }.freeze
+  private_constant :FORECAST_STYLE
+
   def chart_sensor_names
     names = %i[outdoor_temp]
     names << :outdoor_temp_forecast if timeframe.today?
@@ -25,7 +37,7 @@ class Sensor::Chart::OutdoorTemp < Sensor::Chart::MinmaxBase
 
   def style_for_sensor(sensor)
     if sensor.name == :outdoor_temp_forecast
-      super.merge(fill: false, **Sensor::Chart::OutdoorTempForecast::CURVE_STYLE)
+      super.merge(fill: false, **FORECAST_STYLE)
     else
       super
     end

@@ -368,19 +368,20 @@ de:
     car_no_charging_cost: Kein Preis für die Ladevorgänge hinterlegt
   forecast:
     today: Heute
+    tomorrow: Morgen
     approximately: Etwa wie erwartet
     better_html: '%{value} mehr als erwartet'
     worse_html: '%{value} weniger als erwartet'
     expect_html: Erwartet werden %{value}
     expect_remaining_html: Erwartet werden noch %{value}
     range: Spanne
-    average: Durchschnitt
     price_tier: Preisstufe
     price_gap:
       pending: Strompreis noch nicht vorhanden
       missing: Für diese Zeit ist kein Strompreis vorhanden
   outlook:
     title: Ausblick
+    now: Jetzt
     next_days:
       one: Morgen
       other: Die nächsten %{count} Tage

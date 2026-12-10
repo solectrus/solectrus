@@ -29,6 +29,12 @@
   @apply lg:landscape:max-h-175 lg:landscape:min-h-0 lg:landscape:flex-auto;
 }
 
+/* A page of full height whose charts stand below each other, like the
+   outlook, takes the whole window */
+.page-full-window {
+  @apply lg:landscape:max-h-none;
+}
+
 /* A page with a fixed navigation fills the window on a phone, where main
    scrolls below the navigation */
 .page-fixed-nav {

@@ -1,0 +1,7 @@
+- chart = Outlook::PriceChart::Component.new(timeframe:)
+/ A chart without prices leaves no gap below the charts
+- if chart.render?
+  = turbo_stream.update 'electricity-rate-forecast-chart' do
+    = render chart
+- else
+  = turbo_stream.remove 'electricity-rate-forecast-chart'

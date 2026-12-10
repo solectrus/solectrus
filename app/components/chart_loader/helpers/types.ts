@@ -140,10 +140,15 @@ export type TooltipConfigExtras = TooltipConfig & {
   anchorToValues?: boolean;
 };
 
-// Extended tick options with custom callback marker, and the index of the one
-// label a chart wants drawn in bold.
+// Extended tick options with custom callback marker, the index of the one
+// label a chart wants drawn in bold, and the unit of the top tick for the
+// marker formatUnitAtTop, if shorter than the unit of the chart.
 export type ExtendedTickOptions = {
   callback?:
-    ((value: number | string) => string) | 'formatTemperature' | 'formatAbs';
+    | ((value: number | string) => string)
+    | 'formatTemperature'
+    | 'formatAbs'
+    | 'formatUnitAtTop';
   emphasize?: number;
+  topUnit?: string;
 };

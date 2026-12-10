@@ -1,6 +1,11 @@
-- turbo_exempts_page_from_cache
-- content_for :full_height, true
-- extra_stimulus_controllers 'swipe'
+ruby:
+  turbo_exempts_page_from_cache
+  content_for :full_height, true
+  outlook = Outlook::Component.new(days:)
+  # Three charts below each other need the whole window, two keep the height
+  # of the other pages
+  content_for :full_window, true if days && outlook.show_price_chart?
+  extra_stimulus_controllers 'swipe'
 
 - content_for :sub_nav do
   .flex.flex-col.gap-2.pb-2.lg:landscape:flex-row.lg:landscape:items-center.lg:landscape:justify-between.lg:landscape:gap-0.lg:landscape:py-5
@@ -19,4 +24,4 @@
 .lg:landscape:hidden
   = render Timeframe::Pager::Component.new(**pager_items)
 
-= render Outlook::Component.new(days:)
+= render outlook

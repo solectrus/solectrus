@@ -36,13 +36,22 @@ describe Sensor::Chart::ElectricityRateForecast do
       expect(gap[:data][index_at(start + 3.hours)]).to eq(0)
       expect(gap[:tooltipTexts][index_at(start + 3.hours)]).to eq(I18n.t('forecast.price_gap.missing'))
       expect(gap[:tooltipTexts][index_at(start + 1.day + 1.hour)]).to eq(I18n.t('forecast.price_gap.pending'))
-      expect(chart.options.dig(:plugins, :priceStrip, :gapDataset)).to eq('electricity_rate_gap')
+      expect(chart.options.dig(:plugins, :priceSteps, :gapDataset)).to eq('electricity_rate_gap')
     end
 
-    it 'fills the chart with the strip, on the axis of the forecast charts' do
-      expect(chart.options.dig(:plugins, :priceStrip)).to include(enabled: true, dataset: 'electricity_rate')
+    # Their zero would else stretch the axis of the prices down to zero
+    it 'keeps the gaps out of the axis of the prices' do
+      gap = chart.data[:datasets].find { it[:id] == 'electricity_rate_gap' }
+
+      expect(gap[:yAxisID]).to eq('electricity_rate_gap')
+      expect(chart.options.dig(:scales, 'electricity_rate_gap')).to eq(axis: 'y', display: false)
+    end
+
+    it 'draws the steps on the axis of the forecast charts, not from zero' do
+      expect(chart.options.dig(:plugins, :priceSteps)).to include(enabled: true, dataset: 'electricity_rate')
       expect(chart.options.dig(:scales, :x)).to include(min: start.to_i * 1000, max: (start + 2.days).to_i * 1000)
-      expect(chart.options.dig(:scales, :y, :fixedWidth)).to eq(50)
+      expect(chart.options.dig(:scales, :y)).to include(fixedWidth: Sensor::Chart::Concerns::Forecast::Y_AXIS_WIDTH, beginAtZero: false)
+      expect(chart.options.dig(:scales, :y)).to include(ticks: include(callback: 'formatUnitAtTop', topUnit: Currency.symbol))
     end
   end
 

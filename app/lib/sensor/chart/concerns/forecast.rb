@@ -11,14 +11,31 @@ module Sensor
         # The step of the time series in both forecast charts
         SERIES_INTERVAL = 15.minutes
 
-        # The width of the y-axis, so the charts and the strip of the price
-        # line up (see ElectricityRateForecast)
-        Y_AXIS_WIDTH = 50
+        # The width of each y-axis, so the charts of the outlook line up (see
+        # ElectricityRateForecast). It holds the top tick with its
+        # unit (formatUnitAtTop), like "12,5 kW".
+        Y_AXIS_WIDTH = 56
+
+        # A dashed line at the current time (chartPluginNowLine.ts), at the start
+        # of its step. There the measured values end and the band begins, so the
+        # line meets them. The time after it is shaded.
+        NOW_LINE = { enabled: true, step: SERIES_INTERVAL.in_milliseconds, shade: true }.freeze
+
+        # Room above the first chart for the label of the line of now
+        NOW_LABEL_ROOM = 22
+
+        # Room above the other charts, for half of their top tick. A fixed
+        # room puts the top of the chart area where Outlook::Component expects
+        # it for the zoom buttons.
+        TOP_ROOM = 12
+
+        # Few ticks, as the charts are low
+        MAX_TICKS = 4
 
         # The time axis of the forecast
         TIME_OPTIONS = { tooltipFormat: 'cccc, HH:mm', unit: 'day' }.freeze
 
-        public_constant :BOUNDARY_INTERVAL, :NOON_HOUR, :MS_PER_SECOND, :SERIES_INTERVAL, :Y_AXIS_WIDTH, :TIME_OPTIONS
+        public_constant :BOUNDARY_INTERVAL, :NOON_HOUR, :MS_PER_SECOND, :SERIES_INTERVAL, :Y_AXIS_WIDTH, :TIME_OPTIONS, :NOW_LINE, :NOW_LABEL_ROOM, :TOP_ROOM, :MAX_TICKS
 
         def type
           'line'
@@ -31,28 +48,14 @@ module Sensor
         def options
           return super unless forecast_sensor_data
 
-          super.merge(
+          super.deep_merge(
             interaction: {
               intersect: false,
               mode: 'index',
             },
-            layout: {
-              autoPadding: false,
-              padding: {
-                bottom: 80,
-              },
-            }, # Extra space for custom x-axis labels
-            plugins:
-              super[:plugins].merge(
-                customXAxisLabels: {
-                  enabled: true,
-                  labels: x_axis_labels,
-                },
-                # A dashed line at the current time (chartPluginNowLine.ts),
-                # at the start of its step. There the measured values end and
-                # the band begins, so the line meets them.
-                nowLine: { enabled: true, step: SERIES_INTERVAL.in_milliseconds },
-              ),
+            layout: { padding: { top: first_chart? ? NOW_LABEL_ROOM : TOP_ROOM } },
+            # The first chart of the outlook names the line of now above it
+            plugins: { nowLine: first_chart? ? NOW_LINE.merge(label: I18n.t('outlook.now')) : NOW_LINE },
           )
         end
 
@@ -107,11 +110,12 @@ module Sensor
         def y_scale_options
           return super unless forecast_sensor_data
 
-          super.merge(fixedWidth: Y_AXIS_WIDTH)
-        end
-
-        def x_axis_labels
-          @x_axis_labels ||= label_builder.build_labels
+          super.deep_merge(
+            fixedWidth: Y_AXIS_WIDTH,
+            # The unit only at the top tick, so the axis keeps narrow
+            ticks: { maxTicksLimit: MAX_TICKS, callback: 'formatUnitAtTop' },
+            border: { display: false },
+          )
         end
 
         def forecast_data
@@ -185,6 +189,9 @@ module Sensor
             end
           end
         end
+
+        # Whether the chart is the first of the outlook, the one at its top
+        def first_chart? = false
 
         # Template methods: Subclasses must implement
         def forecast_sensor_name

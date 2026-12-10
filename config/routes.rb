@@ -22,7 +22,7 @@
 #                       oauth_token POST             /oauth/token(.:format)                                                  oauth/tokens#create
 #                           outlook GET              /outlook(.:format)                                                      outlook/home#index
 #                      outlook_full GET              /outlook/full(.:format)                                                 outlook/home#index {range: "full"}
-#               outlook_price_strip GET              /outlook/price_strip(.:format)                                          outlook/price_strips#show
+#               outlook_price_chart GET              /outlook/price_chart(.:format)                                          outlook/price_charts#show
 #                     outlook_chart GET              /outlook/:id(.:format)                                                  outlook/charts#show {id: /inverter_power|outdoor_temp/}
 #                                   GET              /forecast(.:format)                                                     redirect(301, path: /outlook)
 #                                   GET              /forecast/*rest                                                         redirect(301, path: /outlook/%{rest})
@@ -215,7 +215,7 @@ Rails.application.routes.draw do
   get '/outlook/full', to: 'outlook/home#index', as: :outlook_full, defaults: { range: 'full' }
 
   scope :outlook, module: :outlook do
-    get '/price_strip', to: 'price_strips#show', as: :outlook_price_strip
+    get '/price_chart', to: 'price_charts#show', as: :outlook_price_chart
     get '/:id',
         to: 'charts#show',
         as: :outlook_chart,

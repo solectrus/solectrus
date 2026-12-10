@@ -105,6 +105,7 @@ html.scroll-pt-4.scroll-pb-20 class= html_theme_classes lang= I18n.locale style=
       / The kinds of a page are classes of main (see page.css)
       main.page[
         class=('page-full-height' if full_height)
+        class=('page-full-window' if full_height && content_for?(:full_window))
         class=('page-fixed-nav' if fixed_nav)
         class=('page-grouped' if content_for?(:grouped))
       ]

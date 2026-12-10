@@ -9,7 +9,7 @@ type AxisColors = {
 };
 
 // Applies number formatting to Y-axis tick labels, honoring the custom
-// callback marker for absolute values.
+// callback markers for absolute values and for the unit at the top tick.
 export const applyYAxisTickFormatter = (
   options: ChartOptions,
   formattedNumber: (value: number, target?: 'axis' | 'tooltip') => string,
@@ -22,6 +22,19 @@ export const applyYAxisTickFormatter = (
       typeof value === 'number'
         ? formattedNumber(Math.abs(value), 'axis')
         : value;
+  } else if (yTicks.callback === 'formatUnitAtTop') {
+    // The top tick names the unit once, or the shorter `topUnit`, the others
+    // show the number alone
+    const { topUnit } = yTicks;
+    options.scales!.y!.ticks!.callback = (value, index, ticks) => {
+      if (typeof value !== 'number') return value;
+
+      const text = formattedNumber(value, 'axis');
+      const number = text.replace(/\s\D+$/, '');
+      if (index !== ticks.length - 1) return number;
+
+      return topUnit ? `${number} ${topUnit}` : text;
+    };
   } else if (typeof yTicks.callback !== 'function') {
     options.scales!.y!.ticks!.callback = (value) =>
       typeof value === 'number' ? formattedNumber(value, 'axis') : value;

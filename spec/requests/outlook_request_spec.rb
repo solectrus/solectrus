@@ -22,9 +22,14 @@ describe 'Outlook' do
     it_behaves_like 'sponsoring redirects', '/outlook'
 
     context 'when HTML request' do
-      it 'renders the page' do
+      it 'keeps the height of the other pages without the chart of the price' do
+        Price.delete_all
+        Price.create!(name: :electricity, starts_at: Date.current - 1.year, amount_per_kwh: 0.3)
+
         get outlook_path
         expect(response).to have_http_status(:ok)
+        expect(response.parsed_body.at_css('main.page-full-height')).to be_present
+        expect(response.parsed_body.at_css('main.page-full-window')).to be_nil
       end
 
       it 'includes turbo frames for navigation and charts' do
@@ -125,7 +130,7 @@ describe 'Outlook' do
         add_influx_point(name: Sensor::Config.measurement(:public_grid_price), fields: { Sensor::Config.field(:public_grid_price) => 0.2 }, time: Date.current.beginning_of_day + 1.hour)
       end
 
-      it 'shows the strip of the price only for today and tomorrow' do
+      it 'shows the chart of the price only for today and tomorrow' do
         get outlook_path
         expect(response.body).to include('turbo-frame id="electricity-rate-forecast-chart"')
 
@@ -133,22 +138,30 @@ describe 'Outlook' do
         expect(response.body).not_to include('electricity-rate-forecast-chart')
       end
 
-      it 'fills the strip with its own chart' do
-        get outlook_price_strip_path(days: 2), headers: { 'Turbo-Frame' => 'electricity-rate-forecast-chart' }
+      it 'fills the window with the three charts' do
+        get outlook_path
+        expect(response.parsed_body.at_css('main.page-full-height.page-full-window')).to be_present
+
+        get outlook_full_path
+        expect(response.parsed_body.at_css('main.page-full-window')).to be_nil
+      end
+
+      it 'fills the frame of the price with its own chart' do
+        get outlook_price_chart_path(days: 2), headers: { 'Turbo-Frame' => 'electricity-rate-forecast-chart' }
 
         expect(response.body).to include('target="electricity-rate-forecast-chart"')
         expect(response.body).to include('data-controller="chart-loader--component"')
-        expect(response.body).to include('priceStrip')
+        expect(response.body).to include('priceSteps')
       end
 
-      # A grey strip points to the missing prices
-      it 'keeps the strip while the price has no spot prices' do
+      # A grey chart points to the missing prices
+      it 'keeps the chart while the price has no spot prices' do
         delete_influx_data
 
-        get outlook_price_strip_path(days: 2), headers: { 'Turbo-Frame' => 'electricity-rate-forecast-chart' }
+        get outlook_price_chart_path(days: 2), headers: { 'Turbo-Frame' => 'electricity-rate-forecast-chart' }
 
         expect(response.body).not_to include('turbo-stream action="remove"')
-        expect(response.body).to include('priceStrip')
+        expect(response.body).to include('priceSteps')
         expect(response.body).to include('electricity_rate_gap')
       end
     end
@@ -164,9 +177,9 @@ describe 'Outlook' do
     end
 
     it 'keeps the rest of the path and the query' do
-      get '/forecast/price_strip?days=2'
+      get '/forecast/price_chart?days=2'
 
-      expect(response).to redirect_to('/outlook/price_strip?days=2')
+      expect(response).to redirect_to('/outlook/price_chart?days=2')
     end
   end
 end

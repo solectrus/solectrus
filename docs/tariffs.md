@@ -159,9 +159,9 @@ A faint band behind the price paid spans a typical day of the period: from the m
 
 The bar of the grid import shows the electricity price below its energy, and its tooltip shows it as well. The live view shows the price of now. A timeframe shows the price paid per kWh, as the chart does. A click on the price opens the chart.
 
-The outlook shows the electricity price of each quarter hour as a strip of color below the PV forecast. The colors run from the cheapest to the most expensive price of the strip, so the cheap hours show also on an expensive day. The tooltip names the price and the tiers of the electricity price and of the grid fee. Only a day whose quarter hours have more than one price shows the strip, also by the tiers of the grid fee alone. Price tiers show the strip in the outlook of eight days as well.
+The outlook shows the electricity price of each quarter hour as a low chart in steps below the PV forecast. Its axis starts at the lowest price, not at zero, so the cheap hours stand out. The steps take their colors from the cheapest to the most expensive price of the chart, so the cheap hours show also on an expensive day. The tooltip names the price and the tiers of the electricity price and of the grid fee. Only a day whose quarter hours have more than one price shows in the chart, also by the tiers of the grid fee alone. Price tiers show the chart in the outlook of eight days as well.
 
-A dynamic price shows the strip only for today and tomorrow, because the spot prices reach only to tomorrow. If a day of the outlook of eight days has a dynamic price, the strip stays out there. A quarter hour of a dynamic day without a price shows grey, and its tooltip gives the reason: tomorrow, there is no price yet, today, the price is missing.
+A dynamic price shows the chart only for today and tomorrow, because the spot prices reach only to tomorrow. If a day of the outlook of eight days has a dynamic price, the chart stays out there. A quarter hour of a dynamic day without a price shows grey, and its tooltip gives the reason: tomorrow, there is no price yet, today, the price is missing.
 
 ## Grid energy through the battery
 

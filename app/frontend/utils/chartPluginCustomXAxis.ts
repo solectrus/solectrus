@@ -10,12 +10,12 @@ const CHART_BOTTOM_MARGIN = 10;
 const DEFAULT_LINE_OFFSET_Y = 14;
 const DEFAULT_COLOR = '#6b7280';
 
+const cssVar = (name: string): string =>
+  getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
 // A label without a color of its own takes the color of the axis, which
 // follows the light or dark mode
-const axisColor = (): string =>
-  getComputedStyle(document.documentElement)
-    .getPropertyValue('--chart-axis-color')
-    .trim() || DEFAULT_COLOR;
+const axisColor = (): string => cssVar('--chart-axis-color') || DEFAULT_COLOR;
 
 interface LineConfig {
   text?: string;
@@ -23,12 +23,15 @@ interface LineConfig {
   suffix?: string;
   font?: string;
   color?: string;
+  // A CSS variable for the color, read at each draw, so it follows the mode
+  colorVar?: string;
   offsetY?: number;
   md?: {
     text: string;
     suffix?: string;
     font?: string;
     color?: string;
+    colorVar?: string;
     offsetY?: number;
   } | null;
 }
@@ -111,7 +114,10 @@ export function buildCustomXAxisPlugin(
             const fontSize = document.fullscreenElement ? 18 : 14;
             const defaultFont = `${fontSize}px ${Chart.defaults.font.family}`;
             ctx.font = config.font || defaultFont;
-            ctx.fillStyle = config.color || defaultColor;
+            ctx.fillStyle =
+              config.color ||
+              (config.colorVar && cssVar(config.colorVar)) ||
+              defaultColor;
             const yPos = yStart + (config.offsetY ?? DEFAULT_LINE_OFFSET_Y);
             ctx.fillText(config.text, xPos, yPos);
 

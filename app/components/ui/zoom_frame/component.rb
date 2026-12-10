@@ -15,8 +15,10 @@ class Ui::ZoomFrame::Component < ViewComponent::Base
 
   # z-6, not z-10: above the canvas and the loading overlay (z-5), but below
   # the header, whose own stacking context is z-10. At the same level these
-  # buttons would cover a menu opened from the navigation above them.
-  CONTROLS_CLASS = 'absolute right-0 top-0 z-6 flex items-center gap-3 ' \
+  # buttons would cover a menu opened from the navigation above them. A
+  # container can move them from the corner with the variables --zoom-top and
+  # --zoom-right, like into the chart area (see Outlook::Component).
+  CONTROLS_CLASS = 'absolute right-[var(--zoom-right,0px)] top-[var(--zoom-top,0px)] z-6 flex items-center gap-3 ' \
                    'group-data-zoomed/zoom:right-4 group-data-zoomed/zoom:top-4'.freeze
 
   # The title spans the full width beside the buttons, so clicks pass through

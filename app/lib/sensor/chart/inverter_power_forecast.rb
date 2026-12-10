@@ -1,5 +1,7 @@
 module Sensor
   module Chart
+    # The PV forecast of the outlook. Below each day it names the day and the
+    # energy it brings (Sensor::Forecast::LabelBuilder).
     class InverterPowerForecast < Base
       include Concerns::Forecast
       prepend Concerns::ForecastBand
@@ -11,6 +13,10 @@ module Sensor
         *BAND_SENSOR_NAMES,
       ].freeze
       public_constant :FORECAST_SENSOR_NAMES
+
+      # Room below the chart for the labels of the days
+      PADDING_BOTTOM = 70
+      private_constant :PADDING_BOTTOM
 
       def unit
         return if chart_sensors.none?
@@ -26,7 +32,19 @@ module Sensor
         forecast_data.size.clamp(1, 14)
       end
 
+      def options
+        return super unless forecast_sensor_data
+
+        super.deep_merge(
+          layout: { padding: { bottom: PADDING_BOTTOM } },
+          plugins: { customXAxisLabels: { enabled: true, labels: label_builder.build_labels } },
+        )
+      end
+
       private
+
+      # Above the chart of the temperature is the first chart of the outlook
+      def first_chart? = !Sensor::Config.exists?(:outdoor_temp_forecast)
 
       def tooltip_options
         super.merge(
@@ -37,17 +55,6 @@ module Sensor
 
       def crosshair_options
         { zoom: { enabled: false }, sync: { enabled: false } }
-      end
-
-      def zoom_options
-        {
-          zoom: {
-            drag: {
-              enabled: true,
-            },
-            mode: 'x',
-          },
-        }
       end
 
       def forecast_sensor_name
@@ -69,12 +76,7 @@ module Sensor
       end
 
       def label_builder
-        @label_builder ||=
-          Sensor::Forecast::LabelBuilder.new(
-            forecast_data,
-            today_analyzer,
-            value_key: :total_wh,
-          )
+        @label_builder ||= Sensor::Forecast::LabelBuilder.new(forecast_data, today_analyzer)
       end
 
       def style_for_sensor(sensor)

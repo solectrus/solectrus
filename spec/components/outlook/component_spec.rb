@@ -27,28 +27,47 @@ describe Outlook::Component do
     end
   end
 
-  describe '#show_price_strip?' do
+  describe '#show_price_chart?' do
     before { Price.delete_all }
 
-    it 'shows the strip for today and tomorrow with a dynamic price' do
+    it 'shows the chart for today and tomorrow with a dynamic price' do
       Price.create!(name: :electricity, starts_at: Date.current - 1.year, dynamic: true)
 
-      expect(described_class.new(days: 2).show_price_strip?).to be(true)
-      expect(component.show_price_strip?).to be(false)
+      expect(described_class.new(days: 2).show_price_chart?).to be(true)
+      expect(component.show_price_chart?).to be(false)
     end
 
-    it 'shows no strip with a fixed price' do
+    it 'shows no chart with a fixed price' do
       Price.create!(name: :electricity, starts_at: Date.current - 1.year, amount_per_kwh: 0.3)
 
-      expect(described_class.new(days: 2).show_price_strip?).to be(false)
+      expect(described_class.new(days: 2).show_price_chart?).to be(false)
     end
 
-    it 'shows the strip for all days with price tiers' do
+    it 'shows the chart for all days with price tiers' do
       windows = Price::Window::DAY_TYPES.map { { tier: 2, day_type: it, from: '00:00', to: '06:00' } }
       Price.create!(name: :electricity, starts_at: Date.current - 1.year, amount_per_kwh: 0.3, tier_amounts: [0.2], windows:)
 
-      expect(described_class.new(days: 2).show_price_strip?).to be(true)
-      expect(component.show_price_strip?).to be(true)
+      expect(described_class.new(days: 2).show_price_chart?).to be(true)
+      expect(component.show_price_chart?).to be(true)
+    end
+  end
+
+  # The PV forecast tells more than the temperature, and the price adds to
+  # its column
+  describe '#grow' do
+    before { Price.delete_all }
+
+    it 'gives the PV forecast three shares and the temperature two' do
+      Price.create!(name: :electricity, starts_at: Date.current - 1.year, amount_per_kwh: 0.3)
+
+      expect(component.grow(:inverter_power)).to start_with('flex-[3]')
+      expect(component.grow(:outdoor_temp)).to start_with('flex-[2]')
+    end
+
+    it 'adds a share for the chart of the price' do
+      Price.create!(name: :electricity, starts_at: Date.current - 1.year, dynamic: true)
+
+      expect(described_class.new(days: 2).grow(:inverter_power)).to start_with('flex-[4]')
     end
   end
 end

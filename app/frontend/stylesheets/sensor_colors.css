@@ -235,7 +235,7 @@
   /* A pause of a charge while the car stays plugged in: a grey that stands
      apart from the sources and from the track */
   --color-car-plugged: var(--color-slate-300);
-  /* A quarter hour without a spot price in the strip of the forecast */
+  /* A quarter hour without a spot price in the price chart of the forecast */
   --color-price-gap: var(--color-slate-300);
 
   /* Standard inverter shades (hardcoded — non-linear hue bias
