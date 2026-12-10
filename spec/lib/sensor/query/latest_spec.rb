@@ -3,6 +3,7 @@ describe Sensor::Query::Latest do
     %i[inverter_power_1 inverter_power_2 house_power battery_soc]
   end
   let(:unconfigured_sensor) { :inverter_power_5 } # This one is empty in .env.test
+  let(:newest_reading) { 1.minute.ago }
 
   before do
     # Mock ApplicationPolicy to allow heatpump sensors
@@ -16,7 +17,7 @@ describe Sensor::Query::Latest do
           house_power: 1800.0,
           bat_fuel_charge: 85.5,
         },
-        time: 1.minute.ago,
+        time: newest_reading,
       )
 
       add_influx_point(
@@ -252,7 +253,7 @@ describe Sensor::Query::Latest do
     it 'takes the time of the newest reading' do
       described_class.new(%i[house_power public_grid_price inverter_power_forecast]).call
 
-      expect(Influx::PollInterval).to have_received(:record).with(be_within(1.second).of(1.minute.ago))
+      expect(Influx::PollInterval).to have_received(:record).with(be_within(1.second).of(newest_reading))
     end
 
     it 'takes no time of a price or a forecast' do
