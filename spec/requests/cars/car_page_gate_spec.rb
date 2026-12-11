@@ -29,7 +29,7 @@ describe 'Car page gate' do
   end
 
   context 'without a sponsorship' do
-    before { allow(ApplicationPolicy.instance).to receive(:feature_enabled?).and_return(false) }
+    before { stub_feature }
 
     it 'sends a list to the car page with its upsell' do
       get cars_visits_path

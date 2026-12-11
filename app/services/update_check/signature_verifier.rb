@@ -17,9 +17,10 @@ class UpdateCheck::SignatureVerifier
   def verify!
     signature_b64 = @data[:signature]
     raise InvalidSignatureError, 'Missing signature' if signature_b64.blank?
+    raise InvalidSignatureError, 'Malformed signature' unless signature_b64.is_a?(String)
 
     signature = Base64.strict_decode64(signature_b64)
-    canonical = canonical_json(@data.except(:signature, :notifications))
+    canonical = self.class.canonical_json(@data.except(:signature, :notifications))
 
     unless public_key.verify(nil, signature, canonical)
       raise InvalidSignatureError, 'Invalid signature'
@@ -30,13 +31,11 @@ class UpdateCheck::SignatureVerifier
     raise InvalidSignatureError, "Malformed signature: #{e.message}"
   end
 
-  private
-
-  def canonical_json(hash)
+  def self.canonical_json(hash)
     JSON.generate(deep_sort_keys(hash))
   end
 
-  def deep_sort_keys(obj)
+  def self.deep_sort_keys(obj)
     case obj
     when Hash
       obj.sort_by { |k, _| k.to_s }
@@ -48,6 +47,9 @@ class UpdateCheck::SignatureVerifier
       obj
     end
   end
+  private_class_method :deep_sort_keys
+
+  private
 
   def public_key
     @public_key ||= OpenSSL::PKey.read(PUBLIC_KEY_PEM)

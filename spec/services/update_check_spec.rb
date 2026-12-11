@@ -1,11 +1,7 @@
 describe UpdateCheck do
   subject(:instance) { described_class.instance }
 
-  before do
-    # Allow HTTP fetching in these tests (normally skipped in local environments)
-    allow(described_class).to receive(:skip_http?).and_return(false)
-    instance.clear_cache!
-  end
+  include_context 'with remote update check'
 
   let(:cache_manager) { instance.cache_manager }
 
@@ -23,11 +19,11 @@ describe UpdateCheck do
             vcr: {
               cassette_name: 'version',
             } do
-      # The whole answer is cached, except the signature and the notifications.
+      # The signed answer is retained, except the unsigned notifications.
       # The deadlines are absolute times from the recorded answer, so what they
       # mean for the local clock is tested with stubs further down.
       it do
-        is_expected.to eq(
+        is_expected.to include(
           {
             version: 'v1.3.2',
             registration_status: 'unregistered',
@@ -240,7 +236,7 @@ describe UpdateCheck do
       result = instance.latest
 
       expect(result).not_to have_key(:notifications)
-      expect(result).to eq(
+      expect(result).to include(
         version: 'v1.3.0',
         registration_status: 'complete',
       )
@@ -333,7 +329,7 @@ describe UpdateCheck do
     end
   end
 
-  describe '#premium_reason' do
+  describe 'the grant of an answer' do
     include_context 'with signature verification'
 
     let(:headers) { { 'Cache-Control' => 'max-age=43200, private' } }
@@ -354,11 +350,11 @@ describe UpdateCheck do
       end
 
       it 'returns it as a symbol' do
-        expect(instance.premium_reason).to eq(:intro)
+        expect(PremiumStatus.reason).to eq(:intro)
       end
 
       it 'returns the parsed end date' do
-        expect(instance.premium_ends_at).to eq(2.days.from_now.change(usec: 0))
+        expect(PremiumStatus.ends_at).to eq(2.days.from_now.change(usec: 0))
       end
 
       it 'reports the free trial as available' do
@@ -377,8 +373,8 @@ describe UpdateCheck do
         )
       end
 
-      it { expect(instance.premium_reason).to be_nil }
-      it { expect(instance.premium_ends_at).to be_nil }
+      it { expect(PremiumStatus.reason).to be_nil }
+      it { expect(PremiumStatus.ends_at).to be_nil }
       it { expect(instance.trial_available?).to be false }
     end
   end
@@ -542,12 +538,6 @@ describe UpdateCheck do
           body: signed_json(version: 'v1.3.0', registration_status: 'complete'),
         )
       end
-
-      it { expect(instance.outdated_stack).to eq([]) }
-    end
-
-    context 'with the fallback data' do
-      before { allow(described_class).to receive(:skip_http?).and_return(true) }
 
       it { expect(instance.outdated_stack).to eq([]) }
     end
@@ -823,24 +813,45 @@ describe UpdateCheck do
         )
       end
 
+      context 'with an unsigned cache entry' do
+        before do
+          instance.cache_manager.set(
+            {
+              **binding_fields,
+              version: Rails.configuration.x.git.commit_version,
+              registration_status: 'complete',
+              premium_reason: 'development',
+            },
+            fresh_until: 1.hour.from_now,
+            usable_until: 25.hours.from_now,
+          )
+        end
+
+        it 'clears cache and returns unknown status' do
+          expect(instance.latest).to eq(registration_status: 'unknown')
+          expect(cached?).to be false
+        end
+      end
+
       context 'with valid signed cache' do
         before do
           sign_and_cache(version: 'v1.3.0', registration_status: 'complete')
         end
 
-        it 'returns verified data without signature key' do
+        it 'retains the signed envelope for the feature gates' do
           result = instance.latest
 
-          expect(result).to eq(version: 'v1.3.0', registration_status: 'complete')
-          expect(result).not_to have_key(:signature)
+          expect(result).to include(version: 'v1.3.0', registration_status: 'complete')
+          expect(result).to include(:signature, :setup_id, :expires_at)
         end
 
         it 'memoizes the result on subsequent reads' do
           instance.latest
-          expect_any_instance_of(UpdateCheck::SignatureVerifier) # rubocop:disable RSpec/AnyInstance
-            .not_to receive(:verify!)
+          allow(UpdateCheck::SignatureVerifier).to receive(:new).and_call_original
 
           instance.latest
+
+          expect(UpdateCheck::SignatureVerifier).not_to have_received(:new)
         end
 
         it 're-verifies successfully after process restart' do
@@ -851,7 +862,7 @@ describe UpdateCheck do
 
           result = instance.latest
 
-          expect(result).to eq(version: 'v1.3.0', registration_status: 'complete')
+          expect(result).to include(version: 'v1.3.0', registration_status: 'complete')
         end
       end
 
@@ -1177,25 +1188,6 @@ describe UpdateCheck do
           expect(instance.latest_version).to eq('v1.3.0')
         end
       end
-    end
-
-    it 'clears sensor cache when the premium status changes' do
-      # No premium initially
-      allow(described_class).to receive(:premium_reason).and_return(nil)
-
-      # Heatpump sensors should NOT be available without premium
-      expect(Sensor::Config.chart_sensors.map(&:name)).not_to include(
-        :heatpump_heating_power,
-      )
-
-      # Now with a sponsorship
-      allow(described_class).to receive(:premium_reason).and_return(:sponsoring)
-      described_class.clear_cache!
-
-      # Heatpump sensors should NOW be available
-      expect(Sensor::Config.chart_sensors.map(&:name)).to include(
-        :heatpump_heating_power,
-      )
     end
 
     # The sensor list is built once per process, and it drops what the feature

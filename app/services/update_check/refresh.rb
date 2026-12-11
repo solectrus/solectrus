@@ -15,7 +15,7 @@ module UpdateCheck::Refresh
 
   # Public, because a cached answer that cannot be used ends the same way (see
   # UpdateCheck::SignatureCache#discard_cache).
-  UNKNOWN = { registration_status: 'unknown' }.freeze
+  UNKNOWN = { registration_status: 'unknown'.freeze }.freeze
   public_constant :UNKNOWN
 
   private
@@ -23,11 +23,6 @@ module UpdateCheck::Refresh
   def fetch_and_cache_data_safely
     entry = cached_entry
     return resolve_entry(entry) if fresh?(entry)
-
-    # Skip HTTP requests in local environments (development + test).
-    # The test suite seeds the cache via spec/support/update_check.rb.
-    # Return sensible defaults so components render correctly.
-    return fallback_data if self.class.skip_http?
 
     # Re-entrancy guard: building the outgoing request's User-Agent reads
     # feature flags, which call back into `latest` while this thread already
@@ -125,9 +120,7 @@ module UpdateCheck::Refresh
   end
 
   def resolve_entry(entry)
-    data = entry[:data]
-    # fallback_data has no signature, skip verification
-    self.class.skip_http? ? data : resolve_cached(data)
+    resolve_cached(entry[:data])
   end
 
   # Last known-good status when we can't (or won't) refresh right now.

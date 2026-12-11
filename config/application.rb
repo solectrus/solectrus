@@ -156,14 +156,15 @@ module Solectrus
     config.after_initialize do
       next if Rails.env.local?
 
-      # Frozen after boot, and all three together. Guarded by eager_load,
+      # Frozen after boot, and all four together. Guarded by eager_load,
       # because a nested constant that is autoloaded into a frozen class raises
       # FrozenError. The Singleton instances come first for the same reason.
       if Rails.application.config.eager_load
         UpdateCheck.instance
+        UpdateCheck::Grant.instance
         ApplicationPolicy.instance
 
-        [UpdateCheck, PremiumStatus, ApplicationPolicy].each(&:freeze)
+        [UpdateCheck, UpdateCheck::Grant, PremiumStatus, ApplicationPolicy].each(&:freeze)
       end
     end
 

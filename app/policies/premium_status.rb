@@ -29,25 +29,22 @@ class PremiumStatus
   end
 
   def self.reason
-    UpdateCheck.premium_reason
+    grant[:premium_reason].presence&.to_sym
   end
 
-  # A grant whose end has passed no longer counts, even while the answer still
-  # names it. The update server drops the reason the moment a grant ends, but
-  # its last answer outlives that moment: it is served for another day when the
-  # server cannot be reached (see Refresh::STALE_GRACE_PERIOD), and it waits in
-  # a cache the installation itself holds. Reading the end costs nothing and
-  # makes the answer say the same thing twice.
   def self.active?
-    return false if reason.blank?
-
-    ends_at.nil? || ends_at.future?
+    UpdateCheck::Grant.active?
   end
 
   # The answer carries an end only for a grant that ends, so the answer decides
   # this and not a list of names here. A grant this app cannot name therefore
   # gets its countdown too.
   def self.ends_at
-    UpdateCheck.premium_ends_at if reason.present?
+    UpdateCheck::Grant.ends_at(grant)
   end
+
+  def self.grant
+    UpdateCheck::Grant.read(UpdateCheck.instance.latest)
+  end
+  private_class_method :grant
 end

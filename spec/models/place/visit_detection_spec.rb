@@ -53,7 +53,7 @@ describe Place::VisitDetection do
 
   # The permission opens the pages, the build does not ask for it
   it 'finds the stops also without the permission of the car sensors' do
-    allow(ApplicationPolicy.instance).to receive(:feature_enabled?).and_return(false)
+    allow(UpdateCheck.instance).to receive(:latest).and_return(default_update_answer.except(:premium_reason))
 
     expect(described_class).to be_enabled
     expect(detection.call[1]).to be_present

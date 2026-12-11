@@ -541,13 +541,17 @@ describe 'OAuth (MCP)' do
           token = McpOauth.encode_refresh_token(base_url: 'http://www.example.com')
           deadline = McpOauth.decode(token)['chain_exp']
 
-          # A client renewing every fortnight, well past the 90 days.
+          # A client renewing every fortnight, well past the 90 days. The answer
+          # of the update server is kept for minutes only, so each jump needs
+          # it again.
           6.times do
             travel 13.days
+            seed_update_answer
             token = refresh_once(token)
             expect(token).to be_present
           end
           travel 13.days
+          seed_update_answer
 
           expect(refresh_once(token)).to be_nil
           expect(response.parsed_body['error']).to eq('invalid_grant')

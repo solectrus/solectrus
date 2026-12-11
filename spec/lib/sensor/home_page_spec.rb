@@ -54,6 +54,34 @@ describe Sensor::HomePage do
     end
   end
 
+  describe '.granted?' do
+    include_context 'with signature verification'
+
+    before do
+      allow(UpdateCheck.instance).to receive(:latest).and_return(
+        sign_data(registration_status: 'complete', **answer),
+      )
+    end
+
+    context 'with a grant' do
+      let(:answer) { { premium_reason: 'sponsoring' } }
+
+      it { expect(described_class.granted?).to be(true) }
+    end
+
+    context 'without a grant' do
+      let(:answer) { {} }
+
+      it { expect(described_class.granted?).to be(false) }
+
+      it 'holds back a page of a sponsor feature, whatever the policy says' do
+        allow(ApplicationPolicy.instance).to receive(:feature_enabled?).and_return(true)
+
+        expect(described_class.permitted?(:heatpump)).to be(false)
+      end
+    end
+  end
+
   describe '.hours?' do
     it 'gives the car page no hours view' do
       expect(described_class.hours?(:cars)).to be(false)

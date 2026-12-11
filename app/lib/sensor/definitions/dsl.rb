@@ -150,10 +150,12 @@ module Sensor
           meta_data[:admin_only] = true
         end
 
+        # A sensor of a sponsor feature. The name must be one of the policy,
+        # but the sensor reads the grant itself (see Sensor::Config#granted?).
         def requires_permission(permission)
-          meta_data[:permitted] = lambda do |*|
-            ApplicationPolicy.instance.feature_enabled?(permission)
-          end
+          raise ArgumentError, "Unknown sponsor feature: #{permission}" unless ApplicationPolicy.feature?(permission)
+
+          meta_data[:permitted] = ->(*) { Sensor::Config.granted? }
         end
 
         # A `neutral` trend has no better or worse, like the distance, which

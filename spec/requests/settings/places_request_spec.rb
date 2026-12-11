@@ -86,7 +86,7 @@ describe 'Settings Places' do
     end
 
     context 'without a sponsorship' do
-      before { allow(ApplicationPolicy.instance).to receive(:feature_enabled?).and_return(false) }
+      before { allow(UpdateCheck.instance).to receive(:latest).and_return(default_update_answer.except(:premium_reason)) }
 
       it 'keeps the tab and shows the upsell in place of the places' do
         place.update!(name: 'Home')

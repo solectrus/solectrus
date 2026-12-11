@@ -13,13 +13,10 @@ module UpdateCheck::SignatureCache
   # and still counts, which the answer itself carries (see
   # UpdateCheck::BindingVerifier).
   #
-  # Both are asked once per answer and the result is kept, because ApplicationPolicy
-  # reaches this method some hundreds of times per request. Nothing the two
-  # verifiers read can change while the signature does not - the setup id and
-  # the expiry are signed with the rest. Only the moment passes while this
-  # process runs, so that one is asked again every time.
+  # Keep an immutable copy of the complete signed answer. Only equal content
+  # reuses the signature check. The moment is asked on every read.
   def resolve_cached(cached_data)
-    if @verified_result && @last_verified_signature == cached_data[:signature]
+    if @verified_result && @verified_result == cached_data.except(:notifications)
       verify_deadline!
     else
       verify_and_memoize(cached_data)
@@ -38,15 +35,14 @@ module UpdateCheck::SignatureCache
     memoize_verified(data)
   end
 
-  # What a verified answer leaves behind: its content, the signature it was
-  # verified under, and the moment it stops counting.
+  # Retain the signed envelope, so consumers can verify the grant independently
+  # of this reader. Notifications are unsigned and are imported separately.
   #
   # UpdateCheck::Refresh#store_success calls this for an answer that arrived
   # over the wire, where UpdateCheck::HttpClient has verified both already.
   def memoize_verified(data)
-    @last_verified_signature = data[:signature]
     @verified_until = UpdateCheck::BindingVerifier.new(data).valid_until(grace: GRACE)
-    @verified_result = verified_data(data)
+    @verified_result = UpdateCheck::Grant.immutable(data.except(:notifications))
   end
 
   def verify_deadline!
@@ -57,7 +53,6 @@ module UpdateCheck::SignatureCache
 
   def reset_verified_cache!
     @verified_result = nil
-    @last_verified_signature = nil
     @verified_until = nil
   end
 
@@ -74,11 +69,5 @@ module UpdateCheck::SignatureCache
     drop_answer!
 
     UpdateCheck::Refresh::UNKNOWN
-  end
-
-  # The envelope is not part of the answer. The signature and the binding say
-  # whether it may be read, nothing that reads it asks for them again.
-  def verified_data(data)
-    data.except(:signature, :setup_id, :expires_at)
   end
 end

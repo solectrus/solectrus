@@ -44,6 +44,10 @@ class ApplicationPolicy
     end
   end
 
+  def self.feature?(name)
+    SPONSOR_FEATURES.include?(name)
+  end
+
   def feature_enabled?(feature)
     SPONSOR_FEATURES.include?(feature) && PremiumStatus.active?
   end
