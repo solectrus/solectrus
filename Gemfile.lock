@@ -119,7 +119,7 @@ GEM
       base64
       ssrf_filter (~> 1.5)
     csv (3.3.7)
-    date (3.6.0)
+    date (3.7.0)
     diff-lcs (1.6.2)
     dotenv (3.2.0)
     drb (2.3.0)
