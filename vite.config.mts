@@ -68,7 +68,7 @@ export default defineConfig(({ mode }) => ({
     format: 'es',
   },
   server: {
-    port: 3036,
+    port: 4000 + Number(process.env.DEV_PORT_OFFSET ?? 0),
     hmr: {
       host: 'vite.solectrus.localhost',
       clientPort: 443,

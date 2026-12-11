@@ -1,9 +1,9 @@
 # Main Rails application
 https://solectrus.localhost {
-	reverse_proxy localhost:3000
+	reverse_proxy localhost:{$RAILS_PORT:3000}
 }
 
 # Vite dev server for HMR
 https://vite.solectrus.localhost {
-	reverse_proxy localhost:3036
+	reverse_proxy localhost:{$VITE_PORT:4000}
 }

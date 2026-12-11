@@ -43,6 +43,7 @@ screenshot.webp
 bin/brakeman
 bin/bun-audit
 bin/bundler-audit
+bin/caddy
 bin/ci
 bin/dev
 bin/image-test.sh

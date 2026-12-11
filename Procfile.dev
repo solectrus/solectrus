@@ -1,4 +1,4 @@
-caddy: caddy run --config Caddyfile
-web: bin/rails server -p 3000
+caddy: bin/caddy
+web: bin/rails server -p $((3000 + DEV_PORT_OFFSET))
 vite: bun vite
 browser: bin/open && while true; do sleep 60; done
