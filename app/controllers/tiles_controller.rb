@@ -3,6 +3,7 @@ class TilesController < ApplicationController
 
   # The route admits every sensor of the registry, the permission aside
   before_action { head(:not_found) if Sensor::Config.withheld?(sensor.name) }
+  before_action { head(:not_found) if timeframe&.relative? && !ApplicationPolicy.relative_timeframe? }
 
   # A chart of the car page tells when the cars drove and charged, so only the
   # admin sees its total of a period with today or yesterday (see

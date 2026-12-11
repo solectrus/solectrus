@@ -55,6 +55,52 @@ describe 'Tiles' do
     end
   end
 
+  describe 'relative timeframes' do
+    before do
+      travel_to Time.zone.local(2026, 12, 10, 12)
+      create_summary(date: Date.new(2026, 12, 9), values: [[:house_power, :sum, 42_000]])
+    end
+
+    context 'without the feature' do
+      before { stub_feature }
+
+      %w[P7D P1M P1Y P24H].each do |timeframe|
+        it "refuses #{timeframe} even for a free sensor" do
+          get "/tiles/house_power/#{timeframe}"
+
+          expect(response).to have_http_status(:not_found)
+        end
+      end
+
+      it 'also refuses a relative timeframe for the admin' do
+        login_as_admin
+
+        get '/tiles/house_power/P7D'
+
+        expect(response).to have_http_status(:not_found)
+      end
+
+      it 'still serves a fixed timeframe' do
+        get '/tiles/house_power/2026-12-09'
+
+        expect(response).to have_http_status(:ok)
+        expect(Capybara.string(response.body).text).to include('42.0')
+      end
+    end
+
+    context 'with the feature' do
+      before { stub_feature(:relative_timeframe) }
+
+      it 'serves the value of the relative timeframe' do
+        get '/tiles/house_power/P7D'
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include('tile-house_power-P7D')
+        expect(Capybara.string(response.body).text).to include('42.0')
+      end
+    end
+  end
+
   # A visitor sees a chart of the car page up to the latest public day (see
   # Car::AdminOnlyDays)
   describe 'a chart of the car page' do
