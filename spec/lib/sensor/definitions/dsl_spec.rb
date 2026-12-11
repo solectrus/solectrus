@@ -105,6 +105,12 @@ describe Sensor::Definitions::Dsl do
 
       expect(sensor_class.permitted).to be(true)
     end
+
+    it 'takes only a sponsor feature of the policy' do
+      expect do
+        Class.new(Sensor::Definitions::Base) { requires_permission :unknown }
+      end.to raise_error(ArgumentError, 'Unknown sponsor feature: unknown')
+    end
   end
 
   describe '.trend' do

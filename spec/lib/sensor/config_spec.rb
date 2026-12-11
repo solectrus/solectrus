@@ -223,7 +223,7 @@ describe Sensor::Config do
   describe '.withheld?' do
     before do
       described_class.setup(env.merge('INFLUX_SENSOR_HEATPUMP_HEATING_POWER' => 'heatpump:heating_power'))
-      allow(ApplicationPolicy.instance).to receive(:feature_enabled?) { features.include?(it) }
+      allow(described_class.instance).to receive(:granted?).and_return(features.any?)
     end
 
     context 'without a permission' do
@@ -253,6 +253,34 @@ describe Sensor::Config do
 
       it 'is false' do
         expect(described_class.withheld?(:heatpump_heating_power)).to be(false)
+      end
+    end
+  end
+
+  describe '.granted?' do
+    include_context 'with signature verification'
+
+    before do
+      allow(UpdateCheck.instance).to receive(:latest).and_return(
+        sign_data(registration_status: 'complete', **answer),
+      )
+    end
+
+    context 'with a grant' do
+      let(:answer) { { premium_reason: 'sponsoring' } }
+
+      it { expect(described_class.granted?).to be(true) }
+    end
+
+    context 'without a grant' do
+      let(:answer) { {} }
+
+      it { expect(described_class.granted?).to be(false) }
+
+      it 'holds back a sensor of a sponsor feature, whatever the policy says' do
+        allow(ApplicationPolicy.instance).to receive(:feature_enabled?).and_return(true)
+
+        expect(Sensor::Registry[:heatpump_heating_power]).not_to be_permitted
       end
     end
   end

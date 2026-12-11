@@ -8,11 +8,7 @@ describe VersionInfo::Component, type: :component do
   end
 
   describe '#latest_version' do
-    before do
-      # Clear default cache so VCR cassette response is used instead
-      allow(UpdateCheck).to receive(:skip_http?).and_return(false)
-      UpdateCheck.instance.clear_cache!
-    end
+    include_context 'with remote update check'
 
     it 'returns the latest version',
        :recorded_answer,
@@ -83,11 +79,7 @@ describe VersionInfo::Component, type: :component do
     subject { component.latest_release_url }
 
     context 'when latest version is present', :recorded_answer, vcr: 'version' do
-      before do
-        # Clear default cache so VCR cassette response is used instead
-        allow(UpdateCheck).to receive(:skip_http?).and_return(false)
-        UpdateCheck.instance.clear_cache!
-      end
+      include_context 'with remote update check'
 
       it do
         is_expected.to eq 'https://github.com/solectrus/solectrus/releases/tag/v1.3.2'

@@ -442,8 +442,11 @@ jobs:
           # The build record only feeds the job summary, which stays. Without
           # this the action also uploads it as a .dockerbuild artifact.
           DOCKER_BUILD_RECORD_UPLOAD: false
+          IMAGE_SIGNING_KEY: ${{ secrets.IMAGE_SIGNING_KEY }}
         with:
           context: .
+          secret-envs: |
+            image_signing_key=IMAGE_SIGNING_KEY
           platforms: ${{ matrix.platform }}
           # The publish job attests the image instead (see there)
           provenance: false

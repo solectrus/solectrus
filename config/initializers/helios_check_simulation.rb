@@ -10,12 +10,14 @@
 #                     action_required = HELIOS answers and asks for the user
 #                     Without it no HELIOS runs, as before.
 #
-# The simulated HELIOS reports a version like a release of HELIOS.
+# The simulated HELIOS reports a version like a release of HELIOS. It is a
+# recent one, so the update server finds no newer release. To see the hint on
+# an outdated HELIOS, simulate it on the update server.
 return unless Rails.env.development?
 
 module HeliosCheckSimulation
   STATES = %w[running action_required].freeze
-  VERSION = 'v1.7.0'.freeze
+  VERSION = 'v1.11.0'.freeze
   private_constant :STATES, :VERSION
 
   def version(cached: true)

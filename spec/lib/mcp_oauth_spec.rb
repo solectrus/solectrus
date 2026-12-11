@@ -1,6 +1,21 @@
 describe McpOauth do
   let(:base_url) { 'https://pv.example.com' }
 
+  describe '.available?' do
+    before { Setting.mcp_enabled = true }
+
+    it 'is true with the grant' do
+      expect(described_class).to be_available
+    end
+
+    it 'is false when the sensors have no grant, whatever the policy says' do
+      allow(ApplicationPolicy).to receive(:mcp?).and_return(true)
+      allow(Sensor::Config.instance).to receive(:granted?).and_return(false)
+
+      expect(described_class).not_to be_available
+    end
+  end
+
   describe '.signing_key' do
     it 'derives a stable key from secret_key_base (no separate secret)' do
       key = described_class.signing_key

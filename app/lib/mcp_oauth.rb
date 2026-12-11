@@ -51,9 +51,10 @@ module McpOauth
   class << self
     # MCP, OAuth and the discovery documents are all gated on the same opt-in
     # toggle and the sponsor policy. When unavailable every related route
-    # behaves as 404.
+    # behaves as 404. MCP serves sensors, so the grant the sensors read
+    # decides as well (see Sensor::Config#granted?).
     def available?
-      Setting.mcp_enabled && ApplicationPolicy.mcp?
+      Setting.mcp_enabled && ApplicationPolicy.mcp? && Sensor::Config.granted?
     end
 
     # Derived from secret_key_base, so no extra secret is required. Rails'

@@ -92,9 +92,14 @@ module Sensor::HomePage
     # place of its data without one, and its frames answer nothing (see
     # SponsoredFrame).
     def permitted?(key)
-      name = feature(key)
+      feature(key).nil? || granted?
+    end
 
-      name.nil? || ApplicationPolicy.instance.feature_enabled?(name)
+    # Whether the update server opened the sponsor features. A page reads its
+    # answer on its own and does not ask ApplicationPolicy, like every layer
+    # that holds a sponsor feature back.
+    def granted?
+      UpdateCheck::Grant.active?
     end
 
     # Whether the page shows its data: the settings switch it on and a

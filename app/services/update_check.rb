@@ -2,7 +2,6 @@ class UpdateCheck
   include Singleton
   include SignatureCache
   include Refresh
-  include Fallback
 
   def initialize
     @cache_manager = CacheManager.new
@@ -21,8 +20,6 @@ class UpdateCheck
              :registration_grace_period_expired?,
              :registration_reminder_due?,
              :trial_available?,
-             :premium_reason,
-             :premium_ends_at,
              :skipped_prompt?,
              :skip_prompt!,
              :snoozed_banner?,
@@ -35,13 +32,6 @@ class UpdateCheck
              :kwp,
              :clear_cache!,
              to: :instance
-  end
-
-  # Development and test reach no update server and answer from
-  # UpdateCheck::Fallback instead. Production asks the server, and the Docker
-  # image runs no other environment (see DockerImage.verify_environment!).
-  def self.skip_http?
-    Rails.env.local?
   end
 
   def self.profile_code
@@ -61,26 +51,11 @@ class UpdateCheck
     latest[:kwp]
   end
 
-  # Why this installation has the full feature set, decided by the update
-  # server. Today one of: sponsoring, eligible_for_free, free_trial, intro -
-  # or nil. The server can add a name at any time, so nothing here compares
-  # against a list (see PremiumStatus).
-  #
-  # This is the only answer about the feature set. The older single fields are
-  # still on the wire for older clients, and this app reads none of them.
-  def premium_reason
-    latest[:premium_reason].presence&.to_sym
-  end
-
-  def premium_ends_at
-    time_from(:premium_ends_at)
-  end
-
   # The database images of this installation that lag behind the ones HELIOS
   # installs, as the update server judges them. Each entry names a component,
   # its version and the reason (see Banner::OutdatedStack::Component). The
   # server sends the field only while something lags behind. An older answer
-  # and the fallback_data have none.
+  # has none.
   #
   # The server judged the versions of the last report. An entry whose
   # component runs another version by now is left out, so the hint does not

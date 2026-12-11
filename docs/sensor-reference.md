@@ -391,7 +391,7 @@ summary_version '2026-10-16'
 ### `requires_permission` - Permission Check
 
 ```ruby
-requires_permission :car  # ApplicationPolicy.feature_enabled?(:car)
+requires_permission :car  # Sensor::Config.granted?, :car must name a sponsor feature
 
 # Alternative with block
 permitted { ApplicationPolicy.custom_check? }

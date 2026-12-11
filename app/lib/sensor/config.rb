@@ -16,7 +16,7 @@ class Sensor::Config # rubocop:disable Metrics/ClassLength
     end
   private_constant :ConfigEntry
 
-  # How many seconds the lists trust the last answer of PremiumStatus.active?
+  # How many seconds the lists trust the last answer of #granted?
   # (see #permitted_memo)
   PERMISSION_RECHECK = 1
   private_constant :PERMISSION_RECHECK
@@ -33,6 +33,7 @@ class Sensor::Config # rubocop:disable Metrics/ClassLength
                    :configured?,
                    :exists?,
                    :withheld?,
+                   :granted?,
                    :sensors,
                    :sensors_for_build,
                    :house_power_excluded_sensors,
@@ -142,6 +143,13 @@ class Sensor::Config # rubocop:disable Metrics/ClassLength
   # any sensor of the registry, and this is the answer it gets no data for.
   def withheld?(sensor_name)
     exists?(sensor_name, check_policy: false) && !exists?(sensor_name)
+  end
+
+  # Whether the update server opened the sponsor features for the sensors.
+  # The sensors read its answer on their own and do not ask
+  # ApplicationPolicy, like every layer that holds a sponsor feature back.
+  def granted?
+    UpdateCheck::Grant.active?
   end
 
   def house_power_excluded_sensors
@@ -257,7 +265,7 @@ class Sensor::Config # rubocop:disable Metrics/ClassLength
   # does. The permission changes with a new answer of the update server, which
   # a second Puma worker does not see arrive, or when a grant reaches its end,
   # which no answer announces. So the lists are kept for the current state of
-  # PremiumStatus.active? and built again when it changes.
+  # #granted? and built again when it changes.
   #
   # The list goes into the hash it was asked for. A hash that a change of the
   # state replaced meanwhile thus gets no list of the former state.
@@ -266,14 +274,14 @@ class Sensor::Config # rubocop:disable Metrics/ClassLength
     memo.fetch(key) { memo[key] = yield }
   end
 
-  # Asking PremiumStatus costs far more than reading a list, and the lists are
+  # Asking #granted? costs far more than reading a list, and the lists are
   # read in loops. So the state is asked at most once per PERMISSION_RECHECK,
   # and again after a clock that went back.
   def current_permitted_memo
     now = Time.now # rubocop:disable Rails/TimeZone -- a difference only, Time.current costs more
     return @permitted_memo if @permitted_memo && (now - @permitted_checked_at).between?(0, PERMISSION_RECHECK)
 
-    active = PremiumStatus.active?
+    active = granted?
     @permitted_memo = {} unless @permitted_memo && @permitted_active == active
     @permitted_active = active
     @permitted_checked_at = now

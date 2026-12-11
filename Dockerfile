@@ -17,6 +17,9 @@ FROM ghcr.io/ledermann/rails-base-final:4.0.10-alpine
 # repository and this one is in none of them.
 RUN touch .image
 
+RUN --mount=type=secret,id=image_signing_key,required=true \
+    ruby docker/sign_image.rb /run/secrets/image_signing_key
+
 USER app
 
 # Entrypoint prepares the database.

@@ -24,11 +24,15 @@ module SensorTestHelpers
     method_str.start_with?('measurement_', 'field_') || super
   end
 
-  # Helper to stub feature permissions
+  # Helper to stub feature permissions. The policy answers per feature. The
+  # sensors and the home pages read the grant itself, which opens all
+  # features or none (see Sensor::Config#granted?).
   def stub_feature(*features)
     allow(ApplicationPolicy.instance).to receive(:feature_enabled?) { |f|
       features.include?(f)
     }
+    allow(Sensor::Config.instance).to receive(:granted?).and_return(features.any?)
+    allow(Sensor::HomePage).to receive(:granted?).and_return(features.any?)
     Sensor::Config.setup(ENV)
   end
 end
@@ -62,8 +66,10 @@ RSpec.configure do |config|
     next if Sensor::Config.instance.env == ENV && Sensor::Config.sensors.map(&:name) == baseline
 
     # Drops the cached registration state as well, which the permissions - and
-    # with them the sensor set - are computed from.
+    # with them the sensor set - are computed from. Then the default answer
+    # comes back, so no update server is asked.
     UpdateCheck.clear_cache!
+    seed_update_answer
     Sensor::Config.setup(ENV)
   end
 end

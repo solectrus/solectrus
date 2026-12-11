@@ -86,7 +86,13 @@ Every spec process gets its own Postgres database and its own InfluxDB bucket. B
 
 `bin/image-test.sh` runs the Docker image that the Dockerfile builds and checks that it works. GitHub CI runs it for each platform after building the image and pushing it by digest.
 
-The script needs Docker. It builds the Docker image itself when you name none, and it takes one as its first argument. Run it locally when you change the `Dockerfile`, `docker/entrypoint.sh` or `config/docker_image.rb`.
+The script needs Docker. It builds the Docker image itself when you name none, and it takes one as its first argument. Run it locally when you change the `Dockerfile`, `docker/entrypoint.sh`, `config/docker_image.rb` or `config/image_integrity.rb`.
+
+Building an image requires the private Ed25519 key that matches the public key in `config/image_integrity.rb`. Give the key to the script in one of two variables. `IMAGE_SIGNING_KEY` holds the key itself, for example from a password manager. `IMAGE_SIGNING_KEY_FILE` names a file that holds the key. If both are set, the script uses `IMAGE_SIGNING_KEY`. If both are empty and the Bitwarden CLI `bw` is installed, the script reads the key from the notes of a Bitwarden item. `IMAGE_SIGNING_KEY_ITEM` names the item, by default `solectrus-image-signing-key`. If the vault is locked, the script asks for the master password and locks the vault again after it reads the key.
+
+The script passes the key as a BuildKit secret. CI reads the same key from the Actions secret `IMAGE_SIGNING_KEY`. The private key must stay outside the repository and the Docker build context. It must never be a build argument or an image file.
+
+The build signs a manifest of the application files. Before loading Rails, a Docker image verifies the signature and the current file list and contents. Each process checks the files once more before it accepts a grant of the update server. The image tests check that a changed file, an added file and a changed manifest each stop the start. Runtime files in `log`, `tmp` and `storage` are outside the manifest.
 
 ## The MCP tools
 

@@ -2,6 +2,11 @@
 # name this process was started with, and Rails reads that name early.
 require_relative 'docker_image'
 
+if DockerImage::BUILT
+  require_relative 'image_integrity'
+  ImageIntegrity.new(File.expand_path('..', __dir__)).verify!
+end
+
 ENV['BUNDLE_GEMFILE'] ||= File.expand_path('../Gemfile', __dir__)
 
 require 'bundler/setup' # Set up gems listed in the Gemfile.

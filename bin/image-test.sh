@@ -8,6 +8,10 @@
 #
 #   bin/image-test.sh            builds it from the Dockerfile
 #   bin/image-test.sh IMAGE      uses one that is there already
+# Building needs the private key matching the public release key in
+# config/image_integrity.rb: either the key itself in IMAGE_SIGNING_KEY or the
+# path to its file in IMAGE_SIGNING_KEY_FILE. Without both, the key comes from
+# the notes of a Bitwarden item, named in IMAGE_SIGNING_KEY_ITEM.
 #
 set -euo pipefail
 
@@ -15,9 +19,34 @@ cd "$(dirname "$0")/.."
 
 IMAGE="${1:-}"
 if [ -z "${IMAGE}" ]; then
+  if [ -z "${IMAGE_SIGNING_KEY:-}${IMAGE_SIGNING_KEY_FILE:-}" ] && command -v bw >/dev/null; then
+    # A locked vault asks for the master password and is locked again after
+    locked=false
+    if ! bw unlock --check >/dev/null 2>&1; then
+      locked=true
+      BW_SESSION="$(bw unlock --raw)"
+      export BW_SESSION
+    fi
+    IMAGE_SIGNING_KEY="$(bw get notes "${IMAGE_SIGNING_KEY_ITEM:-solectrus-image-signing-key}")"
+    if [ "${locked}" = true ]; then
+      bw lock >/dev/null
+    fi
+  fi
+
+  if [ -n "${IMAGE_SIGNING_KEY:-}" ]; then
+    # Read by BuildKit from the environment, so the key never touches the disk
+    export IMAGE_SIGNING_KEY
+    secret="id=image_signing_key,env=IMAGE_SIGNING_KEY"
+  elif [ -n "${IMAGE_SIGNING_KEY_FILE:-}" ]; then
+    secret="id=image_signing_key,src=${IMAGE_SIGNING_KEY_FILE}"
+  else
+    echo "Set IMAGE_SIGNING_KEY or IMAGE_SIGNING_KEY_FILE to the private image signing key, or install the Bitwarden CLI" >&2
+    exit 1
+  fi
+
   IMAGE=solectrus-image-test
   echo "Building ${IMAGE} ..."
-  docker build -t "${IMAGE}" .
+  docker build --secret "${secret}" -t "${IMAGE}" .
 fi
 
 SCRATCH="$(mktemp -d)"
@@ -55,6 +84,14 @@ echo "The Docker image runs:"
 check "the application boots" MATCH 'Rails [0-9]' -- \
   "${IMAGE}" ./bin/rails --version
 
+check "its signed application files" MATCH '^image integrity verified$' -- \
+  --entrypoint ruby "${IMAGE}" -e \
+  'require "/app/config/boot"; puts "image integrity verified"'
+
+check "no private build signing key" MATCH '^no build signing key$' -- \
+  --entrypoint ruby "${IMAGE}" -e \
+  'abort "build secret found" if File.exist?("/run/secrets/image_signing_key"); puts "no build signing key"'
+
 # A tool that recreates a container from the configuration of the old one can
 # keep the env vars of an older image. The version comes from the file the base
 # image writes, so the old value must not arrive.
@@ -81,6 +118,20 @@ check "its own code belongs to root" MATCH 'Permission denied' -- \
 
 echo ""
 echo "The Docker image refuses:"
+
+# The image starts only with the application files its build signed, checked
+# before Rails and its initializers load.
+check "a replaced update check" MATCH 'Application files differ from the signed image' -- \
+  --mount "type=bind,src=${SCRATCH}/file,dst=/app/app/services/update_check.rb,readonly" \
+  "${IMAGE}" ./bin/rails --version
+
+check "an added initializer" MATCH 'Application files differ from the signed image' -- \
+  --mount "type=bind,src=${SCRATCH}/file,dst=/app/config/initializers/unlock.rb,readonly" \
+  "${IMAGE}" ./bin/rails --version
+
+check "a replaced integrity manifest" MATCH 'Invalid manifest signature' -- \
+  --mount "type=bind,src=${SCRATCH}/file,dst=/app/.image-manifest,readonly" \
+  "${IMAGE}" ./bin/rails --version
 
 check "the user root" MATCH 'must not run as root' -- \
   --user root "${IMAGE}" ./bin/rails --version

@@ -28,10 +28,9 @@ class AppDigest
 
   # The digest of this installation, or nothing.
   #
-  # The digest belongs to the Docker image. Development and test ask no update
-  # server (see UpdateCheck.skip_http?), and they write into their own
-  # directories while they run, so a file can disappear there between the
-  # listing and the read.
+  # The digest belongs to the Docker image. Development and test write into
+  # their own directories while they run, so a file can disappear there
+  # between the listing and the read.
   #
   # Reading Rails.env here is safe because the Docker image runs production and
   # stops at boot under any other name (see DockerImage.verify_environment!).

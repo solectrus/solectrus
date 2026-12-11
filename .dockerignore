@@ -69,7 +69,7 @@ config/environments/test.rb
 # Initializers that do something in development only
 config/initializers/helios_check_simulation.rb
 config/initializers/sensors.rb
-config/initializers/update_check_simulation.rb
+config/initializers/update_check_development.rb
 
 # Component previews, rendered in development and test only
 app/controllers/my_preview_controller.rb
