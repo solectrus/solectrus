@@ -252,11 +252,11 @@ GEM
     pp (0.6.4)
       prettyprint
     prettyprint (0.2.1)
-    prism (2.2.0)
-    prism (2.2.0-aarch64-linux-musl)
-    prism (2.2.0-arm64-darwin)
-    prism (2.2.0-x86_64-linux-gnu)
-    prism (2.2.0-x86_64-linux-musl)
+    prism (2.3.0)
+    prism (2.3.0-aarch64-linux-musl)
+    prism (2.3.0-arm64-darwin)
+    prism (2.3.0-x86_64-linux-gnu)
+    prism (2.3.0-x86_64-linux-musl)
     public_suffix (7.1.0)
     puma (8.2.0)
       nio4r (~> 2.0)
@@ -530,9 +530,6 @@ CONTENT ADDRESSES
   rubydex (0.4.4-aarch64-linux) 987027c9 abi=4.0
   rubydex (0.4.4-arm64-darwin) eb12dc89 abi=4.0
   rubydex (0.4.4-x86_64-linux) 2628331c abi=4.0
-
-RUBY ABIS
-  4.0
 
 RUBY VERSION
   ruby 4.0.10
