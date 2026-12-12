@@ -79,6 +79,7 @@ Keep every section, an empty one included.
 - The tooltip of a chart now keeps every value in one column when a label is long, like the lost feed-in revenue of the heat pump. Before, its value stood out to the right of the others (#6289).
 - The menu entry of HELIOS now stays, or returns within an hour, when HELIOS does not answer for a moment, like while it restarts for an update. A click on it then opens HELIOS. Before, the entry could disappear for a day, and a click led to the installation of HELIOS.
 - A screen reader now names the x of the banner for the registration, "Remind me later". Before, it read the x as a link without a name.
+- The map of the car now tells when it could not be loaded, like after a lost connection. Before, the box stayed empty, also on every other page with a map until a reload.
 
 ## Maintenance
 

@@ -139,10 +139,17 @@ function loadMapLibre(): Promise<MapLibre> {
     import('maplibre-gl'),
     import('maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'),
     import('maplibre-gl/dist/maplibre-gl.css'),
-  ]).then(([lib, worker]) => {
-    lib.setWorkerUrl(worker.default);
-    return lib;
-  });
+  ])
+    .then(([lib, worker]) => {
+      lib.setWorkerUrl(worker.default);
+      return lib;
+    })
+    .catch((error: unknown) => {
+      // A failed download, after a lost connection for example, must not
+      // stick: the next map tries again
+      maplibre = undefined;
+      throw error;
+    });
 
   return maplibre;
 }
@@ -150,7 +157,7 @@ function loadMapLibre(): Promise<MapLibre> {
 const isDark = () => document.documentElement.classList.contains('dark');
 
 export default class extends Controller<HTMLElement> {
-  static readonly targets = ['container', 'loading', 'unsupported'];
+  static readonly targets = ['container', 'loading', 'unsupported', 'failed'];
 
   static readonly values = {
     cars: Array,
@@ -164,6 +171,7 @@ export default class extends Controller<HTMLElement> {
   declare readonly containerTarget: HTMLElement;
   declare readonly loadingTarget: HTMLTemplateElement;
   declare readonly unsupportedTarget: HTMLTemplateElement;
+  declare readonly failedTarget: HTMLTemplateElement;
   declare readonly carsValue: CarPlaces[];
   declare readonly liveValue: boolean;
   declare readonly tooltipUrlValue: string;
@@ -188,9 +196,10 @@ export default class extends Controller<HTMLElement> {
   private loading = false;
 
   async connect() {
-    const lib = await loadMapLibre();
+    const lib = await loadMapLibre().catch(() => undefined);
     // The element can be gone, or have a map already, when MapLibre arrives
     if (!this.element.isConnected || this.map) return;
+    if (!lib) return this.showNotice(this.failedTarget);
 
     this.lib = lib;
     this.containerTarget.replaceChildren();
@@ -206,9 +215,7 @@ export default class extends Controller<HTMLElement> {
       // MapLibre removes what it added to the container.
       if (!(error instanceof lib.GPUInitializationError)) throw error;
 
-      this.containerTarget.replaceChildren(
-        this.unsupportedTarget.content.cloneNode(true),
-      );
+      this.showNotice(this.unsupportedTarget);
       return;
     }
     this.fit();
@@ -271,6 +278,11 @@ export default class extends Controller<HTMLElement> {
     this.movable = undefined;
     this.map?.remove();
     this.map = undefined;
+  }
+
+  // A text in the box instead of the map
+  private showNotice(template: HTMLTemplateElement) {
+    this.containerTarget.replaceChildren(template.content.cloneNode(true));
   }
 
   // While MapLibre loads, its box shows an empty canvas, then the background
