@@ -13,22 +13,33 @@
 # replaces it.
 return unless Rails.env.development?
 
-# UpdateCheck lives in app/ and is reloaded, so this runs on every reload. The
-# cache outlives a reload, so only an empty cache gets the answer.
+# The answer goes in whenever the cache is empty, not only at boot: the cache
+# can lose it while the app runs, as Summary.reset! clears the whole cache.
+module UpdateCheckOfflineAnswer
+  def get
+    super || seed_offline_answer
+  end
+
+  private
+
+  def seed_offline_answer
+    json = ENV.fetch('UPDATE_CHECK_ANSWER', nil).presence
+    return unless json
+
+    answer = JSON.parse(json, symbolize_names: true)
+    binding = UpdateCheck::BindingVerifier.new(answer)
+    return unless binding.expires_at&.future?
+
+    set(
+      answer,
+      fresh_until: Time.current,
+      usable_until: binding.valid_until(grace: UpdateCheck::Refresh::STALE_GRACE_PERIOD),
+    )
+    local_cache
+  end
+end
+
+# UpdateCheck lives in app/ and is reloaded, so each reload prepends again.
 Rails.application.config.to_prepare do
-  json = ENV.fetch('UPDATE_CHECK_ANSWER', nil).presence
-  next unless json
-
-  cache = UpdateCheck.instance.cache_manager
-  next if cache.get
-
-  answer = JSON.parse(json, symbolize_names: true)
-  binding = UpdateCheck::BindingVerifier.new(answer)
-  next unless binding.expires_at&.future?
-
-  cache.set(
-    answer,
-    fresh_until: Time.current,
-    usable_until: binding.valid_until(grace: UpdateCheck::Refresh::STALE_GRACE_PERIOD),
-  )
+  UpdateCheck::CacheManager.prepend(UpdateCheckOfflineAnswer)
 end
