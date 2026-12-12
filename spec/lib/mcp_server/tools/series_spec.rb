@@ -111,6 +111,49 @@ describe McpServer::Tools::Series do
       end
     end
 
+    # A price in currency/kWh keeps four decimals up to the response. The
+    # query parser used to round every value to a tenth, so 0.1987 arrived as
+    # 0.2 and -0.0299 as 0.0, and the output had nothing left to round.
+    context 'with prices and power of two quarter hours' do
+      let(:quarter) { (Date.current - 1.day).beginning_of_day + 10.hours }
+
+      before do
+        influx_batch do
+          [[0.1987, 1234.56], [-0.0299, 987.64]].each_with_index do |(price, power), i|
+            time = quarter + (i * 15.minutes)
+
+            add_influx_point(
+              name: Sensor::Definitions::PublicGridPrice::MEASUREMENT,
+              fields: { Sensor::Definitions::PublicGridPrice::FIELD => price },
+              time:,
+            )
+            add_influx_point(
+              name: Sensor::Config.measurement(:house_power),
+              fields: { Sensor::Config.field(:house_power) => power },
+              time:,
+            )
+          end
+        end
+      end
+
+      def values(sensor)
+        series(
+          sensors: [sensor],
+          timeframe: quarter.to_date.to_s,
+          resolution: '15m',
+          include_nulls: false,
+        ).dig(:series, 0, :values)
+      end
+
+      it 'keeps the prices unchanged' do
+        expect(values('public_grid_price')).to eq([0.1987, -0.0299])
+      end
+
+      it 'rounds the power to a tenth of a watt' do
+        expect(values('house_power')).to eq([1234.6, 987.6])
+      end
+    end
+
     context 'with the timestamp of a bucket' do
       let(:day) { (Date.current - 1.day).to_s }
       let(:sample) { (Date.current - 1.day).beginning_of_day + 7.hours + 3.minutes }

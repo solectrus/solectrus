@@ -11,4 +11,8 @@ class Sensor::Units::Money < Sensor::Units::Base
   def precision(printed_value, **)
     printed_value.abs >= 10 ? 0 : 2
   end
+
+  def base_precision
+    2
+  end
 end

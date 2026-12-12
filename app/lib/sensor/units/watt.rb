@@ -25,4 +25,11 @@ class Sensor::Units::Watt < Sensor::Units::Base
   def exact_precision
     3
   end
+
+  # A watt is rarely a raw reading: a series bucket is a mean, and many
+  # power sensors are calculated from others. A tenth keeps the fraction
+  # that is there.
+  def base_precision
+    1
+  end
 end

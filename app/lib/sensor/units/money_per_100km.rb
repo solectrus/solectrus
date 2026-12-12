@@ -11,4 +11,8 @@ class Sensor::Units::MoneyPer100km < Sensor::Units::Base
   def precision(_printed_value, **)
     2
   end
+
+  def base_precision
+    2
+  end
 end

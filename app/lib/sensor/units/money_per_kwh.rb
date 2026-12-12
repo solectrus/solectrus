@@ -11,4 +11,9 @@ class Sensor::Units::MoneyPerKwh < Sensor::Units::Base
   def exact_precision
     4
   end
+
+  # A price of 0.3271 to two decimals would not be rounded but lost
+  def base_precision
+    4
+  end
 end

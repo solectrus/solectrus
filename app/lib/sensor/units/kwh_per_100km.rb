@@ -15,4 +15,8 @@ class Sensor::Units::KwhPer100km < Sensor::Units::Base
   def exact_precision
     1
   end
+
+  def base_precision
+    1
+  end
 end

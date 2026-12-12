@@ -32,4 +32,8 @@ class Sensor::Units::Gram < Sensor::Units::Base
   def exact_precision
     3
   end
+
+  def base_precision
+    0
+  end
 end

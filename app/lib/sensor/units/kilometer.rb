@@ -8,4 +8,9 @@ class Sensor::Units::Kilometer < Sensor::Units::Base
   def default_context
     :total
   end
+
+  # Whole kilometres, as an odometer reads
+  def base_precision
+    0
+  end
 end

@@ -262,7 +262,9 @@ module Sensor
       # Sensor::Data::Series (`{[sensor, :avg, :avg] => {time_key => value}}`).
       # `:avg` reflects the aggregateWindow(fn: mean) used upstream. Empty
       # buckets keep their `_value = null` so Chart.js renders real data
-      # gaps as visible breaks instead of bridging them.
+      # gaps as visible breaks instead of bridging them. A value keeps the
+      # decimals of its unit (see Sensor::Units#base_precision), which keeps
+      # the JSON of a chart small.
       def parse_series_result(flux_result)
         result = Hash.new { |h, k| h[k] = {} }
         # Memoise per raw `_time` string: each timestamp typically appears
@@ -279,11 +281,24 @@ module Sensor
           raw_time = record['_time']
           time_key = time_cache[raw_time] ||=
             Time.zone.parse(raw_time).public_send(@timestamp_method)
-          value = record['_value']&.round(1)
-          sensors.each { |sensor| result[[sensor, @aggregation, @aggregation]][time_key] = value }
+          value = record['_value']
+          sensors.each do |sensor|
+            result[[sensor, @aggregation, @aggregation]][time_key] = round(value, sensor)
+          end
         end
 
         result
+      end
+
+      # A float stays a float with 0 decimals, so a calculated sensor never
+      # divides integers.
+      def round(value, sensor)
+        value&.round(base_precisions[sensor])&.to_f
+      end
+
+      def base_precisions
+        @base_precisions ||=
+          available_sensors.index_with { |name| Sensor::Units[Sensor::Registry[name].unit].base_precision }
       end
     end
   end

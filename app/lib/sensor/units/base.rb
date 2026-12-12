@@ -41,6 +41,14 @@ class Sensor::Units::Base
     2
   end
 
+  # Decimals a value keeps in its base unit (W, not kW) in the data a chart
+  # or an AI agent receives. They cut off the noise of float arithmetic
+  # (170.6000002), not what the measurement resolves. Nil for a unit without
+  # numbers, each numeric unit names its own.
+  def base_precision
+    nil
+  end
+
   # How the value itself is printed
   def format(printed_value, precision:)
     ActionController::Base.helpers.number_with_precision(
