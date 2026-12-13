@@ -375,11 +375,8 @@ describe 'MCP' do
 
     def logged_payload(&)
       payload = nil
-      ActiveSupport::Notifications.subscribed(
-        ->(event) { payload = event.payload },
-        'process_action.action_controller',
-        &
-      )
+      callback = ->(event) { payload = event.payload }
+      ActiveSupport::Notifications.subscribed(callback, 'process_action.action_controller', &)
       payload
     end
 

@@ -33,5 +33,7 @@ class PaymentList::Rows::Component < ViewComponent::Base
     render Ui::GroupHeader::Component.new(title: year.to_s, href: helpers.filter_path(@filter.with_year(Date.new(year))))
   end
 
-  def row(payment) = render PaymentList::Row::Component.new(payment:, filter: @filter, car_column: @car_column)
+  def row(payment)
+    render PaymentList::Row::Component.new(payment:, filter: @filter, car_column: @car_column)
+  end
 end

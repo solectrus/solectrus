@@ -89,14 +89,12 @@ class Ui::TableRow::Component < ViewComponent::Base
   def link(css_class: nil, &)
     return tag.span(class: css_class, &) unless @href
 
-    helpers.link_to @href,
-                    class: [LINK_CLASS, css_class],
-                    data: {
-                      nav_title: @nav_title,
-                      turbo_prefetch: false,
-                      ui__table_row__component_target: 'link',
-                    },
-                    &
+    data = {
+      nav_title: @nav_title,
+      turbo_prefetch: false,
+      ui__table_row__component_target: 'link',
+    }
+    helpers.link_to(@href, class: [LINK_CLASS, css_class], data:, &)
   end
 
   private

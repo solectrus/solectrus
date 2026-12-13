@@ -10,7 +10,10 @@ describe 'Heat pump stats' do
 
   def outdoor_tile = Nokogiri::HTML5.fragment(response.body.gsub(%r{</?template>}, '')).css('a').find { it.text.include?('Outdoor') }
 
-  def get_stats(timeframe) = get heatpump_stats_path(sensor_name: 'heatpump_heating_power', timeframe:), headers: { 'Turbo-Frame' => 'stats' }
+  def get_stats(timeframe)
+    get heatpump_stats_path(sensor_name: 'heatpump_heating_power', timeframe:),
+        headers: { 'Turbo-Frame' => 'stats' }
+  end
 
   # The day without heat counts not at all
   it 'shows the outdoor temperature while heating beside the average' do
