@@ -906,20 +906,26 @@ A click on a figure loads its chart, and the address keeps the chart, for exampl
 `/cars/2/car_cost_rate/2025`. Without a chart in the address, the page shows the first chart
 of the driving, or of the charging when the period has no drive.
 
-The card of the charging shows the charged energy and its sources, PV, grid and offsite,
-each with its cost. The card of the driving shows the distance, its energy cost and the two
+The card of the charging shows the charged energy, its cost and a bar of its sources: PV,
+grid and offsite. The tooltip of the bar names the energy and the share of each source,
+the tooltip of the cost the cost of each source by what it is, like the lost feed-in
+revenue of PV. The card of the driving shows the distance, its energy cost and the two
 rates. A selected car without an odometer has no driving, and neither has the guest. The
 page then shows the card of the charging alone, without the bar of the savings.
 
-A phone shows one number on each card: the charged energy and the distance. The sources
-show their icons alone. Below the number, a card has only its links, like the sessions, the
-places and the savings. The sheet of the number holds the other figures: the energy and the
-share of each source with the cost, or the cost, the cost per 100 km and the consumption per
-100 km. On a day, a tap opens the sheet. On a longer timeframe, a tap loads the chart, and a
-long press opens the sheet.
+On a phone, tapping the total or its cost opens the same sheet. Charging shows the
+energy and share of each source, the total and the cost. Driving shows the distance,
+its cost and both rates per 100 km. In periods with charts, a tap on a linked row loads
+its chart.
 
 These rules are decisions:
 
+- The card lists no source below the bar. The tooltip of the bar holds them, so the card
+  has less text.
+- A tooltip on a wider screen repeats no figure of the card. The charged energy has no
+  tooltip, and the tooltip of the distance has only the distance of each car and the average
+  of a day. The sheet of a phone has all, because a phone shows no more than the total and
+  the cost.
 - The figures show no comparison with the previous month or year. Only the trends show
   them.
 - The values show no red, because red marks a low cost as bad. Only a loss against a

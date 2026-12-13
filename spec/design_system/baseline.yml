@@ -11,8 +11,8 @@ components/breakdown:
   own_look: 4
 components/car:
   raw_value: 20
-  off_scale_text: 28
-  own_look: 42
+  off_scale_text: 25
+  own_look: 40
 components/charging_session:
   off_scale_text: 3
   own_look: 5
@@ -71,7 +71,7 @@ lib:
   raw_value: 2
   own_look: 2
 stylesheets:
-  raw_value: 264
+  raw_value: 263
   dark_variant: 27
   off_scale_text: 9
 views/cars:

@@ -1,78 +1,66 @@
-section class=['flex min-h-0 flex-1 flex-col overflow-hidden rounded-tile text-on-vivid lg:rounded-card', css_class] aria-label=title
+section class=[BOX, 'overflow-hidden text-fg', grow_class, layout_class] aria-label=title
   / Without a value, the card says so alone. A link to a list keeps the
     figures with 0, and the text stands in the place of the bar.
   - empty_state = capture do
     - if empty
-      div class='flex flex-1 flex-col items-center justify-center gap-3 px-3 lg:gap-4'
+      div class='flex flex-1 items-center justify-center gap-3 px-3 lg:flex-col lg:gap-4'
         div class='flex max-w-full items-center gap-2 lg:gap-3'
           = helpers.slashed_icon empty.icon, class: 'shrink-0 text-xl opacity-60 lg:text-3xl'
           span.truncate.text-body.font-medium.opacity-80.lg:text-xl = empty.text
         - if (add = empty.add)
-          - add_class = 'size-9 items-center justify-center rounded-control bg-on-vivid/15 click-animation focus-ring active:bg-on-vivid/25 lg:size-11 lg:hover:bg-on-vivid/25'
-          = link_to icon('plus', class: 'text-lg'), add[:href], class: ['hidden lg:flex', add_class], title: add[:label], aria: { label: add[:label] }, data: Ui::TurboModal::Component.link_data(tooltip: true)
+          - add_class = 'size-9 items-center justify-center rounded-control bg-accent text-on-accent click-animation focus-ring active:bg-accent-strong lg:size-11 lg:hover:bg-accent-strong'
+          = link_to icon('plus', class: 'text-body'), add[:href], class: ['hidden lg:flex', add_class], title: add[:label], aria: { label: add[:label] }, data: Ui::TurboModal::Component.link_data(tooltip: true)
           = link_to icon('plus', class: 'text-callout'), add[:sheet_href], class: ['flex lg:hidden', add_class], aria: { label: add[:label] }, data: Ui::TurboModal::Component.link_data
-  - if blank?
+  - if empty_only?
     = empty_state
   - else
-    / The total: in the height of a line above the bar of the sources, or
-      large in the rest of the card. Like each part of the card, a click
-      presses its content alone, so the card keeps its shape.
-    = figure_tag(main, class: ['flex items-center justify-center px-2 focus-ring', lead? ? 'min-h-0 flex-1' : 'h-9 shrink-0 lg:h-13'], link_class:)
-      span class=['flex items-center gap-1.5 lg:gap-2', press_class(main)] data-tooltip-target='anchor'
-        span class=['font-medium tabular-nums whitespace-nowrap [&_.sensor-value-unit]:font-normal [&_.sensor-value-unit]:opacity-80', lead? ? 'text-3xl lg:text-5xl [&_.sensor-value-unit]:text-[0.5em]' : 'text-body lg:text-2xl [&_.sensor-value-unit]:text-[0.85em]']
-          = main.value
-        - if caption
-          span.text-body.opacity-80.lg:text-2xl = caption
-      - if main.tooltip?
-        = render tooltip(main)
+    h2 class='hidden items-center gap-2 px-2 text-lg font-semibold lg:col-start-1 lg:row-start-1 lg:flex lg:min-h-10'
+      = icon title_icon, class: 'text-link'
+      = title
+
+    / The total and cost open one sheet. Its chart links use the same
+      chart targets as the desktop figures (see tooltipSheet.ts).
+    - unless empty
+      button class='col-span-2 row-start-1 flex items-center justify-between px-2 focus-ring active:text-link lg:hidden' type='button' data-controller='tooltip' data-tooltip-touch-value='true'
+        - [total_cell, cost].each do |cell|
+          span class='flex flex-col items-start last-of-type:items-end'
+            span.text-footnote.text-fg-secondary = cell.label
+            span class=['text-2xl [&_.sensor-value-unit]:text-[0.65em]', VALUE] = cell.figure.value
+        = render tooltip(sheet)
+
+    / A wider screen: the total and the cost on top, the rates below
+    .hidden.lg:contents
+      - wide_figures.each do |cell, place|
+        = figure_tag(cell.figure, class: ['flex min-w-0 items-center px-2 focus-ring', *place], link_class:)
+          span class=['flex flex-col', press_class(cell.figure)] data-tooltip-target='anchor'
+            span class=VALUE
+              = cell.figure.value
+            span.order-first.text-callout.text-fg-secondary = cell.label
+          - if cell.figure.tooltip?
+            = render tooltip(cell.figure)
 
     - if bar?
-      / The sources side by side, each as wide as its energy, with a hairline
-        between them, like the balance of the home page. A source shows its
-        icon and its value, or its icon alone, or nothing, whatever fits, like
-        the parts of a bar (see ui/share_bar/component_controller.ts). A
-        phone shows the icon alone, so the total is the only number of the
-        card. The tooltip always has the value.
-      div class='flex min-h-0 flex-1 divide-x divide-backdrop' data-controller='ui--share-bar--component'
-        - if shown_segments.any?
-          - shown_segments.each do |segment|
-            = figure_tag(segment.figure, class: ['flex min-w-0 focus-ring', segment.css], style: segment_style(segment), link_class: 'lg:hover:brightness-110')
-              span class=['flex size-full items-center justify-center overflow-hidden px-3 lg:px-4', press_class(segment.figure)] data-ui--share-bar--component-target='segment'
-                span class='flex flex-col items-center gap-1.5 lg:gap-2.5' hidden=true data-tooltip-target='anchor'
-                  = icon segment.figure.icon, class: 'text-callout lg:text-xl'
-                  span class='font-medium tabular-nums whitespace-nowrap text-callout max-lg:hidden lg:text-xl [&_.sensor-value-unit]:text-[0.7em] [&_.sensor-value-unit]:font-normal [&_.sensor-value-unit]:opacity-85'
-                    = segment.figure.value
-                span.flex hidden=true data-tooltip-target='anchor'
-                  = icon segment.figure.icon, class: 'text-callout lg:text-xl'
-              - if segment.figure.tooltip?
-                = render tooltip(segment.figure)
-        - elsif empty
+      - if empty
+        div class='col-span-2 row-start-1 flex lg:row-start-4'
           = empty_state
+      - else
+        / The tooltip of the bar names its sources, and a click loads the chart
+          of the charged energy. A phone has the sources in the sheet of the
+          total, so its bar takes no tap.
+        = figure_tag(bar, class: 'col-span-2 col-start-1 row-start-2 flex items-center px-2 focus-ring max-lg:pointer-events-none lg:row-start-4 lg:pt-4 lg:pb-2', link_class: 'lg:hover:brightness-110')
+          span class=['w-full', press_class(bar)] data-tooltip-target='anchor'
+            = render bar.value
+          = render tooltip(bar)
 
-    / What belongs to the total, side by side, in a row for a phone and a
-      row for a wider screen (see #rows). Each row holds only what it shows,
-      so the hairlines stand between its cells alone.
-    - rows.each do |phone, row_cells|
-      div class=['flex h-12 shrink-0 divide-x divide-on-vivid/15 bg-vivid-shade/15 lg:h-18', (phone ? 'lg:hidden' : 'max-lg:hidden')]
-        - row_cells.each do |cell|
-          - if list?(cell)
-            / A phone opens the list in a sheet. Open tasks of the list put an
-              amber dot after its label.
-            - label = capture do
+    - [true, false].each do |phone|
+      - links = phone ? lists : lists.reject(&:phone_only)
+      - if links.any?
+        div class=(phone ? ['col-span-2 row-start-3 flex h-11 divide-x divide-faint/60 lg:hidden', ('border-t border-faint/60' unless bar? && !empty)] : 'max-lg:hidden lg:contents')
+          - links.each do |cell|
+            = link_to (phone ? cell.sheet_href : cell.href), data: (Ui::TurboModal::Component.link_data if phone), class: 'group relative flex min-w-0 flex-1 items-center justify-center px-1 text-callout font-medium text-link focus-ring active:opacity-70 lg:col-start-2 lg:row-start-1 lg:justify-self-end lg:px-2 lg:hover:underline'
               span class='flex min-w-0 items-center gap-1 click-animation lg:gap-1.5'
                 span.truncate = cell.label
                 - if cell.notes.any?
-                  = render Ui::Dot::Component.new(tone: :attention, vivid: true)
+                  = render Ui::Dot::Component.new(tone: :attention)
                   span.sr-only = cell.notes.join(', ')
                 = icon 'chevron-right', class: 'shrink-0 text-[0.7em] opacity-80'
-            - sheet_href = cell.sheet_href if phone
-            = link_to label, (sheet_href || cell.href), data: (Ui::TurboModal::Component.link_data if sheet_href), class: 'group relative flex min-w-0 flex-1 items-center justify-center px-1 text-callout font-medium focus-ring active:bg-on-vivid/10 lg:text-body lg:hover:bg-on-vivid/10'
-          - else
-            = figure_tag(cell.figure, class: 'flex min-w-0 flex-1 flex-col items-center justify-center px-1 focus-ring', link_class:)
-              span class=['flex min-w-0 max-w-full flex-col items-center', press_class(cell.figure)] data-tooltip-target='anchor'
-                span class='font-medium leading-tight tabular-nums whitespace-nowrap text-body lg:text-2xl [&_.sensor-value-unit]:text-[0.7em] [&_.sensor-value-unit]:font-normal [&_.sensor-value-unit]:opacity-80'
-                  = cell.figure.value
-                - if cell.label
-                  span class='max-w-full truncate text-micro leading-tight opacity-75 lg:text-callout' = cell.label
-              - if cell.figure.tooltip?
-                = render tooltip(cell.figure)

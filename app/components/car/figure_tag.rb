@@ -28,13 +28,13 @@ module Car::FigureTag
   def figure_link?(figure) = figure.href.present? || figure_chart(figure).present?
 
   # The class of the content of a figure that a press on its link scales,
-  # like the text and the icon on a segment, so the area of the figure keeps
+  # like the value of a figure or the bar, so the area of the figure keeps
   # its shape
   def press_class(figure) = ('click-animation' if figure_link?(figure))
 
   def figure_chart(figure) = figure.sensor_name && chart_sensor_name(figure.sensor_name)
 
   def tooltip(figure)
-    Car::Tooltip::Component.new(title: figure.title, icon: figure.icon, lines: [figure.description].compact, parts: figure.parts, notes: figure.notes)
+    Car::Tooltip::Component.new(title: figure.title, parts: figure.parts, notes: figure.notes)
   end
 end

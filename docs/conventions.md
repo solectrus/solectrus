@@ -138,8 +138,7 @@ Fills come with the text that stands on them:
 | `chrome-action`, `on-chrome-action`   | A raised part on the frame, like the save button or the current tab on a phone                            |
 | `chrome-pill`                         | The current tab of the sub navigation on a wide screen in landscape. A phone shows it as `chrome-action`. |
 | `chrome-tab`                          | The pill of the current tab in the tab bar of a phone                                                     |
-| `on-vivid`, `vivid-shade`             | Text and overlays on a vivid ground of its own, like the card in the color of a car                       |
-| `neutral`, `neutral-soft`             | A strong ground without a color of its own, like the card of the charging or the icon of a place          |
+| `neutral`, `neutral-soft`             | A strong ground without a color of its own, like a consumer in the top 10 or the icon of a place          |
 | `control-thumb`                       | The raised segment of a segmented control on its track of `fill`                                          |
 | `control-track`, `control-track-edge` | The track of the segmented control in the head of a list and its edge: below the head in dark mode        |
 | `tag-<hue>`                           | The hue of a category (`Ui::Badge`). The utility `ui-tag` derives its fill, text and ring.                |

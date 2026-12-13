@@ -11,10 +11,13 @@ describe Ui::ShareBar::Component, type: :component do
     end
   end
 
+  # A large bar stands beside the tiles, a smaller one in a row or a tooltip
   it 'renders an empty track that pulses while the figures load' do
     render_inline(described_class.new(segments: [], pulse: true))
+    expect(page).to have_css('[aria-hidden="true"].bg-tile.animate-pulse', visible: :all)
 
-    expect(page).to have_css('[aria-hidden="true"].bg-fill-strong.animate-pulse', visible: :all)
+    render_inline(described_class.new(segments: [], size: :small))
+    expect(page).to have_css('[aria-hidden="true"].bg-fill-strong', visible: :all)
   end
 
   it 'renders the forms of a label in a large bar' do

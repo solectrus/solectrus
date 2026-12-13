@@ -4,10 +4,7 @@ template data-tooltip-target='html'
   - if title || parts.any?
     .tooltip-layout.tooltip-layout-table
       - if title
-        = render Ui::Tooltip::Header::Component.new(title:) do |header|
-          - if icon
-            - header.with_icon do
-              = helpers.icon icon, class: 'tooltip-icon fa-2xl'
+        = render Ui::Tooltip::Header::Component.new(title:) do
           / The lines stand close below the title. The first one, like the
             time of a bar, stands on its own line, apart from the others, like
             an address.
@@ -22,9 +19,11 @@ template data-tooltip-target='html'
         .tooltip-group
           - colored.each do |part|
             = render Ui::Tooltip::Row::Component.new(label: part.label, color: part.color) do
-              = part.value
-              - if part.percent
-                span.inline-block.w-14.text-right.font-normal.text-muted = "#{part.percent} %"
+              / A narrow phone puts the share below the value
+              span class=('tabular-nums max-[380px]:flex max-[380px]:flex-col max-[380px]:items-end' if part.percent)
+                = part.value
+                - if part.percent
+                  span.inline-block.w-14.text-right.font-normal.text-muted = "#{part.percent} %"
       - detail_groups.each do |group|
         .tooltip-group
           - group.each do |part|

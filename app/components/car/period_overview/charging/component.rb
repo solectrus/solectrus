@@ -1,9 +1,10 @@
 # The charging of a period as a card of the overview of the car page (see
 # Car::PeriodOverview::Component): the charged energy, below it a bar of the
-# sources, and the energy cost. The tooltip of each source has its energy,
-# its share and its cost. Without the power splitter, the wallbox has no PV
-# and grid, so the bar has the wallbox and the offsite sessions. The numbers
-# are the charging sessions of the selected cars (see Car::Report).
+# sources, and the energy cost. The tooltip of the bar has the energy and
+# the share of each source, the tooltip of the cost the cost of each source.
+# Without the power splitter, the wallbox has no PV and grid, so the bar has
+# the wallbox and the offsite sessions. The numbers are the charging
+# sessions of the selected cars (see Car::Report).
 #
 # The link to the sessions names the sessions that the numbers leave out: on
 # "all" the wallbox sessions that are not assigned, which count for no car,
@@ -38,30 +39,37 @@ class Car::PeriodOverview::Charging::Component < ViewComponent::Base
     @sources ||= total_kwh.positive? ? report.sources.select { it.kwh.positive? } : []
   end
 
-  # The charged energy. A phone shows it as the only number of the card, so
-  # its tooltip has the energy of each source with its share, and the cost,
-  # which links to its chart. The tooltip of each source has its own cost.
-  def energy_figure
+  # The charged energy of a wider screen. The bar names the sources, and the
+  # cost has a figure of its own, so it has no tooltip.
+  def energy_figure = Car::Figure.new(sensor_name: :car_charging, value: energy)
+
+  # The sheet of a phone, which has no bar and no figures beside the total:
+  # the energy and the share of each source, the charged energy and the
+  # cost, each with a link to its chart.
+  def sheet_figure
     cost = plain_cost_figure
     parts = [
-      *sources.map { energy_part(it) },
+      Car::Tooltip::Component::Part.new(label: t('sensors.car_charging'), value: energy, href: chart_href(:car_charging)),
+      *energy_parts,
       (Car::Tooltip::Component::Part.new(label: t('sensors.car_charging_costs'), value: cost.value, href: chart_href(:car_charging_costs)) if report.sessions.cost?),
       *cost.parts.reject(&:color),
     ].compact
-    Car::Figure.new(sensor_name: :car_charging, value: render(energy_value(total_kwh)), title: t('car_breakdown.charging'), parts:, notes: cost.notes)
+    Car::Figure.new(sensor_name: :car_charging, value: energy, title: t('car_breakdown.charging'), parts:, notes: cost.notes)
   end
 
-  # The sources of the bar. Each one loads the chart of the charged energy,
-  # and its tooltip has its own energy, share and cost.
-  def segments
-    sources.map do |source|
-      Car::PeriodOverview::Card::Component::Segment.new(figure: source_figure(source), weight: source.kwh, css: Car::ChargingSource[source.key].card_class)
-    end
+  # The bar of the sources, which loads the chart of the charged energy. Its
+  # tooltip has the energy and the share of each source, and a screen reader
+  # reads the label of each source with its share. The width of a source is
+  # its share of 100, because flex grows with a sum below 1 fill only a part
+  # of the bar, like weights of less than 1 kWh.
+  def bar
+    segments = sources.map { Ui::ShareBar::Component::Segment.new(value: (it.kwh * 100 / total_kwh).round(3), css: Car::ChargingSource[it.key].color_class) }
+    label = energy_parts.map { "#{it.label} #{it.percent} %" }.join(', ')
+    Car::Figure.new(sensor_name: :car_charging, value: Ui::ShareBar::Component.new(size: :thin, segments:, label:), title: t('sensors.car_charging'), parts: energy_parts)
   end
 
-  # The cells of the card: the cost, which the card names, and the link to
-  # the sessions, if any (see #list)
-  def cells = [Car::PeriodOverview::Card::Component::Cell.new(figure: cost_figure), list].compact
+  # The cost beside the charged energy
+  def cost_cell = Car::PeriodOverview::Card::Component::Cell.new(figure: cost_figure, label: t('.cost'))
 
   # The cost, which the title of its tooltip names, with the cost of each
   # source as a sum: each one after the first with a plus sign, and the cost
@@ -93,7 +101,7 @@ class Car::PeriodOverview::Charging::Component < ViewComponent::Base
 
   # A period without charging says so. Sessions that the numbers leave out
   # keep the figures with 0, beside the link that names them (see
-  # Car::PeriodOverview::Card::Component#blank?).
+  # Car::PeriodOverview::Card::Component#empty_only?).
   def empty = (Car::PeriodOverview::Card::Component::Empty.new(icon: 'charging-station', text: t('.none'), add:) if sources.none?)
 
   # The admin adds a charge that no detection found
@@ -122,23 +130,14 @@ class Car::PeriodOverview::Charging::Component < ViewComponent::Base
 
   private
 
-  # A source with its icon, its energy, its share and its cost, which its
-  # label names (see #cost_label_key)
-  def source_figure(source)
-    style = Car::ChargingSource[source.key]
-    energy = render(energy_value(source.kwh))
-    cost = report.sessions.cost?
-    parts = [
-      Car::Tooltip::Component::Part.new(label: t('sensors.car_charging'), value: energy),
-      Car::Tooltip::Component::Part.new(label: t('.share'), value: "#{share_of(source.key)} %"),
-      (Car::Tooltip::Component::Part.new(label: t(cost_label_key(source.key)), value: currency(source.cost)) if cost),
-    ].compact
-    Car::Figure.new(sensor_name: :car_charging, value: energy, title: t(style.label_key), icon: style.icon, parts:)
-  end
+  def energy = @energy ||= render(energy_value(total_kwh))
 
-  # The cost of a source by what it is: the grid costs of the grid, the lost
-  # feed-in revenue of PV and the price paid offsite. The wallbox without the
-  # power splitter mixes PV and grid, so its cost is the energy cost.
+  def energy_parts = @energy_parts ||= sources.map { energy_part(it) }
+
+  # The cost of a source by what it is, beside the color of the source: the
+  # grid costs of the grid, the lost feed-in revenue of PV and the price paid
+  # offsite. The wallbox without the power splitter mixes PV and grid, so its
+  # cost is the energy cost.
   COST_LABEL_KEYS = { pv: 'sensors.opportunity_costs', grid: 'sensors.grid_costs', offsite: '.offsite_cost' }.freeze
   private_constant :COST_LABEL_KEYS
 
@@ -155,9 +154,11 @@ class Car::PeriodOverview::Charging::Component < ViewComponent::Base
   # tooltip has the cost of each source, the cost of the guest, and why the
   # cost is a minimum.
   def plain_cost_figure
-    sessions = report.sessions
-    cost = (safe_join([('≥ ' unless sessions.costed?), render(Sensor::Value::Component.new(sessions.cost, :total_costs))]) if sessions.cost?)
-    Car::Figure.new(sensor_name: :car_charging_costs, title: t('.cost_title'), value: cost || '–', parts: cost_parts, notes: cost_notes(sessions))
+    @plain_cost_figure ||= begin
+      sessions = report.sessions
+      cost = (safe_join([('≥ ' unless sessions.costed?), render(Sensor::Value::Component.new(sessions.cost, :total_costs))]) if sessions.cost?)
+      Car::Figure.new(sensor_name: :car_charging_costs, title: t('.cost_title'), value: cost || '–', parts: cost_parts, notes: cost_notes(sessions))
+    end
   end
 
   # Why the cost is a minimum
@@ -184,7 +185,7 @@ class Car::PeriodOverview::Charging::Component < ViewComponent::Base
   end
 
   def source_part(source)
-    Car::Tooltip::Component::Part.new(label: t(Car::ChargingSource[source.key].label_key), value: currency(source.cost), color: Car::ChargingSource[source.key].color)
+    Car::Tooltip::Component::Part.new(label: t(cost_label_key(source.key)), value: currency(source.cost), color: Car::ChargingSource[source.key].color)
   end
 
   # The cost of the guest sessions, which "all" holds, or nil

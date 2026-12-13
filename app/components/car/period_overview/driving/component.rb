@@ -1,9 +1,10 @@
 # The driving of a period or a day as a card of the overview of the car page
 # (see Car::PeriodOverview::Component): the distance, with the average
 # distance of a day and on "all" the distance of each car in its tooltip.
-# Below it the energy cost, the rates per 100 km and the link to the places.
+# Beside it the energy cost, below it the rates per 100 km, and the link to
+# the places.
 # The tooltip of each rate has the window that the rates come from. A phone
-# shows the links alone, and the tooltip of the distance has the figures.
+# keeps the rates in the sheet of the distance.
 # The comparison with a combustion car follows below the card (see
 # Car::PeriodOverview::Driving::Savings).
 class Car::PeriodOverview::Driving::Component < ViewComponent::Base
@@ -22,6 +23,17 @@ class Car::PeriodOverview::Driving::Component < ViewComponent::Base
   # A period without a drive has 0 km
   def distance_value = Sensor::Value::Component.new(distance || 0, :car_distance)
 
+  def distance_text = @distance_text ||= render(distance_value)
+
+  # The average distance of a day, which a day has not. It links to the
+  # chart of the distance, whose bars are the days.
+  def per_day_part
+    return unless report.km_per_day
+
+    per_day = Sensor::ValueFormatter.new(report.km_per_day, unit: Sensor::Registry[:car_distance].unit).to_s
+    Car::Tooltip::Component::Part.new(label: t('.per_day'), value: per_day, group: :distance, href: chart_href(:car_distance))
+  end
+
   # The distance of each car with a distance, the cars of "all" only
   def car_distances
     @car_distances ||= cars.many? ? report.distances.select { |_, km| km&.positive? } : {}
@@ -30,31 +42,37 @@ class Car::PeriodOverview::Driving::Component < ViewComponent::Base
   # Each car with its distance and its whole share, rounded so the shares
   # add up to 100
   def car_parts
-    shares = LargestRemainder.round(car_distances.values.map { it * 100 / distance })
-    car_distances.zip(shares).map do |(car, km), percent|
-      Car::Tooltip::Component::Part.new(label: car.display_name, value: render(Sensor::Value::Component.new(km, :car_distance)), color: car.display_color, percent:)
+    @car_parts ||= begin
+      shares = LargestRemainder.round(car_distances.values.map { it * 100 / distance })
+      car_distances.zip(shares).map do |(car, km), percent|
+        Car::Tooltip::Component::Part.new(label: car.display_name, value: render(Sensor::Value::Component.new(km, :car_distance)), color: car.display_color, percent:)
+      end
     end
   end
 
-  # The distance with the distance of each car, the cost and the rates in its
-  # tooltip. A phone shows the distance as the only number of the card, so
-  # the tooltip has the figures of the cells (see #driving_parts) and their
-  # notes (see #driving_notes).
+  # The distance of a wider screen, with the distance of each car and the
+  # average of a day in its tooltip. The cost and the rates stand beside it.
+  # A day of one car has neither, so its distance has no tooltip.
   def distance_figure
-    Car::Figure.new(sensor_name: :car_distance, value: render(distance_value), title: t('car_breakdown.driving'), parts: [*car_parts, *driving_parts], notes: driving_notes)
+    parts = [*car_parts, per_day_part].compact
+    Car::Figure.new(sensor_name: :car_distance, value: distance_text, title: (t('sensors.car_distance') if parts.any?), parts:)
   end
 
-  # The figures of the tooltip of the distance, in a group each: the
-  # distance with its average of a day, which a day has not, the cost with
-  # the cost per 100 km, and the consumption per 100 km. Each figure links
-  # to its chart, the average to the chart of the distance, whose bars are
-  # the days.
+  # The sheet of a phone, which has no figures beside the total: the
+  # distance of each car, the cost and the rates, with the notes about the
+  # rates (see #driving_notes)
+  def sheet_figure
+    Car::Figure.new(sensor_name: :car_distance, value: distance_text, title: t('car_breakdown.driving'), parts: [*car_parts, *driving_parts], notes: driving_notes)
+  end
+
+  # The figures of the sheet, in a group each: the distance with its average
+  # of a day, the cost with the cost per 100 km, and the consumption per 100
+  # km. Each figure links to its chart.
   def driving_parts
     part = Car::Tooltip::Component::Part
-    per_day = Sensor::ValueFormatter.new(report.km_per_day, unit: Sensor::Registry[:car_distance].unit).to_s if report.km_per_day
     [
-      part.new(label: t('sensors.car_distance'), value: render(distance_value), group: :distance, href: chart_href(:car_distance)),
-      (part.new(label: t('.per_day'), value: per_day, group: :distance, href: chart_href(:car_distance)) if per_day),
+      part.new(label: t('sensors.car_distance'), value: distance_text, group: :distance, href: chart_href(:car_distance)),
+      per_day_part,
       part.new(label: t('sensors.car_driving_costs'), value: cost_figure.value, group: :cost, href: chart_href(:car_driving_costs)),
       part.new(label: t('.per_100km'), value: cost_rate_figure.value, group: :cost, href: chart_href(:car_cost_rate)),
       part.new(label: t('sensors.car_consumption_rate'), value: consumption_figure.value, group: :consumption, href: chart_href(:car_consumption_rate)),
@@ -81,21 +99,13 @@ class Car::PeriodOverview::Driving::Component < ViewComponent::Base
     places_path&.then { Car::PeriodOverview::Card::Component::List.new(label: t('car_breakdown.places'), href: it, sheet_href: places_path(sheet: 1)) }
   end
 
-  # The cells of the card: the cost, the rates per 100 km, the savings on a
-  # phone (see #savings_list) and the link to the places, if any
-  def cells = [*rate_cells, savings_list, places_list].compact
+  # The cost beside the distance
+  def cost_cell = Car::PeriodOverview::Card::Component::Cell.new(figure: cost_figure, label: t('.cost'))
 
-  # The cost, which the card names, and the rates per 100 km. Each rate has
-  # a cell of its own, so the tooltip of the cost leaves out the cost per 100
-  # km, and keeps what is missing.
-  def rate_cells
-    cell = Car::PeriodOverview::Card::Component::Cell
-    [
-      cell.new(figure: cost_figure),
-      cell.new(figure: consumption_figure, label: t('.per_100km')),
-      cell.new(figure: cost_rate_figure, label: t('.per_100km')),
-    ]
-  end
+  # The rates per 100 km below the distance. Each rate has a cell of its
+  # own, so the tooltip of the cost leaves out the cost per 100 km, and keeps
+  # what is missing.
+  def rates = [consumption_figure, cost_rate_figure].map { Car::PeriodOverview::Card::Component::Cell.new(figure: it, label: it.title) }
 
   private
 

@@ -5,8 +5,16 @@ describe Car::PeriodOverview::Charging::Component, type: :component do
 
   def card = html.at_css(%(section[aria-label="Charging"]))
 
-  # The forms of the label of each source, an icon as its name
-  def source_labels = card.css(%([data-ui--share-bar--component-target="segment"])).map { |source| source.css('> span').map { [it.at_css('svg')&.[]('data-icon'), it.text.squish].compact.join(' ').strip } }
+  def bar = card.at_css('[data-stacked-bar]')
+
+  # The share of the width of each source in the bar
+  def bar_styles = bar.css('> span').pluck('style')
+
+  # The tooltip of the bar, which names the sources
+  def bar_tooltip = Nokogiri::HTML.fragment(bar.ancestors('a').first.at_css('[data-tooltip-target="html"]').inner_html)
+
+  # The label, the energy and the share of each source in the tooltip of the bar
+  def source_rows = bar_tooltip.css('.tooltip-group').first.css('.label-value-row').map { it.text.squish }
 
   # The tooltip of the cost
   def cost_tooltip = card.at_css('[data-stats-with-chart--component-sensor-name-param="car_charging_costs"] [data-tooltip-target="html"]').text.squish
@@ -34,15 +42,13 @@ describe Car::PeriodOverview::Charging::Component, type: :component do
   end
 
   it 'leads with the charged energy, and below it the cost and the link to the sessions' do
-    expect(card.text.squish).to start_with('2,078 kWhcharged')
+    expect(card.text.squish).to include('2,078 kWhCharged energy')
     expect(card.at_css('a[href*="/charging_sessions/"]').text.squish).to eq('Charging sessions')
   end
 
-  # A source shows what fits (see ui/share_bar/component_controller.ts),
-  # its share stands in its tooltip
-  it 'shows each source as wide as its energy, with its icon and its energy or its icon alone' do
-    expect(source_labels).to eq([['sun 1,157 kWh', 'sun'], ['bolt 767 kWh', 'bolt'], ['charging-station 154 kWh', 'charging-station']])
-    expect(card.css(%([data-ui--share-bar--component-target="segment"])).map { it.parent['style'] }).to eq(['flex: 55.679 1 0%', 'flex: 36.91 1 0%', 'flex: 7.411 1 0%'])
+  it 'shows each source as wide as its energy, and names it with its share for a screen reader' do
+    expect(bar_styles).to eq(['flex: 55.679 1 0%', 'flex: 36.91 1 0%', 'flex: 7.411 1 0%'])
+    expect(bar['aria-label']).to eq('Photovoltaics 56 %, Grid 37 %, Offsite charging 7 %')
   end
 
   # Flex grows with a sum below 1 would leave a part of the bar empty
@@ -51,47 +57,50 @@ describe Car::PeriodOverview::Charging::Component, type: :component do
     let(:offsite) { sums }
 
     it 'fills the bar with the sources' do
-      expect(card.css(%([data-ui--share-bar--component-target="segment"])).map { it.parent['style'] }).to eq(['flex: 84.906 1 0%', 'flex: 15.094 1 0%'])
+      expect(bar_styles).to eq(['flex: 84.906 1 0%', 'flex: 15.094 1 0%'])
     end
   end
 
-  it 'names the energy, the share and the cost of each source in its own tooltip' do
-    tooltips = card.css(%([data-ui--share-bar--component-target="segment"])).map { it.parent.at_css('[data-tooltip-target="html"]').text.squish }
-
-    expect(tooltips).to eq(
-[
-      'PhotovoltaicsCharged energy1,157 kWhShare56 %Lost feed-in revenue98 €',
-      'GridCharged energy767 kWhShare37 %Grid import costs214 €',
-      'Offsite chargingCharged energy154 kWhShare7 %Price paid60 €',
-    ],
-)
+  # The tooltip of the cost has the cost of each source
+  it 'names the energy and the share of each source in the tooltip of the bar' do
+    expect(bar_tooltip.text.squish).to eq('Charged energyPhotovoltaics1,157 kWh56 %Grid767 kWh37 %Offsite charging154 kWh7 %')
   end
 
-  # The cost of each source as a sum, and the cost below them
+  # The chart of the charged energy shows the sources
+  it 'loads the chart of the charged energy from the bar' do
+    expect(bar.ancestors('a').first['data-stats-with-chart--component-sensor-name-param']).to eq('car_charging')
+  end
+
+  # The cost of each source as a sum, and the cost below them. The color
+  # names the source, the label what its cost is.
   it 'adds up the cost of each source in the tooltip of the cost' do
-    expect(cost_tooltip).to start_with('Energy cost of chargingPhotovoltaics98 €Grid+ 214 €Offsite charging+ 60 €Total= 372 €')
+    expect(cost_tooltip).to start_with('Energy cost of chargingLost feed-in revenue98 €Grid import costs+ 214 €Price paid+ 60 €Total= 372 €')
   end
 
-  # A phone shows the charged energy as the only number of the card
-  it 'names the energy and the share of each source and the cost in the tooltip of the charged energy' do
-    tooltip = card.at_css('> a[data-stats-with-chart--component-sensor-name-param="car_charging"] [data-tooltip-target="html"]').text.squish
+  # The bar names the sources, and the cost stands beside the energy
+  it 'gives the charged energy of a wider screen no tooltip' do
+    energy = card.at_css('> div.hidden > a[data-stats-with-chart--component-sensor-name-param="car_charging"]')
 
-    expect(tooltip).to eq('ChargingPhotovoltaics1,157 kWh56 %Grid767 kWh37 %Offsite charging154 kWh7 %Energy cost372 €')
+    expect(energy.at_css('[data-tooltip-target="html"]')).to be_nil
+  end
+
+  it 'names the energy and the share of each source and the cost in the sheet of a phone' do
+    expect(card.at_css('button [data-tooltip-target="html"]').text.squish).to eq('ChargingPhotovoltaics1,157 kWh56 %Grid767 kWh37 %Offsite charging154 kWh7 %Charged energy2,078 kWhEnergy cost372 €')
   end
 
   # The sheet of a phone loads the chart of the cost (see tooltipSheet.ts)
-  it 'links the cost in the tooltip of the charged energy to its chart' do
-    template = card.at_css('> a[data-stats-with-chart--component-sensor-name-param="car_charging"] [data-tooltip-target="html"]')
+  it 'links both figures to their charts from the charging sheet' do
+    template = card.at_css('button template')
 
-    expect(Nokogiri::HTML.fragment(template.inner_html).css('a.tooltip-link').pluck('href')).to eq(['/cars/car_charging_costs/2025'])
+    expect(Nokogiri::HTML.fragment(template.inner_html).css('a.tooltip-link').pluck('href')).to eq(%w[/cars/car_charging/2025 /cars/car_charging_costs/2025])
   end
 
-  # The phone row holds the link alone, the row of a wider screen also the
-  # cost. A phone shows the icon of a source alone.
-  it 'shows the link alone and the icons of the sources alone on a phone' do
-    expect(card.css('> div.lg\:hidden > *').map { it.text.squish }).to eq(['Charging sessions'])
-    expect(card.css('> div.max-lg\:hidden > *').map { it.text.squish }).to match([start_with('372 €Energy cost'), 'Charging sessions'])
-    expect(card.css('[data-ui--share-bar--component-target="segment"] > span:first-child > span.max-lg\:hidden').size).to eq(3)
+  it 'opens the sources with their colors in a sheet on a phone' do
+    button = card.at_css('button[data-tooltip-touch-value="true"]')
+    expect(card.css('button[data-tooltip-touch-value="true"]').size).to eq(1)
+    expect(button.at_css('.tooltip-title').text).to eq('Charging')
+    rows = button.css('template .tooltip-group').first.css('.label-value-row')
+    expect(rows.map { it.at_css('.label-value-swatch')['style'] }).to eq(['background: var(--color-car-pv)', 'background: var(--color-car-grid)', 'background: var(--color-car-offsite)'])
   end
 
   it 'loads the chart of each figure' do
@@ -104,7 +113,7 @@ describe Car::PeriodOverview::Charging::Component, type: :component do
     let(:offsite) { sums }
 
     it 'shows its energy in Wh' do
-      expect(source_labels).to eq([['sun 2.0 kWh', 'sun'], ['bolt 40 Wh', 'bolt']])
+      expect(source_rows).to eq(['Photovoltaics2.0 kWh98 %', 'Grid40 Wh2 %'])
     end
   end
 
@@ -113,10 +122,10 @@ describe Car::PeriodOverview::Charging::Component, type: :component do
     let(:offsite) { sums(count: 7, kwh: 154.0, cost: 60.0, uncosted: 1) }
 
     it 'marks the cost as a minimum and tells why' do
-      energy_tooltip = card.at_css('> a[data-stats-with-chart--component-sensor-name-param="car_charging"] [data-tooltip-target="html"]').text.squish
+      sheet = card.at_css('button [data-tooltip-target="html"]').text.squish
 
       expect(card.text.squish).to include('≥ 372 €')
-      expect([cost_tooltip, energy_tooltip]).to all(include(I18n.t('charging_sessions.cost_incomplete')))
+      expect([cost_tooltip, sheet]).to all(include(I18n.t('charging_sessions.cost_incomplete')))
     end
   end
 
@@ -157,7 +166,7 @@ describe Car::PeriodOverview::Charging::Component, type: :component do
       before { allow(report).to receive(:unassigned_sessions).and_return(sums(count: 2)) }
 
       it 'keeps the figures and the link, with the text in the place of the bar' do
-        expect(card.text.squish).to include('0 kWhcharged', 'No charging sessions', 'Charging sessions')
+        expect(card.text.squish).to include('0 kWhCharged energy', 'No charging sessions', 'Charging sessions')
       end
     end
   end
@@ -167,7 +176,7 @@ describe Car::PeriodOverview::Charging::Component, type: :component do
     before { allow(report).to receive(:split?).and_return(false) }
 
     it 'shows the wallbox and the offsite sessions' do
-      expect(source_labels).to eq([['plug 1,924 kWh', 'plug'], ['charging-station 154 kWh', 'charging-station']])
+      expect(source_rows).to eq(['Wallbox1,924 kWh93 %', 'Offsite charging154 kWh7 %'])
     end
   end
 

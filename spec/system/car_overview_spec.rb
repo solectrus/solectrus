@@ -4,7 +4,8 @@ describe 'Car overview (mobile)' do
   let(:month) { '2022-06' }
 
   before do
-    driven_by :playwright_mobile
+    # A tap on a card opens its sheet, which needs a touch screen
+    driven_by :playwright_touch
 
     Sensor::Config.setup(ENV.to_h.merge('INFLUX_SENSOR_CAR_ODOMETER_1' => 'Trabant:odometer'))
     allow(Car::Report).to receive(:pending_days).and_return([])
@@ -29,9 +30,12 @@ describe 'Car overview (mobile)' do
   # The one chart of the page
   def chart(sensor_name) = find("turbo-frame[src*='/cars/charts/#{sensor_name}/']")
 
-  # The figure of the overview that loads the chart of the sensor, the first
-  # one where two load it, like the charged energy above its sources
-  def tile(sensor_name) = first("section a[data-stats-with-chart--component-sensor-name-param='#{sensor_name}']")
+  # A tap on a card opens its sheet, and a row of the sheet loads its chart
+  # in place (see tooltipSheet.ts)
+  def tap_chart(card, sensor_name)
+    find("section[aria-label='#{card}'] button").click
+    within('dialog#tooltip-sheet[open]') { find("a[href='/cars/#{sensor_name}/#{month}']").click }
+  end
 
   # The figures of a day load the timeline of the day beside them. The day is
   # yesterday, which only the admin sees (see Car::AdminOnlyDays).
@@ -44,12 +48,12 @@ describe 'Car overview (mobile)' do
   end
 
   # Only the admin sees the day
-  it 'shows the chart of a tapped tile' do
+  it 'shows the chart of a tapped row of a sheet' do
     login_as_admin
     visit "/cars/car_distance/#{month}"
     expect(chart('car_distance')).to be_visible
 
-    tile('car_charging').click
+    tap_chart('Laden', 'car_charging')
 
     expect(page).to have_current_path("/cars/car_charging/#{month}")
     expect(chart('car_charging')).to be_visible
@@ -61,10 +65,10 @@ describe 'Car overview (mobile)' do
   it 'keeps the chart of the tap in the navigation' do
     login_as_admin
     visit "/cars/car_distance/#{month}"
-    expect(tile('car_distance')).to be_visible
+    expect(page).to have_css("section[aria-label='Fahren'] button")
     expect(page).to have_link(href: '/cars/car_distance/2022-05', visible: :all)
 
-    tile('car_charging').click
+    tap_chart('Laden', 'car_charging')
 
     expect(page).to have_link(href: '/cars/car_charging/2022-05', visible: :all)
     expect(page).to have_no_link(href: '/cars/car_distance/2022-05', visible: :all)

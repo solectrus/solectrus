@@ -13,11 +13,8 @@ module Car::PeriodOverview::Driving::Savings
   end
 
   # The savings as a link in the card, which a phone shows in the place of
-  # the bar. It stays white like the card, because the green and the red of
-  # the bar are too weak on the color of the card. Without a compared
-  # distance, it names the savings alone, and the comparison page names the
-  # gaps. Without a drive or without a comparison there is no link. Like the
-  # lists of the cards, it opens the comparison in a sheet (see SheetPage).
+  # the bar. Without a compared distance, the link names the savings
+  # alone and the comparison page explains the gaps.
   def savings_list
     return unless driven? && report.savings?
 
@@ -58,7 +55,7 @@ module Car::PeriodOverview::Driving::Savings
   # comparison page names both costs. The bar has the amounts only with the
   # comparison page, so it is always a link, whose press scales the labels.
   # The car has the green of PV, which is the green of the comparison page
-  # in light mode, and in dark mode the darker green of the cards, because
+  # in light mode, and in dark mode its darker form (`car-pv-card`), because
   # the green of a dark text glares on a large area.
   def comparison_bar
     return Ui::ShareBar::Component.new(segments: []) unless amounts

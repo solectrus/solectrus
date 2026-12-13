@@ -21,3 +21,4 @@ de:
   cost_title: Energiekosten für Fahren
   cost_basis: Die Kosten der gefahrenen Kilometer, berechnet aus den Kosten je 100 km.
   cost_difference: Der Unterschied zu den Ladekosten entsteht durch Strom, den das Auto an anderen Tagen geladen hat.
+  cost: Fahrtkosten

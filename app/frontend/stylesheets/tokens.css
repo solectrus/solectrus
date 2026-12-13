@@ -130,9 +130,9 @@
      segments of the house stand apart from it. Dark mode keeps the tile. */
   --color-segment-frame: var(--color-slate-300);
 
-  /* A strong ground without a color of its own, with `on-vivid` text: the
-     card of the charging, a consumer in the top 10, a bar or a tile without
-     a value. `neutral-soft` is lighter, like the icon of a place. */
+  /* A strong ground without a color of its own: a consumer in the top 10,
+     a bar or a tile without a value. `neutral-soft` is lighter, like the
+     icon of a place. */
   --color-neutral: var(--color-slate-600);
   --color-neutral-soft: var(--color-slate-500);
 
@@ -147,12 +147,6 @@
      gray pill. A phone shows the current tab as `chrome-action`. */
   --color-chrome-pill: var(--color-slate-200);
   --color-on-chrome-pill: var(--color-slate-800);
-
-  /* Text and overlays on a vivid ground of their own, like a card in the
-     color of a car: white in both themes, and a shade of black below a
-     part. Take them with an opacity, like `bg-on-vivid/15`. */
-  --color-on-vivid: var(--color-white);
-  --color-vivid-shade: var(--color-black);
 
   /* A thin ring around a raised panel. Dark mode needs it to set the panel
      apart, light mode has the shadow. */

@@ -3,8 +3,9 @@ describe Car::PeriodOverview::Driving::Component, type: :component do
 
   def card = html.at_css('section[aria-label="Driving"]')
 
-  # The value and the label of each cell below the distance
-  def cells = card.css('> div:last-child > *').map { |cell| cell.css('> span > span').map { it.text.squish } }
+  # The value and the label of each figure after the distance on a wider
+  # screen
+  def cells = card.css('> div.hidden > *').drop(1).map { |cell| cell.css('> span > span').map { it.text.squish } }
 
   # The charts that a click on a figure loads
   def charts = html.css('[data-stats-with-chart--component-sensor-name-param]').pluck('data-stats-with-chart--component-sensor-name-param')
@@ -43,13 +44,16 @@ describe Car::PeriodOverview::Driving::Component, type: :component do
 
   it 'leads with the distance, and below it the cost and the rates per 100 km' do
     expect(card.text.squish).to include('9,877 km')
-    expect(cells).to eq([['373 €'], ['21.2 kWh', 'per 100 km'], ['3.77 €', 'per 100 km']])
+    expect(cells).to eq([['373 €', 'Driving cost'], ['21.2 kWh', 'Usage per 100 km'], ['3.77 €', 'Energy cost per 100 km']])
   end
 
-  # A phone shows the distance as the only number of the card, so its
-  # tooltip has the figures of the cells, in a group each, and one note
-  it 'groups the distance, the cost and the consumption in the tooltip of the distance' do
-    template = card.at_css('[data-stats-with-chart--component-sensor-name-param="car_distance"] [data-tooltip-target="html"]')
+  # The cost and the rates stand beside the distance
+  it 'adds the average of a day in the tooltip of the distance of a wider screen' do
+    expect(tooltip(:car_distance)).to eq('Distance drivenØ per day27 km')
+  end
+
+  it 'groups the distance, the cost and the consumption in the sheet of a phone' do
+    template = card.at_css('button [data-tooltip-target="html"]')
     groups = Nokogiri::HTML.fragment(template.inner_html).css('.tooltip-group').map { it.text.squish }
 
     expect(groups[0..2]).to eq(['Distance driven9,877 kmØ per day27 km', 'Energy cost373 €per 100 km3.77 €', 'Usage per 100 km21.2 kWh'])
@@ -57,17 +61,24 @@ describe Car::PeriodOverview::Driving::Component, type: :component do
   end
 
   # The sheet of a phone loads the chart of a row (see tooltipSheet.ts)
-  it 'links each figure in the tooltip of the distance to its chart' do
-    template = card.at_css('[data-stats-with-chart--component-sensor-name-param="car_distance"] [data-tooltip-target="html"]')
+  it 'links each figure in the sheet of a phone to its chart' do
+    template = card.at_css('button [data-tooltip-target="html"]')
     links = Nokogiri::HTML.fragment(template.inner_html).css('a.tooltip-link').pluck('href')
 
     expect(links).to eq(%w[/cars/car_distance/2025 /cars/car_distance/2025 /cars/car_driving_costs/2025 /cars/car_cost_rate/2025 /cars/car_consumption_rate/2025])
   end
 
-  # A phone shows the links alone, a wider screen also the figures
-  it 'shows the links alone on a phone' do
-    expect(card.at_css('> div.lg\\:hidden')).to be_nil
-    expect(card.at_css('> div.max-lg\\:hidden')).to be_present
+  it 'opens one sheet of the distance on a phone' do
+    buttons = card.css('button[data-tooltip-touch-value="true"]')
+    expect(buttons.size).to eq(1)
+    expect(buttons.first.at_css('.tooltip-title').text).to eq('Driving')
+  end
+
+  it 'opens places in a separate sheet on a phone' do
+    allow(report.cars.first).to receive(:located?).and_return(true)
+    link = card.at_css('a[href*="/places/"][data-turbo-frame="modal"]')
+
+    expect(link['href']).to include('sheet=1')
   end
 
   it 'loads the chart of each figure' do

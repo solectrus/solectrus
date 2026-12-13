@@ -223,15 +223,12 @@
   --color-car-offsite: color-mix(in oklch, var(--color-car-grid) 70%, black);
   --color-car-drive: var(--color-indigo-500);
 
-  /* The same colors as the large areas of the cards of the car page (see
-     Car::PeriodOverview::Card::Component). Light mode keeps the colors
-     above. Dark mode takes the dark palette instead, like the balance of
-     the home page, because the lightened colors glare on a large area. */
+  /* The green of PV on a large area, like the car in the bar of the
+     savings (see Car::PeriodOverview::Driving::Savings). Light mode keeps
+     the color above. Dark mode takes the dark palette instead, like the
+     balance of the home page, because the lightened color glares on a
+     large area. */
   --color-car-pv-card: var(--color-car-pv);
-  --color-car-grid-card: var(--color-car-grid);
-  --color-car-wallbox-card: var(--color-car-wallbox);
-  --color-car-offsite-card: var(--color-car-offsite);
-  --color-car-drive-card: var(--color-car-drive);
   /* A pause of a charge while the car stays plugged in: a grey that stands
      apart from the sources and from the track */
   --color-car-plugged: var(--color-slate-300);
@@ -580,15 +577,8 @@
       );
       --color-car-drive: oklch(from var(--color-indigo-500) 0.5 0.11 h);
 
-      /* The large areas of the cards keep the dark palette, and offsite
-         charging a darker red beside it */
+      /* The large area of PV keeps the dark palette */
       --color-car-pv-card: var(--color-sensor-pv);
-      --color-car-grid-card: var(--color-sensor-grid);
-      --color-car-wallbox-card: var(--color-sensor-wallbox);
-      --color-car-offsite-card: oklch(
-        from var(--color-sensor-grid) calc(l * 0.8) c h
-      );
-      --color-car-drive-card: oklch(from var(--color-indigo-500) 0.42 0.09 h);
     }
   }
 }

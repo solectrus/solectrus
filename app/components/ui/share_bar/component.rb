@@ -1,12 +1,13 @@
 # A bar of the parts of a whole, like PV and grid in a charge or the savings
 # against a combustion car. Each part has its share of the width.
 #
-# `size` sets the height: `:small` (8px) for a row of a list, `:medium`
-# (12px) for a tooltip or a card, `:large` (40px, 48px on a wide screen)
-# with the labels inside the parts. A label has its forms from long to
-# short, and each part shows the longest form that fits (see
-# component_controller.ts). Without parts, the bar is an empty track, like
-# while the figures load.
+# `size` sets the height: `:thin` (4px, 8px on a wide screen) below a
+# figure, `:small` (8px) for a row of a list, `:medium` (12px) for a tooltip
+# or a card, `:large` (40px, 48px on a wide screen) with the labels inside
+# the parts. A large bar stands beside the tiles, so its track has their
+# ground. A label has its forms from long to short, and each part shows
+# the longest form that fits (see component_controller.ts). Without parts,
+# the bar is an empty track, like while the figures load.
 #
 #   = render Ui::ShareBar::Component.new(size: :small, label: '62 % PV', segments: [
 #       Ui::ShareBar::Component::Segment.new(value: 62, css: 'bg-sensor-pv'),
@@ -28,6 +29,7 @@ class Ui::ShareBar::Component < ViewComponent::Base
   def self.segments(parts) = parts.map { |css, value| Segment.new(value:, css:) }
 
   SIZES = {
+    thin: 'h-1 gap-px rounded-full lg:h-2',
     small: 'h-2 gap-px rounded-sm',
     medium: 'h-3 gap-px rounded',
     large: 'h-10 gap-0.5 rounded-tile lg:h-12',
@@ -51,7 +53,13 @@ class Ui::ShareBar::Component < ViewComponent::Base
   attr_reader :segments, :label
 
   def bar_classes
-    ['flex shrink-0 overflow-hidden', SIZES[@size], ('bg-fill-strong' if @size == :large || segments.empty?), ('animate-pulse motion-reduce:animate-none' if @pulse), @class]
+    ['flex shrink-0 overflow-hidden', SIZES[@size], track_class, ('animate-pulse motion-reduce:animate-none' if @pulse), @class]
+  end
+
+  def track_class
+    return 'bg-tile' if @size == :large
+
+    'bg-fill-strong' if segments.empty?
   end
 
   # Only a bar with labels needs the controller that fits them

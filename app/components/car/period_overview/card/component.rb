@@ -1,27 +1,14 @@
-# A card of the overview of a period of the car page (see
-# Car::PeriodOverview::Component), the charging or the driving: its total on
-# top, like the charged energy, and below it a row of cells with what belongs
-# to it, like its cost and the link to its list. The card of the charging has
-# a bar of its sources between them, each as wide as its energy. Each part
-# loads its chart or opens its page (see Car::FigureTag), and its tooltip
-# says more. The tooltip points to the content of the part, not to its box.
+# Charging or driving in the car overview. Each figure loads its chart
+# or opens its page (see Car::FigureTag). The tooltip points to its content.
 #
-# The card of the driving has its total as its `lead`: large, in the height
-# that the bar of the sources takes in the card of the charging, so both
-# cards have one height.
+# Both sizes show the cost beside the total. A phone keeps the rates and
+# the energy of each source in the sheet of the total.
 class Car::PeriodOverview::Card::Component < ViewComponent::Base
   include Car::FigureTag
 
-  # A source of the bar: a Car::Figure with its value, its icon and its
-  # tooltip, the `weight` of its width and its color classes
-  Segment = Data.define(:figure, :weight, :css)
-  public_constant :Segment
-
-  # A cell of the row: a Car::Figure, with a `label` below its value where
-  # the card does not say what it is, like the consumption per 100 km
-  Cell = Data.define(:figure, :label) do
-    def initialize(label: nil, **) = super
-  end
+  # A figure with the label above its value, like the cost or a rate per
+  # 100 km
+  Cell = Data.define(:figure, :label)
   public_constant :Cell
 
   # The link to the list of the card. `notes` name the open tasks of the
@@ -43,58 +30,74 @@ class Car::PeriodOverview::Card::Component < ViewComponent::Base
   end
   public_constant :Empty
 
-  # `title` names the card for a screen reader, like "Charging". `main` is
-  # the Car::Figure of the total, with `caption` after its value, like
-  # "charged". `cells` are Cells and at most one List, the link to the list
-  # of the card. `empty` is an Empty for a period without a value, like a
-  # day without a drive. The card then shows it alone, or with a link to a
-  # list in the place of the `segments`, like sessions that the numbers leave
-  # out.
-  def initialize(title:, timeframe:, main:, cells:, css_class:, caption: nil, lead: false, segments: nil, empty: nil) # rubocop:disable Metrics/ParameterLists
+  # `icon` stands before the title on a wider screen. `main` is the total,
+  # whose tooltip adds what the card does not show. `sheet` is the figure
+  # whose tooltip is the sheet of a phone: the total with all that the card
+  # leaves out on a phone. `cost` is a Cell beside the total, `rates` are
+  # Cells below it, `lists` are Lists. Without a value, show the empty state
+  # alone unless a list still has entries to review. Only charging has a
+  # `bar`: a Car::Figure with a Ui::ShareBar as its value, in whose place
+  # the empty state stands.
+  def initialize(title:, icon:, timeframe:, main:, sheet:, cost:, rates: [], lists: [], bar: nil, empty: nil) # rubocop:disable Metrics/ParameterLists
     super()
     @title = title
+    @title_icon = icon
     @timeframe = timeframe
     @main = main
-    @cells = cells
-    @css_class = css_class
-    @caption = caption
-    @lead = lead
-    @segments = segments
+    @sheet = sheet
+    @cost = cost
+    @rates = rates
+    @lists = lists
+    @bar = bar
     @empty = empty
   end
 
-  attr_reader :title, :timeframe, :main, :cells, :css_class, :caption, :segments, :empty
+  attr_reader :title, :title_icon, :timeframe, :main, :sheet, :cost, :rates, :lists, :bar, :empty
 
-  def lead? = @lead
-
-  # The sources with a share of the whole. A source of 0 would be a line.
-  def shown_segments = @shown_segments ||= segments.to_a.select { it.weight.positive? }
-
-  # The width of a source as its share of 100. Flex grows with a sum below 1
-  # fill only that part of the bar, like weights of less than 1 kWh.
-  def segment_style(segment)
-    share = segment.weight * 100 / shown_segments.sum(&:weight)
-    "flex: #{share.round(3)} 1 0%"
-  end
-
-  # The bar of the sources, or its place without charging
-  def bar? = !segments.nil?
+  # The bar, or its place without a value
+  def bar? = !bar.nil?
 
   # Whether the card shows `empty` alone
-  def blank? = empty.present? && cells.none? { list?(it) }
+  def empty_only? = empty.present? && lists.none?
 
-  def list?(cell) = cell.is_a?(List)
+  # The box of a card, which its placeholder shares while the figures load:
+  # the ground of a tile, like the figures of the heat pump. On a wider
+  # screen, each card starts from its least height, which holds its content.
+  BOX = 'min-h-0 flex-1 rounded-tile bg-tile lg:min-h-52 lg:basis-52 lg:rounded-card'.freeze
+  public_constant :BOX
 
-  # The rows that have cells, each as whether it is the row of a phone and
-  # its cells. A phone shows the links alone, so the card has one number,
-  # and the tooltip of the total has the figures. A wider screen shows each
-  # cell but the links for a phone alone.
-  def rows
-    phone = cells.select { list?(it) }
-    wide = cells.reject { list?(it) && it.phone_only }
-    [[true, phone], [false, wide]].select { |_, row_cells| row_cells.any? }
+  # The room left over goes to the cards by their rows of figures, so each
+  # row has the same space: the driving with its rates gets two parts.
+  def self.grow_class(rows) = ('lg:grow-2' if rows > 1)
+
+  def grow_class = self.class.grow_class(rates.any? && !empty_only? ? 2 : 1)
+
+  # The grid of the card. On a wider screen, the total and the bar stand
+  # together in the middle of the room below the title, and the rates take
+  # half of the room.
+  def layout_class
+    return 'flex' if empty_only?
+
+    ['grid grid-cols-2 grid-rows-[1fr_auto_auto] px-2 lg:px-4 lg:py-2', bar? ? 'lg:grid-rows-[auto_1fr_auto_auto_1fr]' : 'lg:grid-rows-[auto_1fr_1fr]']
   end
 
-  # A part of the card, which brightens on hover
-  def link_class = 'active:bg-on-vivid/10 lg:hover:bg-on-vivid/10'
+  def total_cell = @total_cell ||= Cell.new(figure: main, label: t("sensors.#{main.sensor_name}"))
+
+  LARGE = 'text-3xl xl:text-4xl [&_.sensor-value-unit]:text-[0.65em]'.freeze
+  SMALL = 'text-2xl xl:text-3xl [&_.sensor-value-unit]:text-[0.7em]'.freeze
+  VALUE = 'font-medium tabular-nums whitespace-nowrap [&_.sensor-value-unit]:font-normal [&_.sensor-value-unit]:opacity-80'.freeze
+  private_constant :LARGE, :SMALL, :VALUE
+
+  # The figures of a wider screen with the classes of their place in the
+  # grid and their size: the total and the cost on top, the rates below
+  def wide_figures
+    top = bar? ? 'row-start-3' : 'row-start-2'
+    [
+      [total_cell, ['col-start-1', top, LARGE]],
+      [cost, ['col-start-2', top, LARGE]],
+      *rates.map { [it, ['row-start-3 border-t border-faint/60', SMALL]] },
+    ]
+  end
+
+  def link_class = 'active:text-link lg:hover:text-link'
 end

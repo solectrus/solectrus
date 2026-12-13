@@ -17,18 +17,16 @@ class Car::Tooltip::Component < ViewComponent::Base
   end
   public_constant :Part
 
-  # `parts` are Parts. `icon` stands above the title, like the source of a
-  # charge.
-  def initialize(title: nil, icon: nil, lines: [], parts: [], notes: [])
+  # `parts` are Parts
+  def initialize(title: nil, lines: [], parts: [], notes: [])
     super()
     @title = title
-    @icon = icon
     @lines = lines
     @parts = parts
     @notes = notes
   end
 
-  attr_reader :title, :icon, :lines, :parts, :notes
+  attr_reader :title, :lines, :parts, :notes
 
   def colored = parts.select(&:color)
 

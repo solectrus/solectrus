@@ -40,7 +40,7 @@ describe 'Car Stats' do
         end
       end
 
-      def charged = Nokogiri::HTML5.fragment(response.body.gsub(%r{</?template>}, '')).at_css('section[aria-label="Charging"]').text.squish
+      def charged = Nokogiri::HTML5.fragment(response.body.gsub(%r{</?template>}, '')).at_css('section[aria-label="Charging"] > button .sensor-value').text.squish
 
       it 'leaves it out for a visitor' do
         get cars_stats_path(sensor_name: 'car_charging', timeframe: 'all', car: 1), headers: { 'Turbo-Frame' => 'random-turbo-frame' }
@@ -720,13 +720,13 @@ describe 'Car Stats' do
           )
         end
 
-        # The tooltip of the charging cost has the cost of each source
+        # The tooltip of the charging cost names the cost of each source by
+        # what it is, beside the color of the source
         it 'splits the charging cost by source' do
           get(cars_stats_path(sensor_name: 'car_charging', timeframe: day.strftime('%Y-%m'), car: 1), headers:)
 
           tooltip = Nokogiri::HTML4(response.body).at_css("a[href*='car_charging_costs'] [data-tooltip-target='html']").text # rubocop:disable Rails/ResponseParsedBody
-          expect(tooltip).to include(I18n.t('car_breakdown.home_pv'), I18n.t('car_breakdown.offsite'))
-          expect(tooltip).not_to include('feed-in')
+          expect(tooltip).to include(I18n.t('sensors.opportunity_costs'), I18n.t('sensors.grid_costs'), 'Price paid')
         end
       end
     end

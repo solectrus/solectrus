@@ -21,3 +21,4 @@ en:
   cost_title: Energy cost of driving
   cost_basis: The cost of the kilometers driven, based on the cost per 100 km.
   cost_difference: The difference from the charging cost comes from energy that the car charged on other days.
+  cost: Driving cost
