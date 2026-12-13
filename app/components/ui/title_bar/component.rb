@@ -102,11 +102,17 @@ class Ui::TitleBar::Component < ViewComponent::Base
   # No preview from the cache on a tap: the controller slides to a skeleton at
   # once, and a preview would cut that slide short. The back gesture of the
   # browser still restores from the cache.
+  #
+  # A page that keeps out of the cache shows no preview anyway. It keeps its
+  # own tag alone: Turbo reads the last tag of a name, so a second tag would
+  # put that page into the cache.
   def before_render
     helpers.content_for(
       :head,
       tag.meta(name: 'view-transition', content: 'same-origin'),
     )
+    return if helpers.content_for(:head)&.include?('turbo-cache-control')
+
     helpers.turbo_exempts_page_from_preview
   end
 end

@@ -174,6 +174,28 @@ describe 'Page More' do
         expect(more_tab['aria-current']).to eq('page')
       end
     end
+
+    # The title bar comes from the layout, below the head. A preview from the
+    # cache would cut the slide short and leave its skeleton behind.
+    it 'asks for the slide and for no preview in its head' do
+      aggregate_failures do
+        expect(html.at_css('head meta[name="view-transition"]')['content']).to eq('same-origin')
+        expect(html.at_css('head meta[name="turbo-cache-control"]')['content']).to eq('no-preview')
+      end
+    end
+  end
+
+  describe 'a page below More that keeps out of the cache' do
+    before { get '/top10/day/inverter_power/sum/desc' }
+
+    # Turbo reads the last tag of a name
+    it 'asks for the slide but keeps its only cache control' do
+      aggregate_failures do
+        expect(title_bar).to be_present
+        expect(html.at_css('head meta[name="view-transition"]')['content']).to eq('same-origin')
+        expect(html.css('head meta[name="turbo-cache-control"]').pluck('content')).to eq(%w[no-cache])
+      end
+    end
   end
 
   describe 'the notifications' do
