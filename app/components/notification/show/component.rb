@@ -26,6 +26,10 @@ class Notification::Show::Component < ViewComponent::Base
   #
   # A paragraph keeps the line height of prose, which is 1.75. The class
   # leading-relaxed had cut it to 1.625, below what prose gives on its own.
+  #
+  # Prose has colours of its own, which ignore dark mode. A quote and a line
+  # take the colours of the app, as a quote was dark on dark before. Inline
+  # code shows no backticks, which prose adds around it.
   BODY_CLASS = [
     'prose prose-base max-w-none',
     'text-fg-secondary',
@@ -34,6 +38,8 @@ class Notification::Show::Component < ViewComponent::Base
     'prose-ul:my-4 prose-ol:my-4 prose-li:my-1.5 marker:text-link',
     'prose-a:text-link prose-a:font-medium prose-a:break-words prose-a:underline-offset-2 prose-a:decoration-link/40 hover:prose-a:text-link',
     'prose-strong:text-inherit prose-em:text-inherit prose-code:text-inherit',
+    'prose-code:before:content-none prose-code:after:content-none',
+    'prose-blockquote:text-inherit prose-blockquote:border-line prose-hr:border-line',
   ].join(' ').freeze
   private_constant :BODY_CLASS
 
