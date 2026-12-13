@@ -43,3 +43,20 @@ jobs:
 
       - name: Run JavaScript security audit
         run: bin/bun-audit
+
+  # GitHub sends no mail for a new code scanning alert, but for a failed
+  # scheduled run
+  code-scanning:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 2
+    permissions:
+      security-events: read
+
+    steps:
+      - name: Fail on open code scanning alerts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          count=$(gh api "repos/$GITHUB_REPOSITORY/code-scanning/alerts?state=open" --jq length)
+          echo "Open code scanning alerts: $count"
+          test "$count" -eq 0
