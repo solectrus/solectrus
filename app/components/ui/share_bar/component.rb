@@ -72,6 +72,10 @@ class Ui::ShareBar::Component < ViewComponent::Base
 
   def segment_classes(segment) = [SEGMENT_CLASS, segment.css]
 
-  # The width of a part comes from its value alone, not from its label
-  def segment_style(segment) = "flex: #{segment.value.to_f.round(4)} 1 0%"
+  # The width of a part is its share of the whole, from its value alone, not
+  # from its label. Flex grows with a sum below 1 fill only that part of the
+  # bar, so the shares add up to 100, like for the kWh of a short charge.
+  def segment_style(segment) = "flex: #{(segment.value.to_f * 100 / total).round(3)} 1 0%"
+
+  def total = @total ||= segments.sum { it.value.to_f }
 end

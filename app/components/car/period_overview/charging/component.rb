@@ -59,11 +59,9 @@ class Car::PeriodOverview::Charging::Component < ViewComponent::Base
 
   # The bar of the sources, which loads the chart of the charged energy. Its
   # tooltip has the energy and the share of each source, and a screen reader
-  # reads the label of each source with its share. The width of a source is
-  # its share of 100, because flex grows with a sum below 1 fill only a part
-  # of the bar, like weights of less than 1 kWh.
+  # reads the label of each source with its share
   def bar
-    segments = sources.map { Ui::ShareBar::Component::Segment.new(value: (it.kwh * 100 / total_kwh).round(3), css: Car::ChargingSource[it.key].color_class) }
+    segments = sources.map { Ui::ShareBar::Component::Segment.new(value: it.kwh, css: Car::ChargingSource[it.key].color_class) }
     label = energy_parts.map { "#{it.label} #{it.percent} %" }.join(', ')
     Car::Figure.new(sensor_name: :car_charging, value: Ui::ShareBar::Component.new(size: :thin, segments:, label:), title: t('sensors.car_charging'), parts: energy_parts)
   end

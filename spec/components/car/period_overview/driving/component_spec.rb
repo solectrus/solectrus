@@ -161,7 +161,7 @@ describe Car::PeriodOverview::Driving::Component, type: :component do
       let(:amounts) { Car::Savings::Amounts.new(precision: 0, car_cost: 112, combustion_cost: 100) }
 
       it 'shows the extra cost beside the cost of the combustion car, in red' do
-        expect(bar_parts).to eq([[100.0, []], [12.0, ['12 € more', '12 €']]])
+        expect(bar_parts).to eq([[89.286, []], [10.714, ['12 € more', '12 €']]])
         expect(comparison_bar.at_css('.text-signal-negative-strong')).to be_present
         expect(card.at_css('> div.lg\\:hidden > a').text.squish).to eq('12 € more')
       end

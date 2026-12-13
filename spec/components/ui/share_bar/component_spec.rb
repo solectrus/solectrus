@@ -11,6 +11,13 @@ describe Ui::ShareBar::Component, type: :component do
     end
   end
 
+  # Flex grows with a sum below 1 would fill only a part of the bar
+  it 'fills the whole bar with values below 1' do
+    render_inline(described_class.new(segments: described_class.segments('bg-sensor-pv' => 0.3, 'bg-sensor-grid' => 0.1)))
+
+    expect(page.all('[data-ui--share-bar--component-target="segment"]').pluck('style')).to eq(['flex: 75.0 1 0%', 'flex: 25.0 1 0%'])
+  end
+
   # A large bar stands beside the tiles, a smaller one in a row or a tooltip
   it 'renders an empty track that pulses while the figures load' do
     render_inline(described_class.new(segments: [], pulse: true))
