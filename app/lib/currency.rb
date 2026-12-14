@@ -12,6 +12,18 @@ module Currency
   }.freeze
   private_constant :SYMBOLS
 
+  # The symbol of the hundredth part, only where it is unambiguous
+  SUBUNIT_SYMBOLS = {
+    'EUR' => 'ct',
+    'USD' => '¢',
+    'GBP' => 'p',
+  }.freeze
+  private_constant :SUBUNIT_SYMBOLS
+
+  # The parts of the currency in one of the part of subunit_symbol
+  SUBUNITS = 100
+  public_constant :SUBUNITS
+
   def self.code
     Rails.configuration.x.currency
   end
@@ -20,6 +32,11 @@ module Currency
 
   def self.symbol(currency_code = code)
     SYMBOLS.fetch(currency_code, currency_code)
+  end
+
+  # The symbol of the hundredth part, like "ct" of the euro. Nil without one.
+  def self.subunit_symbol(currency_code = code)
+    SUBUNIT_SYMBOLS[currency_code]
   end
 
   # The value of an input for an amount: at least two decimals, like 13.90,

@@ -50,6 +50,17 @@ describe Sensor::Forecast::LabelBuilder do
       expect(labels.first[:lines].second[:colorVar]).to eq('--color-signal-positive')
     end
 
+    context 'without the names of the days' do
+      subject(:labels) { described_class.new(forecast_data, today_analyzer, day_names: false).build_labels }
+
+      it 'moves the energy up to the place of the name' do
+        named = described_class.new(forecast_data, today_analyzer).build_labels.first[:lines].second
+
+        expect(labels.first[:lines].pluck(:text)).to eq(%w[25 kWh])
+        expect(labels.first[:lines].first[:offsetY]).to be < named[:offsetY]
+      end
+    end
+
     context 'with more than three days' do
       let(:forecast_data) do
         (15..18).to_h do |day|

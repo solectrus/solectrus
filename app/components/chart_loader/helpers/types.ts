@@ -116,6 +116,9 @@ export type LineDatasetWithSegment = ChartDataset<'line'> & {
     borderColor: (ctx: { p0DataIndex: number }) => string;
   };
   opacity?: number;
+  // On the dark theme, the line of a color scale mixes this share of white
+  // into its colors. Their tokens are dark there, made for areas.
+  darkLineLighten?: number;
 };
 
 // Extended scale options to include adapter configuration for time scales

@@ -1,7 +1,9 @@
 module Sensor
   module Chart
     # The PV forecast of the outlook. Below each day it names the day and the
-    # energy it brings (Sensor::Forecast::LabelBuilder).
+    # energy it brings (Sensor::Forecast::LabelBuilder). With the chart of the
+    # price below, the names of the days stand below that chart instead, but
+    # in the whole window (Ui::ZoomFrame) below this chart again.
     class InverterPowerForecast < Base
       include Concerns::Forecast
       prepend Concerns::ForecastBand
@@ -14,9 +16,11 @@ module Sensor
       ].freeze
       public_constant :FORECAST_SENSOR_NAMES
 
-      # Room below the chart for the labels of the days
-      PADDING_BOTTOM = 70
-      private_constant :PADDING_BOTTOM
+      # Room below the chart for the labels of the days, and for the energy
+      # alone
+      PADDING_BOTTOM = 76
+      PADDING_BOTTOM_NAMELESS = 54
+      private_constant :PADDING_BOTTOM, :PADDING_BOTTOM_NAMELESS
 
       def unit
         return if chart_sensors.none?
@@ -36,8 +40,8 @@ module Sensor
         return super unless forecast_sensor_data
 
         super.deep_merge(
-          layout: { padding: { bottom: PADDING_BOTTOM } },
-          plugins: { customXAxisLabels: { enabled: true, labels: label_builder.build_labels } },
+          layout: { padding: { bottom: price_chart_below? ? PADDING_BOTTOM_NAMELESS : PADDING_BOTTOM } },
+          plugins: { customXAxisLabels: { enabled: true, labels: label_builder.build_labels, **zoomed_labels } },
         )
       end
 
@@ -46,6 +50,14 @@ module Sensor
       # Above the chart of the temperature is the first chart of the outlook
       def first_chart? = !Sensor::Config.exists?(:outdoor_temp_forecast)
 
+      # The chart of the price, which shows the names of the days, stands
+      # below (Outlook::Component#show_price_chart?)
+      def price_chart_below?
+        return @price_chart_below if defined?(@price_chart_below)
+
+        @price_chart_below = ElectricityRateForecast.new(timeframe:).supported?
+      end
+
       def tooltip_options
         super.merge(
           position: 'fixedBottom',
@@ -53,9 +65,7 @@ module Sensor
         )
       end
 
-      def crosshair_options
-        { zoom: { enabled: false }, sync: { enabled: false } }
-      end
+      def crosshair_options = CROSSHAIR
 
       def forecast_sensor_name
         :inverter_power_forecast
@@ -76,7 +86,17 @@ module Sensor
       end
 
       def label_builder
-        @label_builder ||= Sensor::Forecast::LabelBuilder.new(forecast_data, today_analyzer)
+        @label_builder ||=
+          Sensor::Forecast::LabelBuilder.new(forecast_data, today_analyzer, day_names: !price_chart_below?)
+      end
+
+      # The chart of the price is out of sight in the whole window, so there
+      # the days take their names below this chart (chartPluginCustomXAxis.ts)
+      def zoomed_labels
+        return {} unless price_chart_below?
+
+        labels = Sensor::Forecast::LabelBuilder.new(forecast_data, today_analyzer).build_labels
+        { zoomed: { labels:, paddingBottom: PADDING_BOTTOM } }
       end
 
       def style_for_sensor(sensor)

@@ -24,7 +24,7 @@ describe Sensor::Chart::ElectricityRateForecast do
 
       expect(chart.data[:labels].size).to eq(2 * 24 * 4)
       expect(rate).to include(id: 'electricity_rate', showLine: false)
-      expect(rate[:data][index_at(start + 1.hour)]).to eq(0.3)
+      expect(rate[:data][index_at(start + 1.hour)]).to eq(30.0)
       expect(rate[:data][index_at(start + 3.hours)]).to be_nil
     end
 
@@ -47,11 +47,26 @@ describe Sensor::Chart::ElectricityRateForecast do
       expect(chart.options.dig(:scales, 'electricity_rate_gap')).to eq(axis: 'y', display: false)
     end
 
-    it 'draws the steps on the axis of the forecast charts, not from zero' do
+    it 'draws the bars on the axis of the forecast charts, not from zero' do
       expect(chart.options.dig(:plugins, :priceSteps)).to include(enabled: true, dataset: 'electricity_rate')
       expect(chart.options.dig(:scales, :x)).to include(min: start.to_i * 1000, max: (start + 2.days).to_i * 1000)
       expect(chart.options.dig(:scales, :y)).to include(fixedWidth: Sensor::Chart::Concerns::Forecast::Y_AXIS_WIDTH, beginAtZero: false)
-      expect(chart.options.dig(:scales, :y)).to include(ticks: include(callback: 'formatUnitAtTop', topUnit: Currency.symbol))
+      expect(chart.options.dig(:scales, :y)).to include(ticks: include(callback: 'formatUnitAtTop', topUnit: 'ct'))
+    end
+
+    it 'marks the cheapest and the dearest quarter hour above its bar' do
+      expect(chart.options.dig(:plugins, :extremes)).to eq(dataset: 'electricity_rate', step: 15.minutes.in_milliseconds, unit: 'ct', room: true)
+    end
+
+    it 'follows the hover over the other charts of the outlook' do
+      expect(chart.options.dig(:plugins, :hoverSync)).to eq(group: 'outlook')
+    end
+
+    it 'names the days below the chart, at their noon' do
+      labels = chart.options.dig(:plugins, :customXAxisLabels, :labels)
+
+      expect(labels.pluck(:x)).to eq([(start + 12.hours).to_i * 1000, (start + 1.day + 12.hours).to_i * 1000])
+      expect(labels.map { it[:lines].pluck(:text) }).to eq([[I18n.t('forecast.today')], [I18n.t('forecast.tomorrow')]])
     end
   end
 
@@ -67,7 +82,7 @@ describe Sensor::Chart::ElectricityRateForecast do
 
       expect(rates[index_at(start + 1.hour)]).to be_nil
       expect(gaps[index_at(start + 1.hour)]).to be_nil
-      expect(rates[index_at(start + 1.day + 1.hour)]).to eq(0.2)
+      expect(rates[index_at(start + 1.day + 1.hour)]).to eq(20.0)
     end
   end
 
@@ -101,8 +116,30 @@ describe Sensor::Chart::ElectricityRateForecast do
       rates = chart.data[:datasets].sole[:data]
 
       expect(chart.data[:labels].size).to eq(8 * 24 * 4)
-      expect(rates[index_at(start + 1.hour)]).to eq(0.2)
-      expect(rates[index_at(start + 7.days + 12.hours)]).to eq(0.3)
+      expect(rates[index_at(start + 1.hour)]).to eq(20.0)
+      expect(rates[index_at(start + 7.days + 12.hours)]).to eq(30.0)
+    end
+
+    it 'shows the prices in cents' do
+      expect(chart.unit).to eq('ct/kWh')
+      expect(chart.decimals).to eq(2)
+      expect(chart.options.dig(:scales, :y, :ticks)).to include(topUnit: 'ct', includeBounds: false)
+    end
+
+    # The frontend widens the axis for the pills of the extremes
+    it 'spans the axis over the prices' do
+      expect(chart.options.dig(:scales, :y)).to include(min: 20.0, max: 30.0)
+    end
+
+    context 'with a currency without a common symbol for its hundredth part' do
+      before { allow(Rails.configuration.x).to receive(:currency).and_return('CHF') }
+
+      it 'shows the prices in the currency' do
+        expect(chart.data[:datasets].sole[:data][index_at(start + 1.hour)]).to eq(0.2)
+        expect(chart.unit).to eq('CHF/kWh')
+        expect(chart.decimals).to eq(4)
+        expect(chart.options.dig(:scales, :y, :ticks)).to include(topUnit: 'CHF')
+      end
     end
 
     it 'names the tier in a row of its own' do

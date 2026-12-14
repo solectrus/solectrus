@@ -3,7 +3,9 @@ module Sensor
     # The labels below the days of the outlook (chartPluginCustomXAxis.ts): the
     # name of the day, and below it the energy it brings, in the color of the
     # PV forecast, above its unit in grey. The colors are CSS variables, for
-    # light and dark mode.
+    # light and dark mode. Without the names (day_names: false), the energy
+    # moves up, as the names stand below the chart of the price. A day without
+    # its energy (total_wh: nil) gets its name alone.
     class LabelBuilder
       DAY_FONT = '600 14px Inter Variable, sans-serif'.freeze
       DAY_FONT_LARGE = '600 17px Inter Variable, sans-serif'.freeze
@@ -13,20 +15,29 @@ module Sensor
       UNIT_FONT_LARGE = '12px Inter Variable, sans-serif'.freeze
       private_constant :DAY_FONT, :DAY_FONT_LARGE, :ENERGY_FONT, :ENERGY_FONT_LARGE, :UNIT_FONT, :UNIT_FONT_LARGE
 
+      # How far the energy moves up without the name of the day above it, on
+      # a narrow and on a wide chart
+      NAMELESS_SHIFT = 20
+      NAMELESS_SHIFT_LARGE = 22
+      private_constant :NAMELESS_SHIFT, :NAMELESS_SHIFT_LARGE
+
       # More days than this take the short names on a narrow chart
       LONG_NAMES_DAYS = 3
       private_constant :LONG_NAMES_DAYS
 
-      def initialize(forecast_data, today_analyzer)
+      def initialize(forecast_data, today_analyzer = nil, day_names: true)
         @forecast_data = forecast_data
         @today_analyzer = today_analyzer
+        @day_names = day_names
       end
 
-      attr_reader :forecast_data, :today_analyzer
+      attr_reader :forecast_data, :today_analyzer, :day_names
 
       def build_labels
         forecast_data.map do |date, data|
-          { x: data[:noon_timestamp], lines: [day_label(date), *energy_labels(date, data[:total_wh])] }
+          lines = energy_labels(date, data[:total_wh])
+          lines.unshift(day_label(date)) if day_names
+          { x: data[:noon_timestamp], lines: }
         end
       end
 
@@ -52,9 +63,10 @@ module Sensor
         return [] unless total_wh
 
         text = format_energy(display_energy(date, total_wh))
+        shift, shift_large = day_names ? [0, 0] : [NAMELESS_SHIFT, NAMELESS_SHIFT_LARGE]
         [
-          { text:, font: ENERGY_FONT, colorVar: '--color-signal-positive', offsetY: 33, md: { text:, font: ENERGY_FONT_LARGE, colorVar: '--color-signal-positive', offsetY: 39 } },
-          { text: 'kWh', font: UNIT_FONT, colorVar: '--color-fg-secondary', offsetY: 50, md: { text: 'kWh', font: UNIT_FONT_LARGE, colorVar: '--color-fg-secondary', offsetY: 58 } },
+          { text:, font: ENERGY_FONT, colorVar: '--color-signal-positive', offsetY: 36 - shift, md: { text:, font: ENERGY_FONT_LARGE, colorVar: '--color-signal-positive', offsetY: 42 - shift_large } },
+          { text: 'kWh', font: UNIT_FONT, colorVar: '--color-fg-secondary', offsetY: 54 - shift, md: { text: 'kWh', font: UNIT_FONT_LARGE, colorVar: '--color-fg-secondary', offsetY: 62 - shift_large } },
         ]
       end
 

@@ -46,6 +46,13 @@ describe Currency do
     end
   end
 
+  describe '.subunit_symbol' do
+    it { expect(described_class.subunit_symbol).to eq('ct') }
+    it { expect(described_class.subunit_symbol('USD')).to eq('¢') }
+    it { expect(described_class.subunit_symbol('GBP')).to eq('p') }
+    it { expect(described_class.subunit_symbol('CHF')).to be_nil }
+  end
+
   describe '.input_value' do
     it { expect(described_class.input_value(BigDecimal('13.9'))).to eq('13.90') }
     it { expect(described_class.input_value(BigDecimal(5))).to eq('5.00') }

@@ -35,6 +35,8 @@ import { CrosshairPlugin } from 'chartjs-plugin-crosshair';
 import { buildCustomXAxisPlugin } from '@/utils/chartPluginCustomXAxis';
 import { buildNowLinePlugin } from '@/utils/chartPluginNowLine';
 import { buildPriceStepsPlugin } from '@/utils/chartPluginPriceSteps';
+import { buildHoverSyncPlugin } from '@/utils/chartPluginHoverSync';
+import { buildExtremesPlugin } from '@/utils/chartPluginExtremes';
 import { buildRoundedStackTopPlugin } from '@/utils/chartPluginRoundedStackTop';
 
 // Axes & styling
@@ -119,6 +121,8 @@ type ScaleOverrides = {
   target?: 'axis' | 'tooltip';
   autoKilo?: boolean;
   range?: Range;
+  // In place of the unit of the chart
+  unit?: string;
 };
 
 export default class extends Controller<HTMLCanvasElement> {
@@ -383,6 +387,12 @@ export default class extends Controller<HTMLCanvasElement> {
       ...buildCustomXAxisPlugin(options),
       ...buildNowLinePlugin(options, this.getCssVar.bind(this)),
       ...buildPriceStepsPlugin(options, this.getCssVar.bind(this)),
+      ...buildHoverSyncPlugin(options),
+      ...buildExtremesPlugin(
+        options,
+        this.getCssVar.bind(this),
+        (value, unit) => this.formattedNumber(value, { unit }),
+      ),
       buildRoundedStackTopPlugin(),
       buildAverageMarksPlugin(this.getCssVar.bind(this)),
     ];
@@ -478,11 +488,12 @@ export default class extends Controller<HTMLCanvasElement> {
     target = 'tooltip',
     autoKilo = true,
     range,
+    unit,
   }: ScaleOverrides) {
     return {
       target,
       autoKilo,
-      unitValue: this.unitValue,
+      unitValue: unit ?? this.unitValue,
       decimals: this.hasDecimalsValue ? this.decimalsValue : undefined,
       scalable: this.scalableValue,
       currency: this.currencyValue,

@@ -22,10 +22,11 @@
                                               loading: 'lazy'
 
       / No spinner: the chart is too low for one. In landscape it is as low as
-        its axis allows, as the height leaves too little for a share.
+        its axis and the names of the days allow, as the height leaves too
+        little for a share.
       - if show_price_chart?
         .flex.flex-col.flex-1.min-h-0.max-lg:landscape:flex-none
-          = render Ui::LazyFrame::Component.new(id: 'electricity-rate-forecast-chart', src: helpers.outlook_price_chart_path(days:), class: 'flex-1 min-h-0 flex flex-col max-lg:landscape:flex-none max-lg:landscape:h-14', loading: 'lazy') do
+          = render Ui::LazyFrame::Component.new(id: 'electricity-rate-forecast-chart', src: helpers.outlook_price_chart_path(days:), class: 'flex-1 min-h-0 flex flex-col max-lg:landscape:flex-none max-lg:landscape:h-21', loading: 'lazy') do
             .flex-1
 - else
   .flex.flex-1.items-center.justify-center

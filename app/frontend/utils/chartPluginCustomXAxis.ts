@@ -44,11 +44,35 @@ interface LabelData {
 interface CustomLabelsConfig {
   enabled: boolean;
   labels: LabelData[];
+  // The gap between the chart area and the labels (px)
+  margin?: number;
+  // Other labels in the whole window (Ui::ZoomFrame), with the room below
+  // the chart they need, like the names of the days, which else stand below
+  // another chart
+  zoomed?: { labels: LabelData[]; paddingBottom: number };
 }
 
 interface ScaleWithTicks extends Scale {
   ticks: Tick[];
 }
+
+const isZoomed = (chart: Chart): boolean =>
+  !!chart.canvas.closest('[data-zoomed]');
+
+// The room below the chart follows the zoom: the layout reads the padding
+// again at the resize of a zoom
+const applyZoomedPadding = (
+  options: Record<string, unknown>,
+  paddingBottom: number,
+) => {
+  const layout = (options.layout ??= {}) as Record<string, unknown>;
+  const padding = layout.padding;
+  if (padding !== undefined && typeof padding !== 'object') return;
+
+  const base = (padding ?? {}) as Record<string, number>;
+  layout.padding = ({ chart }: { chart: Chart }) =>
+    isZoomed(chart) ? { ...base, bottom: paddingBottom } : base;
+};
 
 /**
  * Creates a custom plugin for Chart.js that renders custom X-axis labels
@@ -86,6 +110,9 @@ export function buildCustomXAxisPlugin(
     if (ticks) ticks.callback = () => ''; // Hide default tick labels
   }
 
+  const { zoomed } = customLabels;
+  if (zoomed) applyZoomedPadding(options, zoomed.paddingBottom);
+
   return [
     {
       id: 'customXAxisLabels',
@@ -100,9 +127,12 @@ export function buildCustomXAxisPlugin(
         // Checked on each draw, so a resize switches the variant
         const isMediumOrLarger = chart.width >= WIDE_CHART;
 
-        for (const { x, lines } of customLabels.labels) {
+        const labels =
+          zoomed && isZoomed(chart) ? zoomed.labels : customLabels.labels;
+        for (const { x, lines } of labels) {
           const xPos = scales.x.getPixelForValue(x);
-          const yStart = chartArea.bottom + CHART_BOTTOM_MARGIN;
+          const yStart =
+            chartArea.bottom + (customLabels.margin ?? CHART_BOTTOM_MARGIN);
 
           for (const line of lines) {
             // On medium+ screens: use md variant if provided, skip if null

@@ -14,9 +14,22 @@ module Sensor
       TICK_INTERVALS = 4
       private_constant :TICK_STEPS, :TICK_INTERVALS
 
+      # On the dark theme, the line mixes this share of white into the
+      # colors of its temperatures, whose tokens are dark there
+      DARK_LINE_LIGHTEN = 0.4
+      private_constant :DARK_LINE_LIGHTEN
+
       # Room in degrees above and below the curve
       MARGIN = 1
       private_constant :MARGIN
+
+      # The coldest and the warmest time of the curve, each marked with its
+      # temperature (chartPluginExtremes.ts)
+      def options
+        return super unless curve_dataset
+
+        super.deep_merge(plugins: { extremes: { dataset: curve_dataset[:id] } })
+      end
 
       private
 
@@ -47,6 +60,7 @@ module Sensor
               pointRadius: 0,
               pointHitRadius: 6,
               colorScale: sensor.color_scale,
+              darkLineLighten: DARK_LINE_LIGHTEN,
             }
           end
       end
@@ -54,12 +68,26 @@ module Sensor
       # Always at the top of the outlook
       def first_chart? = true
 
-      def crosshair_options
-        { zoom: { enabled: false }, sync: { enabled: false } }
-      end
+      def crosshair_options = CROSSHAIR
 
       def build_data
-        { datasets: [curve_dataset] } if curve_dataset
+        { datasets: [area_dataset, curve_dataset] } if curve_dataset
+      end
+
+      # A faint area below the curve, in the colors of its temperatures. A
+      # dataset of its own without a line: the colors of the line change from
+      # piece to piece, and Chart.js would fill each piece apart, with seams.
+      def area_dataset
+        curve_dataset.slice(:data, :type, :tension, :spanGaps, :colorScale).merge(
+          id: "#{curve_dataset[:id]}_area",
+          fill: 'start',
+          borderWidth: 0,
+          pointRadius: 0,
+          pointHitRadius: 0,
+          pointHoverRadius: 0,
+          tooltip: false,
+          order: 1,
+        )
       end
 
       # The axis spans the temperatures in whole degrees, not from zero, so the

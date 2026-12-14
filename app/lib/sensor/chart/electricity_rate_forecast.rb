@@ -1,7 +1,7 @@
 # The electricity price of each quarter hour of the forecast as a low chart
-# in steps, below the chart of the PV forecast (#2150). So the cheap hours
+# of bars, below the chart of the PV forecast (#2150). So the cheap hours
 # and the sun show one above the other.
-# Each step takes a color from the cheapest to the most expensive quarter
+# Each bar takes a color from the cheapest to the most expensive quarter
 # hour (chartPluginPriceSteps.ts). The axis and the tooltip name the price.
 #
 # Its time axis and the width of its y-axis are those of the forecast charts,
@@ -11,7 +11,12 @@
 # by price tiers (see #supported?). A day with one fixed price for all of
 # its quarter hours stays empty. A quarter hour of a dynamic day without a
 # price shows grey, and its tooltip names the reason (see #gap_dataset).
+#
+# The prices show in the hundredth part of the currency, like 28,94 ct/kWh,
+# where the currency has a common symbol for it (Currency.subunit_symbol).
 class Sensor::Chart::ElectricityRateForecast < Sensor::Chart::Base
+  include Sensor::Chart::Concerns::PricePerKwh
+
   FORECAST = Sensor::Chart::Concerns::Forecast
   private_constant :FORECAST
 
@@ -23,9 +28,14 @@ class Sensor::Chart::ElectricityRateForecast < Sensor::Chart::Base
   private_constant :GAP_ID
 
   PADDING = 8
-  private_constant :PADDING
+  # The gap between the chart and the names of the days below, and the room
+  # for both
+  DAY_NAMES_MARGIN = 16
+  PADDING_BOTTOM = 36
+  private_constant :PADDING, :DAY_NAMES_MARGIN, :PADDING_BOTTOM
 
-  # Room above and below the prices, so the line keeps off the edges
+  # Room above and below the prices, without two different prices: the top
+  # bar keeps off the edge, and the cheapest bar keeps a height
   GRACE = '10%'.freeze
   private_constant :GRACE
 
@@ -45,18 +55,23 @@ class Sensor::Chart::ElectricityRateForecast < Sensor::Chart::Base
 
   def chart_sensor_names = %i[electricity_rate]
 
-  def decimals = Sensor::Units[:money_per_kwh].exact_precision
-
   def options
     step = FORECAST::SERIES_INTERVAL.in_milliseconds
     super.deep_merge(
-      # Room for the labels of the top and the bottom tick
-      layout: { autoPadding: false, padding: { top: PADDING, bottom: PADDING } },
+      # Room for the label of the top tick, and below for the names of the days
+      layout: { autoPadding: false, padding: { top: PADDING, bottom: PADDING_BOTTOM } },
       interaction: { intersect: false, mode: 'index' },
       plugins: {
         priceSteps: { enabled: true, dataset: 'electricity_rate', gapDataset: GAP_ID, step: },
+        # The cheapest and the dearest quarter hour, each with its price,
+        # without the "/kWh" of the tooltip. The plugin keeps the room for
+        # their pills on the axis, in pixels: the height of the chart varies.
+        extremes: { dataset: 'electricity_rate', step:, unit: subunit || Currency.symbol, room: true },
         # As in the charts above
         nowLine: FORECAST::NOW_LINE,
+        hoverSync: FORECAST::HOVER_SYNC,
+        # The names of the days, at the foot of the outlook
+        customXAxisLabels: { enabled: true, labels: day_labels, margin: DAY_NAMES_MARGIN },
       },
       # The gaps keep out of the axis of the prices, which would else reach
       # down to their zero
@@ -72,7 +87,7 @@ class Sensor::Chart::ElectricityRateForecast < Sensor::Chart::Base
     # A day with one fixed price stays empty: its price would shift the
     # colors and tell nothing
     varying = (dynamic_dates + tiered_dates).to_set
-    rates = quarters.map { schedule.price_at(:electricity, it)&.round(decimals) if varying.include?(it.to_date) }
+    rates = quarters.map { in_unit(schedule.price_at(:electricity, it)) if varying.include?(it.to_date) }
     # Without any spot price, the grey chart stays and tells the reason
     gaps = gap_dataset(rates)
     return if rates.none? && gaps.nil?
@@ -124,6 +139,12 @@ class Sensor::Chart::ElectricityRateForecast < Sensor::Chart::Base
 
   def days = timeframe.beginning.to_date..timeframe.ending.to_date
 
+  # The name of each day at its noon, as below the PV forecast
+  def day_labels
+    noons = days.index_with { { noon_timestamp: timestamp_to_ms(it.in_time_zone.change(hour: 12)) } }
+    Sensor::Forecast::LabelBuilder.new(noons).build_labels
+  end
+
   # The days of the chart with a dynamic price
   def dynamic_dates
     @dynamic_dates ||= days.select { schedule.dynamic?(:electricity, it) }
@@ -142,7 +163,7 @@ class Sensor::Chart::ElectricityRateForecast < Sensor::Chart::Base
     @quarters ||= Price::SpotPrices.quarters_between(days.first.beginning_of_day, days.last.tomorrow.beginning_of_day)
   end
 
-  # No line and no point: the plugin draws the steps in their colors. The
+  # No line and no point: the plugin draws the bars in their colors. The
   # row of the tooltip names the price, as the chart has no title of its own.
   def style_for_sensor(sensor)
     super.merge(showLine: false, fill: false, pointRadius: 0, pointHoverRadius: 0, tooltipPrefix: true)
@@ -150,7 +171,7 @@ class Sensor::Chart::ElectricityRateForecast < Sensor::Chart::Base
 
   def zoom_options = {}
 
-  def crosshair_options = { zoom: { enabled: false }, sync: { enabled: false } }
+  def crosshair_options = FORECAST::CROSSHAIR
 
   # The axis of the forecast charts, without ticks and grid
   def x_scale_options
@@ -172,10 +193,12 @@ class Sensor::Chart::ElectricityRateForecast < Sensor::Chart::Base
     {
       fixedWidth: FORECAST::Y_AXIS_WIDTH,
       beginAtZero: false,
-      grace: GRACE,
-      # The top tick names the currency alone: the unit of a price per kWh
-      # would widen the axes of all charts. The tooltip names the full unit.
-      ticks: { maxTicksLimit: MAX_TICKS, callback: 'formatUnitAtTop', topUnit: Currency.symbol },
+      **price_limits(data&.dig(:datasets, 0, :data), top: 0, bottom: 0, grace: GRACE),
+      # The top tick names the currency (or its hundredth part) alone: the
+      # unit of a price per kWh would widen the axes of all charts. The
+      # tooltip names the full unit.
+      # Ticks only at round prices, not at the ends of the axis
+      ticks: { maxTicksLimit: MAX_TICKS, callback: 'formatUnitAtTop', topUnit: subunit || Currency.symbol, includeBounds: false },
       border: { display: false },
     }
   end

@@ -333,6 +333,13 @@ export class ColorManager {
     const opacity = lineDataset.opacity;
     const defaultColor =
       this.colorWithOpacity(scale[0].color, opacity) ?? '#000000';
+    const lighten = document.documentElement.classList.contains('dark')
+      ? lineDataset.darkLineLighten
+      : undefined;
+    const lineColorFor = (value: number) => {
+      const color = this.colorForValue(value, scale, opacity) ?? defaultColor;
+      return lighten ? (lightenColor(color, lighten) ?? color) : color;
+    };
 
     if (lineDataset.showLine === false) {
       const values = dataset.data ?? [];
@@ -350,6 +357,26 @@ export class ColorManager {
       lineDataset.borderWidth = 0;
       return;
     }
+
+    dataset.backgroundColor = (context: {
+      chart: Chart;
+      datasetIndex: number;
+    }) => {
+      const { ctx, chartArea } = context.chart;
+      if (chartArea)
+        return this.createLineScaleGradient(
+          ctx,
+          context.chart,
+          chartArea,
+          context.datasetIndex,
+          scale,
+          opacity,
+        );
+    };
+
+    // An area without a line takes no colors per segment: Chart.js would
+    // fill it piece by piece, with a seam at each piece
+    if (lineDataset.borderWidth === 0 && lineDataset.fill) return;
 
     // Break the line (and its fill) at data gaps for colour-scale lines, so
     // sensor outages show as gaps like plain-colour charts. The per-segment
@@ -371,34 +398,14 @@ export class ColorManager {
         const current = this.extractLineValue(data[index]);
         const next = this.extractLineValue(data[index + 1]);
 
-        if (current != null && next != null) {
-          const avg = (current + next) / 2;
-          return this.colorForValue(avg, scale, opacity) ?? defaultColor;
-        }
-        if (current != null)
-          return this.colorForValue(current, scale, opacity) ?? defaultColor;
-        if (next != null)
-          return this.colorForValue(next, scale, opacity) ?? defaultColor;
+        if (current != null && next != null)
+          return lineColorFor((current + next) / 2);
+        if (current != null) return lineColorFor(current);
+        if (next != null) return lineColorFor(next);
 
         return defaultColor;
       },
     });
-
-    dataset.backgroundColor = (context: {
-      chart: Chart;
-      datasetIndex: number;
-    }) => {
-      const { ctx, chartArea } = context.chart;
-      if (chartArea)
-        return this.createLineScaleGradient(
-          ctx,
-          context.chart,
-          chartArea,
-          context.datasetIndex,
-          scale,
-          opacity,
-        );
-    };
 
     dataset.borderWidth = 2;
   }

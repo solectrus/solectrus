@@ -143,7 +143,7 @@ describe Sensor::Chart::OutdoorTempForecast do
   end
 
   describe '#data' do
-    subject(:curve) { chart.data[:datasets].sole }
+    subject(:curve) { chart.data[:datasets].find { it[:id] == 'outdoor_temp_forecast_curve' } }
 
     let(:now) { Date.new(2026, 3, 10).in_time_zone.change(hour: 9) }
     let(:measured) { { now - 2.hours => 4.0, now - 1.hour => 5.5, now + 1.hour => 99.0 } }
@@ -169,6 +169,20 @@ describe Sensor::Chart::OutdoorTempForecast do
 
     it 'dashes the line from now' do
       expect(curve[:dashFrom]).to eq(now.to_i * 1000)
+    end
+
+    it 'fills an area below the line as a dataset without a line' do
+      area = chart.data[:datasets].find { it[:id] == 'outdoor_temp_forecast_curve_area' }
+
+      expect(area).to include(data: curve[:data], fill: 'start', borderWidth: 0, tooltip: false)
+    end
+
+    it 'marks the coldest and the warmest time of the line' do
+      expect(chart.options.dig(:plugins, :extremes)).to eq(dataset: 'outdoor_temp_forecast_curve')
+    end
+
+    it 'follows the hover over the other charts of the outlook' do
+      expect(chart.options.dig(:plugins, :hoverSync)).to eq(group: 'outlook')
     end
 
     it 'names the current time, as the top chart of the outlook' do

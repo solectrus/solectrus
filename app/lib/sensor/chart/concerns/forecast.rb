@@ -35,7 +35,17 @@ module Sensor
         # The time axis of the forecast
         TIME_OPTIONS = { tooltipFormat: 'cccc, HH:mm', unit: 'day' }.freeze
 
+        # The crosshair of the charts of the outlook, without its zoom and its
+        # sync, which fails with Chart.js 4 (see chartPluginHoverSync.ts)
+        CROSSHAIR = { zoom: { enabled: false }, sync: { enabled: false } }.freeze
+
+        # A hover over one chart of the outlook moves the crosshair and the
+        # tooltip of the others to the same time, so the price, the sun and the
+        # temperature read together (chartPluginHoverSync.ts)
+        HOVER_SYNC = { group: 'outlook' }.freeze
+
         public_constant :BOUNDARY_INTERVAL, :NOON_HOUR, :MS_PER_SECOND, :SERIES_INTERVAL, :Y_AXIS_WIDTH, :TIME_OPTIONS, :NOW_LINE, :NOW_LABEL_ROOM, :TOP_ROOM, :MAX_TICKS
+        public_constant :CROSSHAIR, :HOVER_SYNC
 
         def type
           'line'
@@ -55,7 +65,7 @@ module Sensor
             },
             layout: { padding: { top: first_chart? ? NOW_LABEL_ROOM : TOP_ROOM } },
             # The first chart of the outlook names the line of now above it
-            plugins: { nowLine: first_chart? ? NOW_LINE.merge(label: I18n.t('outlook.now')) : NOW_LINE },
+            plugins: { nowLine: first_chart? ? NOW_LINE.merge(label: I18n.t('outlook.now')) : NOW_LINE, hoverSync: HOVER_SYNC },
           )
         end
 

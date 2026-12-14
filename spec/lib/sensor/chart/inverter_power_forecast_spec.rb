@@ -129,6 +129,33 @@ describe Sensor::Chart::InverterPowerForecast do
       expect(chart.options.dig(:plugins, :customXAxisLabels)).to include(enabled: true)
     end
 
+    it 'names the days above their energy' do
+      lines = chart.options.dig(:plugins, :customXAxisLabels, :labels).first[:lines]
+      expect(lines.size).to eq(3)
+    end
+
+    context 'with the chart of the price below' do
+      before do
+        allow(Sensor::Chart::ElectricityRateForecast).to receive(:new).and_return(instance_double(Sensor::Chart::ElectricityRateForecast, supported?: true))
+      end
+
+      it 'leaves the names of the days to that chart' do
+        lines = chart.options.dig(:plugins, :customXAxisLabels, :labels).first[:lines]
+        expect(lines.pluck(:text).last).to eq('kWh')
+        expect(lines.size).to eq(2)
+      end
+
+      it 'names the days again in the whole window' do
+        zoomed = chart.options.dig(:plugins, :customXAxisLabels, :zoomed)
+        expect(zoomed[:labels].first[:lines].size).to eq(3)
+        expect(zoomed[:paddingBottom]).to be > chart.options.dig(:layout, :padding, :bottom)
+      end
+    end
+
+    it 'keeps the same labels in the whole window without the chart of the price' do
+      expect(chart.options.dig(:plugins, :customXAxisLabels)).not_to have_key(:zoomed)
+    end
+
     it 'keeps the forecast values on the dataset (not silently dropped)' do
       forecast_dataset =
         chart.data[:datasets].find { |d| d[:id] == 'inverter_power_forecast' }
