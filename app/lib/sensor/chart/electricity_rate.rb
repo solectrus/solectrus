@@ -2,8 +2,14 @@
 # import: the amount of the tier of the price, with the difference of the
 # tier of the grid fee, or the rate of a dynamic price.
 #
-# Hours and a day draw the price of each quarter hour. A price holds for its
-# quarter hour, so the line steps. A longer timeframe draws the price paid
+# Hours and a day draw the price of each quarter hour as a bar, as the
+# outlook does (chartPluginPriceSteps.ts): from green for the cheapest
+# quarter hour to red for the most expensive one, and both show their price
+# on a pill (chartPluginExtremes.ts). The live view draws its few quarter
+# hours of the last hour as a line that steps, in the same colors: a price
+# holds for its quarter hour, and the price of now joins it on each refresh.
+# Their axis spans the prices, not from zero. A longer timeframe draws the
+# price paid
 # per kWh of each day, month or year as a line: the energy costs of the grid
 # import divided by its energy, so a kWh at a cheap hour counts as much as
 # one at an expensive hour. A faint band behind it spans the spread of a
@@ -11,10 +17,24 @@
 # up to the mean of their highest prices. So one extreme quarter hour, like a
 # negative spot price, does not stretch the band of a whole year. The
 # tooltip names the price paid, the band and the extremes of the period.
+# The prices are in cents (Concerns::PricePerKwh).
 class Sensor::Chart::ElectricityRate < Sensor::Chart::Base
+  include Sensor::Chart::Concerns::PricePerKwh
+
   # The band, as the one of the PV forecast (Concerns::ForecastBand)
   BAND_STYLE = { **BAND_FILL_STYLE, type: 'line', pointRadius: 0 }.freeze
   private_constant :BAND_STYLE
+
+  # Room above the dearest and below the cheapest price of the quarter
+  # hours, as shares of the span of the prices: below for the label of the
+  # cheapest one
+  TOP_ROOM = 0.1
+  BOTTOM_ROOM = 0.15
+  private_constant :TOP_ROOM, :BOTTOM_ROOM
+
+  # From the cheapest to the most expensive price, as the bars
+  PRICE_COLORS = %w[bg-signal-positive-mark bg-signal-warning-mark bg-signal-negative-mark].freeze
+  private_constant :PRICE_COLORS
 
   PAID_STYLE = {
     borderWidth: 3,
@@ -25,31 +45,96 @@ class Sensor::Chart::ElectricityRate < Sensor::Chart::Base
   }.freeze
   private_constant :PAID_STYLE
 
-  def decimals = Sensor::Units[:money_per_kwh].exact_precision
+  # The tooltip names the quarter hour below the pointer, in its middle
+  # (chartPluginPriceSteps.ts). A longer timeframe names the period below
+  # the pointer, as the crosshair marks it, not only on a point. A click
+  # opens a period only on its point, not in the empty space between.
+  def options
+    return super.deep_merge(plugins: { tooltip: { intersect: false } }) unless timeframe.short?
+
+    step = Price::SpotPrices::QUARTER.in_milliseconds
+    plugins =
+      if bars?
+        {
+          priceSteps: { enabled: true, dataset: 'electricity_rate', step:, range: (color_range if price_scale) }.compact,
+          # Without the "/kWh" of the tooltip
+          extremes: { dataset: 'electricity_rate', step:, unit: subunit || Currency.symbol },
+        }
+      else
+        { stepTooltip: { step: } }
+      end
+    super.deep_merge(plugins:)
+  end
 
   private
 
   def chart_sensor_names = %i[electricity_rate]
 
+  # The crosshair of the short timeframes, for each timeframe
+  def crosshair_options = CROSSHAIR
+
+  # The quarter hours of hours and a day as bars, not of the live view
+  def bars? = timeframe.short? && !timeframe.now?
+
+  def y_scale_options
+    return super unless timeframe.short?
+
+    limits = price_limits(data&.dig(:datasets, 0, :data), top: TOP_ROOM, bottom: BOTTOM_ROOM)
+    # The live view adds the price of each new quarter hour without a
+    # reload, so its axis must still grow beyond the prices of the last hour
+    limits = limits.transform_keys(min: :suggestedMin, max: :suggestedMax) if timeframe.now?
+
+    super.deep_merge(
+      suggestedMin: nil,
+      beginAtZero: false,
+      **limits,
+      # Ticks only at round prices, not at the ends of the axis
+      ticks: { beginAtZero: false, includeBounds: false },
+    ).compact
+  end
+
   def build_data = timeframe.short? ? quarter_data : range_data
 
   def schedule = @schedule ||= Price::Schedule.new
 
-  # A point at the start of each quarter hour, and one at the end of the
-  # timeframe that holds the last price, so the last step has its width. The
-  # live view draws the last hour, which begins within a quarter hour: its
-  # first step starts with the hour, not before it.
+  # A point at the start of each quarter hour, whose bar spans the quarter
+  # hour. The line of the live view adds one at the end of the timeframe
+  # that holds the last price, so the last step has its width. It draws the
+  # last hour, which begins within a quarter hour: its first step starts
+  # with the hour, not before it.
   def quarter_data
     beginning, ending = series_timeframe.then { [it.beginning, it.ending] }
     quarters = Price::SpotPrices.quarters_between(beginning, ending)
     quarters[0] = beginning if timeframe.now?
     preload_spot_prices(quarters.map(&:to_date).uniq)
     values = quarters.map { rate_at(it) }
+    return { labels: quarters.map { timestamp_to_ms(it) }, datasets: [build_dataset(:electricity_rate, { data: values })] } if bars?
 
     {
       labels: [*quarters, ending].map { timestamp_to_ms(it) },
-      datasets: [build_dataset(:electricity_rate, { data: [*values, values.last] })],
+      datasets: [build_dataset(:electricity_rate, { data: [*values, values.last] }).merge(colorScale: price_scale).compact],
     }
+  end
+
+  # The colors of the bars along the prices of a line, from the cheapest to
+  # the most expensive price, of its days by default. Nil without two
+  # different prices.
+  def price_scale(low = color_range.first, high = color_range.last)
+    return unless low && high && low < high
+
+    [low, (low + high) / 2.0, high].zip(PRICE_COLORS).map { |value, color_class| { value:, colorClass: color_class } }
+  end
+
+  # [cheapest, most expensive] price of the whole days of the timeframe,
+  # which the colors span: the last hour or a few hours alone would color
+  # a price red that is cheap for its day
+  def color_range
+    @color_range ||= begin
+      beginning, ending = series_timeframe.then { [it.beginning, it.ending - 1.second] }
+      dates = (beginning.to_date..ending.to_date).to_a
+      preload_spot_prices(dates)
+      dates.flat_map { Price::SpotPrices.quarters_of(it) }.filter_map { rate_at(it) }.minmax
+    end
   end
 
   # The band, the extremes and the price paid of each period of the
@@ -78,11 +163,15 @@ class Sensor::Chart::ElectricityRate < Sensor::Chart::Base
     band_rows, paid_rows = extremes_rows(lows, highs, mins, maxs)
     band_label = I18n.t(daily ? 'data.daily_range' : 'data.average_daily_range')
 
+    # The colors of the quarter hours, from the bottom of the band to its
+    # top, so a cheap period shows green as a cheap quarter hour does
+    scale = price_scale(lows.compact.min, highs.compact.max)
+
     [
       line_dataset(sensor, lows, :band_min, fill: false, tooltip: false, **BAND_STYLE),
-      line_dataset(sensor, highs, :band_max, label: band_label, fill: 0, tooltipRows: band_rows, tooltipRowsMuted: true, tooltipOpacity: 0.3, **BAND_STYLE),
-      line_dataset(sensor, paid, :paid, label: I18n.t('data.price_paid'), tooltipRows: paid_rows, tooltipRowsMuted: true, **PAID_STYLE),
-    ]
+      line_dataset(sensor, highs, :band_max, label: band_label, fill: 0, tooltipRows: band_rows, tooltipRowsMuted: true, tooltipOpacity: 0.3, colorScale: scale, **BAND_STYLE),
+      line_dataset(sensor, paid, :paid, label: I18n.t('data.price_paid'), tooltipRows: paid_rows, tooltipRowsMuted: true, colorScale: scale, **PAID_STYLE),
+    ].map(&:compact)
   end
 
   # [rows below the band, rows below the price paid] of each period: the
@@ -99,10 +188,8 @@ class Sensor::Chart::ElectricityRate < Sensor::Chart::Base
 
   # The extremes as the tooltip writes an interval: the unit once
   def extremes_row(min, max)
-    lowest, highest = [min, max].map { Sensor::ValueFormatter.new(it, unit: :money_per_kwh).to_s }
-    unit = highest[/\s(\D+)\z/, 1]
-    lowest = lowest.delete_suffix(unit).rstrip if unit && lowest.end_with?(unit)
-    "#{I18n.t('data.extremes')}: #{lowest} – #{highest}"
+    lowest, highest = [min, max].map { ActiveSupport::NumberHelper.number_to_rounded(it, precision: decimals) }
+    "#{I18n.t('data.extremes')}: #{lowest} – #{highest} #{unit}"
   end
 
   def line_dataset(sensor, data, suffix, label: '', **style)
@@ -128,7 +215,7 @@ class Sensor::Chart::ElectricityRate < Sensor::Chart::Base
     return if day_ranges.empty?
 
     lows, highs = day_ranges.transpose
-    [lows.sum / lows.size, highs.sum / highs.size, lows.min, highs.max].map { it.round(decimals) }
+    [lows.sum / lows.size, highs.sum / highs.size, lows.min, highs.max].map { in_unit(it) }
   end
 
   # { period => price paid per kWh } from the daily summaries, nil for a
@@ -146,7 +233,7 @@ class Sensor::Chart::ElectricityRate < Sensor::Chart::Base
       energies = totals.grid_import_power(:sum, :sum) || {}
 
       (totals.grid_energy_costs(:sum, :sum) || {}).to_h do |period, costs|
-        [period.to_date, Sensor::Definitions::ElectricityRate.paid(costs, energies[period])&.round(decimals)]
+        [period.to_date, in_unit(Sensor::Definitions::ElectricityRate.paid(costs, energies[period]))]
       end
     end
   end
@@ -157,7 +244,15 @@ class Sensor::Chart::ElectricityRate < Sensor::Chart::Base
     schedule.spot_prices.preload(%i[electricity], dates)
   end
 
-  def rate_at(time) = schedule.price_at(:electricity, time)&.round(decimals)
+  def rate_at(time) = in_unit(schedule.price_at(:electricity, time))
 
-  def style_for_sensor(sensor) = super.merge(stepped: (true if timeframe.short?)).compact
+  # No line and no point for the bars: the plugin draws them in their colors
+  def style_for_sensor(sensor)
+    return super.merge(showLine: false, fill: false, pointRadius: 0, pointHoverRadius: 0) if bars?
+
+    return super unless timeframe.now?
+
+    # The point of a step stands at its start, not where the tooltip does
+    super.merge(stepped: true, pointHoverRadius: 0)
+  end
 end

@@ -138,7 +138,14 @@ describe GridImport::Rate::Component, type: :component do
       Price.create!(name: :electricity, starts_at: '2026-04-01', amount_per_kwh: 0.32, tier_amounts: [0.12], windows: [{ tier: 2, day_type: 'weekday', from: '13:00', to: '15:00' }])
       render_inline(described_class.new(value: 0.12, timeframe: Timeframe.now))
 
-      expect(page).to have_css('[role=link]:not(.hidden\!)', text: '0.12')
+      expect(page).to have_css('[role=link]:not(.hidden\!)', text: '12.00 ct/kWh')
+    end
+
+    it 'shows the price in the currency without a common symbol for its hundredth part' do
+      allow(Rails.configuration.x).to receive(:currency).and_return('CHF')
+      render_inline(described_class.new(value: 0.12, timeframe: Timeframe.now))
+
+      expect(page).to have_css('[role=link]', text: '0.12 CHF/kWh')
     end
   end
 

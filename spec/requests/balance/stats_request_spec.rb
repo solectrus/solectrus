@@ -83,7 +83,7 @@ describe 'Stats' do
         add_influx_point(name: Sensor::Config.measurement(:house_power), fields: { Sensor::Config.field(:house_power) => 500 })
         request_stats('now')
 
-        expect(response.body).to include('data-stats-with-chart--component-target="current" data-sensor-name="electricity_rate" data-value="0.3"')
+        expect(response.body).to include('data-stats-with-chart--component-target="current" data-sensor-name="electricity_rate" data-value="30.0"')
       end
 
       it 'finds the price of now once for the bar and its tooltip' do
@@ -100,7 +100,7 @@ describe 'Stats' do
         create_summary(date: Date.new(2025, 5, 10), values: [[:grid_import_power, :sum, 2000.0]])
         request_stats('2025')
 
-        expect(response.body).to match(%r{class="rate focus-ring-inset".*?Ø\s*<span class="sensor-value sensor-electricity-rate"><span class="sensor-value-number"><strong class="font-medium">0</strong><small class="sensor-value-decimal">.30</small>}m)
+        expect(response.body).to match(%r{class="rate focus-ring-inset".*?Ø\s*<span class="sensor-value sensor-electricity-rate"><span class="sensor-value-number"><strong class="font-medium">30</strong><small class="sensor-value-decimal">.00</small>}m)
         expect(response.body).not_to include('data-sensor-name="electricity_rate"')
       end
 

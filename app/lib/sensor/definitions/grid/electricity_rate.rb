@@ -1,7 +1,7 @@
 # The electricity price per kWh, as a chart of its own (see
-# Sensor::Chart::ElectricityRate). Over a day: a flat line for a fixed price,
-# steps for the price tiers and the tiers of the grid fee, steps of 15
-# minutes for a dynamic price. Over a longer timeframe: the price paid per
+# Sensor::Chart::ElectricityRate). Over a day: a colored bar for each quarter
+# hour, with its price on a pill at the cheapest and the dearest one. The live
+# view: a colored line in steps. Over a longer timeframe: the price paid per
 # kWh of each day, month or year, in a band over a typical day of the
 # period.
 class Sensor::Definitions::ElectricityRate < Sensor::Definitions::Base

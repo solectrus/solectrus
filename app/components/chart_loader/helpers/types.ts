@@ -49,6 +49,9 @@ export type DatasetWithId = ChartDataset & {
   // the points that are true
   hatchFill?: boolean | boolean[];
   tooltipColor?: string;
+  // The swatch of a data point from its value, before tooltipColor: the
+  // color of the value on a color scale
+  tooltipColorOf?: (value: unknown) => string;
   // The opacity of the swatch in the tooltip, so a faint band shows faint
   tooltipOpacity?: number;
   tooltipAbs?: boolean;

@@ -5,6 +5,8 @@ import type {
   InteractionItem,
   InteractionModeFunction,
   Plugin,
+  TooltipItem,
+  TooltipModel,
   TooltipPositionerFunction,
 } from 'chart.js';
 import { Interaction, Tooltip } from 'chart.js';
@@ -49,6 +51,9 @@ interface PriceStepsConfig {
   gapDataset?: string;
   // The time (ms) that a price holds, from the start of its step
   step: number;
+  // [cheapest, most expensive] price that the colors span, like those of
+  // the whole day of a few hours. Without it, the prices of the chart.
+  range?: [number, number];
 }
 
 // A dataset with its id, and the color that the chart resolved for it
@@ -58,15 +63,20 @@ type StepsDataset = ChartDataset & { id?: string; tooltipColor?: string };
 const stepStart = (time: number, step: number) =>
   Math.floor(time / step) * step;
 
-// The time (ms) of a step of the bars of a chart
+// The time (ms) of a step of a chart: of its bars, or of the steps of its
+// line alone (`stepTooltip`), like the price of the live view
 const stepOf = (chart: Chart): number | undefined => {
   const plugins = chart.options.plugins as Record<string, unknown>;
-  return (plugins.priceSteps as PriceStepsConfig | undefined)?.step;
+  const steps = plugins.priceSteps as PriceStepsConfig | undefined;
+  const tooltip = plugins.stepTooltip as { step?: number } | undefined;
+  return steps?.step ?? tooltip?.step;
 };
 
-// The tooltip of the step below the pointer: its first point, at the start
-// of the step. The mode "index" would take the nearest point, so the
-// tooltip would name the next step from the middle of a step on.
+// The tooltip of the step below the pointer: its newest point, as the bar.
+// The live view names a point by the end of its 30 s, so the first point
+// of a step can still hold the price of the step before. The mode "index"
+// would take the nearest point, so the tooltip would name the next step
+// from the middle of a step on.
 Interaction.modes.priceStep = (chart, event) => {
   const step = stepOf(chart);
   const labels = chart.data.labels as number[] | undefined;
@@ -79,7 +89,7 @@ Interaction.modes.priceStep = (chart, event) => {
   const start = stepStart(time, step);
   let index = -1;
   labels.forEach((label, at) => {
-    if (index < 0 && stepStart(label, step) === start) index = at;
+    if (stepStart(label, step) === start) index = at;
   });
   if (index < 0) return [];
 
@@ -116,6 +126,60 @@ Tooltip.positioners.priceStep = function (items, eventPosition) {
   return { ...position, x };
 };
 
+type TitleCallback = (
+  this: TooltipModel<ChartType>,
+  items: TooltipItem<ChartType>[],
+) => string | string[] | undefined;
+type TooltipWithTitle = { callbacks?: { title?: TitleCallback } };
+
+// The title names the start of the step, not the time of its newest point.
+// A title of the dataset itself comes first.
+const stepTitle = (step: number, own?: TitleCallback): TitleCallback =>
+  function (items) {
+    const title = own?.call(this, items);
+    const item = items[0];
+    const time = item?.parsed.x;
+    if (title !== undefined || typeof time !== 'number') return title;
+
+    return item.chart.scales.x?.getLabelForValue(stepStart(time, step));
+  };
+
+// The radius (px) of the mark of the hovered step of a line, as the hover
+// point of other lines
+const HOVER_RADIUS = 5;
+
+// A line in steps marks the hovered step with a circle in its middle, below
+// the tooltip, in the color of its price. The point itself would stand at
+// the start of the step. A point active without the tooltip, like the flash
+// of the newest point of the live view, keeps its place.
+const stepHoverPlugin: Plugin = {
+  id: 'stepHover',
+  afterDatasetsDraw(chart) {
+    const { ctx } = chart;
+    const tooltipItems = chart.tooltip?.getActiveElements() ?? [];
+    for (const { element, datasetIndex, index } of chart.getActiveElements()) {
+      const hovered = tooltipItems.some(
+        (item) => item.datasetIndex === datasetIndex && item.index === index,
+      );
+      const x = hovered ? middleOfStep(chart, index) : element.x;
+      const dataset = chart.data.datasets[datasetIndex] as ChartDataset<'line'>;
+      if (x === undefined || !dataset.stepped) continue;
+
+      const colors = dataset.pointHoverBackgroundColor;
+      const color = Array.isArray(colors) ? colors[index] : colors;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, element.y, HOVER_RADIUS, 0, Math.PI * 2);
+      ctx.fillStyle =
+        typeof color === 'string'
+          ? color
+          : String(element.options.borderColor ?? dataset.borderColor);
+      ctx.fill();
+      ctx.restore();
+    }
+  },
+};
+
 /**
  * Draws the price of each step as a bar from the bottom of the chart
  * (Sensor::Chart::ElectricityRateForecast): the cheapest price of the chart
@@ -134,18 +198,26 @@ export function buildPriceStepsPlugin(
 ): Plugin[] {
   const plugins = options.plugins as Record<string, unknown> | undefined;
   const config = plugins?.priceSteps as PriceStepsConfig | undefined;
-  if (!plugins || !config?.enabled) return [];
-
-  // The tooltip of the step below the pointer, in its middle
-  options.interaction = {
-    ...(options.interaction as object | undefined),
-    mode: 'priceStep',
-    intersect: false,
-  };
-  plugins.tooltip = {
-    ...(plugins.tooltip as object | undefined),
-    position: 'priceStep',
-  };
+  // The tooltip of a step, of the bars or of the line alone
+  const tooltipStep =
+    config?.step ?? (plugins?.stepTooltip as { step?: number })?.step;
+  if (plugins && tooltipStep) {
+    options.interaction = {
+      ...(options.interaction as object | undefined),
+      mode: 'priceStep',
+      intersect: false,
+    };
+    const tooltip = {
+      ...(plugins.tooltip as TooltipWithTitle | undefined),
+      position: 'priceStep',
+    };
+    tooltip.callbacks = {
+      ...tooltip.callbacks,
+      title: stepTitle(tooltipStep, tooltip.callbacks?.title),
+    };
+    plugins.tooltip = tooltip;
+  }
+  if (!config?.enabled) return tooltipStep ? [stepHoverPlugin] : [];
 
   const [cheap, middle, dear] = STOPS.map(getCssVar);
   const barAlpha = document.documentElement.classList.contains('dark')
@@ -184,12 +256,15 @@ export function buildPriceStepsPlugin(
     const prices = values.filter(
       (value): value is number => typeof value === 'number',
     );
-    const min = Math.min(...prices);
-    const span = Math.max(...prices) - min;
+    const [min, max] = config.range ?? [
+      Math.min(...prices),
+      Math.max(...prices),
+    ];
+    const span = max - min;
     const result = values.map((value) => {
       if (typeof value !== 'number') return null;
 
-      return colorAt(span ? (value - min) / span : 0);
+      return colorAt(span ? Math.min(Math.max((value - min) / span, 0), 1) : 0);
     });
     colors.set(values, { key, result });
     return result;

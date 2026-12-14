@@ -23,8 +23,10 @@ class Sensor::Value::Component < ViewComponent::Base
     raw_value.nil?
   end
 
+  # A caller that converts the value names its unit (`unit_label:`), like
+  # "ct/kWh" for a price in cents
   def unit
-    @unit ||= formatted_data[:unit]
+    @unit ||= options.fetch(:unit_label) { formatted_data[:unit] }
   end
 
   # Per DIN 5008, a number and its unit (including percent and currency) are
@@ -141,7 +143,7 @@ class Sensor::Value::Component < ViewComponent::Base
   end
 
   def formatter_options
-    options.except(:class, :sign, :unit)
+    options.except(:class, :sign, :unit, :unit_label)
   end
 
   # Extract value from either a Data object or a direct value

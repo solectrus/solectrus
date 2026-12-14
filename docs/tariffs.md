@@ -151,13 +151,15 @@ The figures without PV of the car and of the heat pump price the energy by its t
 
 ## The electricity price in the charts
 
-The balance has a chart of the electricity price in the group Finance. A timeframe of hours or a day shows the price of each quarter hour, with the difference of the tier of the grid fee. So a fixed price is a flat line, price tiers are steps, and a dynamic price is a curve. A quarter hour without a price is a gap. The live view shows the last hour in the same way.
+The balance has a chart of the electricity price in the group Finance. A timeframe of hours or a day shows the price of each quarter hour as a bar, with the difference of the tier of the grid fee. The bars take their colors from the cheapest to the most expensive price of the day, and the cheapest and the most expensive quarter hour show their price on a label. A quarter hour without a price is a gap. The live view shows the last hour as a line in steps, in the colors of the whole day.
 
 A week, a month, a year and all years show the price paid per kWh of each day, month or year. The price paid is the energy costs of the grid import divided by its energy. A mean of the amounts counts each quarter hour the same, also one without grid import. A period without grid import has no price paid.
 
 A faint band behind the price paid spans a typical day of the period: from the mean of the lowest prices of its days up to the mean of their highest prices. So one extreme quarter hour, like a negative spot price, does not stretch the band of a whole year. The tooltip also names the lowest and the highest price of the period. A dynamic day takes its lowest and its highest rate from the extremes of the spot prices.
 
 The bar of the grid import shows the electricity price below its energy, and its tooltip shows it as well. The live view shows the price of now. A timeframe shows the price paid per kWh, as the chart does. A click on the price opens the chart.
+
+The charts and the bar show a price in the hundredth part of the currency, like ct/kWh, where it has a common symbol: for the euro, the dollar and the pound. Another currency shows its prices in the currency.
 
 The outlook shows the electricity price of each quarter hour as a low chart of bars below the PV forecast. Its axis starts at the lowest price, not at zero, so the cheap hours stand out. The bars take their colors from the cheapest to the most expensive price of the chart, so the cheap hours show also on an expensive day. The cheapest and the most expensive quarter hour show their price on a label, if the chart is high enough for it. The tooltip names the price and the tiers of the electricity price and of the grid fee. Only a day whose quarter hours have more than one price shows in the chart, also by the tiers of the grid fee alone. Price tiers show the chart in the outlook of eight days as well.
 

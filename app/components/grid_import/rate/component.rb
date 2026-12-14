@@ -55,7 +55,20 @@ class GridImport::Rate::Component < ViewComponent::Base
   delegate :now?, to: :timeframe
 
   def figure
-    safe_join([('Ø ' if mean?), render(Sensor::Value::Component.new(value, :electricity_rate, precision: 2))].compact)
+    safe_join([('Ø ' if mean?), render(price)].compact)
+  end
+
+  def price
+    subunit = Currency.subunit_symbol
+    unit = subunit ? { unit_label: "#{subunit}/kWh" } : {}
+    Sensor::Value::Component.new(chart_value, :electricity_rate, precision: 2, **unit)
+  end
+
+  # The price in the unit of its chart (Sensor::Chart::Concerns::PricePerKwh):
+  # in cents where the currency has a common symbol for them, else in the
+  # currency
+  def chart_value
+    Currency.subunit_symbol ? (value * Currency::SUBUNITS).round(2) : value
   end
 
   # The price paid of a timeframe is a mean, except with one price for the
@@ -74,12 +87,12 @@ class GridImport::Rate::Component < ViewComponent::Base
   end
 
   # A click opens the chart of the price. The live chart takes its point
-  # from here, at the current time: the price is the one of now, while the
-  # newest reading of a collector can be older. A click with a modifier or
-  # with the middle button, which the chart leaves to the browser, must not
-  # open the link of the segment instead.
+  # from here, in its unit, at the current time: the price is the one of
+  # now, while the newest reading of a collector can be older. A click with
+  # a modifier or with the middle button, which the chart leaves to the
+  # browser, must not open the link of the segment instead.
   def link_data
-    live = now? ? { stats_with_chart__component_target: 'current', sensor_name: 'electricity_rate', value:, time: Time.current.to_i } : {}
+    live = now? ? { stats_with_chart__component_target: 'current', sensor_name: 'electricity_rate', value: chart_value, time: Time.current.to_i } : {}
 
     {
       href: helpers.balance_home_path(sensor_name: 'electricity_rate', timeframe:),

@@ -288,7 +288,8 @@ export const buildTooltipCallbacks = (
     // that render as transparent in the custom HTML tooltip.
     labelColor: (tooltipItem) => {
       const dataset = tooltipItem.dataset as DatasetWithId;
-      const color = dataset.tooltipColor;
+      const color =
+        dataset.tooltipColorOf?.(tooltipItem.raw) ?? dataset.tooltipColor;
       if (color) return { backgroundColor: color, borderColor: color };
     },
 

@@ -5,6 +5,12 @@ module Sensor
       # currency, like "ct/kWh", where that part has a common symbol
       # (Currency.subunit_symbol), else in the currency.
       module PricePerKwh
+        # The least span of the axis, as a share of the dearest price, so a
+        # small change, like a few tenths of a cent within the last hour,
+        # does not look like a jump
+        MIN_SPAN_SHARE = 0.1
+        private_constant :MIN_SPAN_SHARE
+
         # A hundredth of a cent, which the precision of a price keeps: two
         # decimals of a cent, or four of the currency
         def decimals
@@ -29,13 +35,20 @@ module Sensor
         # The ends of an axis around the prices, not from zero, so the cheap
         # and the dear quarter hours stand out. `top` and `bottom` are the
         # room above and below them, as shares of the span of the prices.
-        # Without two different prices, the grace of Chart.js gives the room.
+        # Prices closer together than MIN_SPAN_SHARE stand in the middle of
+        # that span. Without two different prices, the grace of Chart.js
+        # gives the room.
         def price_limits(prices, top:, bottom:, grace: '10%')
           prices = prices&.compact
           return { grace: } if prices.blank? || prices.min == prices.max
 
-          span = prices.max - prices.min
-          { min: prices.min - (span * bottom), max: prices.max + (span * top) }
+          low, high = prices.minmax
+          least_span = [low.abs, high.abs].max * MIN_SPAN_SHARE
+          padding = [least_span - (high - low), 0].max / 2.0
+          low -= padding
+          high += padding
+          span = high - low
+          { min: low - (span * bottom), max: high + (span * top) }
         end
       end
     end

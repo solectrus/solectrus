@@ -341,6 +341,22 @@ export class ColorManager {
       return lighten ? (lightenColor(color, lighten) ?? color) : color;
     };
 
+    // The color of a point of the line, from its value: the live view adds
+    // and drops points, so a list by index would shift
+    const pointColorOf = (value: unknown) => {
+      const numeric = this.extractLineValue(value);
+      return numeric == null ? defaultColor : lineColorFor(numeric);
+    };
+
+    // The swatch of the tooltip takes the color of the value, as the line
+    const tooltipOpacity = (dataset as DatasetWithId).tooltipOpacity;
+    (dataset as DatasetWithId).tooltipColorOf = (value) => {
+      const color = pointColorOf(value);
+      return tooltipOpacity === undefined
+        ? color
+        : colorToRgba(color, tooltipOpacity);
+    };
+
     if (lineDataset.showLine === false) {
       const values = dataset.data ?? [];
       const pointColors = values.map((value) => {
@@ -375,8 +391,10 @@ export class ColorManager {
     };
 
     // An area without a line takes no colors per segment: Chart.js would
-    // fill it piece by piece, with a seam at each piece
-    if (lineDataset.borderWidth === 0 && lineDataset.fill) return;
+    // fill it piece by piece, with a seam at each piece. A fill to the
+    // dataset 0, like that of a band, is a fill too.
+    const filled = lineDataset.fill != null && lineDataset.fill !== false;
+    if (lineDataset.borderWidth === 0 && filled) return;
 
     // Break the line (and its fill) at data gaps for colour-scale lines, so
     // sensor outages show as gaps like plain-colour charts. The per-segment
@@ -398,6 +416,9 @@ export class ColorManager {
         const current = this.extractLineValue(data[index]);
         const next = this.extractLineValue(data[index + 1]);
 
+        // A step holds the value of its start
+        if (lineDataset.stepped && current != null)
+          return lineColorFor(current);
         if (current != null && next != null)
           return lineColorFor((current + next) / 2);
         if (current != null) return lineColorFor(current);
@@ -407,7 +428,19 @@ export class ColorManager {
       },
     });
 
-    dataset.borderWidth = 2;
+    // The points of a line take the color of their value, as its segments.
+    // A line in steps takes them for the mark of its hovered step.
+    if (Number(lineDataset.pointRadius) > 0 || lineDataset.stepped) {
+      const pointColor = (context: { raw: unknown }) =>
+        pointColorOf(context.raw);
+      lineDataset.pointBackgroundColor = pointColor;
+      lineDataset.pointBorderColor = pointColor;
+      lineDataset.pointHoverBackgroundColor = pointColor;
+      lineDataset.pointHoverBorderColor = pointColor;
+    }
+
+    // At least 2, so the colors show, a wider line keeps its width
+    dataset.borderWidth = Math.max(Number(dataset.borderWidth) || 0, 2);
   }
 
   private createLineScaleGradient(

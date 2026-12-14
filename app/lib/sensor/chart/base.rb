@@ -104,17 +104,19 @@ class Sensor::Chart::Base # rubocop:disable Metrics/ClassLength
     chart_sensors.any? && Sensor::Units[chart_sensors.first.unit].scalable?
   end
 
-  def crosshair_options
-    return unless timeframe.short?
+  CROSSHAIR = {
+    # Disable built-in drag-to-zoom: chartjs-plugin-zoom handles that, and
+    # crosshair's doZoom crashes on null data points (data gaps).
+    zoom: { enabled: false },
+    # Disable the cross-chart sync of this plugin: it does not work with
+    # Chart.js 4, and it fires a window-level CustomEvent on every mousemove.
+    # The outlook links its charts with chartPluginHoverSync.ts.
+    sync: { enabled: false },
+  }.freeze
+  private_constant :CROSSHAIR
 
-    {
-      # Disable built-in drag-to-zoom: chartjs-plugin-zoom handles that, and
-      # crosshair's doZoom crashes on null data points (data gaps).
-      zoom: { enabled: false },
-      # Disable cross-chart tooltip sync: we don't link charts, and it fires
-      # a window-level CustomEvent on every mousemove.
-      sync: { enabled: false },
-    }
+  def crosshair_options
+    CROSSHAIR if timeframe.short?
   end
 
   def options
