@@ -68,6 +68,7 @@ Keep every section, an empty one included.
 - The PV forecast now shows its range only on the days that have one. Before, a range on a later day, like where pvnode expects snow, drew a wide strip across the days in between.
 - The switches of the theme and of the color palette and the COP of the heat pump now show the keyboard focus. Before, the keyboard focus on them was invisible.
 - The info icons now open their hint with the keyboard, and a screen reader reads the hint. Before, only a mouse or a tap opened it.
+- The area below a temperature, like the outdoor temperature, now shows at each height the color of that temperature. Before, its colors were shifted, and the area below 0 °C took the coldest color throughout.
 - The entries of a menu now show the keyboard focus, and a screen reader announces the menu as a list of links. Before, the focus on an entry was cut off or invisible, and the screen reader expected keys that the menu did not support.
 - A screen reader now reads the full name of a shortened tab on a phone, like "Week" for "W", and names the bottom navigation, the row of tabs and the selects of the chart, the car and the Top 10 in the language of the app. Before, it read the letter alone, some names were English and the selects had no name.
 - Buttons and links now show the keyboard focus also in a high contrast mode, like the one of Windows. Before, the focus was invisible there.

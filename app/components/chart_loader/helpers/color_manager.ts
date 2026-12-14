@@ -314,11 +314,12 @@ export class ColorManager {
     dataset.backgroundColor = (context: { chart: Chart }) => {
       const { ctx, chartArea } = context.chart;
       if (chartArea)
-        return this.createBarScaleGradient(
+        return this.createAxisGradient(
           ctx,
           context.chart,
           chartArea,
           scale,
+          () => 1,
         );
     };
 
@@ -374,19 +375,25 @@ export class ColorManager {
       return;
     }
 
-    dataset.backgroundColor = (context: {
-      chart: Chart;
-      datasetIndex: number;
-    }) => {
+    // A faint fill, like a band, fades as one in a single color: from its
+    // opacity at the top of the chart to that at its foot. The opacities of
+    // the dark theme have replaced them by now.
+    const { fillOpacity, fillOpacityBottom = 0 } = dataset as DatasetWithId;
+    const fillOpacityAt =
+      fillOpacity === undefined
+        ? (position: number) => (0.05 + 0.25 * position) * (opacity ?? 1)
+        : (position: number) =>
+            fillOpacityBottom + (fillOpacity - fillOpacityBottom) * position;
+
+    dataset.backgroundColor = (context: { chart: Chart }) => {
       const { ctx, chartArea } = context.chart;
       if (chartArea)
-        return this.createLineScaleGradient(
+        return this.createAxisGradient(
           ctx,
           context.chart,
           chartArea,
-          context.datasetIndex,
           scale,
-          opacity,
+          fillOpacityAt,
         );
     };
 
@@ -443,57 +450,26 @@ export class ColorManager {
     dataset.borderWidth = Math.max(Number(dataset.borderWidth) || 0, 2);
   }
 
-  private createLineScaleGradient(
-    ctx: CanvasRenderingContext2D,
-    chart: Chart,
-    chartArea: { top: number; bottom: number },
-    datasetIndex: number,
-    scale: ResolvedColorScaleStop[],
-    opacity?: number,
-  ): CanvasGradient {
-    const zeroY = chart.scales.y.getPixelForValue(0);
-    const startY = Math.min(zeroY, chartArea.bottom);
-    const endY = chartArea.top;
-    const values = this.collectLineValues(chart, datasetIndex);
-    const opacityFactor = opacity ?? 1;
-
-    return this.createScaleGradient({
-      ctx,
-      startY,
-      endY,
-      scale,
-      values,
-      opacityFn: (position) => (0.05 + 0.25 * position) * opacityFactor,
-      emptyWhenFlat: true,
-    });
-  }
-
-  private createBarScaleGradient(
+  // The colors of a scale along the Y axis, for the bars and the fill of a
+  // line: each pixel takes the color of its value, so a bar and a point of
+  // the same value match, and the area below 0 °C or a band of low prices
+  // shows its own colors
+  private createAxisGradient(
     ctx: CanvasRenderingContext2D,
     chart: Chart,
     chartArea: { top: number; bottom: number },
     scale: ResolvedColorScaleStop[],
+    opacityFn: (position: number) => number,
   ): CanvasGradient {
-    // Align gradient to the Y axis range so every pixel renders the color
-    // matching its value, keeping bars and same-value point markers in sync.
-    const yScale = chart.scales.y;
-
-    return this.createScaleGradient({
-      ctx,
-      startY: chartArea.bottom,
-      endY: chartArea.top,
-      scale,
-      values: [yScale.min, yScale.max],
-      opacityFn: () => 1,
-      emptyWhenFlat: false,
-    });
-  }
-
-  private collectLineValues(chart: Chart, datasetIndex: number): number[] {
-    const data = chart.data.datasets[datasetIndex].data ?? [];
-    return data
-      .map((value) => this.extractLineValue(value))
-      .filter((value): value is number => value != null);
+    const { min, max } = chart.scales.y;
+    const gradient = ctx.createLinearGradient(
+      0,
+      chartArea.bottom,
+      0,
+      chartArea.top,
+    );
+    this.addScaleStops(gradient, scale, min, max, opacityFn);
+    return gradient;
   }
 
   private extractLineValue(value: unknown): number | null {
@@ -503,43 +479,6 @@ export class ColorManager {
       if (typeof y === 'number') return y;
     }
     return null;
-  }
-
-  private createScaleGradient({
-    ctx,
-    startY,
-    endY,
-    scale,
-    values,
-    opacityFn,
-    emptyWhenFlat,
-  }: {
-    ctx: CanvasRenderingContext2D;
-    startY: number;
-    endY: number;
-    scale: ResolvedColorScaleStop[];
-    values: number[];
-    opacityFn: (position: number) => number;
-    emptyWhenFlat: boolean;
-  }): CanvasGradient {
-    const gradient = ctx.createLinearGradient(0, startY, 0, endY);
-    if (values.length === 0) return this.createEmptyGradient(gradient);
-
-    const minValue = Math.min(...values);
-    const maxValue = Math.max(...values);
-
-    if (emptyWhenFlat && minValue === maxValue) {
-      return this.createEmptyGradient(gradient);
-    }
-
-    this.addScaleStops(gradient, scale, minValue, maxValue, opacityFn);
-    return gradient;
-  }
-
-  private createEmptyGradient(gradient: CanvasGradient): CanvasGradient {
-    gradient.addColorStop(0, 'rgba(0,0,0,0)');
-    gradient.addColorStop(1, 'rgba(0,0,0,0)');
-    return gradient;
   }
 
   private addScaleStops(
