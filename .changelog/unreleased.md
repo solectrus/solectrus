@@ -46,6 +46,7 @@ Keep every section, an empty one included.
 - The battery savings now count the grid energy that the battery takes in and gives out again. The grid energy that the battery loses no longer counts as a saving, so the costs of the consumers minus the battery savings match the grid costs (#4832, #6250)
 - The base fee of an electricity price can now be negative, like when the flat reduction of the grid fee of § 14a EnWG module 1 is higher than the fixed charges. The costs then show it in green, as a credit, and so grid costs below zero (#6287)
 - AI agents can no longer add or change a price of the tariffs. A price is entered in the settings alone, because a wrong price changes every cost from its start.
+- In dark mode, the range of the PV forecast shows stronger, in the outlook and in the PV chart of a day.
 
 ## Fixes
 

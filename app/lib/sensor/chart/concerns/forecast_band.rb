@@ -7,6 +7,11 @@ module Sensor
       #
       # Prepended, so its style of the limits wins over the style of the chart.
       module ForecastBand
+        # The band on the dark theme, stronger than the one of the electricity
+        # price: it stands alone behind a thin line
+        DARK_FILL_OPACITY = 0.5
+        private_constant :DARK_FILL_OPACITY
+
         BAND_SENSOR_NAMES = %i[
           inverter_power_forecast_min
           inverter_power_forecast_max
@@ -29,7 +34,12 @@ module Sensor
         def style_for_sensor(sensor)
           return super unless sensor.name.in?(BAND_SENSOR_NAMES)
 
-          super.merge(**Sensor::Chart::Base::BAND_FILL_STYLE, spanGaps: true, **band_limit_style(sensor))
+          super.merge(
+            **Sensor::Chart::Base::BAND_FILL_STYLE,
+            darkFillOpacity: DARK_FILL_OPACITY,
+            spanGaps: true,
+            **band_limit_style(sensor),
+          )
         end
 
         def band_limit_style(sensor)
