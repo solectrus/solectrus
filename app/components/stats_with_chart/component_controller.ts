@@ -10,7 +10,11 @@ type LineDatasetWithId = ChartDataset<'line'> & {
   id: string;
 };
 
-type BucketStats = { sum: number; count: number };
+// A running mean, not a sum: the mean of equal samples stays exactly their
+// value. A sum divided by the count drifts by a tiny fraction, like 30.9 to
+// 30.899999999999995, and a flat line, such as a fixed price, then gets an
+// axis that spans only that fraction.
+type BucketStats = { mean: number; count: number };
 
 const ONE_HOUR_MS = 60 * 60 * 1000;
 
@@ -380,9 +384,7 @@ export default class extends Controller {
       const value = dataset.data.at(-1) as number | null;
       this.liveBucketSamples.set(
         dataset.id,
-        value !== null
-          ? { sum: value * weight, count: weight }
-          : { sum: 0, count: 0 },
+        value !== null ? { mean: value, count: weight } : { mean: 0, count: 0 },
       );
     }
     this.liveBucketEndMs = bucketEndMs;
@@ -487,12 +489,12 @@ export default class extends Controller {
           : this.currentValueFor(dataset, targets);
       let stats = this.liveBucketSamples.get(dataset.id);
       if (!stats)
-        this.liveBucketSamples.set(dataset.id, (stats = { sum: 0, count: 0 }));
+        this.liveBucketSamples.set(dataset.id, (stats = { mean: 0, count: 0 }));
       if (sample !== null) {
-        stats.sum += sample;
         stats.count++;
+        stats.mean += (sample - stats.mean) / stats.count;
       }
-      const value = stats.count > 0 ? stats.sum / stats.count : null;
+      const value = stats.count > 0 ? stats.mean : null;
       if (isUpdate) dataset.data[dataset.data.length - 1] = value;
       else dataset.data.push(value);
     }
