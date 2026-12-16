@@ -216,6 +216,16 @@ A consumer can also have a tariff of its own, like a heat pump with a meter of i
 - In a cascade, the meter of the heat pump is behind the main meter. The bill is `(Z1 - Z2) * p_house + Z2 * p_heatpump`, with `Z1` the import of the main meter and `Z2` the reading of the meter of the heat pump. So the heat pump pays its own price for all of its energy, also for its PV share. Each kWh of PV that the installation uses itself saves the price of the house.
 - With a separate meter, the heat pump does not get PV. All of its energy is grid import at its own price, and the main meter does not count it.
 
+No further sensor for the grid import is necessary, because `heatpump_power` is the reading of the second meter. Only the wiring is missing. It has three cases:
+
+- The meters are a cascade. The sensor `grid_import_power` is `Z1`.
+- The meters are separate, and `grid_import_power` holds the energy of both. The bill then has the formula of the cascade, with `grid_import_power` as `Z1`.
+- The meters are separate, and `grid_import_power` holds the main meter alone. The bill then subtracts nothing, and the total grid import is the sum of both sensors.
+
+The Power Splitter does not know the wiring. It splits the grid import in proportion, so it gives the heat pump a PV share also behind a separate meter. There, the grid share must be all of the energy of the heat pump, and only the rest of the grid import goes to the other consumers.
+
+One question is open for the cascade. The heat pump pays its own price also for its PV share, but the costs of a consumer today have a grid part and a PV part. A decision on what the heat pump page shows must come first.
+
 Four rules keep this possible:
 
 1. A tariff belongs to one meter, and each price entry to one tariff. The electricity price of today is the tariff of the main meter.
