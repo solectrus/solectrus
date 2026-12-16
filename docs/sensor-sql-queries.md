@@ -425,7 +425,7 @@ WITH price_ranges AS (
   WHERE name IN ('electricity','feed_in')
 ),
 
-daily AS (
+daily_values AS (
   SELECT
     sv.date,
     MIN(sv.value) FILTER (WHERE sv.aggregation = 'min' AND sv.field = 'case_temp')          AS case_temp_min,
@@ -436,26 +436,31 @@ daily AS (
     SUM(sv.value) FILTER (WHERE sv.aggregation = 'sum' AND sv.field = 'grid_export_power')  AS grid_export_power_sum,
     SUM(sv.value) FILTER (WHERE sv.aggregation = 'sum' AND sv.field = 'house_power')        AS house_power_sum,
     SUM(sv.value) FILTER (WHERE sv.aggregation = 'sum' AND sv.field = 'heatpump_power')     AS heatpump_power_sum,
-    SUM(sv.value) FILTER (WHERE sv.aggregation = 'sum' AND sv.field = 'wallbox_power')      AS wallbox_power_sum,
-    MAX(pb.money_per_kwh) AS pb_money_per_kwh,
-    MAX(pb.money_per_month) / EXTRACT(DAY FROM (date_trunc('month', sv.date) + INTERVAL '1 month - 1 day')) AS pb_base_fee_per_day,
-    MAX(pf.money_per_kwh) AS pf_money_per_kwh
+    SUM(sv.value) FILTER (WHERE sv.aggregation = 'sum' AND sv.field = 'wallbox_power')      AS wallbox_power_sum
   FROM summary_values sv
-
-  LEFT JOIN price_ranges pb
-    ON pb.name = 'electricity'
-   AND sv.date >= pb.starts_at
-   AND sv.date < pb.next_start
-
-  LEFT JOIN price_ranges pf
-    ON pf.name = 'feed_in'
-   AND sv.date >= pf.starts_at
-   AND sv.date < pf.next_start
-
   WHERE sv.date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31'
     AND sv.aggregation IN ('min','max','sum')
     AND sv.field IN ('case_temp','grid_export_power','house_power','heatpump_power','wallbox_power')
   GROUP BY sv.date
+),
+
+daily AS (
+  SELECT
+    dv.*,
+    pb.money_per_kwh AS pb_money_per_kwh,
+    pb.money_per_month / EXTRACT(DAY FROM (date_trunc('month', dv.date) + INTERVAL '1 month - 1 day')) AS pb_base_fee_per_day,
+    pf.money_per_kwh AS pf_money_per_kwh
+  FROM daily_values dv
+
+  LEFT JOIN price_ranges pb
+    ON pb.name = 'electricity'
+   AND dv.date >= pb.starts_at
+   AND dv.date < pb.next_start
+
+  LEFT JOIN price_ranges pf
+    ON pf.name = 'feed_in'
+   AND dv.date >= pf.starts_at
+   AND dv.date < pf.next_start
 )
 
 SELECT
@@ -559,7 +564,7 @@ WITH price_ranges AS (
   WHERE name IN ('electricity','feed_in')
 ),
 
-daily AS (
+daily_values AS (
   SELECT
     sv.date,
     MIN(sv.value) FILTER (WHERE sv.aggregation = 'min' AND sv.field = 'case_temp')          AS case_temp_min,
@@ -570,26 +575,31 @@ daily AS (
     SUM(sv.value) FILTER (WHERE sv.aggregation = 'sum' AND sv.field = 'grid_export_power')  AS grid_export_power_sum,
     SUM(sv.value) FILTER (WHERE sv.aggregation = 'sum' AND sv.field = 'heatpump_power')     AS heatpump_power_sum,
     SUM(sv.value) FILTER (WHERE sv.aggregation = 'sum' AND sv.field = 'house_power')        AS house_power_sum,
-    SUM(sv.value) FILTER (WHERE sv.aggregation = 'sum' AND sv.field = 'wallbox_power')      AS wallbox_power_sum,
-    MAX(pb.money_per_kwh)                                                                   AS pb_money_per_kwh,
-    MAX(pb.money_per_month) / EXTRACT(DAY FROM (date_trunc('month', sv.date) + INTERVAL '1 month - 1 day')) AS pb_base_fee_per_day,
-    MAX(pf.money_per_kwh)                                                                   AS pf_money_per_kwh
+    SUM(sv.value) FILTER (WHERE sv.aggregation = 'sum' AND sv.field = 'wallbox_power')      AS wallbox_power_sum
   FROM summary_values sv
-
-  LEFT JOIN price_ranges pb
-    ON pb.name = 'electricity'
-   AND sv.date >= pb.starts_at
-   AND sv.date < pb.next_start
-
-  LEFT JOIN price_ranges pf
-    ON pf.name = 'feed_in'
-   AND sv.date >= pf.starts_at
-   AND sv.date < pf.next_start
-
   WHERE sv.date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31'
     AND sv.aggregation IN ('min','max','sum')
     AND sv.field IN ('case_temp','grid_export_power','heatpump_power','house_power','wallbox_power')
   GROUP BY sv.date
+),
+
+daily AS (
+  SELECT
+    dv.*,
+    pb.money_per_kwh AS pb_money_per_kwh,
+    pb.money_per_month / EXTRACT(DAY FROM (date_trunc('month', dv.date) + INTERVAL '1 month - 1 day')) AS pb_base_fee_per_day,
+    pf.money_per_kwh AS pf_money_per_kwh
+  FROM daily_values dv
+
+  LEFT JOIN price_ranges pb
+    ON pb.name = 'electricity'
+   AND dv.date >= pb.starts_at
+   AND dv.date < pb.next_start
+
+  LEFT JOIN price_ranges pf
+    ON pf.name = 'feed_in'
+   AND dv.date >= pf.starts_at
+   AND dv.date < pf.next_start
 )
 
 SELECT
@@ -729,6 +739,7 @@ Performance is important for the generated SQL query:
 - **Selective fields**: Only actually needed fields are included in WHERE clause
 - **Selective aggregations**: The WHERE clause carries only the base aggregations the block asked for. Inside the CTE they are not selective: each of those aggregations becomes a column for each field, so the column count is fields × aggregations. The columns nobody reads cost a `FILTER` over rows the query already scans, not a second scan.
 - **Minimal JOINs**: Price `LEFT JOIN`s are only added when cost or revenue sensors are requested
+- **Days before prices**: `daily_values` makes one row per day first, then `daily` joins the prices to these rows. PostgreSQL compares each row with each price entry, so a join to the summary values would multiply the comparisons by the number of fields and aggregations.
 
 ## Further Documentation
 

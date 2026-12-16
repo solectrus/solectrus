@@ -45,26 +45,34 @@ module Sensor
             SQL
           end
 
+          # One row per day, with the prices of the day. The prices join the
+          # days, not the summary values: a day has a value for each sensor,
+          # and PostgreSQL compares each row with each price entry.
           def build_daily_cte
-            cte_start = needs_prices? ? 'daily AS' : 'WITH daily AS'
-            columns = build_daily_columns
-            joins = build_join_clauses
-            joins_clause = joins.present? ? "\n  #{joins}\n" : nil
-            where_clause = build_where_clause
+            return "WITH daily AS (#{daily_values_sql})" unless needs_prices?
 
             <<~SQL.squish
-              #{cte_start} (
+              daily_values AS (#{daily_values_sql}),
+              daily AS (
                 SELECT
-                  #{columns.join(",\n        ")}
-                FROM summary_values sv
-                #{joins_clause}
-                #{where_clause}
-                GROUP BY sv.date
+                  #{['dv.*', *build_price_columns].join(",\n        ")}
+                FROM daily_values dv
+                #{build_join_clauses}
               )
             SQL
           end
 
           private
+
+          def daily_values_sql
+            <<~SQL.squish
+              SELECT
+                #{['sv.date', *build_sensor_filter_columns].join(",\n        ")}
+              FROM summary_values sv
+              #{build_where_clause}
+              GROUP BY sv.date
+            SQL
+          end
 
           def needs_prices?
             required_prices.any?
@@ -78,13 +86,6 @@ module Sensor
           end
 
           def price_names_of_cte = grid_fee? ? [*required_prices, :grid_fee] : required_prices
-
-          def build_daily_columns
-            columns = ['sv.date']
-            columns.concat(build_sensor_filter_columns)
-            columns.concat(build_price_columns) if needs_prices?
-            columns
-          end
 
           # The energy of tier 2 and up of the electricity price and of the
           # grid fee (see Sensor::SummaryTiers). Only a query with the
@@ -149,15 +150,13 @@ module Sensor
 
           # The prices of the CTE, each joined under its alias
           def build_join_clauses
-            return unless needs_prices?
-
             PRICE_ALIASES.slice(*price_names_of_cte).map do |name, alias_name|
               <<~SQL.squish
                 LEFT JOIN price_ranges #{alias_name}
                   ON #{alias_name}.name = '#{name}'
-                 AND sv.date >= #{alias_name}.starts_at
-                 AND sv.date < #{alias_name}.next_start
-                 #{"AND #{alias_name}.month = EXTRACT(MONTH FROM sv.date)" if seasons?}
+                 AND dv.date >= #{alias_name}.starts_at
+                 AND dv.date < #{alias_name}.next_start
+                 #{"AND #{alias_name}.month = EXTRACT(MONTH FROM dv.date)" if seasons?}
               SQL
             end.join("\n\n")
           end

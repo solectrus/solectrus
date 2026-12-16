@@ -17,12 +17,12 @@ module Sensor
           def build_price_columns
             columns = []
             if required_prices.include?(:electricity)
-              columns << 'MAX(pb.money_per_kwh) AS pb_money_per_kwh'
+              columns << 'pb.money_per_kwh AS pb_money_per_kwh'
               columns.concat(tier_price_columns)
               columns << base_fee_column
             end
             if required_prices.include?(:feed_in)
-              columns << 'MAX(pf.money_per_kwh) AS pf_money_per_kwh'
+              columns << 'pf.money_per_kwh AS pf_money_per_kwh'
             end
             columns + spot_columns
           end
@@ -32,10 +32,10 @@ module Sensor
           def tier_price_columns
             return [] unless tiers?
 
-            columns = grid_fee? ? ['MAX(pg.money_per_kwh) AS pg_money_per_kwh'] : []
+            columns = grid_fee? ? ['pg.money_per_kwh AS pg_money_per_kwh'] : []
             columns + Sensor::SummaryTiers.in_use.keys.map do |name, tier|
               alias_name = PRICE_ALIASES[name]
-              "MAX(#{alias_name}.money_per_kwh_#{tier}) AS #{alias_name}_money_per_kwh_#{tier}"
+              "#{alias_name}.money_per_kwh_#{tier} AS #{alias_name}_money_per_kwh_#{tier}"
             end
           end
 
@@ -44,15 +44,10 @@ module Sensor
           # month the shares add up to exactly the monthly amount, over a
           # partial one they prorate by day. BaseFee applies the same rule in the
           # InfluxDB path.
-          #
-          # MAX is no maximum: join and GROUP BY share the key sv.date, so a
-          # group holds one price row only. PostgreSQL just wants an aggregate
-          # around a column outside the GROUP BY, as the money_per_kwh line
-          # above does.
           def base_fee_column
             <<~SQL.squish
-              MAX(pb.money_per_month)
-                / EXTRACT(DAY FROM (date_trunc('month', sv.date) + INTERVAL '1 month - 1 day'))
+              pb.money_per_month
+                / EXTRACT(DAY FROM (date_trunc('month', dv.date) + INTERVAL '1 month - 1 day'))
                 AS #{Sensor::Definitions::FinanceBase::BASE_FEE_COLUMN}
             SQL
           end
@@ -67,7 +62,7 @@ module Sensor
           # somewhere (see FinanceBase#priced_sql)
           def spot_columns
             Sensor::SummaryDynamic.in_use.keys.select { required_prices.include?(it) }.flat_map do |name|
-              SPOT_TERMS.map { "MAX(#{PRICE_ALIASES[name]}.#{it}) AS #{PRICE_ALIASES[name]}_#{it}" }
+              SPOT_TERMS.map { "#{PRICE_ALIASES[name]}.#{it} AS #{PRICE_ALIASES[name]}_#{it}" }
             end
           end
         end

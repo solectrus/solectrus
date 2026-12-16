@@ -45,6 +45,22 @@ describe Sensor::Query::Helpers::Sql::CteBuilder do
       expect(result).to include('GROUP BY sv.date')
     end
 
+    it 'joins the prices to the days, not to the summary values' do
+      result =
+        described_class.new(
+          sensor_requests: [%i[grid_costs sum sum]],
+          timeframe:,
+          required_prices: Set.new(%i[electricity]),
+          required_fields: Set.new(%i[grid_import_power]),
+          required_aggregations:,
+        ).build_daily_cte
+      values, days = result.split('daily AS (')
+
+      expect(values).to include('GROUP BY sv.date')
+      expect(values).not_to include('price_ranges')
+      expect(days).to include('FROM daily_values dv LEFT JOIN price_ranges pb')
+    end
+
     it 'asks for no tiers of the tariff without a price' do
       allow(Price).to receive(:tier_count_in_use)
 
