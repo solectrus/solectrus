@@ -28,6 +28,7 @@ Keep every section, an empty one included.
 
 - The car overview on a phone shows costs beside the charged energy and distance. Tap either figure to open Charging or Driving.
 - The car overview on desktop shows charging and driving costs beside their totals. The tooltip of the bar of the charging sources names the energy and the share of each source.
+- The tooltip of the charging cost now names the cost of charging away from home "Offsite charging", like the tooltip of the charged energy. Before, it read "Price paid".
 - The page Forecast is now called Outlook, also in its address /outlook. The old address /forecast leads there, so bookmarks and the installed app keep working.
 - With the chart of the price, the outlook now fills the height of the window on a desktop. Before, its charts stopped at a height of 700 pixels. The PV forecast now takes more of the height than the temperature.
 - The outlook shows the temperature as a curve over a faint area, without the bar of the lowest and the highest value of each day. The lowest and the highest temperature show their value. Its axis spans the temperatures instead of starting at zero. A hover over one chart of the outlook shows the same time in all of them. The line of now runs through all charts of the outlook, and the hours to come are shaded. Each axis names its unit once, at its top number. Below each day, the PV forecast shows the expected energy in green. A phone in landscape shows the temperature beside the PV forecast.

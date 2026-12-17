@@ -74,7 +74,7 @@ describe Car::PeriodOverview::Charging::Component, type: :component do
   # The cost of each source as a sum, and the cost below them. The color
   # names the source, the label what its cost is.
   it 'adds up the cost of each source in the tooltip of the cost' do
-    expect(cost_tooltip).to start_with('Energy cost of chargingLost feed-in revenue98 €Grid import costs+ 214 €Price paid+ 60 €Total= 372 €')
+    expect(cost_tooltip).to start_with('Energy cost of chargingLost feed-in revenue98 €Grid import costs+ 214 €Offsite charging+ 60 €Total= 372 €')
   end
 
   # The bar names the sources, and the cost stands beside the energy

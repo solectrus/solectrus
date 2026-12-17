@@ -133,10 +133,11 @@ class Car::PeriodOverview::Charging::Component < ViewComponent::Base
   def energy_parts = @energy_parts ||= sources.map { energy_part(it) }
 
   # The cost of a source by what it is, beside the color of the source: the
-  # grid costs of the grid, the lost feed-in revenue of PV and the price paid
-  # offsite. The wallbox without the power splitter mixes PV and grid, so its
+  # grid costs of the grid and the lost feed-in revenue of PV. An offsite
+  # session has one price for everything, so its cost has the name of the
+  # source. The wallbox without the power splitter mixes PV and grid, so its
   # cost is the energy cost.
-  COST_LABEL_KEYS = { pv: 'sensors.opportunity_costs', grid: 'sensors.grid_costs', offsite: '.offsite_cost' }.freeze
+  COST_LABEL_KEYS = { pv: 'sensors.opportunity_costs', grid: 'sensors.grid_costs', offsite: Car::ChargingSource[:offsite].label_key }.freeze
   private_constant :COST_LABEL_KEYS
 
   def cost_label_key(key) = COST_LABEL_KEYS.fetch(key, 'sensors.car_charging_costs')

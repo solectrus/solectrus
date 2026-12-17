@@ -726,7 +726,7 @@ describe 'Car Stats' do
           get(cars_stats_path(sensor_name: 'car_charging', timeframe: day.strftime('%Y-%m'), car: 1), headers:)
 
           tooltip = Nokogiri::HTML4(response.body).at_css("a[href*='car_charging_costs'] [data-tooltip-target='html']").text # rubocop:disable Rails/ResponseParsedBody
-          expect(tooltip).to include(I18n.t('sensors.opportunity_costs'), I18n.t('sensors.grid_costs'), 'Price paid')
+          expect(tooltip).to include(I18n.t('sensors.opportunity_costs'), I18n.t('sensors.grid_costs'), 'Offsite charging')
         end
       end
     end
