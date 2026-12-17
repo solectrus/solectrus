@@ -125,6 +125,18 @@ describe Sensor::Query::Helpers::Influx::DailyDiffs do
     end
   end
 
+  # InfluxDB ends an open range at its own now and rejects an empty one
+  context 'with a clock of InfluxDB behind the app' do
+    let(:readings) { [[2.days.ago, 1000], [1.day.ago, 1040]] }
+    let(:dates) { [Date.current] }
+
+    before { travel_to 1.minute.from_now }
+
+    it 'reads the running day' do
+      expect(diffs[Date.current]).to eq(0)
+    end
+  end
+
   # The odometer came after the installation, so the days before its first
   # reading have no value and not a distance of 0
   context 'with days before the first reading' do

@@ -159,8 +159,12 @@ module Sensor
             ["valid(#{FluxProgram.range_args([first_start - EDGE_WINDOW, installation_time].max, first_start)}) |> last()", open]
           end
 
+          # Without a stop, InfluxDB ends the range at its own now. For the
+          # running day, which starts it now, a clock slightly behind makes the
+          # range empty, and InfluxDB rejects the whole program. So the range
+          # ends at the next midnight.
           def after_run(last_stop, reader)
-            open = "from(bucket: \"#{FluxProgram.bucket}\") |> range(start: #{last_stop.iso8601}) |> filter(fn: sensors) |> first()"
+            open = "source(#{FluxProgram.range_args(last_stop, Date.tomorrow.beginning_of_day)}) |> first()"
             return [open] if reader == 'source'
 
             ["valid(#{FluxProgram.range_args(last_stop, last_stop + EDGE_WINDOW)}) |> first()", open]
