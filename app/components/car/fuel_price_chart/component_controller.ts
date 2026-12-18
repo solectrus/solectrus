@@ -75,8 +75,9 @@ export default class extends ComparisonChartBase<FuelPriceData, 'line'> {
           label: line.label,
           data: line.points.map((p) => ({ x: Date.parse(p.x), y: p.y })),
           // A price holds until the next one, so the line keeps it to the
-          // next point before it jumps
-          stepped: 'after' as const,
+          // next point before it jumps. Chart.js calls this mode "before",
+          // its mode "after" draws each price from the point before it.
+          stepped: 'before' as const,
           borderColor: lineColor,
           borderWidth: 2.5,
           pointRadius: 0,

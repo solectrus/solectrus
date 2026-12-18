@@ -88,6 +88,7 @@ Keep every section, an empty one included.
 - A screen reader now names the x of the banner for the registration, "Remind me later". Before, it read the x as a link without a name.
 - The map of the car now tells when it could not be loaded, like after a lost connection. Before, the box stayed empty, also on every other page with a map until a reload.
 - With the odometer of a car, a page with the data of today now also opens when the clock of InfluxDB is slightly behind. Before, it could show an error now and then until a reload.
+- The chart of the fuel prices, in the comparison with a combustion car and with an oil or a gas heating, now changes to a new price at the date of that price. Before, the line showed each price one week too early, the price of gas one month.
 
 ## Maintenance
 
