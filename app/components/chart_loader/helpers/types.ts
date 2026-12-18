@@ -144,8 +144,9 @@ export type TooltipConfigExtras = TooltipConfig & {
 };
 
 // Extended tick options with custom callback marker, the index of the one
-// label a chart wants drawn in bold, and the unit of the top tick for the
-// marker formatUnitAtTop, if shorter than the unit of the chart.
+// label a chart wants drawn in bold, and for the marker formatUnitAtTop the
+// unit of the top tick, if shorter than the unit of the chart, and whether
+// the axis shows that unit alone, at its top.
 export type ExtendedTickOptions = {
   callback?:
     | ((value: number | string) => string)
@@ -154,4 +155,5 @@ export type ExtendedTickOptions = {
     | 'formatUnitAtTop';
   emphasize?: number;
   topUnit?: string;
+  unitAlone?: boolean;
 };

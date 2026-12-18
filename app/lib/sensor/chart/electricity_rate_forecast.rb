@@ -39,10 +39,6 @@ class Sensor::Chart::ElectricityRateForecast < Sensor::Chart::Base
   GRACE = '10%'.freeze
   private_constant :GRACE
 
-  # Few ticks: the chart is low
-  MAX_TICKS = 4
-  private_constant :MAX_TICKS
-
   # Whether the chart shows: while a day of the chart has a price that
   # varies. A dynamic price shows only for today and tomorrow, because the
   # days after have no spot price yet and would be grey. The tiers are known
@@ -194,11 +190,13 @@ class Sensor::Chart::ElectricityRateForecast < Sensor::Chart::Base
       widthGroup: FORECAST::GROUP,
       beginAtZero: false,
       **price_limits(data&.dig(:datasets, 0, :data), top: 0, bottom: 0, grace: GRACE),
-      # The top tick names the currency (or its hundredth part) alone: the
-      # unit of a price per kWh would widen the axes of all charts. The
-      # tooltip names the full unit.
-      # Ticks only at round prices, not at the ends of the axis
-      ticks: { maxTicksLimit: MAX_TICKS, callback: 'formatUnitAtTop', topUnit: subunit || Currency.symbol, includeBounds: false },
+      # The axis shows the currency (or its hundredth part) alone, at its
+      # top, as the charts above. The chart is too low for a price at a
+      # tick, and the pills name the cheapest and the dearest one. The unit
+      # of a price per kWh would widen the axes of all charts, the tooltip
+      # names it.
+      ticks: { callback: 'formatUnitAtTop', topUnit: subunit || Currency.symbol, unitAlone: true },
+      grid: { drawTicks: false },
       border: { display: false },
     }
   end

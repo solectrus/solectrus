@@ -23,18 +23,25 @@ export const applyYAxisTickFormatter = (
         ? formattedNumber(Math.abs(value), 'axis')
         : value;
   } else if (yTicks.callback === 'formatUnitAtTop') {
-    // The top tick names the unit once, or the shorter `topUnit`, the others
-    // show the number alone
+    // The top tick shows the unit (or the shorter `topUnit`) in place of its
+    // number, the others show the number alone, so the axis keeps narrow
     const { topUnit } = yTicks;
     options.scales!.y!.ticks!.callback = (value, index, ticks) => {
       if (typeof value !== 'number') return value;
 
       const text = formattedNumber(value, 'axis');
-      const number = text.replace(/\s\D+$/, '');
-      if (index !== ticks.length - 1) return number;
+      const unit = /\s(\D+)$/.exec(text);
+      if (index === ticks.length - 1) return topUnit ?? unit?.[1] ?? text;
 
-      return topUnit ? `${number} ${topUnit}` : text;
+      return unit ? text.slice(0, unit.index) : text;
     };
+
+    // A chart too low for numbers keeps the top tick alone, at the top of
+    // the axis. It runs after the plugins, so it sees the final top.
+    if (yTicks.unitAlone)
+      options.scales!.y!.afterBuildTicks = (scale) => {
+        scale.ticks = [{ value: scale.max }];
+      };
   } else if (typeof yTicks.callback !== 'function') {
     options.scales!.y!.ticks!.callback = (value) =>
       typeof value === 'number' ? formattedNumber(value, 'axis') : value;

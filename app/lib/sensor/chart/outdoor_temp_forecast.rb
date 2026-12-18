@@ -9,8 +9,9 @@ module Sensor
       FORECAST_SENSOR_NAMES = %i[outdoor_temp outdoor_temp_forecast].freeze
       public_constant :FORECAST_SENSOR_NAMES
 
-      # The steps of the axis in degrees, and how many of them it spans at most
-      TICK_STEPS = [1, 2, 3, 4, 5, 10, 20].freeze
+      # The steps of the axis in degrees, round ones only, and how many of
+      # them it spans at most
+      TICK_STEPS = [1, 2, 5, 10, 20].freeze
       TICK_INTERVALS = 4
       private_constant :TICK_STEPS, :TICK_INTERVALS
 
@@ -90,17 +91,24 @@ module Sensor
 
       # The axis spans the temperatures in whole degrees, not from zero, so the
       # curve takes the height of the chart. Chart.js would round its ends to
-      # a step that may reach zero, so the ends come from here, and the ticks
-      # stand only at round steps between them.
+      # a step that may reach zero, so the ends come from here. Both ends lie
+      # on a multiple of the step, so the ticks stand at round degrees, and the
+      # top tick, which shows the unit, at the top.
       def y_scale_options
         values = curve_dataset&.dig(:data)&.pluck(:y)
         return super if values.blank?
 
         min = values.min.floor - MARGIN
         max = values.max.ceil + MARGIN
-        step = TICK_STEPS.find { |candidate| (max - min).fdiv(candidate) <= TICK_INTERVALS } || TICK_STEPS.last
+        step = TICK_STEPS.find { |candidate| tick_intervals(min, max, candidate) <= TICK_INTERVALS } || TICK_STEPS.last
+        min = min.fdiv(step).floor * step
+        max = max.fdiv(step).ceil * step
         options = super.except(:suggestedMin, :suggestedMax)
-        options.merge(min:, max:, ticks: options[:ticks].except(:maxTicksLimit, :beginAtZero).merge(stepSize: step, includeBounds: false))
+        options.merge(min:, max:, ticks: options[:ticks].except(:maxTicksLimit, :beginAtZero).merge(stepSize: step))
+      end
+
+      def tick_intervals(min, max, step)
+        max.fdiv(step).ceil - min.fdiv(step).floor
       end
 
       def forecast_sensor_name

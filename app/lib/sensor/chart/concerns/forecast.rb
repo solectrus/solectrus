@@ -24,7 +24,7 @@ module Sensor
         # Room above the first chart for the label of the line of now
         NOW_LABEL_ROOM = 22
 
-        # Room above the other charts, for half of their top tick. A fixed
+        # Room above the other charts, for half of their top label. A fixed
         # room puts the top of the chart area where Outlook::Component expects
         # it for the zoom buttons.
         TOP_ROOM = 12
@@ -122,8 +122,10 @@ module Sensor
 
           super.deep_merge(
             widthGroup: GROUP,
-            # The unit only at the top tick, so the axis keeps narrow
+            # The unit in place of the top tick, and no tick marks, so the
+            # axis keeps narrow
             ticks: { maxTicksLimit: MAX_TICKS, callback: 'formatUnitAtTop' },
+            grid: { drawTicks: false },
             border: { display: false },
           )
         end

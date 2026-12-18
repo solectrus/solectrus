@@ -185,11 +185,23 @@ describe Sensor::Chart::OutdoorTempForecast do
       expect(chart.options.dig(:plugins, :nowLine)).to include(label: I18n.t('outlook.now'), shade: true)
     end
 
-    it 'spans the axis around the values instead of from zero' do
+    it 'spans the axis around the values instead of from zero, from tick to tick' do
       y = chart.options.dig(:scales, :y)
 
-      expect(y.values_at(:min, :max)).to eq([3, 14])
-      expect(y.dig(:ticks, :stepSize)).to eq(3)
+      expect(y.values_at(:min, :max)).to eq([0, 15])
+      expect(y.dig(:ticks, :stepSize)).to eq(5)
+    end
+
+    context 'with a small span below zero' do
+      let(:measured) { { now - 1.hour => -3.4 } }
+      let(:forecast) { { now + 1.hour => -0.6 } }
+
+      it 'takes a smaller round step' do
+        y = chart.options.dig(:scales, :y)
+
+        expect(y.values_at(:min, :max)).to eq([-6, 2])
+        expect(y.dig(:ticks, :stepSize)).to eq(2)
+      end
     end
 
     context 'without a value' do

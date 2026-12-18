@@ -51,7 +51,7 @@ describe Sensor::Chart::ElectricityRateForecast do
       expect(chart.options.dig(:plugins, :priceSteps)).to include(enabled: true, dataset: 'electricity_rate')
       expect(chart.options.dig(:scales, :x)).to include(min: start.to_i * 1000, max: (start + 2.days).to_i * 1000)
       expect(chart.options.dig(:scales, :y)).to include(widthGroup: Sensor::Chart::Concerns::Forecast::GROUP, beginAtZero: false)
-      expect(chart.options.dig(:scales, :y)).to include(ticks: include(callback: 'formatUnitAtTop', topUnit: 'ct'))
+      expect(chart.options.dig(:scales, :y)).to include(ticks: include(callback: 'formatUnitAtTop', topUnit: 'ct', unitAlone: true))
     end
 
     it 'marks the cheapest and the dearest quarter hour above its bar' do
@@ -123,7 +123,7 @@ describe Sensor::Chart::ElectricityRateForecast do
     it 'shows the prices in cents' do
       expect(chart.unit).to eq('ct/kWh')
       expect(chart.decimals).to eq(2)
-      expect(chart.options.dig(:scales, :y, :ticks)).to include(topUnit: 'ct', includeBounds: false)
+      expect(chart.options.dig(:scales, :y, :ticks)).to include(topUnit: 'ct')
     end
 
     # The frontend widens the axis for the pills of the extremes
