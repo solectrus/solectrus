@@ -545,8 +545,16 @@ describe Price do
       end
     end
 
-    it 'needs a surcharge that fits its column' do
-      expect(described_class.feed_in.new(starts_at: Date.current, dynamic: true, spot_surcharge: 1000)).not_to be_valid
+    it 'needs a surcharge of at most one euro, either way' do
+      expect(described_class.electricity.new(starts_at: Date.current, dynamic: true, spot_surcharge: 1)).to be_valid
+      expect(described_class.feed_in.new(starts_at: Date.current, dynamic: true, spot_surcharge: -1)).to be_valid
+
+      [[:electricity, 20], [:feed_in, -1.5]].each do |name, spot_surcharge|
+        price = described_class.public_send(name).new(starts_at: Date.current, dynamic: true, spot_surcharge:)
+
+        expect(price).not_to be_valid
+        expect(price.errors[:spot_surcharge]).to eq(['must be between -1 and 1 €, like 0.18 for 18 ct'])
+      end
     end
 
     it 'takes the factor and the surcharge only for the price of PublicGrid' do

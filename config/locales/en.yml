@@ -862,6 +862,8 @@ en:
               too_far_ahead: can be at most two years in the future
             spot_factor:
               in: must be between 0.5 and 2
+            spot_surcharge:
+              in: must be between -1 and 1 €, like 0.18 for 18 ct
             spot_sensor:
               price_sensor: needs the sensor %{sensor}
               public_grid_currency: is available for the currency euro alone

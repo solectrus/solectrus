@@ -38,6 +38,12 @@ module PriceDynamic
   SPOT_FACTORS = (0.5..2)
   public_constant :SPOT_FACTORS
 
+  # The largest surcharge per kWh, either way. Only the exchange price takes
+  # one, and it is in euros, so the limit holds for every installation. It
+  # catches a surcharge typed in cents, like 20 for 0.20.
+  MAX_SPOT_SURCHARGE = 1
+  public_constant :MAX_SPOT_SURCHARGE
+
   included do
     validates :dynamic, absence: { unless: :dynamicable? }
     validate :validate_price_sensor, if: :dynamic_entry?
@@ -55,10 +61,9 @@ module PriceDynamic
     # like 19 or 0.19 for 1.19. It holds for every currency.
     validates :spot_factor, numericality: { in: SPOT_FACTORS }
     validates :spot_sensor, numericality: { only_integer: true, in: PUBLIC_GRID_SENSOR..Sensor::Definitions::PriceSensorNumber::MAX }
-    # Within the precision of the column, so the rounding never overflows it.
     # The surcharge of an electricity price holds its fees and levies, never
     # a credit. A feed-in price takes a negative one for a fee.
-    validates :spot_surcharge, numericality: { greater_than_or_equal_to: -999.99999, less_than_or_equal_to: 999.99999 }
+    validates :spot_surcharge, numericality: { in: -MAX_SPOT_SURCHARGE..MAX_SPOT_SURCHARGE }
     validates :spot_surcharge, numericality: { greater_than_or_equal_to: 0 }, if: -> { name == 'electricity' }
   end
 

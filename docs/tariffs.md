@@ -70,7 +70,7 @@ The sensor holds a spot price, and the entry turns it into the rate of the bill.
 - Only the exchange price takes a factor and a surcharge. Any other sensor holds the final price of a supplier, so the save sets the factor to 1 and the surcharge to 0.
 - For a net exchange price, a factor of 1.19 adds the VAT. A percentage of the supplier goes into the factor as well. The surcharge holds the other parts of the price per kWh, gross: the grid fee, the levies, the electricity tax and the surcharge of the supplier.
 - A feed-in price under direct marketing takes a negative surcharge for the fee of the marketer.
-- The factor must be from 0.5 to 2, so a percentage typed as such, like 19 for 1.19, fails. The surcharge of an electricity price is never negative.
+- The factor must be from 0.5 to 2, so a percentage typed as such, like 19 for 1.19, fails. The surcharge is in euros, like the exchange price, and must be from -1 to 1 per kWh, so a surcharge typed in cents, like 20 for 0.20, fails. The surcharge of an electricity price is never negative.
 
 ## The form
 

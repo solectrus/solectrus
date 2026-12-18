@@ -71,7 +71,7 @@
                 = f.number_field :spot_factor, in: PriceDynamic::SPOT_FACTORS, step: '0.0001', hint: t(".spot_factor_hint.#{price.name}")
               .ui-form-contents
                 = f.number_field :spot_surcharge,
-                                 in: (price.name == 'electricity' ? 0 : -999)..999,
+                                 in: (price.name == 'electricity' ? 0 : -PriceDynamic::MAX_SPOT_SURCHARGE)..PriceDynamic::MAX_SPOT_SURCHARGE,
                                  step: '0.00001',
                                  currency: true,
                                  hint: t(".spot_surcharge_hint.#{price.name}")
