@@ -167,10 +167,6 @@ describe Sensor::Chart::OutdoorTempForecast do
       expect(curve[:data].pluck(:y)).to eq([4.0, 5.5, 7.0, 12.4])
     end
 
-    it 'dashes the line from now' do
-      expect(curve[:dashFrom]).to eq(now.to_i * 1000)
-    end
-
     it 'fills an area below the line as a dataset without a line' do
       area = chart.data[:datasets].find { it[:id] == 'outdoor_temp_forecast_curve_area' }
 

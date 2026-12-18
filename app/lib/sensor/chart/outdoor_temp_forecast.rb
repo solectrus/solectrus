@@ -33,9 +33,9 @@ module Sensor
 
       private
 
-      # The temperature as a line with the color of its value. Measured up to
-      # now, so the line turns dashed exactly where the measured points end.
-      # Nil without a point.
+      # The temperature as a line with the color of its value: measured up to
+      # now, the forecast after it. The line of now and the shade after it
+      # mark the forecast. Nil without a point.
       def curve_dataset
         return @curve_dataset if defined?(@curve_dataset)
 
@@ -54,9 +54,7 @@ module Sensor
               fill: false,
               tension: 0.4,
               borderWidth: 2,
-              borderDash: FORECAST_DASH,
               spanGaps: true,
-              dashFrom: timestamp_to_ms(now),
               pointRadius: 0,
               pointHitRadius: 6,
               colorScale: sensor.color_scale,

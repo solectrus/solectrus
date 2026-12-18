@@ -1,21 +1,22 @@
 module Sensor
   module Chart
     module Concerns
-      # The PV forecast for the rest of today, as a hatched area next to the
+      # The PV forecast for the rest of today, as a faint area next to the
       # measured area of a stacked chart. Before now, the measured area shows,
       # so the forecast begins at the last bucket before now.
       module RemainingForecast
         private
 
-        # The hatched area has the line of the forecast as its edge
+        # The line of the forecast over a faint area, which shows how much
+        # energy today still brings. The area fades toward the foot of the
+        # chart, like the band of the forecast (Concerns::ForecastBand).
         def remaining_forecast_style(sensor)
           Base::FORECAST_LINE_STYLE.merge(
             tension: 0.4,
             cubicInterpolationMode: 'monotone',
             colorClass: sensor.color_background,
             fill: true,
-            noGradient: true,
-            hatchFill: true,
+            **Base::BAND_FILL_STYLE.slice(:fillOpacity, :fillOpacityBottom, :darkFillOpacity),
             pointRadius: 0,
           )
         end

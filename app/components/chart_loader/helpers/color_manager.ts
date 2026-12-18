@@ -61,8 +61,6 @@ export class ColorManager {
       const datasetWithId = dataset as DatasetWithId;
       const lineDataset = dataset as ChartDataset<'line'>;
       if (datasetWithId.hideZeroSegments) this.hideZeroSegments(lineDataset);
-      if (datasetWithId.dashFrom !== undefined)
-        this.applyDashFrom(lineDataset, datasetWithId.dashFrom);
 
       // A faint line can be stronger on the dark background
       if (isDarkTheme && typeof datasetWithId.darkOpacity === 'number')
@@ -217,17 +215,6 @@ export class ColorManager {
     });
   }
 
-  // A segment that ends at or before `dashFrom` is solid, every later one
-  // keeps the dash of the dataset
-  private applyDashFrom(dataset: ChartDataset<'line'>, dashFrom: number): void {
-    this.mergeSegment(dataset, {
-      borderDash: ({ p1 }) => {
-        const { x } = p1.parsed;
-        return x !== null && x <= dashFrom ? [] : undefined;
-      },
-    });
-  }
-
   // Several features style the segments of one line, so each one adds its
   // own callbacks instead of replacing those of the others
   private mergeSegment(
@@ -241,7 +228,7 @@ export class ColorManager {
   // theme, lighter on the dark one
   private contrastColor(color: string, isDarkTheme: boolean): string {
     return (
-      (isDarkTheme ? lightenColor(color, 0.5) : darkenColor(color, 0.45)) ??
+      (isDarkTheme ? lightenColor(color, 0.35) : darkenColor(color, 0.45)) ??
       color
     );
   }

@@ -449,14 +449,13 @@ describe Sensor::Chart::PowerBalance do
       )
     end
 
-    it 'draws the forecast as a hatched area with a dashed edge' do
+    it 'draws the forecast as a line over a faint area' do
       sensor = Sensor::Registry[:inverter_power_forecast]
       style = chart.__send__(:style_for_dataset, sensor, 0)
 
       expect(style).to include(
         fill: true,
-        hatchFill: true,
-        borderDash: Sensor::Chart::Base::FORECAST_DASH,
+        fillOpacity: Sensor::Chart::Base::BAND_FILL_STYLE[:fillOpacity],
         hideZeroSegments: true,
       )
     end

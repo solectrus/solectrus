@@ -347,13 +347,12 @@ describe Sensor::Chart::InverterPower do
 
     before { allow(chart).to receive(:stackable?).and_return(true) }
 
-    it 'hatches the rest of today with the dashed edge of the forecast' do
+    it 'draws the rest of today as a line over a faint area' do
       sensor = Sensor::Registry[:inverter_power_forecast]
       style = chart.__send__(:style_for_sensor, sensor)
 
       expect(style).to include(
-        hatchFill: true,
-        borderDash: Sensor::Chart::Base::FORECAST_DASH,
+        fillOpacity: Sensor::Chart::Base::BAND_FILL_STYLE[:fillOpacity],
         contrastLine: true,
         hideZeroSegments: true,
       )

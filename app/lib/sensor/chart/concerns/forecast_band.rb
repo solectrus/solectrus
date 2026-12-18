@@ -57,8 +57,8 @@ module Sensor
         #
         # The line is drawn in front of the actual generation as well, so the
         # past shows whether the generation was above or below the forecast.
-        # It is dashed, while the actual generation is a solid area, so it
-        # reads as a forecast. A darker (light theme) or lighter (dark theme)
+        # It is a line, while the actual generation is an area, so it reads
+        # as a forecast. A darker (light theme) or lighter (dark theme)
         # tone keeps it visible on the area of the same color.
         def forecast_line_style
           Base::FORECAST_LINE_STYLE.merge(fill: false, order: -1)

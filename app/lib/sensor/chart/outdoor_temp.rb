@@ -1,10 +1,9 @@
 class Sensor::Chart::OutdoorTemp < Sensor::Chart::MinmaxBase
-  # The temperature forecast: dashed like every forecast and faint. The dark
+  # The temperature forecast: faint beside the measured line. The dark
   # colors of the scale vanish on the dark background, so the dark theme draws
   # it stronger. The forecast has fewer points than the grid of the chart, so
   # the line spans the empty points between them.
   FORECAST_STYLE = {
-    borderDash: FORECAST_DASH,
     opacity: 0.35,
     darkOpacity: 0.8,
     spanGaps: true,

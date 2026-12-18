@@ -150,8 +150,8 @@ class Sensor::Chart::InverterPower < Sensor::Chart::Base
     end
   end
 
-  # For today and hours-based timeframes (P24H/P48H/P72H): forecast as dashed
-  # line, in the stacked view as hatched area on today; clearsky line and
+  # For today and hours-based timeframes (P24H/P48H/P72H): forecast as a
+  # line, in the stacked view as a faint area on today; clearsky line and
   # variability band if not stacked. The band shows only after now, so only a
   # day that is not over has one.
   # For other days: forecast lines only in non-stacked view.
@@ -208,7 +208,7 @@ class Sensor::Chart::InverterPower < Sensor::Chart::Base
         colorClass: sensor.color_background,
       }
     when :inverter_power_forecast
-      # The stacked view has no band, so its forecast stays hatched
+      # The stacked view has no band, so its forecast has a faint area
       if stackable?
         remaining_forecast_style(sensor)
       else
