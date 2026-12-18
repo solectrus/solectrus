@@ -1,6 +1,6 @@
 describe Car::FuelPriceChart::Component, type: :component do
-  def chart(lines, extremes)
-    described_class.new(lines:, extremes:, days: 365)
+  def chart(lines, extremes, **)
+    described_class.new(lines:, extremes:, days: 365, **)
   end
 
   # The figures above the chart, each with its texts
@@ -25,6 +25,15 @@ describe Car::FuelPriceChart::Component, type: :component do
 
     expect(component.chart_data[:marks]).to be(false)
     expect(figures(component)).to eq(['Price € 1.50/l'])
+  end
+
+  # 0.1145 EUR/kWh is 11.45 ct/kWh, without the binary residue of the product
+  it 'shows the prices in cents with their symbol' do
+    gas = [[Date.new(2026, 1, 1), 0.1145], [Date.new(2026, 2, 1), 0.1145]]
+    component = chart({ 'Gas' => gas }, [gas.first, gas.last], unit: 'kWh', subunit: 'ct')
+
+    expect(figures(component)).to eq(['Price 11.45 ct/kWh'])
+    expect(component.chart_data[:lines].sole[:points].pluck(:y)).to eq([11.45, 11.45])
   end
 
   # The marks of two lines would cover each other

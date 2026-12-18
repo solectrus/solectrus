@@ -19,6 +19,7 @@ import {
   applyChartDefaults,
   chartContext,
 } from '../../chart_loader/helpers/chart_defaults';
+import { numberFormatter } from '../../chart_loader/helpers/formatting';
 import ComparisonChartBase, { crosshair } from '../comparison_chart_base';
 
 Chart.register(
@@ -47,16 +48,19 @@ const MARKED = 'prices';
 // The prices of the fuel of the combustion car or of the fossil heating as a
 // stepped line (see Car::FuelPriceChart::Component)
 export default class extends ComparisonChartBase<FuelPriceData, 'line'> {
-  // The unit after a price and its decimals, like a liter, or a kWh of gas
-  // with a decimal more (see Car::FuelPriceChart::Component)
+  // The unit after a price, like a liter, the symbol of the cents for a
+  // price in cents, like a kWh of gas, and the decimals of a price (see
+  // Car::FuelPriceChart::Component)
   static readonly values = {
     currency: String,
     unit: String,
+    subunit: String,
     precision: Number,
   };
   static readonly targets = ['canvas', 'data'];
 
   declare readonly unitValue: string;
+  declare readonly subunitValue: string;
   declare readonly precisionValue: number;
 
   private dateFormatter?: Intl.DateTimeFormat;
@@ -82,8 +86,7 @@ export default class extends ComparisonChartBase<FuelPriceData, 'line'> {
       ? buildExtremesPlugin(
           { plugins: { extremes: { dataset: MARKED } } },
           (name) => this.cssVar(name),
-          (value) =>
-            `${this.formatMoney(value, this.precisionValue)}/${this.unitValue}`,
+          (value) => this.formatPrice(value),
         )
       : [];
 
@@ -154,8 +157,7 @@ export default class extends ComparisonChartBase<FuelPriceData, 'line'> {
             border: { display: false },
             ticks: {
               color: axisColor,
-              callback: (value) =>
-                this.formatMoney(Number(value), this.precisionValue),
+              callback: (value) => this.formatAmount(Number(value), 0),
             },
           },
         },
@@ -172,12 +174,31 @@ export default class extends ComparisonChartBase<FuelPriceData, 'line'> {
                 return typeof x === 'number' ? this.formatDate(x) : '';
               },
               label: (item) =>
-                `${item.dataset.label}: ${this.formatMoney(item.parsed.y ?? 0, this.precisionValue)}/${this.unitValue}`,
+                `${item.dataset.label}: ${this.formatPrice(item.parsed.y ?? 0)}`,
             },
           },
         },
       },
     });
+  }
+
+  // A price with its unit, like "11,45 ct/kWh"
+  private formatPrice(value: number): string {
+    return `${this.formatAmount(value, this.precisionValue)}/${this.unitValue}`;
+  }
+
+  // An amount in the currency, or in cents with their symbol, with at least
+  // `minDigits` decimals. A tick of the axis in cents, like "12 ct", needs
+  // none for a whole cent.
+  private formatAmount(value: number, minDigits: number): string {
+    if (!this.subunitValue) return this.formatMoney(value, this.precisionValue);
+
+    const formatter = numberFormatter(
+      appLocale(),
+      minDigits,
+      this.precisionValue,
+    );
+    return `${formatter.format(value)} ${this.subunitValue}`;
   }
 
   private formatDate(value: number): string {

@@ -39,6 +39,12 @@ module Currency
     SUBUNIT_SYMBOLS[currency_code]
   end
 
+  # An amount in the hundredth part, like 0.1145 EUR as 11.45 ct. It keeps a
+  # hundredth of that part, the precision of a price per kWh (see
+  # Sensor::Units::MoneyPerKwh), and loses the binary residue of the
+  # product, like 11.450000000000001
+  def self.to_subunit(amount) = (amount * SUBUNITS).round(2)
+
   # The value of an input for an amount: at least two decimals, like 13.90,
   # but each decimal of a finer amount, like 0.30912
   def self.input_value(amount)

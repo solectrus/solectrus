@@ -19,14 +19,26 @@ class Heatpump::Heating
   include ActiveModel::Attributes
   include ActiveModel::Attributes::Normalization
 
-  # Each fuel by its unit of sale, the energy of that unit by its gross
-  # calorific value, and the decimals of its price. Heating oil is sold by
-  # the liter, gas by the kWh, whose price has a few cents and so a decimal
-  # more.
-  Fuel = Data.define(:unit, :kwh_per_unit, :price_precision)
+  # Each fuel by its unit of sale and the energy of that unit by its gross
+  # calorific value. Heating oil is sold by the liter, its price shows in
+  # euros. Gas is sold by the kWh for a few cents, so its price shows in
+  # cents, like the electricity price. The fuel prices are in EUR (see
+  # FuelPrices), so the cents have a symbol.
+  Fuel =
+    Data.define(:unit, :kwh_per_unit, :in_cents) do
+      # The symbol of the cents for a price in cents, nil for a price in the
+      # currency
+      def subunit = (Currency.subunit_symbol if in_cents)
+
+      # The unit of a price as it shows, like "ct/kWh"
+      def price_unit = "#{subunit || Currency.symbol}/#{unit}"
+
+      # A price in the currency as it shows, in cents for a price in cents
+      def shown_price(price) = subunit ? Currency.to_subunit(price) : price
+    end
   FUELS = {
-    'heating_oil' => Fuel.new(unit: 'l', kwh_per_unit: 10.6, price_precision: 2),
-    'gas' => Fuel.new(unit: 'kWh', kwh_per_unit: 1, price_precision: 3),
+    'heating_oil' => Fuel.new(unit: 'l', kwh_per_unit: 10.6, in_cents: false),
+    'gas' => Fuel.new(unit: 'kWh', kwh_per_unit: 1, in_cents: true),
   }.freeze
   FUEL_TYPES = FUELS.keys.freeze
   public_constant :Fuel, :FUELS, :FUEL_TYPES

@@ -53,6 +53,11 @@ describe Currency do
     it { expect(described_class.subunit_symbol('CHF')).to be_nil }
   end
 
+  describe '.to_subunit' do
+    it { expect(described_class.to_subunit(0.1145)).to eq(11.45) }
+    it { expect(described_class.to_subunit(0.115421)).to eq(11.54) }
+  end
+
   describe '.input_value' do
     it { expect(described_class.input_value(BigDecimal('13.9'))).to eq('13.90') }
     it { expect(described_class.input_value(BigDecimal(5))).to eq('5.00') }

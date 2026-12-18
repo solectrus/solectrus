@@ -28,7 +28,7 @@ describe 'Heat pump savings' do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include('Comparison with gas heating')
       expect(response.parsed_body.css("a[href='#{heatpump_home_path(sensor_name: 'heatpump_heating_power', timeframe: '2026-01')}']")).to be_present
-      expect(texts).to include('= Gas needed 10.0 kWh', '× Price 0.100 €/kWh', '= Gas costs 1.00 €', '+ Running costs 1.00 €', '= Costs 2.00 €')
+      expect(texts).to include('= Gas needed 10.0 kWh', '× Price 10.00 ct/kWh', '= Gas costs 1.00 €', '+ Running costs 1.00 €', '= Costs 2.00 €')
       expect(response.parsed_body.at_css("a[href='#{heatpump_fuel_prices_path(timeframe: '2026-01')}']")['data-turbo-frame']).to eq('modal')
       expect(response.parsed_body.at_css('[data-controller="without-pv-toggle"]')['data-without-pv']).to be_nil
     end
@@ -210,7 +210,7 @@ describe 'Heat pump savings' do
         get heatpump_fuel_prices_path(timeframe: '2026-01')
 
         expect(response).to have_http_status(:ok)
-        expect(response.body).to include('Gas price', '€ 0.100/kWh', 'Newer months are estimates')
+        expect(response.body).to include('Gas price', '10.00 ct/kWh', 'Newer months are estimates')
       end
 
       context 'without heat in the timeframe' do

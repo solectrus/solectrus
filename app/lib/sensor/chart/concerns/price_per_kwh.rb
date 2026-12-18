@@ -29,7 +29,7 @@ module Sensor
         def in_unit(price)
           return if price.nil?
 
-          (subunit ? price * Currency::SUBUNITS : price).round(decimals)
+          (subunit ? Currency.to_subunit(price) : price).round(decimals)
         end
 
         # The ends of an axis around the prices, not from zero, so the cheap

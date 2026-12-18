@@ -68,7 +68,7 @@ class GridImport::Rate::Component < ViewComponent::Base
   # in cents where the currency has a common symbol for them, else in the
   # currency
   def chart_value
-    Currency.subunit_symbol ? (value * Currency::SUBUNITS).round(2) : value
+    Currency.subunit_symbol ? Currency.to_subunit(value) : value
   end
 
   # The price paid of a timeframe is a mean, except with one price for the

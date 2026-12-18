@@ -231,6 +231,8 @@ de:
     # a note
     fuel_prices_note:
       gas: |-
+        Der Preis ist der Durchschnitt dessen, was Haushalte mit ihren laufenden Verträgen tatsächlich zahlen, mit Grundgebühr, Steuern und Abgaben. Angebote für Neukunden weichen oft deutlich davon ab.
+
         Eurostat misst den Gaspreis halbjährlich und veröffentlicht ihn etwa sechs Monate später.
 
         Neuere Monate sind geschätzt und werden dann korrigiert.

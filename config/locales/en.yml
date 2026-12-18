@@ -231,6 +231,8 @@ en:
     # a note
     fuel_prices_note:
       gas: |-
+        The price is the average that households pay with their current contracts, with the standing charge, the taxes and the levies. Offers for new customers often differ a lot.
+
         Eurostat measures the gas price for each half year and publishes it about six months later.
 
         Newer months are estimates, which it corrects then.

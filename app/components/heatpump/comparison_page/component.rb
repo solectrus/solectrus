@@ -231,13 +231,14 @@ class Heatpump::ComparisonPage::Component < ViewComponent::Base
     helpers.safe_join([decimal_number(comparison.fuel_units, precision: quantity_precision(comparison.fuel_units)), ' ', helpers.tag.small(t('.liters'), class: 'font-light')])
   end
 
-  # The lowest and the highest price, one price if they look the same. The
-  # range opens the modal of the prices, like the price of the fuel in the
-  # comparison of a car.
+  # The lowest and the highest price, one price if they look the same, with
+  # two decimals of the euro or of the cent. The range opens the modal of the
+  # prices, like the price of the fuel in the comparison of a car.
   def price_range
-    precision = heating.fuel.price_precision
-    prices = shown_prices(*comparison.fuel_price_extremes.map(&:last), precision:)
-    text = helpers.safe_join([helpers.safe_join(prices.map { decimal_number(it, precision:) }, ' – '), " #{Currency.symbol}/#{heating.fuel.unit}"])
+    fuel = heating.fuel
+    precision = 2
+    prices = shown_prices(*comparison.fuel_price_extremes.map { fuel.shown_price(it.last) }, precision:)
+    text = helpers.safe_join([helpers.safe_join(prices.map { decimal_number(it, precision:) }, ' – '), " #{fuel.price_unit}"])
     helpers.link_to(text, helpers.heatpump_fuel_prices_path(timeframe: comparison.timeframe.to_param), class: LINK, data: Ui::TurboModal::Component.link_data)
   end
 

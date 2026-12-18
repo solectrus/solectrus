@@ -5,12 +5,17 @@
 # Heatpump::SavingsController#fuel_prices). A single line marks its lowest
 # and its highest price, like the temperature of the outlook. With more
 # lines, the marks would cover each other, so the lowest and the highest
-# price of all stand above the chart. The modal shows no average: the comparison weighs
-# the prices by the distance or the heat, and a plain average beside it
-# would confuse. The axis shows the timeframe, so the modal does not name
-# it.
+# price of all stand above the chart. The modal shows no average: the
+# comparison weighs the prices by the distance or the heat, and a plain
+# average beside it would confuse. The axis shows the timeframe, so the
+# modal does not name it.
 class Car::FuelPriceChart::Component < ViewComponent::Base
   include Car::ComparisonFormat
+
+  # The decimals of a price, of the currency or of its subunit, above the
+  # chart and in its marks, axis and tooltip
+  PRECISION = 2
+  private_constant :PRECISION
 
   # The title of the modal names the fuel if each car has the same
   def self.title(comparison)
@@ -27,18 +32,20 @@ class Car::FuelPriceChart::Component < ViewComponent::Base
   # `lines` are { label => [[date, price], ...] }, a line for each fuel.
   # `extremes` are the lowest and the highest price, each [date, price],
   # nil without a price. `days` is the length of the timeframe, which
-  # chooses the format of the dates. A price has `unit` after it and
-  # `precision` decimals.
-  def initialize(lines:, extremes:, days:, unit: 'l', precision: 2)
+  # chooses the format of the dates. A price has `unit` after it. With a
+  # `subunit` like "ct", the prices in the currency show in that hundredth
+  # part of it, like the price of gas. The subunit comes first, because
+  # the prices depend on it.
+  def initialize(lines:, extremes:, days:, unit: 'l', subunit: nil)
     super()
-    @lines = lines
-    @extremes = extremes
+    @subunit = subunit
+    @lines = lines.transform_values { shown(it) }
+    @extremes = (shown(extremes) if extremes)
     @days = days
     @unit = unit
-    @precision = precision
   end
 
-  attr_reader :unit, :precision
+  attr_reader :unit, :subunit
 
   # [[label, value, date], ...]: the lowest and the highest price above the
   # chart, each with the date of its week or month. If the chart marks them,
@@ -66,8 +73,14 @@ class Car::FuelPriceChart::Component < ViewComponent::Base
 
   def one_price?
     lowest, highest = @extremes
-    shown_prices(lowest.last, highest.last, precision:).one?
+    shown_prices(lowest.last, highest.last, precision: PRECISION).one?
   end
 
-  def price(value) = "#{currency(value, precision:)}/#{unit}"
+  # [[date, price], ...] in the unit that shows
+  def shown(points) = subunit ? points.map { |date, price| [date, Currency.to_subunit(price)] } : points
+
+  def price(value)
+    amount = subunit ? "#{helpers.number_with_precision(value, precision: PRECISION)} #{subunit}" : currency(value, precision: PRECISION)
+    "#{amount}/#{unit}"
+  end
 end
