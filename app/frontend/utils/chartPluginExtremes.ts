@@ -8,6 +8,9 @@ const FONT_SIZE = 12;
 // The dot on the curve, and the gap between it and its label
 const DOT_RADIUS = 3;
 const LABEL_GAP = 6;
+// The room (px) of a label beside its value on a line, from the middle of
+// its dot
+const LABEL_ROOM = DOT_RADIUS + LABEL_GAP + FONT_SIZE;
 
 // The pill behind the label of a bar, in the color of the card, which keeps
 // the label legible in front of the bars beside it
@@ -54,8 +57,9 @@ type ExtremesDataset = ChartDataset & { id?: string };
 /**
  * Marks the lowest and the highest value of a line with a dot and its value,
  * the highest above the line, the lowest below it, like the coldest and the
- * warmest time of the outlook (Sensor::Chart::OutdoorTempForecast). A label
- * without room on its side moves to the other one. With a `step`, the marks
+ * warmest time of the outlook (Sensor::Chart::OutdoorTempForecast). The axis
+ * keeps room above the highest value, so its label never covers the line.
+ * The lowest label without room below moves above. With a `step`, the marks
  * are pills of bars instead, like the cheapest and the dearest quarter hour
  * (Sensor::Chart::ElectricityRateForecast).
  * The first of equal values counts, of the points on the axis alone. The
@@ -70,6 +74,24 @@ export function buildExtremesPlugin(
   const plugins = options.plugins as Record<string, unknown> | undefined;
   const config = plugins?.extremes as ExtremesConfig | undefined;
   if (!config?.dataset) return [];
+
+  // The axis keeps room for the label above the highest value of the line,
+  // in pixels of its height, so the label never covers the line
+  const keepRoomAbove = (chart: Chart, scale: Scale) => {
+    const dataset = (chart.data.datasets as ExtremesDataset[]).find(
+      (set) => set.id === config.dataset,
+    );
+    const values = dataset?.data.map(valueOf) ?? [];
+    const extremes = extremesOf(values);
+    if (!extremes) return;
+
+    const highest = values[extremes.max] as number;
+    const height = scale.height - LABEL_ROOM;
+    if (!(height > 0) || !(highest > scale.min)) return;
+
+    const perPixel = (highest - scale.min) / height;
+    scale.max = Math.max(scale.max, highest + LABEL_ROOM * perPixel);
+  };
 
   const color = getCssVar(TEXT_COLOR_VAR);
   const pillColor = getCssVar(PILL_COLOR_VAR);
@@ -124,8 +146,15 @@ export function buildExtremesPlugin(
       // Widens the axis of the prices by the room of the pills, in pixels
       // of its height. The pill above may reach into the padding above the
       // chart area.
+      // On a line, it widens the axis by the room of the label above the
+      // highest value instead.
       afterDataLimits(chart: Chart, { scale }: { scale: Scale }) {
-        if (!config.step || !config.room || scale.id !== 'y') return;
+        if (scale.id !== 'y') return;
+        if (!config.step) {
+          keepRoomAbove(chart, scale);
+          return;
+        }
+        if (!config.room) return;
 
         rooms.delete(chart);
         const { min, max } = scale;
@@ -217,11 +246,7 @@ export function buildExtremesPlugin(
             return;
           }
           const half = ctx.measureText(text).width / 2;
-          const reach = DOT_RADIUS + LABEL_GAP + FONT_SIZE;
-          const above =
-            kind === 'max'
-              ? y - reach >= chartArea.top
-              : y + reach > chartArea.bottom;
+          const above = kind === 'max' || y + LABEL_ROOM > chartArea.bottom;
 
           ctx.beginPath();
           ctx.arc(x, y, DOT_RADIUS, 0, Math.PI * 2);

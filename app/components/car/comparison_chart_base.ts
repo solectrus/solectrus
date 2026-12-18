@@ -112,10 +112,17 @@ export default abstract class ComparisonChartBase<
   }
 
   protected axisColors(): AxisColors {
-    return this.cachedColor('axis', () => {
-      const rootStyle = window.getComputedStyle(document.documentElement);
-      return getAxisColors((name) => rootStyle.getPropertyValue(name).trim());
-    });
+    return this.cachedColor('axis', () =>
+      getAxisColors((name) => this.cssVar(name)),
+    );
+  }
+
+  // The value of a CSS custom property of the root element
+  protected cssVar(name: string): string {
+    return window
+      .getComputedStyle(document.documentElement)
+      .getPropertyValue(name)
+      .trim();
   }
 
   protected animation(animate: boolean) {

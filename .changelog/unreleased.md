@@ -49,6 +49,7 @@ Keep every section, an empty one included.
 - The costs of a long timeframe, like a year or all years, now load faster, above all with many price entries.
 - AI agents can no longer add or change a price of the tariffs. A price is entered in the settings alone, because a wrong price changes every cost from its start.
 - In dark mode, the range of the PV forecast shows stronger, in the outlook and in the PV chart of a day.
+- The chart of the fuel prices is larger on a desktop and marks the lowest and the highest price on its line, like the temperature of the outlook. With the prices of more fuels, they stay above the chart.
 
 ## Fixes
 

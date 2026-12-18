@@ -1,15 +1,17 @@
 - items = figures
-.grid.gap-2.text-center class=(items.many? ? 'grid-cols-2' : 'grid-cols-1')
-  - items.each do |label, value, date|
-    div
-      .text-caption.text-muted = label
-      .font-semibold.tabular-nums.text-fg = value
-      - if date
-        .text-caption.text-muted = date
+- if items.any?
+  / With the marks on the line, the figures are for a screen reader alone
+  .mt-2.grid.gap-2.text-center class=(marks? ? 'sr-only' : (items.many? ? 'grid-cols-2' : 'grid-cols-1'))
+    - items.each do |label, value, date|
+      div
+        .text-caption.text-muted = label
+        .font-semibold.tabular-nums.text-fg = value
+        - if date
+          .text-caption.text-muted = date
 
 / The text color is the color of the line, the red of the combustion car
   or of the fossil heating
-.relative.mt-4.h-64.text-combustion[
+.relative.mt-4.h-64.text-combustion.md:h-96[
   data-controller='car--fuel-price-chart--component'
   data-car--fuel-price-chart--component-currency-value=Currency.code
   data-car--fuel-price-chart--component-unit-value=unit

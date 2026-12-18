@@ -51,14 +51,17 @@ describe 'Cars Fuel Prices' do
       before { car.update!(active_from: Date.new(2025, 1, 1), fuel_type: 'petrol', fuel_consumption: 8) }
 
       # 2026 has 2 EUR/l from January 5 and 1.50 EUR/l from February 2 up to
-      # today
+      # today. The single line marks its lowest and its highest price, the
+      # figures remain for a screen reader.
       it 'shows the prices of the timeframe without an average' do
         get cars_fuel_prices_path(timeframe: '2026')
 
         expect(response.parsed_body.css('h1').map { it.text.squish }).to include('Petrol prices')
+        expect(response.parsed_body.css('.grid.sr-only').size).to eq(1)
         expect(figures).to eq(['Lowest € 1.50/l Feb 2026', 'Highest € 2.00/l Jan 2026'])
         expect(chart_data).to eq(
           'lines' => [{ 'label' => 'Petrol', 'points' => [{ 'x' => '2026-01-05', 'y' => 2.0 }, { 'x' => '2026-02-02', 'y' => 1.5 }, { 'x' => '2026-09-23', 'y' => 1.5 }] }],
+          'marks' => true,
         )
       end
 

@@ -2,8 +2,10 @@
 # weekly prices of the fuel of the combustion car (see
 # Cars::FuelPricesController), and the prices of the fuel of the fossil
 # heating that the heat pump compares with (see
-# Heatpump::SavingsController#fuel_prices). The lowest and the highest
-# price stand above it. The modal shows no average: the comparison weighs
+# Heatpump::SavingsController#fuel_prices). A single line marks its lowest
+# and its highest price, like the temperature of the outlook. With more
+# lines, the marks would cover each other, so the lowest and the highest
+# price of all stand above the chart. The modal shows no average: the comparison weighs
 # the prices by the distance or the heat, and a plain average beside it
 # would confuse. The axis shows the timeframe, so the modal does not name
 # it.
@@ -38,23 +40,34 @@ class Car::FuelPriceChart::Component < ViewComponent::Base
 
   attr_reader :unit, :precision
 
-  # [[label, value, date], ...]: the lowest and the highest price, each with
-  # the date of its week or month. Up to a quarter has the day, a longer
-  # timeframe the month. Two prices that look the same stand as one (see
-  # Car::ComparisonFormat#shown_prices).
+  # [[label, value, date], ...]: the lowest and the highest price above the
+  # chart, each with the date of its week or month. If the chart marks them,
+  # they are for a screen reader alone, which reads no chart. Up to a
+  # quarter has the day, a longer timeframe the month. Two prices that look
+  # the same stand as one (see Car::ComparisonFormat#shown_prices).
   def figures
+    return [] unless @extremes
+
     lowest, highest = @extremes
-    return [] unless lowest
-    return [[t('.price'), price(lowest.last), nil]] if shown_prices(lowest.last, highest.last, precision:).one?
+    return [[t('.price'), price(lowest.last), nil]] if one_price?
 
     { lowest:, highest: }.map { |key, (date, value)| [t(".#{key}"), price(value), l(date, format: t(@days > 92 ? '.month_format' : '.day_format'))] }
   end
 
   def chart_data
-    { lines: @lines.map { |label, points| { label:, points: points.map { |date, value| { x: date.iso8601, y: value } } } } }
+    { lines: @lines.map { |label, points| { label:, points: points.map { |date, value| { x: date.iso8601, y: value } } } }, marks: marks? }
   end
 
   private
+
+  # Whether the line marks its lowest and its highest price: a single line
+  # with two prices that look different
+  def marks? = @extremes.present? && @lines.one? && !one_price?
+
+  def one_price?
+    lowest, highest = @extremes
+    shown_prices(lowest.last, highest.last, precision:).one?
+  end
 
   def price(value) = "#{currency(value, precision:)}/#{unit}"
 end
