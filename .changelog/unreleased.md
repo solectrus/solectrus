@@ -52,6 +52,7 @@ Keep every section, an empty one included.
 - In dark mode, the range of the PV forecast shows stronger, in the outlook and in the PV chart of a day.
 - The chart of the fuel prices is larger on a desktop and marks the lowest and the highest price on its line, like the temperature of the outlook. With the prices of more fuels, they stay above the chart.
 - The comparison with a gas heating shows the gas price in cents, like the electricity price, for example 11.45 ct/kWh. The hint beside it now says that the price is the average of the current contracts of households. Offers for new customers often differ a lot.
+- The comparison with an oil or a gas heating links the generated heat, the performance factor and the electricity needed of the heat pump to the heat pump page. The fossil heating names its heat "Identical generated heat", so it is clear that both columns make the same heat.
 
 ## Fixes
 

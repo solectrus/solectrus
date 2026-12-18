@@ -166,15 +166,21 @@ class Heatpump::ComparisonPage::Component < ViewComponent::Base
   # category in a row of its own. The energy cost links to `cost_path`, also
   # as the total without payments.
   def heatpump_steps(energy_cost, total, cost_path: nil)
-    steps = {
-      heat: step(nil, :heat, energy(comparison.heat_wh)),
-      divisor: (step('÷', :cop, decimal_number(comparison.cop, precision: 2)) if comparison.cop),
-      quantity: step('=', :electricity, energy(comparison.power_wh), result: true),
-    }.compact
+    steps = electricity_steps
     payments = payment_steps(amounts.payment_costs)
     return steps.merge(total: step(nil, :total, linked(amount(total), cost_path), result: true)) if payments.none?
 
     steps.merge(energy_cost: step(nil, :electricity_cost, linked(amount(energy_cost), cost_path), result: true), **payments, total: step('=', :total, amount(total), result: true))
+  end
+
+  # The heat, the factor and the electricity of the heat pump, each linked
+  # to the heat pump page (see #sensor_path)
+  def electricity_steps
+    {
+      heat: step(nil, :heat, linked(energy(comparison.heat_wh), sensor_path(:heatpump_heating_power))),
+      divisor: (step('÷', :cop, linked(decimal_number(comparison.cop, precision: 1), sensor_path(:heatpump_cop))) if comparison.cop),
+      quantity: step('=', :electricity, linked(energy(comparison.power_wh), sensor_path(:heatpump_power)), result: true),
+    }.compact
   end
 
   # The heat and the efficiency give the fuel, the fuel at the price of each
@@ -183,7 +189,7 @@ class Heatpump::ComparisonPage::Component < ViewComponent::Base
   # show also without an amount, so a missing amount stands out.
   def heating_steps
     {
-      heat: step(nil, :heat, energy(comparison.heat_wh)),
+      heat: step(nil, :same_heat, energy(comparison.heat_wh)),
       divisor: step('÷', :efficiency, "#{heating.efficiency} %"),
       quantity: step('=', "fuel.#{heating.fuel_type}", fuel_quantity, result: true),
       price: step('×', :price, price_range),
@@ -207,6 +213,12 @@ class Heatpump::ComparisonPage::Component < ViewComponent::Base
   # The costs on the heat pump page, where they are the same costs
   def cost_path
     helpers.heatpump_home_path(sensor_name: 'heatpump_costs', timeframe: comparison.timeframe.to_param) if comparison.whole_cost?
+  end
+
+  # A sensor on the heat pump page, where it has the same value as long as
+  # no day of the heat or the electricity is left out
+  def sensor_path(sensor_name)
+    helpers.heatpump_home_path(sensor_name:, timeframe: comparison.timeframe.to_param) if comparison.whole_energy?
   end
 
   # The list of the payments of a category in the years of the comparison.

@@ -151,6 +151,15 @@ class Heatpump::Comparison
     (all - cost).abs < 0.005
   end
 
+  # Whether the heat and the electricity hold all of the heat pump in the
+  # timeframe, so the heat pump page shows the same heat, electricity and
+  # seasonal performance factor. A day without costs or without a price
+  # stays out, and then the heat pump page shows more.
+  def whole_energy?
+    (heat.sum { |_, value| value.to_f } - heat_wh).abs < 0.5 &&
+      (values_of(:heatpump_power).sum { |_, value| value.to_f } - power_wh).abs < 0.5
+  end
+
   # The filter of the list of the payments that the payments come from: the
   # compared categories, or some of them, in the years of the compared
   # dates. A part of a year has a part of its payments, and the list shows

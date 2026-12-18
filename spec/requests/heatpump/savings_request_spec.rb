@@ -28,6 +28,7 @@ describe 'Heat pump savings' do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include('Comparison with gas heating')
       expect(response.parsed_body.css("a[href='#{heatpump_home_path(sensor_name: 'heatpump_heating_power', timeframe: '2026-01')}']")).to be_present
+      expect(texts).to include(a_string_starting_with('Generated heat '), a_string_starting_with('Identical generated heat '), '÷ Performance factor 3.0')
       expect(texts).to include('= Gas needed 10.0 kWh', '× Price 10.00 ct/kWh', '= Gas costs 1.00 €', '+ Running costs 1.00 €', '= Costs 2.00 €')
       expect(response.parsed_body.at_css("a[href='#{heatpump_fuel_prices_path(timeframe: '2026-01')}']")['data-turbo-frame']).to eq('modal')
       expect(response.parsed_body.at_css('[data-controller="without-pv-toggle"]')['data-without-pv']).to be_nil
@@ -96,6 +97,17 @@ describe 'Heat pump savings' do
       expect(heatpump.index('+ Maintenance 2.00 €')).to eq(heating.index('+ Running costs 1.00 €'))
     end
 
+    # The heat pump page shows the same heat, factor and electricity, because
+    # no day is left out
+    it 'links the heat, the factor and the electricity to the heat pump page' do
+      get heatpump_savings_path(timeframe: '2026-01')
+
+      heatpump = response.parsed_body.at_css('table')
+      %w[heatpump_heating_power heatpump_cop heatpump_power].each do |sensor_name|
+        expect(heatpump.at_css("a[href='#{heatpump_home_path(sensor_name:, timeframe: '2026-01')}']")).to be_present
+      end
+    end
+
     # The heat pump page shows the same costs, because no day with costs is
     # left out. Only the admin opens the payments.
     it 'links the costs to the heat pump page' do
@@ -113,6 +125,7 @@ describe 'Heat pump savings' do
       get heatpump_savings_path(timeframe: '2026-01')
 
       expect(response.body).not_to include(heatpump_home_path(sensor_name: 'heatpump_costs', timeframe: '2026-01'))
+      expect(response.parsed_body.at_css('table').css('a')).to be_empty
     end
 
     context 'when logged in as admin' do
@@ -202,7 +215,8 @@ describe 'Heat pump savings' do
       expect(sheet_page.at_css('header p').text.squish).to eq('January 2026')
       expect(sheet_page.at_css('turbo-frame#comparison')['target']).to eq('_top')
       expect(sheet_page.text).to include('Gas costs')
-      expect(response.body).not_to include(heatpump_home_path(sensor_name: 'heatpump_heating_power', timeframe: '2026-01'))
+      back = sheet_page.css("a[href='#{heatpump_home_path(sensor_name: 'heatpump_heating_power', timeframe: '2026-01')}']").reject { it.ancestors('table').any? }
+      expect(back).to be_empty
     end
 
     describe 'the modal of the prices' do

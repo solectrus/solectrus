@@ -13,7 +13,8 @@ en:
   no_heat_title: No heat to compare
   no_heat: The timeframe has no day with generated heat, costs of the heat pump and a fuel price.
   steps:
-    heat: Heat
+    heat: Generated heat
+    same_heat: Identical generated heat
     cop: Performance factor
     electricity: Electricity needed
     electricity_cost: Energy costs

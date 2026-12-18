@@ -13,7 +13,8 @@ de:
   no_heat_title: Keine Wärme zum Vergleichen
   no_heat: Im Zeitraum gibt es keinen Tag mit erzeugter Wärme, Kosten der Wärmepumpe und Brennstoffpreis.
   steps:
-    heat: Wärme
+    heat: Erzeugte Wärme
+    same_heat: Identische erzeugte Wärme
     cop: Arbeitszahl
     electricity: Strombedarf
     electricity_cost: Stromkosten
