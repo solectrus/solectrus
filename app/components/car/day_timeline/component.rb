@@ -5,8 +5,8 @@
 # Car::TimelineBar::Component). Each timeline has its axis (see
 # Car::DayTimeline::Axis).
 #
-# The running day ends at now: a dashed line marks it, and the rest of the
-# day stays empty.
+# The running day ends at now: the rest of the day stays empty and lies in a
+# faint shade.
 class Car::DayTimeline::Component < ViewComponent::Base # rubocop:disable Metrics/ClassLength
   include Car::DayTimeline::DriveBars
   include Car::DayTimeline::ChargeFill

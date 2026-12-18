@@ -35,6 +35,25 @@ describe Sensor::Chart::Base do
     end
   end
 
+  describe 'shade after now' do
+    def now_shade(string)
+      Sensor::Chart::HousePower.new(timeframe: Timeframe.new(string)).options.dig(:plugins, :nowShade)
+    end
+
+    it 'shades the time after now on the current day' do
+      expect(now_shade(Date.current.iso8601)).to eq(enabled: true)
+    end
+
+    it 'leaves out a past day' do
+      expect(now_shade(Date.yesterday.iso8601)).to be_nil
+    end
+
+    it 'leaves out other timeframes' do
+      expect(now_shade('now')).to be_nil
+      expect(now_shade('P24H')).to be_nil
+    end
+  end
+
   describe '#initialize' do
     it 'rejects a timeframe that is no Timeframe' do
       expect { Sensor::Chart::HousePower.new(timeframe: 'P7D') }.to raise_error(

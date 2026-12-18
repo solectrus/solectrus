@@ -122,7 +122,7 @@ describe Sensor::Chart::InverterPowerForecast do
     end
 
     it 'marks the current time and shades the future' do
-      expect(chart.options.dig(:plugins, :nowLine)).to include(enabled: true, step: 15.minutes.in_milliseconds, shade: true)
+      expect(chart.options.dig(:plugins, :nowShade)).to eq(enabled: true, step: 15.minutes.in_milliseconds)
     end
 
     it 'labels the days below the chart' do

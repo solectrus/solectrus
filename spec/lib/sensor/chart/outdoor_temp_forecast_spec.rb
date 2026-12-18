@@ -182,7 +182,7 @@ describe Sensor::Chart::OutdoorTempForecast do
     end
 
     it 'names the current time, as the top chart of the outlook' do
-      expect(chart.options.dig(:plugins, :nowLine)).to include(label: I18n.t('outlook.now'), shade: true)
+      expect(chart.options.dig(:plugins, :nowShade)).to include(label: I18n.t('outlook.now'))
     end
 
     it 'spans the axis around the values instead of from zero, from tick to tick' do

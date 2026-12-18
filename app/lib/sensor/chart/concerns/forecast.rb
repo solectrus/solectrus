@@ -16,12 +16,12 @@ module Sensor
         # ElectricityRateForecast), and a hover moves all of them (HOVER_SYNC)
         GROUP = 'outlook'.freeze
 
-        # A dashed line at the current time (chartPluginNowLine.ts), at the start
-        # of its step. There the measured values end and the band begins, so the
-        # line meets them. The time after it is shaded.
-        NOW_LINE = { enabled: true, step: SERIES_INTERVAL.in_milliseconds, shade: true }.freeze
+        # A shade behind the time after now (chartPluginNowShade.ts), from the
+        # start of the current step. There the measured values end and the band
+        # begins, so the shade meets them.
+        NOW_SHADE = { enabled: true, step: SERIES_INTERVAL.in_milliseconds }.freeze
 
-        # Room above the first chart for the label of the line of now
+        # Room above the first chart for the label of now
         NOW_LABEL_ROOM = 22
 
         # Room above the other charts, for half of their top label. A fixed
@@ -44,7 +44,7 @@ module Sensor
         # temperature read together (chartPluginHoverSync.ts)
         HOVER_SYNC = { group: GROUP }.freeze
 
-        public_constant :BOUNDARY_INTERVAL, :NOON_HOUR, :MS_PER_SECOND, :SERIES_INTERVAL, :GROUP, :TIME_OPTIONS, :NOW_LINE, :NOW_LABEL_ROOM, :TOP_ROOM, :MAX_TICKS
+        public_constant :BOUNDARY_INTERVAL, :NOON_HOUR, :MS_PER_SECOND, :SERIES_INTERVAL, :GROUP, :TIME_OPTIONS, :NOW_SHADE, :NOW_LABEL_ROOM, :TOP_ROOM, :MAX_TICKS
         public_constant :CROSSHAIR, :HOVER_SYNC
 
         def type
@@ -64,8 +64,7 @@ module Sensor
               mode: 'index',
             },
             layout: { padding: { top: first_chart? ? NOW_LABEL_ROOM : TOP_ROOM } },
-            # The first chart of the outlook names the line of now above it
-            plugins: { nowLine: first_chart? ? NOW_LINE.merge(label: I18n.t('outlook.now')) : NOW_LINE, hoverSync: HOVER_SYNC },
+            plugins: { hoverSync: HOVER_SYNC },
           )
         end
 
@@ -82,6 +81,13 @@ module Sensor
         end
 
         private
+
+        # The first chart of the outlook names now above the start of the shade
+        def now_shade_options
+          return unless forecast_sensor_data
+
+          first_chart? ? NOW_SHADE.merge(label: I18n.t('outlook.now')) : NOW_SHADE
+        end
 
         def build_influx_series
           Sensor::Query::Series

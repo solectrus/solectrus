@@ -70,8 +70,9 @@ div class=['flex flex-col gap-6 lg:gap-8', fill_class]
                 = render Car::TimelineBar::Component.new(bar:)
 
           - if now
-            / The running day ends at now, and the rest of the day stays empty
-            div class='pointer-events-none absolute inset-y-0 border-l border-dashed border-muted' style="left: #{now}%"
+            / The running day ends at now: the rest of the day stays empty and
+              lies in the faint shade of the charts (--chart-now-shade)
+            div class='pointer-events-none absolute inset-y-0 right-0 bg-(--chart-now-shade)' style="left: #{now}%"
 
         / The axis of the day below the rows
         div class='relative h-5 text-caption tabular-nums text-muted'

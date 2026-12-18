@@ -26,6 +26,7 @@ import {
   chartContext,
 } from '../../chart_loader/helpers/chart_defaults';
 import GenericChartTooltip from '../../chart_loader/helpers/generic_chart_tooltip';
+import { buildNowShadePlugin } from '@/utils/chartPluginNowShade';
 
 Chart.register(
   LineController,
@@ -80,6 +81,18 @@ const POSITIVE_COLOR: Rgb = [5, 150, 105];
 const NEGATIVE_COLOR: Rgb = [220, 38, 38];
 // Below this chart width we drop non-essential annotations (mobile).
 const COMPACT_WIDTH = 480;
+// The projected area in a fainter tone of the measured one
+const PROJECTED_AREA_SCALE = 0.5;
+// The labels of today keep this distance from the start of the shade, so its
+// edge stays visible
+const TODAY_LABEL_GAP = 14;
+// The zoom buttons sit this far inside the corner of the chart area, as in the
+// outlook (Outlook::Component)
+const ZOOM_INSET = 8;
+// Room right of the chart area for the closing dot and the hover dot. The
+// canvas reaches this far beyond the frame, so the chart area ends flush with
+// the cards above it.
+const EDGE_ROOM = 8;
 
 const rgb = (c: Rgb) => `rgb(${c.join(', ')})`;
 const rgba = (c: Rgb, alpha: number) => `rgba(${c.join(', ')}, ${alpha})`;
@@ -119,10 +132,12 @@ export default class extends Controller<HTMLDivElement> {
   private boundHandleThemeChange?: () => void;
   private boundHandleResize?: () => void;
   private genericTooltip?: GenericChartTooltip;
-  private hatchPattern?: CanvasPattern | string;
-  private hatchKey?: string;
 
   connect() {
+    this.canvasTarget.parentElement?.style.setProperty(
+      'margin-right',
+      `-${EDGE_ROOM}px`,
+    );
     this.process();
 
     this.boundHandleThemeChange = () => {
@@ -164,9 +179,6 @@ export default class extends Controller<HTMLDivElement> {
     const data = this.getData();
     if (!data) return;
 
-    this.hatchPattern = undefined;
-    this.hatchKey = undefined;
-
     const firstYear = data.labels[0];
     const lastYear = data.labels[data.labels.length - 1];
     if (firstYear === undefined || lastYear === undefined) return;
@@ -177,9 +189,10 @@ export default class extends Controller<HTMLDivElement> {
     // between the previous year-end and the current one.
     const todayX = data.todayYear - 1 + progress;
 
-    // Split at "today": the measured half keeps the solid area, the projected
-    // half gets a hatched area (like the PV forecast). Both share the today
-    // vertex so the solid line runs continuously across the seam.
+    // Split at "today": the measured half keeps its area, the projected half
+    // gets a fainter one behind the shade of the time after now, like the PV
+    // forecast. Both share the today vertex so the line runs continuously
+    // across the seam.
     const { measured, projected } = this.buildSeries(data, todayX);
     const series = [measured, projected];
 
@@ -251,13 +264,23 @@ export default class extends Controller<HTMLDivElement> {
                   pointRadius: (context: ScriptableContext<'line'>) =>
                     noMarker(context) ? 0 : 2,
                   backgroundColor: (context: ScriptableContext<'line'>) =>
-                    this.hatchFill(context.chart),
+                    this.areaGradient(context.chart, PROJECTED_AREA_SCALE),
                 },
               ]
             : []),
         ],
       },
       plugins: [
+        // The shade of the time after today, as in the other charts. The
+        // plugin draws on any type of chart.
+        ...(buildNowShadePlugin(
+          { plugins: { nowShade: { enabled: true, at: todayX } } },
+          cssVar,
+        ) as Plugin<'line'>[]),
+        {
+          id: 'amortizationZoomButtons',
+          afterLayout: (chart) => this.placeZoomButtons(chart),
+        },
         this.annotationsPlugin(todayX, firstYear, lastYear, data, {
           neutral: pointBorderColor,
           muted: axisColor,
@@ -268,6 +291,9 @@ export default class extends Controller<HTMLDivElement> {
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        // A fixed room for the dots at the right edge, in place of the room
+        // Chart.js would keep for them on its own
+        layout: { autoPadding: false, padding: { right: EDGE_ROOM } },
         // Track the nearest year by x without having to hit a point exactly.
         // One tooltip item, since each x lives in only one of the two halves.
         interaction: { mode: 'nearest', axis: 'x', intersect: false },
@@ -304,6 +330,10 @@ export default class extends Controller<HTMLDivElement> {
               autoSkip: true,
               autoSkipPadding: 16,
               includeBounds: true,
+              // The first and the last year align inside the ends of the axis,
+              // so the chart area reaches the edges of the card instead of
+              // keeping room for half a label beyond them
+              align: 'inner',
               // The scale-generated ticks are whole years; the fractional today
               // vertex is a data point, not a tick, so it never gets a label.
               callback: (value) =>
@@ -447,68 +477,23 @@ export default class extends Controller<HTMLDivElement> {
     return { measured: [...before, today], projected: [today, ...after] };
   }
 
-  // Diagonal-line pattern for the projected (forecast) area, signalling
-  // "outlook". It keeps the sign colors of the measured area: green hatch above
-  // the zero line, red below. To split by value the tile spans the full chart
-  // height and only repeats horizontally (repeat-x), aligned to the zero line;
-  // it is cached per (height, zero position) and rebuilt on resize/theme change.
-  private hatchFill(chart: Chart): CanvasPattern | string {
-    const area = chart.chartArea;
-    const yScale = chart.scales.y;
-    const fallback = rgba(POSITIVE_COLOR, 0.4);
-    if (!area || !yScale || area.bottom <= area.top) return fallback;
+  // Moves the zoom buttons into the corner of the chart area (see
+  // Ui::ZoomFrame::Component). Chart.js keeps room for the label of the last
+  // year right of the area, so in the corner of the frame they would stand
+  // half over the chart.
+  private placeZoomButtons(chart: Chart<'line'>) {
+    const { top, right } = chart.chartArea;
+    const frame = this.element.getBoundingClientRect();
+    const canvas = chart.canvas.getBoundingClientRect();
 
-    const height = Math.ceil(area.bottom - area.top);
-    const zeroY = Math.min(
-      Math.max(yScale.getPixelForValue(0) - area.top, 0),
-      height,
+    this.element.style.setProperty(
+      '--zoom-top',
+      `${canvas.top - frame.top + top + ZOOM_INSET}px`,
     );
-    const key = `${height}:${Math.round(zeroY)}`;
-    if (this.hatchPattern && this.hatchKey === key) return this.hatchPattern;
-
-    const tile = 10;
-    const canvas = document.createElement('canvas');
-    canvas.width = tile;
-    canvas.height = height;
-
-    const context = chartContext(canvas);
-    if (!context) return fallback;
-
-    context.lineWidth = 1;
-    const drawDiagonals = (color: string) => {
-      context.strokeStyle = color;
-      for (let y = -tile; y < height + tile; y += tile) {
-        context.beginPath();
-        context.moveTo(0, y + tile);
-        context.lineTo(tile, y);
-        context.stroke();
-      }
-    };
-
-    context.save();
-    context.beginPath();
-    context.rect(0, 0, tile, zeroY);
-    context.clip();
-    drawDiagonals(rgba(POSITIVE_COLOR, 0.4));
-    context.restore();
-
-    context.save();
-    context.beginPath();
-    context.rect(0, zeroY, tile, height - zeroY);
-    context.clip();
-    drawDiagonals(rgba(NEGATIVE_COLOR, 0.4));
-    context.restore();
-
-    const pattern = chart.ctx.createPattern(canvas, 'repeat-x');
-    if (!pattern) return fallback;
-    // Shift the tile down so its top aligns with the chart area (and thus the
-    // baked-in zero split lands on the actual zero line).
-    if (typeof pattern.setTransform === 'function')
-      pattern.setTransform(new DOMMatrix().translate(0, area.top));
-
-    this.hatchPattern = pattern;
-    this.hatchKey = key;
-    return pattern;
+    this.element.style.setProperty(
+      '--zoom-right',
+      `${frame.right - canvas.left - right + ZOOM_INSET}px`,
+    );
   }
 
   private getData(): AmortizationData | undefined {
@@ -550,15 +535,17 @@ export default class extends Controller<HTMLDivElement> {
     return gradient;
   }
 
-  private areaGradient(chart: Chart) {
-    if (!this.hasDrawableArea(chart)) return rgba(POSITIVE_COLOR, 0.18);
+  // The area in the sign colors, fading towards the zero line. A scale below 1
+  // makes it fainter, like the projected half.
+  private areaGradient(chart: Chart, scale = 1) {
+    if (!this.hasDrawableArea(chart)) return rgba(POSITIVE_COLOR, 0.18 * scale);
 
     const { gradient, zeroStop } = this.verticalGradient(chart);
 
-    gradient.addColorStop(0, rgba(POSITIVE_COLOR, 0.32));
-    gradient.addColorStop(zeroStop, rgba(POSITIVE_COLOR, 0.05));
-    gradient.addColorStop(zeroStop, rgba(NEGATIVE_COLOR, 0.05));
-    gradient.addColorStop(1, rgba(NEGATIVE_COLOR, 0.28));
+    gradient.addColorStop(0, rgba(POSITIVE_COLOR, 0.32 * scale));
+    gradient.addColorStop(zeroStop, rgba(POSITIVE_COLOR, 0.05 * scale));
+    gradient.addColorStop(zeroStop, rgba(NEGATIVE_COLOR, 0.05 * scale));
+    gradient.addColorStop(1, rgba(NEGATIVE_COLOR, 0.28 * scale));
 
     return gradient;
   }
@@ -584,9 +571,10 @@ export default class extends Controller<HTMLDivElement> {
   }
 
   // The annotation layer: the key figures live directly on the curve instead of
-  // in a separate stats panel - "today" (dashed line, badge, net position +
-  // degree), the break-even point on the zero line, and the final balance at the
-  // end of the period. Drawn after the datasets so nothing overpaints them.
+  // in a separate stats panel - "today" (caption and degree at the start of the
+  // shade of the time after it), the break-even point on the zero line, and the
+  // final balance at the end of the period. Drawn after the datasets so nothing
+  // overpaints them.
   private annotationsPlugin(
     todayX: number,
     firstYear: number,
@@ -672,35 +660,25 @@ export default class extends Controller<HTMLDivElement> {
     this.drawDot(ctx, x, y, 4.5, rgb(signalColor(value)));
   }
 
-  // Dashed vertical line, a grey uppercase "today" caption at the top and a
-  // two-line callout with the current net position and amortization degree -
-  // the same figures as the KPI rail, so the two always agree.
+  // A grey uppercase "today" caption at the top, at the start of the shade,
+  // and a two-line callout with the amortization degree - the same figure as
+  // the KPI rail, so the two always agree.
   private drawToday(
     chart: Chart<'line'>,
     todayX: number,
     firstYear: number,
     lastYear: number,
     data: AmortizationData,
-    colors: { neutral: string; muted: string; accent: string; strong: string },
+    colors: { muted: string; strong: string },
   ) {
     if (todayX < firstYear || todayX > lastYear) return;
 
     const { ctx } = chart;
-    const { top, bottom, left, right } = chart.chartArea;
+    const { top, left, right } = chart.chartArea;
     const x = chart.scales.x?.getPixelForValue(todayX);
     if (x === undefined || x < left || x > right) return;
 
-    ctx.save();
-    ctx.strokeStyle = colors.accent;
-    ctx.lineWidth = 1.5;
-    ctx.setLineDash([3, 4]);
-    ctx.beginPath();
-    ctx.moveTo(x, top);
-    ctx.lineTo(x, bottom);
-    ctx.stroke();
-    ctx.restore();
-
-    // Caption at the top, just right of the line: grey uppercase, matching the
+    // Caption at the top, just right of today: grey uppercase, matching the
     // break-even label so the two markers read as a consistent pair.
     ctx.save();
     ctx.font = `600 14px ${Chart.defaults.font.family}`;
@@ -708,7 +686,7 @@ export default class extends Controller<HTMLDivElement> {
     ctx.textBaseline = 'top';
     const captionText = this.todayLabelValue.toUpperCase();
     const captionWidth = ctx.measureText(captionText).width;
-    const captionX = Math.min(x + 6, right - captionWidth);
+    const captionX = Math.min(x + TODAY_LABEL_GAP, right - captionWidth);
     const captionTop = top + 4;
     ctx.fillStyle = colors.muted;
     ctx.fillText(captionText, captionX, captionTop);
@@ -734,9 +712,17 @@ export default class extends Controller<HTMLDivElement> {
       },
     ];
 
-    // Anchor the callout to whichever side of the today line has more room.
+    // Anchor the callout to whichever side of today has more room.
     const side = x > (left + right) / 2 ? 'left' : 'right';
-    this.drawLabel(chart, lines, x, captionTop + 22, side, 'top');
+    this.drawLabel(
+      chart,
+      lines,
+      x,
+      captionTop + 22,
+      side,
+      'top',
+      TODAY_LABEL_GAP,
+    );
   }
 
   // Filled marker dot, optionally ringed, used for the break-even and final
@@ -763,7 +749,8 @@ export default class extends Controller<HTMLDivElement> {
   }
 
   // Draws a stack of short text lines near an anchor, clamped inside the chart
-  // area. `side` decides the horizontal anchor; `baseline` its vertical origin.
+  // area. `side` decides the horizontal anchor; `baseline` its vertical origin;
+  // `gap` the distance from the anchor.
   private drawLabel(
     chart: Chart<'line'>,
     lines: LabelLine[],
@@ -771,6 +758,7 @@ export default class extends Controller<HTMLDivElement> {
     py: number,
     side: 'left' | 'right',
     baseline: 'middle' | 'top' = 'middle',
+    gap = 8,
   ) {
     if (!lines.length) return;
 
@@ -782,7 +770,6 @@ export default class extends Controller<HTMLDivElement> {
     const lineHeights = lines.map((line) =>
       Math.max(24, Math.round(line.size * 1.2)),
     );
-    const gap = 8;
 
     ctx.save();
     ctx.textBaseline = 'top';

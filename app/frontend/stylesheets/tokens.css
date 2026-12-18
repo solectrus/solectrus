@@ -285,6 +285,9 @@
     --chart-label-strong: var(--color-fg);
     /* A marker like today or the break-even */
     --chart-accent-color: var(--color-link);
+    /* The faint shade of the time after now, in the tone of --color-muted.
+       The timeline of the car page takes it too. */
+    --chart-now-shade: oklch(50% 0.045 257 / 7%);
     --chart-tooltip-bg: var(--color-raised);
     --chart-tooltip-text: var(--color-fg);
     --chart-tooltip-border: var(--color-slate-400);
@@ -437,5 +440,6 @@
     --chart-axis-color: var(--color-slate-400);
     --chart-grid-color: #242a3b;
     --chart-tooltip-border: var(--color-slate-600);
+    --chart-now-shade: oklch(70.4% 0.04 256.788 / 7%);
   }
 }

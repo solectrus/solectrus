@@ -35,8 +35,8 @@ module Sensor
       private
 
       # The temperature as a line with the color of its value: measured up to
-      # now, the forecast after it. The line of now and the shade after it
-      # mark the forecast. Nil without a point.
+      # now, the forecast after it. The shade after now marks the forecast. Nil
+      # without a point.
       def curve_dataset
         return @curve_dataset if defined?(@curve_dataset)
 

@@ -33,7 +33,7 @@ import zoomPlugin from 'chartjs-plugin-zoom';
 import { CrosshairPlugin } from 'chartjs-plugin-crosshair';
 
 import { buildCustomXAxisPlugin } from '@/utils/chartPluginCustomXAxis';
-import { buildNowLinePlugin } from '@/utils/chartPluginNowLine';
+import { buildNowShadePlugin } from '@/utils/chartPluginNowShade';
 import { buildPriceStepsPlugin } from '@/utils/chartPluginPriceSteps';
 import { buildHoverSyncPlugin } from '@/utils/chartPluginHoverSync';
 import { buildExtremesPlugin } from '@/utils/chartPluginExtremes';
@@ -385,7 +385,7 @@ export default class extends Controller<HTMLCanvasElement> {
   private buildCustomPlugins(options: Record<string, unknown>): Plugin[] {
     return [
       ...buildCustomXAxisPlugin(options),
-      ...buildNowLinePlugin(options, this.getCssVar.bind(this)),
+      ...buildNowShadePlugin(options, this.getCssVar.bind(this)),
       ...buildPriceStepsPlugin(options, this.getCssVar.bind(this)),
       ...buildHoverSyncPlugin(options),
       ...buildExtremesPlugin(

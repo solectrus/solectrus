@@ -289,6 +289,10 @@ describe Car::DayTimeline::Component, type: :component do
     it 'marks now and leaves the label of the hour beside it to now' do
       expect(html.css('span[style="left: 75.0%"]').map(&:text)).to eq(%w[18:00 now])
     end
+
+    it 'shades the rest of the day' do
+      expect(html.css('div[class*="--chart-now-shade"]').sole['style']).to eq('left: 75.0%')
+    end
   end
 
   context 'with several cars' do

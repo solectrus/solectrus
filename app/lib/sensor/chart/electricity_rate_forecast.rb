@@ -64,7 +64,6 @@ class Sensor::Chart::ElectricityRateForecast < Sensor::Chart::Base
         # their pills on the axis, in pixels: the height of the chart varies.
         extremes: { dataset: 'electricity_rate', step:, unit: subunit || Currency.symbol, room: true },
         # As in the charts above
-        nowLine: FORECAST::NOW_LINE,
         hoverSync: FORECAST::HOVER_SYNC,
         # The names of the days, at the foot of the outlook
         customXAxisLabels: { enabled: true, labels: day_labels, margin: DAY_NAMES_MARGIN },
@@ -168,6 +167,9 @@ class Sensor::Chart::ElectricityRateForecast < Sensor::Chart::Base
   def zoom_options = {}
 
   def crosshair_options = FORECAST::CROSSHAIR
+
+  # The shade of the time after now, as in the charts above
+  def now_shade_options = FORECAST::NOW_SHADE
 
   # The axis of the forecast charts, without ticks and grid
   def x_scale_options

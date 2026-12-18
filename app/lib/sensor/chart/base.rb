@@ -128,6 +128,7 @@ class Sensor::Chart::Base # rubocop:disable Metrics/ClassLength
         tooltip: tooltip_options,
         zoom: zoom_options,
         crosshair: crosshair_options,
+        nowShade: now_shade_options,
       },
       animation: {
         easing: 'easeOutQuad',
@@ -192,6 +193,12 @@ class Sensor::Chart::Base # rubocop:disable Metrics/ClassLength
     order: 1,
   }.freeze
   public_constant :BAND_FILL_STYLE
+
+  # The chart of the current day shades the time after now, as the outlook
+  # does (chartPluginNowShade.ts)
+  def now_shade_options
+    { enabled: true } if timeframe.today?
+  end
 
   def layout_options
     { padding: { right: FLASH_DOT_HEADROOM } } if timeframe.now?
