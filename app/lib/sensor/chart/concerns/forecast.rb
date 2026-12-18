@@ -11,10 +11,10 @@ module Sensor
         # The step of the time series in both forecast charts
         SERIES_INTERVAL = 15.minutes
 
-        # The width of each y-axis, so the charts of the outlook line up (see
-        # ElectricityRateForecast). It holds the top tick with its
-        # unit (formatUnitAtTop), like "12,5 kW".
-        Y_AXIS_WIDTH = 56
+        # The charts of the outlook form one group: their y-axes take the
+        # width of the widest one, so the time lines up (see
+        # ElectricityRateForecast), and a hover moves all of them (HOVER_SYNC)
+        GROUP = 'outlook'.freeze
 
         # A dashed line at the current time (chartPluginNowLine.ts), at the start
         # of its step. There the measured values end and the band begins, so the
@@ -42,9 +42,9 @@ module Sensor
         # A hover over one chart of the outlook moves the crosshair and the
         # tooltip of the others to the same time, so the price, the sun and the
         # temperature read together (chartPluginHoverSync.ts)
-        HOVER_SYNC = { group: 'outlook' }.freeze
+        HOVER_SYNC = { group: GROUP }.freeze
 
-        public_constant :BOUNDARY_INTERVAL, :NOON_HOUR, :MS_PER_SECOND, :SERIES_INTERVAL, :Y_AXIS_WIDTH, :TIME_OPTIONS, :NOW_LINE, :NOW_LABEL_ROOM, :TOP_ROOM, :MAX_TICKS
+        public_constant :BOUNDARY_INTERVAL, :NOON_HOUR, :MS_PER_SECOND, :SERIES_INTERVAL, :GROUP, :TIME_OPTIONS, :NOW_LINE, :NOW_LABEL_ROOM, :TOP_ROOM, :MAX_TICKS
         public_constant :CROSSHAIR, :HOVER_SYNC
 
         def type
@@ -121,7 +121,7 @@ module Sensor
           return super unless forecast_sensor_data
 
           super.deep_merge(
-            fixedWidth: Y_AXIS_WIDTH,
+            widthGroup: GROUP,
             # The unit only at the top tick, so the axis keeps narrow
             ticks: { maxTicksLimit: MAX_TICKS, callback: 'formatUnitAtTop' },
             border: { display: false },

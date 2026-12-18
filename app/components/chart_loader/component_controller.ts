@@ -56,7 +56,7 @@ import {
 import {
   applyChartDefaults,
   chartContext,
-  applyFixedYAxisWidth,
+  applyGroupedYAxisWidth,
   applyLocaleToTimeScale,
   applyTooltipTheme,
   configureChartTooltip,
@@ -308,7 +308,7 @@ export default class extends Controller<HTMLCanvasElement> {
 
     const axisColors = getAxisColors(this.getCssVar.bind(this));
     applyAxisStyles(options, axisColors);
-    applyFixedYAxisWidth(options);
+    applyGroupedYAxisWidth(options);
     applyTooltipTheme(options, this.getCssVar.bind(this));
 
     applyYAxisTickFormatter(options, (value, target) =>

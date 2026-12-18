@@ -27,7 +27,7 @@ export {
   touchTargetOf,
 } from './interactions';
 export {
-  applyFixedYAxisWidth,
+  applyGroupedYAxisWidth,
   applyLocaleToTimeScale,
   applyTooltipTheme,
   configureChartTooltip,

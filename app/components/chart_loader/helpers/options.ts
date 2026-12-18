@@ -1,5 +1,11 @@
 // Helpers for chart options and tooltip configuration.
-import type { ChartData, ChartOptions, ChartType, TooltipItem } from 'chart.js';
+import type {
+  Chart,
+  ChartData,
+  ChartOptions,
+  ChartType,
+  TooltipItem,
+} from 'chart.js';
 
 import type { PowerBalanceFlags } from './power_balance';
 import { bandLowerValue } from './tooltip_utils';
@@ -18,16 +24,43 @@ export const applyLocaleToTimeScale = (
   }
 };
 
-// Forces a fixed Y-axis width if configured on the scale options.
-export const applyFixedYAxisWidth = (options: ChartOptions): void => {
-  const fixedYAxisWidth = (options.scales?.y as Record<string, unknown>)
-    ?.fixedWidth;
-  if (typeof fixedYAxisWidth !== 'number' || !Number.isFinite(fixedYAxisWidth))
-    return;
+// The width that the Y-axis of each chart of a group needs for its labels
+const yAxisWidthGroups = new Map<string, Map<Chart, number>>();
+
+// Gives the Y-axes of a group of charts, like those of the outlook, the width
+// of the widest one, so their time axes line up. A fixed width would have to
+// hold the widest label that can occur, and leave a gap left of the narrow
+// ones. A chart whose axis grows or shrinks the width lays out the others
+// again. A chart in the whole window stands alone and keeps its own width.
+export const applyGroupedYAxisWidth = (options: ChartOptions): void => {
+  const group = (options.scales?.y as Record<string, unknown> | undefined)
+    ?.widthGroup;
+  if (typeof group !== 'string') return;
 
   options.scales!.y!.afterFit = (axis) => {
-    const widthScale = document.fullscreenElement ? 1.2 : 1;
-    axis.width = Math.round(fixedYAxisWidth * widthScale);
+    const { chart } = axis;
+    if (chart.canvas.closest('[data-zoomed]')) return;
+
+    const widths = yAxisWidthGroups.get(group) ?? new Map<Chart, number>();
+    yAxisWidthGroups.set(group, widths);
+
+    // A reloaded frame replaces its chart, and Chart.js takes the canvas
+    // from a destroyed one
+    const isGone = (other: Chart) =>
+      !(other.canvas as HTMLCanvasElement | null)?.isConnected;
+    for (const other of widths.keys()) if (isGone(other)) widths.delete(other);
+
+    widths.set(chart, axis.width);
+    const width = Math.max(...widths.values());
+    axis.width = width;
+
+    for (const other of widths.keys()) {
+      if (other === chart || other.scales.y?.width === width) continue;
+
+      requestAnimationFrame(() => {
+        if (!isGone(other)) other.update('none');
+      });
+    }
   };
 };
 

@@ -50,7 +50,7 @@ describe Sensor::Chart::ElectricityRateForecast do
     it 'draws the bars on the axis of the forecast charts, not from zero' do
       expect(chart.options.dig(:plugins, :priceSteps)).to include(enabled: true, dataset: 'electricity_rate')
       expect(chart.options.dig(:scales, :x)).to include(min: start.to_i * 1000, max: (start + 2.days).to_i * 1000)
-      expect(chart.options.dig(:scales, :y)).to include(fixedWidth: Sensor::Chart::Concerns::Forecast::Y_AXIS_WIDTH, beginAtZero: false)
+      expect(chart.options.dig(:scales, :y)).to include(widthGroup: Sensor::Chart::Concerns::Forecast::GROUP, beginAtZero: false)
       expect(chart.options.dig(:scales, :y)).to include(ticks: include(callback: 'formatUnitAtTop', topUnit: 'ct'))
     end
 

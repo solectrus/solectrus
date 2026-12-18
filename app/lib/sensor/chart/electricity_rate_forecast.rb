@@ -191,7 +191,7 @@ class Sensor::Chart::ElectricityRateForecast < Sensor::Chart::Base
   # cheap hours shall stand out against the dear ones.
   def y_scale_options
     {
-      fixedWidth: FORECAST::Y_AXIS_WIDTH,
+      widthGroup: FORECAST::GROUP,
       beginAtZero: false,
       **price_limits(data&.dig(:datasets, 0, :data), top: 0, bottom: 0, grace: GRACE),
       # The top tick names the currency (or its hundredth part) alone: the
