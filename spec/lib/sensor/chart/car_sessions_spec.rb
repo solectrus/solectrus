@@ -131,8 +131,8 @@ describe Sensor::Chart::CarSessions do
           wallbox(Date.new(2026, 6, 21), kwh: 3, kwh_grid: nil, cost: 1, car_id: other_car.id)
         end
 
-        it 'shows the energy of the wallbox in one part' do
-          expect(column(chart, 6)).to eq('wallbox_power' => 23_000.0, 'offsite' => nil)
+        it 'shows its energy in a part of its own beside PV and grid' do
+          expect(column(chart, 6)).to eq('wallbox_power_pv' => 20_000.0, 'wallbox_power_grid' => nil, 'wallbox_power' => 3_000.0, 'offsite' => nil)
         end
       end
     end

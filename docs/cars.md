@@ -546,7 +546,9 @@ through `Car::Ledger` and the rates through `Car::Driving`:
   A guest session counts for the guest and for "all". A session that is not assigned
   counts for no car.
 - Split: the energy and the cost of the wallbox split into PV and grid with the power
-  splitter. The offsite sessions are a part of their own.
+  splitter. The sessions without a grid share are a part of their own, so a running
+  charge that has no split yet does not hide the split of the others. The offsite
+  sessions are a part of their own too.
 - Distance: the sum of the daily distances of the selected cars. The average for each day
   divides it by the days on which a selected car was in use, not by all days of the period.
   A car counts from the first value of its odometer.

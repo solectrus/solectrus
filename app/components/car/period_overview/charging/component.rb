@@ -2,8 +2,8 @@
 # Car::PeriodOverview::Component): the charged energy, below it a bar of the
 # sources, and the energy cost. The tooltip of the bar has the energy and
 # the share of each source, the tooltip of the cost the cost of each source.
-# Without the power splitter, the wallbox has no PV and grid, so the bar has
-# the wallbox and the offsite sessions. The numbers are the charging
+# Energy without a grid share, like without the power splitter, shows as the
+# wallbox alone beside them. The numbers are the charging
 # sessions of the selected cars (see Car::Report).
 #
 # The link to the sessions names the sessions that the numbers leave out: on
@@ -22,7 +22,7 @@ class Car::PeriodOverview::Charging::Component < ViewComponent::Base
 
   attr_reader :report
 
-  delegate :timeframe, :split?, to: :report
+  delegate :timeframe, to: :report
 
   def total_kwh = report.sessions.kwh
 
@@ -134,13 +134,12 @@ class Car::PeriodOverview::Charging::Component < ViewComponent::Base
 
   # The cost of a source by what it is, beside the color of the source: the
   # grid costs of the grid and the lost feed-in revenue of PV. An offsite
-  # session has one price for everything, so its cost has the name of the
-  # source. The wallbox without the power splitter mixes PV and grid, so its
-  # cost is the energy cost.
-  COST_LABEL_KEYS = { pv: 'sensors.opportunity_costs', grid: 'sensors.grid_costs', offsite: Car::ChargingSource[:offsite].label_key }.freeze
+  # session and the wallbox without a grid share have one price for
+  # everything, so their cost has the name of the source.
+  COST_LABEL_KEYS = { pv: 'sensors.opportunity_costs', grid: 'sensors.grid_costs' }.freeze
   private_constant :COST_LABEL_KEYS
 
-  def cost_label_key(key) = COST_LABEL_KEYS.fetch(key, 'sensors.car_charging_costs')
+  def cost_label_key(key) = COST_LABEL_KEYS.fetch(key) { Car::ChargingSource[key].label_key }
 
   # The whole share of the source, rounded so the shares add up to 100
   def share_of(key)

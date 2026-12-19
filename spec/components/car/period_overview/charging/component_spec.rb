@@ -28,7 +28,6 @@ describe Car::PeriodOverview::Charging::Component, type: :component do
     instance_double(
       Car::Report,
       timeframe: Timeframe.new('2025'),
-      split?: true,
       guest_sessions: sums,
       proposal_count: 0,
       unassigned_sessions: sums,
@@ -38,7 +37,7 @@ describe Car::PeriodOverview::Charging::Component, type: :component do
   before do
     stub_feature(:power_splitter)
     allow(report).to receive(:sessions) { |kind = nil, **| { wallbox:, offsite:, nil => ChargingSession::Sums.sum([wallbox, offsite]) }[kind] }
-    allow(report).to receive(:sources) { Car::Report.sources_of(wallbox, offsite, split: report.split?) }
+    allow(report).to receive(:sources) { Car::Report.sources_of(wallbox, offsite, parts: wallbox.wallbox_parts) }
   end
 
   it 'leads with the charged energy, and below it the cost and the link to the sessions' do
@@ -173,10 +172,20 @@ describe Car::PeriodOverview::Charging::Component, type: :component do
 
   # Without the power splitter, the wallbox has no PV and grid
   context 'without the power splitter' do
-    before { allow(report).to receive(:split?).and_return(false) }
+    let(:wallbox) { sums(count: 12, kwh: 1924.0, cost: 312.0, kwh_unsplit: 1924.0, cost_unsplit: 312.0) }
 
     it 'shows the wallbox and the offsite sessions' do
       expect(source_rows).to eq(['Wallbox1,924 kWh93 %', 'Offsite charging154 kWh7 %'])
+    end
+  end
+
+  # The power splitter writes its split some minutes after the power
+  context 'with a running charge without a split' do
+    let(:wallbox) { sums(count: 13, kwh: 1944.0, kwh_grid: 767.0, cost: 318.0, cost_grid: 214.0, kwh_unsplit: 20.0, cost_unsplit: 6.0) }
+
+    it 'keeps PV and grid, and shows the charge as a part of its own' do
+      expect(source_rows).to eq(['Photovoltaics1,157 kWh55 %', 'Grid767 kWh37 %', 'Wallbox20 kWh1 %', 'Offsite charging154 kWh7 %'])
+      expect(cost_tooltip).to include('Lost feed-in revenue98 €Grid import costs+ 214 €Wallbox+ 6.00 €Offsite charging+ 60 €Total= 378 €')
     end
   end
 

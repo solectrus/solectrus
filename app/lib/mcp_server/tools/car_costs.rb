@@ -16,8 +16,9 @@ module McpServer
       title 'Get electric car costs'
       description <<~TEXT.strip
         Electric cars over whole days: distance, charging (energy and cost by
-        source: pv/grid of the wallbox, or `wallbox` without a power splitter,
-        and offsite) and driving (energy and cost of the distance, per 100 km).
+        source: pv/grid of the wallbox, `wallbox` for energy not split yet or
+        without a power splitter, and offsite) and driving (energy and cost of
+        the distance, per 100 km).
 
         Without `car`: all cars, listed by number, plus guest charging
         (repeated as guest_charging). unassigned_charging counts for no car.

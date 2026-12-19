@@ -30,13 +30,15 @@ class Car::Report # rubocop:disable Metrics/ClassLength
   def self.reach(timeframe) = Car::Driving.reach(timeframe.effective_dates, min_date: timeframe.min_date)
 
   # The sources of the Sums of the wallbox and the offsite sessions, from the
-  # bottom of a column up: PV and grid of the wallbox with the power
-  # splitter, the wallbox alone without it, and the offsite sessions
-  def self.sources_of(wallbox, offsite, split:)
-    [
-      *(split ? [Source.new(:pv, wallbox.kwh_pv, wallbox.cost_pv), Source.new(:grid, wallbox.kwh_grid, wallbox.cost_grid)] : [Source.new(:wallbox, wallbox.kwh, wallbox.cost)]),
-      Source.new(:offsite, offsite.kwh, offsite.cost),
-    ]
+  # bottom of a column up: the `parts` of the wallbox (see
+  # ChargingSession::Sums#wallbox_parts) and the offsite sessions
+  def self.sources_of(wallbox, offsite, parts:)
+    values = {
+      pv: [wallbox.kwh_pv, wallbox.cost_pv],
+      grid: [wallbox.kwh_grid, wallbox.cost_grid],
+      wallbox: [wallbox.kwh_unsplit, wallbox.cost_unsplit],
+    }
+    [*parts.map { Source.new(it, *values[it]) }, Source.new(:offsite, offsite.kwh, offsite.cost)]
   end
 
   def initialize(timeframe, cars, guest: false)
@@ -93,17 +95,12 @@ class Car::Report # rubocop:disable Metrics/ClassLength
     memo(:proposal_count) { ChargingSession.proposals.where(car_id: cars.map(&:id)).on_dates(dates).count }
   end
 
-  # The sources of the charging of the dates (see .sources_of)
+  # The sources of the charging of the dates (see .sources_of). The parts of
+  # the wallbox come from the timeframe, so each column of a chart has the
+  # same sources. The car pages need a sponsorship, like the power splitter,
+  # so the split needs no check of its own.
   def sources(dates: self.dates)
-    memo(:sources, dates) { self.class.sources_of(sessions(:wallbox, dates:), sessions(:offsite, dates:), split: split?) }
-  end
-
-  # Whether the energy and the cost of the wallbox split into PV and grid.
-  # Without the power splitter a wallbox session has no grid share. The car
-  # pages need a sponsorship, like the power splitter, so the split needs no
-  # check of its own.
-  def split?
-    memo(:split) { sessions(:wallbox).split? }
+    memo(:sources, dates) { self.class.sources_of(sessions(:wallbox, dates:), sessions(:offsite, dates:), parts: sessions(:wallbox).wallbox_parts) }
   end
 
   # Whether a selected car has an odometer. Without one, the period has no

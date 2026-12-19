@@ -412,7 +412,7 @@ describe Car::Report do
     it 'splits the wallbox into PV and grid with the power splitter' do
       stub_feature(:power_splitter)
 
-      expect(report).to be_split
+      expect(report.sources.map(&:key)).to eq(%i[pv grid offsite])
       expect(report.sessions(:wallbox)).to have_attributes(kwh_pv: 26, kwh_grid: 4)
     end
 

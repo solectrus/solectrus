@@ -502,14 +502,16 @@ describe ChargingSession do
     end
 
     it 'sums the energy and the cost, and counts the sessions without a cost or a split' do
-      expect(described_class.sums).to have_attributes(kwh: 32.0, kwh_grid: 5.0, cost: 8.0, count: 3, rows: 3, uncosted: 1, unsplit: 1)
+      expect(described_class.sums).to have_attributes(kwh: 32.0, kwh_grid: 5.0, cost: 8.0, count: 3, rows: 3, uncosted: 1, kwh_unsplit: 7.0)
     end
 
-    it 'gives the PV share of the wallbox sessions with a split' do
-      sums = described_class.wallbox.where.not(kwh_grid: nil).sums
+    it 'keeps the PV share of the split sessions beside a session without a split' do
+      expect(described_class.wallbox.sums).to have_attributes(kwh_pv: 10.0, wallbox_parts: %i[pv grid wallbox])
+    end
 
-      expect(sums).to have_attributes(kwh_pv: 10.0, pv_percent: 67)
-      expect(described_class.wallbox.sums.kwh_pv).to be_nil
+    it 'has only the parts that the sessions have' do
+      expect(described_class.wallbox.where.not(kwh_grid: nil).sums.wallbox_parts).to eq(%i[pv grid])
+      expect(described_class.wallbox.where(kwh_grid: nil).sums).to have_attributes(kwh_pv: 0.0, wallbox_parts: %i[wallbox])
     end
   end
 
@@ -557,9 +559,9 @@ describe ChargingSession do
 
       expect(described_class.daily_sums).to eq(
         [car.id, false, day, 'wallbox'] =>
-          ChargingSession::Sums.new(count: 2, rows: 2, kwh: 13.0, kwh_grid: 2.0, cost: 1.4, cost_grid: 0.6, uncosted: 1, unsplit: 1),
+          ChargingSession::Sums.new(count: 2, rows: 2, kwh: 13.0, kwh_grid: 2.0, cost: 1.4, cost_grid: 0.6, uncosted: 1, kwh_unsplit: 3.0, cost_unsplit: 0.0),
         [car.id, false, day, 'offsite'] =>
-          ChargingSession::Sums.new(count: 1, rows: 1, kwh: 5.0, kwh_grid: 0.0, cost: 3.0, cost_grid: 0.0, uncosted: 0, unsplit: 0),
+          ChargingSession::Sums.new(count: 1, rows: 1, kwh: 5.0, kwh_grid: 0.0, cost: 3.0, cost_grid: 0.0, uncosted: 0, kwh_unsplit: 0.0, cost_unsplit: 0.0),
       )
     end
 

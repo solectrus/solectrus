@@ -3,8 +3,8 @@
 # charging sessions. A guest session and a session that is not assigned count
 # for no car.
 #
-# A column stacks by source: PV and grid of the own wallbox with the power
-# splitter, the wallbox alone without it, and the offsite sessions. Several
+# A column stacks by source: PV and grid of the own wallbox, the wallbox alone
+# for energy without a grid share, and the offsite sessions. Several
 # cars add up in these parts, without a part for each car.
 class Sensor::Chart::CarSessions < Sensor::Chart::Base
   include Sensor::Chart::Concerns::CarColumns
