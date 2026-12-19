@@ -27,6 +27,10 @@ Replace `bin/bundle` by running `bundle binstubs bundler --force`, then run this
   end
 end
 
+# Added by hand, so keep it when Bundler generates this file again.
+require_relative '../config/ci/spec_lock'
+SpecLock.acquire!
+
 require 'rubygems'
 require 'bundler/setup'
 

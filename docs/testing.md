@@ -82,6 +82,8 @@ Every spec process gets its own Postgres database and its own InfluxDB bucket. B
 
 `docs/conventions.md` says what this means for a spec you write.
 
+All checkouts on one machine share these databases, buckets and containers. For this reason, only one `bin/rspec` or `bin/ci` runs at a time. A second run, for example in another worktree, names the run that it waits for and starts when that run ends. The lock is in `config/ci/spec_lock.rb`. `bundle exec rspec` and a direct call of `parallel_rspec` do not take it.
+
 ## The Docker image
 
 `bin/image-test.sh` runs the Docker image that the Dockerfile builds and checks that it works. GitHub CI runs it for each platform after building the image and pushing it by digest.
