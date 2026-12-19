@@ -47,7 +47,7 @@ class Ui::Dropdown::Component < ViewComponent::Base # rubocop:disable Metrics/Cl
   private_constant :LOOKS
 
   # The colors of a button of the look, for a button beside the dropdown
-  # that must look the same, like Ui::AddButton::Component
+  # that must look the same, like `:control` of Ui::Button::Component
   def self.button_class(look) = LOOKS[look][:button]
 
   def initialize( # rubocop:disable Metrics/ParameterLists

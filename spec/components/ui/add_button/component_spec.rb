@@ -7,7 +7,7 @@ describe Ui::AddButton::Component, type: :component do
       expect(link['data-turbo-frame']).to eq('modal')
       expect(link['data-controller']).to include('modal-launcher')
       expect(link['aria-label']).to eq('New price')
-      expect(link['class']).to include('hidden', 'lg:flex')
+      expect(link['class']).to include('max-lg:hidden')
       expect(link).to have_css('.fa-plus')
       expect(link.text).to be_empty
     end

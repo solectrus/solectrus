@@ -6,10 +6,6 @@
 #
 #   = render Ui::AddButton::Component.new(href: new_settings_price_path, label: 'New price')
 class Ui::AddButton::Component < ViewComponent::Base
-  # The colors of a dropdown on the page, like the filter of a list
-  CSS_CLASS = "hidden lg:flex size-9 shrink-0 items-center justify-center rounded-control click-animation focus-ring #{Ui::Dropdown::Component.button_class(:default)}".freeze
-  private_constant :CSS_CLASS
-
   def initialize(href:, label:)
     super()
     @href = href
@@ -17,12 +13,14 @@ class Ui::AddButton::Component < ViewComponent::Base
   end
 
   def call
-    link_to @href,
-            class: CSS_CLASS,
-            title: @label,
-            'aria-label': @label,
-            data: Ui::TurboModal::Component.link_data(tooltip: true) do
-      icon('plus')
-    end
+    render Ui::Button::Component.new(
+      href: @href,
+      style: :control,
+      icon: 'plus',
+      class: 'max-lg:hidden',
+      title: @label,
+      'aria-label': @label,
+      data: Ui::TurboModal::Component.link_data(tooltip: true),
+    )
   end
 end

@@ -2,10 +2,10 @@
 # by side, the current one raised. Items are hashes with :name, :href and
 # :current, as the items of Ui::Tabs::Component. It looks the same on white and
 # on gray. With `stretch: true`, it takes the full width on a phone, and each
-# segment the same part of it, like the switch of a list in its head. With
-# `size: :small`, it fits into the head of a sheet beside the title (see
-# Ui::SheetPage::Component). An item with an :icon shows it before its name,
-# like the switch of the places and the visits.
+# segment the same part of it, like the switch of a list in its head, which
+# takes `size: :head`. With `size: :small`, it fits into the head of a sheet
+# beside the title (see Ui::SheetPage::Component). An item with an :icon shows it
+# before its name, like the switch of the places and the visits.
 #
 # An item with :params is a button that sends a form instead of a link, like
 # the switch of the language: `method:` defaults to :patch. The raised
@@ -18,17 +18,28 @@ class Ui::SegmentedControl::Component < ViewComponent::Base
   # The track below the small segments, also of the switch of a cell
   TRACK_CLASS = 'relative isolate bg-fill'.freeze
 
-  # The track, its padding and the size of a segment, normal and small. The
-  # corner of a segment is about the corner of the track less its padding.
-  # A normal one stands in the head of a list (see Car::ListBox::Component):
-  # its text has the size of the sums beside it, and its track lies below
-  # the head. A small one is as tall as the switch of a cell
-  # (Theme::Switch::Component), so the controls of one list line up.
+  # The track below the normal segments, deeper than the ground around it
+  RECESSED_TRACK_CLASS = 'relative isolate bg-control-track ring-1 ring-inset ring-control-track-edge'.freeze
+  private_constant :RECESSED_TRACK_CLASS
+
+  # The track, its padding and the size of a segment. The corner of a segment
+  # is about the corner of the track less its padding. A normal one stands
+  # among the fields of a form (see Price::Kind::Component). A `head` one
+  # stands in the head of a list (see Car::ListBox::Component): its text has
+  # the size of the sums beside it, and on the desktop it is as tall as the
+  # buttons beside it (`:control` of Ui::Button::Component). A small one is as
+  # tall as the switch of a cell (Theme::Switch::Component), so the controls of
+  # one list line up.
   SIZE_CLASSES = {
     normal: {
-      track: 'relative isolate bg-control-track ring-1 ring-inset ring-control-track-edge',
+      track: RECESSED_TRACK_CLASS,
       nav: 'rounded-tile p-1.25',
       item: 'gap-2 rounded-control px-4 py-1.5 text-callout lg:text-body',
+    },
+    head: {
+      track: RECESSED_TRACK_CLASS,
+      nav: 'rounded-tile p-1.25 lg:rounded-control lg:p-1',
+      item: 'gap-2 rounded-control px-4 py-1.5 text-callout lg:h-7 lg:rounded-segment lg:px-3 lg:py-0 lg:text-body',
     },
     small: { track: TRACK_CLASS, nav: 'rounded-control p-0.5 gap-0.5', item: 'h-7 rounded-segment px-2.5 text-footnote' },
   }.freeze

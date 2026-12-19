@@ -1,19 +1,21 @@
 section class='flex-1 flex flex-col' aria-label=label
   / A list without a switch, a filter, sums or a map has no head
   - if head?
-    / The head keeps the height of the button of the map, also without it, so
-      the list does not move with a switch to a list without a map. On the
-      desktop it is a light band (`fill`) over the full width of the page, on
-      which the track of the switch still stands out. Its content stays in
-      line with the rows below. On a phone it stays while the next list
-      loads, so only the list changes.
+    / The head keeps its height with or without the map, so the list does not
+      move with a switch to a list without one. On the desktop it is a light
+      band (`fill`) over the full width of the page, on which the track of the
+      switch still stands out. Its content stays in line with the rows below.
+      On a phone it stays while the next list loads, so only the list changes.
     div class=['ui-keep-lit flex flex-wrap items-center gap-x-3 gap-y-2 max-lg:mb-5 lg:flex-nowrap lg:gap-5 lg:min-h-18.5 lg:-mx-6 lg:-mt-5 lg:mb-2 lg:pl-9 lg:pr-11 lg:py-4 lg:rounded-t-card lg:bg-fill', ('max-lg:hidden' unless phone_head?)]
       - if segments.any?
         .max-lg:w-full.max-lg:min-h-10.max-lg:flex.max-lg:items-center
-          = render Ui::SegmentedControl::Component.new(items: segments, label:, stretch: true)
+          = render Ui::SegmentedControl::Component.new(items: segments, label:, size: :head, stretch: true)
       / The filter of the list, like a place, follows the switch
       - if filter?
         = filter
+      / The map of the desktop stands beside them
+      - if map_button?
+        = render Ui::Button::Component.new(href: map_path, style: :control, icon: 'map', class: 'max-lg:hidden', title: map_label, aria: { label: map_label }, data: { controller: 'tooltip', turbo_frame: map_frame })
       / A switch like the one of the sessions to review, the sums, and on a
         phone the icon of the map at their end. The icon has the size of the
         text, so the line keeps its height with or without the map, and the
@@ -39,9 +41,6 @@ section class='flex-1 flex flex-col' aria-label=label
           - elsif map_button?
             = link_to map_path, class: 'lg:hidden relative inline-flex items-center text-link touch-target focus-ring rounded', title: map_label, aria: { label: map_label }, data: { controller: 'tooltip', turbo_frame: map_frame } do
               = icon 'map'
-      - if map_button?
-        div class=['max-lg:hidden', ('ml-auto' if totals.blank?)]
-          = render Ui::Button::Component.new(href: map_path, style: :secondary, icon: 'map', label: t('.map'), data: { turbo_frame: map_frame })
       - if add?
         div class=['max-lg:hidden', ('ml-auto' unless summary?)] = add
 

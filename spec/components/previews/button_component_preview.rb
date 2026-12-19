@@ -35,6 +35,11 @@ class ButtonComponentPreview < ViewComponent::Preview
     render Ui::Button::Component.new(style: :danger, label: 'Dismiss all', icon: 'xmark', href: '#')
   end
 
+  # In the head of a list, beside its filter
+  def control_icon
+    render Ui::Button::Component.new(style: :control, icon: 'map', href: '#', title: 'Map')
+  end
+
   # Beside a chart
   def chart
     render_with_template
@@ -45,7 +50,7 @@ class ButtonComponentPreview < ViewComponent::Preview
   # @label Playground
   # @param label
   # @param icon select [none, check, pencil, trash, xmark, gear, plus]
-  # @param style select [primary, secondary, danger, chart]
+  # @param style select [primary, secondary, danger, chart, control]
   # @param size select [default, large]
   # @display max_width 390px
   def playground(label: 'Save', icon: 'check', style: 'primary', size: 'default')

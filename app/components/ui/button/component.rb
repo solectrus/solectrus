@@ -11,6 +11,8 @@
 # - `:link`: a text link in the accent color
 # - `:danger`: a red text with an icon, for an action that removes something
 # - `:chart`: a small round button beside a chart, like the zoom
+# - `:control`: a gray button in the head of a list, with the height and the
+#   colors of the dropdown beside it, like the map of the places
 # - `:tertiary`: no look of its own
 #
 # `size: :large` makes a primary button as wide as its container and taller,
@@ -48,6 +50,10 @@ class Ui::Button::Component < ViewComponent::Base
     chart: {
       label: 'h-8 rounded-full border border-line bg-fill px-3 text-callout font-medium text-fg-secondary hover:bg-fill-strong focus-ring',
       icon: 'size-8 justify-center rounded-full border border-line bg-fill text-callout text-fg-secondary hover:bg-fill-strong focus-ring',
+    },
+    control: {
+      label: "h-9 rounded-control px-3 focus-ring click-animation #{Ui::Dropdown::Component.button_class(:default)}",
+      icon: "size-9 shrink-0 justify-center rounded-control focus-ring click-animation #{Ui::Dropdown::Component.button_class(:default)}",
     },
     tertiary: { label: '', icon: '' },
   }.freeze

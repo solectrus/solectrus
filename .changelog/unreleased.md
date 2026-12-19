@@ -45,6 +45,7 @@ Keep every section, an empty one included.
 - The list of the charging sessions now shows the sessions at the wallbox and offsite together. One button filters it by the car and by the place of the charge, and names the current choice. Before, the list showed either the wallbox or the offsite sessions.
 - A list of the charging sessions of one car no longer repeats the name of the car in each row, because the filter already names it.
 - On a desktop, the button for a new charging session now stands at the right end of the head of the list. Before, it stood in the header of the page.
+- On a desktop, the map of the charging sessions and of the places now opens with an icon beside the filter or the switch. Before, a link with text stood beside the sums.
 - The switch of the places (Destinations, Visits) shows an icon beside each name.
 - An empty list of charging sessions shows the icon of its kind and a short title, with the name of the car below it.
 - The settings on a desktop list their sections in a column at the side instead of a row of tabs, with the pages of the current section below it. The buttons Save and Discard stay at the bottom right of a form, dimmed while nothing changed. A button for a new entry stands beside the title of the page.

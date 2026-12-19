@@ -7,11 +7,12 @@ class SegmentedControlComponentPreview < ViewComponent::Preview
     render Ui::SegmentedControl::Component.new(label: 'Timeframe', items:)
   end
 
-  # Full width on a phone
+  # In the head of a list, with the full width on a phone
   # @display max_width 390px
   def stretch
     render Ui::SegmentedControl::Component.new(
       label: 'Places',
+      size: :head,
       stretch: true,
       items: [{ name: 'Destinations', icon: 'location-dot', href: '#', current: true }, { name: 'Visits', icon: 'calendar', href: '#' }],
     )

@@ -5,9 +5,9 @@
 # page without a card of its own. A phone has the head on the gray page, and
 # the list in the cards of a grouped list.
 #
-# The map is a button with its name on the desktop, and an icon at the end of
-# the sums on a phone. It opens the map over the list, which fills the
-# window (see Car::MapOverlay::Component).
+# The map is an icon with a tooltip: beside the switch and the filter on the
+# desktop, and at the end of the sums on a phone. It opens the map
+# over the list, which fills the window (see Car::MapOverlay::Component).
 #
 # With `stats`, a phone shows the sums as columns instead, each value with
 # its caption below it, like the tiles of the car page. The map is the last
@@ -22,9 +22,9 @@ class Car::ListBox::Component < ViewComponent::Base
 
   # `segments` are the items of the switch, empty for one list. `totals_note`
   # explains the sums in their tooltip, like a cost that is a minimum.
-  # `map_path` opens the map, or is nil. `map_label` names the map for the
-  # icon of a phone. Without `map_button`, the head has no button of the map,
-  # as the sheet of a phone has it in its own head.
+  # `map_path` opens the map, or is nil. `map_label` names the map in the
+  # tooltip of the icon. Without `map_button`, the head has no button of the
+  # map, as the sheet of a phone has it in its own head.
   def initialize(label:, segments: [], totals: nil, totals_note: nil, stats: [], map_path: nil, map_label: nil, map_button: true) # rubocop:disable Metrics/ParameterLists
     super()
     @map_button = map_button
