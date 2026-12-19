@@ -84,17 +84,16 @@ class Car::PeriodOverview::Charging::Component < ViewComponent::Base
   end
 
   # The link to the list of the sessions, with the sessions that the numbers
-  # leave out (see ChargingSession::Review). It opens the kind of such
-  # sessions, whose list offers them alone. A period without charging and
-  # without such sessions has none.
+  # leave out (see ChargingSession::Review). It opens the list of all
+  # sessions, which offers them alone. A period without charging and without
+  # such sessions has none.
   def list
     return @list if defined?(@list)
 
     notes = review_notes
     return @list = nil if sources.none? && notes.none?
 
-    kind = notes.keys.first || ChargingSession.listed_kinds.first
-    @list = Car::PeriodOverview::Card::Component::List.new(label: t('charging_sessions.title'), href: sessions_path(kind), sheet_href: sessions_path(kind, sheet: 1), notes: notes.values)
+    @list = Car::PeriodOverview::Card::Component::List.new(label: t('charging_sessions.title'), href: sessions_path, sheet_href: sessions_path(sheet: 1), notes:)
   end
 
   # A period without charging says so. Sessions that the numbers leave out
@@ -115,14 +114,15 @@ class Car::PeriodOverview::Charging::Component < ViewComponent::Base
 
   # The note of the sessions to review of each kind that has some
   def review_notes
-    {
-      'wallbox' => (t('car_breakdown.unassigned', count: unassigned_count) if unassigned_count.positive?),
-      'offsite' => (t('car_breakdown.unconfirmed', count: proposal_count) if proposal_count.positive?),
-    }.compact
+    [
+      (t('car_breakdown.unassigned', count: unassigned_count) if unassigned_count.positive?),
+      (t('car_breakdown.unconfirmed', count: proposal_count) if proposal_count.positive?),
+    ].compact
   end
 
-  # The list of the sessions in the timeframe and with the car of the page
-  def sessions_path(kind, **)
+  # The list of all sessions, or of a kind, in the timeframe and with the car
+  # of the page
+  def sessions_path(kind = nil, **)
     helpers.cars_charging_sessions_path(kind:, timeframe: timeframe.to_param, car: helpers.selection_params[:car], **)
   end
 

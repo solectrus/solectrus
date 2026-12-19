@@ -7,9 +7,11 @@
 # selected entry. `id` names the entry for `selected` of the dropdown, `key`
 # names it for the code that builds the menu, like the sensor of a chart.
 # `leading` stands before the name, like the icon of a car. `badge_count` and
-# `dot` mark an entry that needs attention. `separator_before` draws a line
-# above it. An entry with the name "-" is a line alone. `component` is a
-# component class that the top navigation renders in place of the entry.
+# `dot` mark an entry that needs attention. A text as `dot` says what the dot
+# means, for a screen reader alone. `separator_before` draws a line above it. An entry with the name "-" is a line alone. `component` is a
+# component class that the top navigation renders in place of the entry. A
+# `disabled` entry is plain text: the current one shows a choice that is
+# fixed, and any other one is dimmed.
 class Ui::MenuItem::Component < ViewComponent::Base
   def initialize( # rubocop:disable Metrics/ParameterLists
     name: nil,
@@ -27,7 +29,8 @@ class Ui::MenuItem::Component < ViewComponent::Base
     badge_data: nil,
     dot: false,
     leading: nil,
-    component: nil
+    component: nil,
+    disabled: false
   )
     super()
     @name = name
@@ -47,6 +50,7 @@ class Ui::MenuItem::Component < ViewComponent::Base
     @dot = dot
     @leading = leading
     @component = component
+    @disabled = disabled
   end
 
   def target
@@ -68,7 +72,8 @@ class Ui::MenuItem::Component < ViewComponent::Base
               :badge_data,
               :dot,
               :leading,
-              :component
+              :component,
+              :disabled
 
   CSS_CLASSES = %w[block w-full].freeze
   private_constant :CSS_CLASSES
@@ -90,7 +95,9 @@ class Ui::MenuItem::Component < ViewComponent::Base
       return separator
     end
 
-    if href
+    if disabled
+      render_disabled(with_icon:, with_check:, css_extra:)
+    elsif href
       render_link(with_icon:, with_check:, css_extra:)
     else
       render_button(with_icon:, with_check:, css_extra:)
@@ -104,6 +111,15 @@ class Ui::MenuItem::Component < ViewComponent::Base
             title: (icon_only ? name : nil),
             data: data.merge(icon_only ? { controller: 'tooltip' } : {}),
             'aria-current' => current ? 'page' : nil do
+      render_inner(with_icon:, with_check:)
+    end
+  end
+
+  def render_disabled(with_icon:, with_check:, css_extra:)
+    tag.span class: [CSS_CLASSES, css_extra, 'pointer-events-none', ('opacity-40' unless current)],
+             role: 'link',
+             'aria-disabled': true,
+             'aria-current': ('true' if current) do
       render_inner(with_icon:, with_check:)
     end
   end
@@ -169,5 +185,8 @@ class Ui::MenuItem::Component < ViewComponent::Base
     )
   end
 
-  def render_dot = tag.span(class: Ui::Dot::Component.classes(tone: :attention), aria: { hidden: true })
+  def render_dot
+    mark = tag.span(class: Ui::Dot::Component.classes(tone: :attention), aria: { hidden: true })
+    dot.is_a?(String) ? safe_join([mark, tag.span(", #{dot}", class: 'sr-only')]) : mark
+  end
 end

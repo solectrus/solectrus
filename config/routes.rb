@@ -453,7 +453,8 @@ Rails.application.routes.draw do
         constraints: { car: CarSelection::CAR_OR_GUEST, timeframe: Timeframe::REGEX }
 
     # The list of the charging sessions, with the selected car or the guest in
-    # front. Before the resources, so the list keeps the name.
+    # front. Without a kind, it shows all sessions. Before the resources, so
+    # the list keeps the name.
     get '(:car)/charging_sessions(/:kind)(/:timeframe)',
         to: 'charging_sessions#index',
         as: :charging_sessions,

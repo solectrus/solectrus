@@ -6,9 +6,9 @@
 class Timeframe::TrendsButton::Component < ViewComponent::Base
   # In the bar of a wide screen a square with slightly rounded corners, with
   # the colors and the ring of the select of the car beside it (see
-  # Ui::Dropdown::Component), like Ui::AddButton::Component. On a phone the
-  # icon alone, in the muted color of the arrows beside it, so it stays quiet
-  # beside the name. Its round area keeps a tap easy.
+  # Ui::Dropdown::Component). On a phone the icon alone, in the muted color
+  # of the arrows beside it, so it stays quiet beside the name. Its round area
+  # keeps a tap easy.
   CLASSES = {
     bar: [
       'flex size-9 items-center justify-center rounded-control',

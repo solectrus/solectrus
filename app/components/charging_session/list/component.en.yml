@@ -9,8 +9,10 @@ en:
   cost: cost
   # The list of the sessions to review
   reviewed:
+    all: All reviewed
     wallbox: All assigned
     offsite: All confirmed
   review_hint:
+    all: These sessions belong to no car or guest yet, or are not confirmed yet.
     wallbox: These wallbox sessions belong to no car or guest yet.
     offsite: These sessions come from the state of charge of a car and are not confirmed yet.

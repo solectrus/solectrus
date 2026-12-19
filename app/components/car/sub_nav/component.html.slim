@@ -12,11 +12,9 @@
       h1.px-2.text-lg.font-medium.uppercase.tracking-wider.text-on-chrome
         = title
 
-  / The button for a new entry and the select of the car stand before the
-    timeframe, in the order of the keyboard too
+  / The select of the car stands before the timeframe, in the order of the
+    keyboard too
   .flex.items-center.gap-4
-    - if add
-      = render Ui::AddButton::Component.new(**add)
     - if car_select?
       = header_car_select
     .flex.min-w-0.items-center.h-8

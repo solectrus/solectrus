@@ -181,8 +181,8 @@ describe Ui::Dropdown::Component, type: :component do
   end
 
   it 'refuses an unknown position of the menu' do
-    component = described_class.new(name: 'sensor', items: [item('Solar', 'solar')], menu_position: :left)
+    component = described_class.new(name: 'sensor', items: [item('Solar', 'solar')], menu_position: :top)
 
-    expect { render_inline(component) }.to raise_error(ArgumentError, /Unknown menu_position: :left/)
+    expect { render_inline(component) }.to raise_error(ArgumentError, /Unknown menu_position: :top/)
   end
 end

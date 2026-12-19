@@ -1,12 +1,14 @@
 / A row of the table from lg up: the day, the time, the car, the energy, the
-  state of charge, the place and the cost. A wallbox session shows its PV share as a bar in place
-  of the place. Below lg the same cells form a cell of a grouped list in two
-  lines: the day, then the car and the place, with the energy and the cost at
-  the right. A wallbox session starts with a ring of its PV share there.
-= render Ui::TableRow::Component.new(href: edit_path, nav_title:, css_class: 'max-lg:gap-y-0.5', leading: charging_session.wallbox?) do |row|
-  - if charging_session.wallbox?
-    .lg:hidden.row-span-2
-      = render ChargingSession::PvRing::Component.new(percent: pv_percent)
+  state of charge, the place and the cost. A list of wallbox sessions shows
+  the PV share as a bar in place of the place. Below lg the same cells form a
+  cell of a grouped list in two lines: the day, then the place and the car,
+  with the energy and the cost at the right. A wallbox session starts with a
+  ring of its PV share there. In a list of each kind, each row starts with a
+  ring, on the desktop too.
+= render Ui::TableRow::Component.new(href: edit_path, nav_title:, css_class: 'max-lg:gap-y-0.5', leading: leading?) do |row|
+  - if leading?
+    div class=['row-span-2', (mixed ? 'lg:row-span-1 lg:p-2' : 'lg:hidden')]
+      = render ChargingSession::PvRing::Component.new(percent: pv_percent, offsite: charging_session.offsite?)
 
   / The day is a target of its own on the desktop, with its own hover. On a
     phone a tap opens the session, so the day is plain text there. The place
@@ -28,8 +30,9 @@
     = ongoing_dot if charging_session.ongoing?
 
   / The car comes before the place on the desktop
-  .hidden.lg:block.min-w-0.p-2
-    = render Car::Badge::Component.new(charging_session:, short: true)
+  - if show_car
+    .hidden.lg:block.min-w-0.p-2
+      = render Car::Badge::Component.new(charging_session:, short: true)
 
   / The energy stands left of the place or the bar of the PV share on the
     desktop
@@ -50,24 +53,25 @@
       - if soc_mismatch?
         = render Ui::InfoIcon::Component.new(text: soc_mismatch_hint, position: 'relative ml-1')
 
-  / The place and the car. A phone has them in one line below the day. Each
-    wallbox session charged at home, so the place is for a screen reader
-    alone there. It stays the text of the link to the session, and the
-    desktop has the bar of the PV share beside it.
+  / The place and the car. A phone has them in one line below the day. The
+    place is always the text of the link to the session, sometimes for a
+    screen reader alone (see #place_hidden?). The desktop has the bar of the PV
+    share beside it, in a list of wallbox sessions.
   div class=['min-w-0 flex items-center gap-1.5 lg:p-2 max-lg:row-start-2 max-lg:text-subhead max-lg:text-muted', phone_columns[:text]]
     / A proposal has the question mark of the sessions to review in place of
       the place, which stays the text of the link for a screen reader
-    = row.link css_class: ['truncate lg:text-fg-secondary', ('sr-only' if charging_session.wallbox? || charging_session.proposal?)] do
+    = row.link css_class: ['truncate lg:text-fg-secondary', ('sr-only' if place_hidden?)] do
       = charging_session.proposal? ? t('charging_sessions.proposal.name') : place
     - if charging_session.proposal?
       = render ChargingSession::ReviewBadge::Component.new(label: t('charging_sessions.proposal.name'))
-    - if pv_percent
+    - if pv_percent && !mixed
       .max-lg:hidden.flex-1.min-w-0.pr-6.text-fg-secondary.tabular-nums.whitespace-nowrap
         = render ChargingSession::PvShareBar::Component.new(percent: pv_percent)
-    - unless charging_session.wallbox? || charging_session.proposal?
+    - if show_car && !place_hidden?
       span.lg:hidden.shrink-0 aria-hidden='true' ·
-    span.lg:hidden.shrink-0
-      = charging_session.car ? charging_session.car.short_name : render(Car::Badge::Component.new(charging_session:, short: true))
+    - if show_car || place_hidden?
+      span.lg:hidden.shrink-0
+        = charging_session.car ? charging_session.car.short_name : render(Car::Badge::Component.new(charging_session:, short: true))
 
   div class=['tabular-nums text-right whitespace-nowrap text-fg-secondary lg:p-2 max-lg:row-start-2 max-lg:text-subhead max-lg:text-muted', phone_columns[:value]]
     / A proposal never has a cost, so only a session without a price has a

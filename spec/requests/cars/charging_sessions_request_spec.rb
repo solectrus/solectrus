@@ -19,6 +19,9 @@ describe 'Charging sessions' do
   # The switch of the sessions to review in the head of the list
   def review_switch = response.parsed_body.at_css('.ui-keep-lit a[role="switch"]')
 
+  # The choices of the filter in the head of the list
+  def filter_links = response.parsed_body.css('.ui-keep-lit [role="group"][aria-label^="Filter"] a')
+
   let(:car) { Car.create!(id: 1, name: 'Trabant') }
   let!(:recent) do
     ChargingSession.create!(kind: :offsite, origin: :user, car:, started_at: 2.days.ago, kwh: 10, cost: 5)
@@ -36,9 +39,12 @@ describe 'Charging sessions' do
   end
 
   describe 'GET /cars/charging_sessions' do
-    it 'redirects to the default kind and timeframe' do
+    it 'shows the sessions of each kind of the whole time' do
+      allow(Summary).to receive(:missing_or_stale_days_for).and_return([])
+      session = wallbox(3.days.ago, car:)
       get '/cars/charging_sessions'
-      expect(response).to redirect_to('/cars/charging_sessions/wallbox/all')
+
+      expect(response.body).to include(recent.started_at.iso8601, old.started_at.iso8601, session.started_at.iso8601)
     end
 
     it 'goes back to the car page in the timeframe and with the car' do
@@ -160,9 +166,11 @@ describe 'Charging sessions' do
       expect(stats).to eq([%w[2 sessions], ['30.0 kWh', 'charged'], ['15.00 €', 'cost']])
     end
 
-    it 'offers a new offsite session' do
-      get page
-      expect(response.body).to include('/cars/charging_sessions/new')
+    it 'offers a new offsite session in the head of the list and in the title bar of a phone' do
+      get page('offsite')
+      links = response.parsed_body.css('a[href*="/cars/charging_sessions/new"]')
+      expect(links.size).to eq(2)
+      expect(response.parsed_body.css('.ui-keep-lit > :last-child a[href*="/cars/charging_sessions/new"]').size).to eq(1)
     end
 
     it 'shows no proposal hint in the form of a new session' do
@@ -214,14 +222,14 @@ describe 'Charging sessions' do
     context 'without a wallbox' do
       before { Sensor::Config.setup(ENV.to_h.except('INFLUX_SENSOR_WALLBOX_POWER', 'INFLUX_SENSOR_WALLBOX_CAR_CONNECTED')) }
 
-      it 'lists the offsite sessions without a switch' do
+      it 'lists the offsite sessions without a filter of the kinds' do
         get page('offsite')
         expect(response.body).to include(recent.started_at.iso8601)
         expect(response.body).not_to include('/charging_sessions/wallbox/all"')
       end
 
       # The sessions of an earlier wallbox stay as history
-      it 'keeps the switch while wallbox sessions exist' do
+      it 'keeps the filter while wallbox sessions exist' do
         wallbox(3.days.ago)
         get page('offsite')
         expect(response.body).to include('/charging_sessions/wallbox/all"')
@@ -418,6 +426,122 @@ describe 'Charging sessions' do
     end
   end
 
+  # Without a kind in its address, the list shows the sessions of each kind
+  describe 'the list of all sessions' do
+    def timeframe = Date.current.year.to_s
+
+    def started_at = 3.days.ago.change(hour: 9)
+
+    let!(:charge) { wallbox(started_at, car:, cost: 2, kwh_grid: 1.75) }
+
+    before { allow(Summary).to receive(:missing_or_stale_days_for).and_return([]) }
+
+    def propose(car, started_at)
+      ChargingSession.insert!({ kind: 'offsite', origin: 'detection', car_id: car.id, started_at:, kwh: 5 }) # rubocop:disable Rails/SkipsModelValidations
+    end
+
+    it 'lists both kinds by time, with their sums' do
+      get page(nil)
+
+      expect(response.parsed_body.css('#list time').pluck('datetime')).to eq([recent, charge, old].map { it.started_at.iso8601 })
+      expect(totals).to eq('3 charging sessions · 37.0 kWh · € 17.00')
+    end
+
+    it 'is the first choice of the filter, beside each kind' do
+      get page(nil, timeframe:, car: 1)
+
+      links = filter_links
+      expect(links.map { it.text.strip }).to eq(%w[Everywhere Wallbox Offsite])
+      expect(links.pluck('href')).to eq([nil, 'wallbox', 'offsite'].map { page(it, timeframe:, car: 1) })
+      expect(links.pluck('aria-current')).to eq(['page', nil, nil])
+    end
+
+    it 'keeps all sessions in the links of the timeframe and of the next page' do
+      25.times { wallbox(started_at - (it + 1).days, car:) }
+      get page(nil)
+      expect(response.body).to include('src="/cars/charging_sessions/all?page=2')
+
+      get '/cars/charging_sessions/all', params: { page: 2 }, headers: { 'Turbo-Frame' => 'sessions_page_2' }
+      expect(response.body).to include(old.started_at.iso8601)
+    end
+
+    it 'refreshes both kinds after a save' do
+      patch "/cars/charging_sessions/#{recent.id}",
+            params: { charging_session: { cost: 7.5 }, return_to: page(nil, timeframe:) },
+            headers: { 'Turbo-Frame' => 'modal' },
+            as: :turbo_stream
+
+      expect(response.body).to include(recent.started_at.iso8601, charge.started_at.iso8601, '7.50')
+    end
+
+    it 'shows the sessions to review of both kinds alone' do
+      open_session = wallbox(started_at - 1.day)
+      propose(car, started_at - 2.days)
+      get page(nil)
+      expect(review_switch.text).to include('2 to review')
+
+      get review_switch['href']
+
+      expect(response.body).to include(open_session.started_at.iso8601, ChargingSession.proposals.sole.started_at.iso8601, 'These sessions belong to no car or guest yet, or are not confirmed yet.')
+      expect(response.body).not_to include(charge.started_at.iso8601, recent.started_at.iso8601, '/cars/charging_sessions/dismiss"')
+    end
+
+    # A session that is not assigned can be the charge of any car
+    it 'narrows the sessions to review to the proposals of the car and the sessions without a car' do
+      open_session = wallbox(started_at - 1.day)
+      propose(car, started_at - 2.days)
+      propose(Car.create!(id: 2, name: 'Wartburg'), started_at - 3.days)
+
+      get page(nil, car: 1, review: '1')
+
+      expect(review_switch.text).to include('2 to review')
+      expect(response.parsed_body.css('#list time').pluck('datetime')).to eq([open_session.started_at, started_at - 2.days].map(&:iso8601))
+    end
+
+    # The list of the sessions to review that no car narrows goes to "all", so
+    # its choice of a car leads to each session of the car
+    it 'offers the car and the guest in the filter of the sessions to review' do
+      wallbox(started_at - 1.day)
+      wallbox(started_at - 2.days, guest: true)
+      car_links = -> { filter_links.first(3).pluck('href') }
+
+      get page(nil, review: '1')
+      expect(car_links.call).to eq([page(nil, review: '1'), page(nil, car: 1, review: '1'), page(nil, car: 'guest')])
+
+      get page('wallbox', review: '1')
+      expect(car_links.call).to eq([page('wallbox', review: '1'), page('wallbox', car: 1), page('wallbox', car: 'guest')])
+    end
+
+    it 'names the car in the rows while the filter does not' do
+      car.update!(short_name: 'Trabi')
+      rows = -> { response.parsed_body.css('#list [data-controller="ui--table-row--component"]').map(&:text) }
+
+      get page(nil, car: 1)
+      expect(rows.call).to all(include('Trabi'))
+
+      wallbox(started_at - 2.days, guest: true)
+      get page(nil, car: 1)
+      expect(filter_links.map { it.text.strip }).to include('Trabant')
+      expect(rows.call.join).not_to include('Trabi')
+    end
+
+    it 'names an empty list' do
+      get page(nil, timeframe: (Date.current.year - 5).to_s)
+
+      expect(response.body).to include('No charging sessions')
+    end
+
+    it 'goes from a kind that the list does not offer to all sessions' do
+      Sensor::Config.setup(ENV.to_h.except('INFLUX_SENSOR_WALLBOX_POWER', 'INFLUX_SENSOR_WALLBOX_CAR_CONNECTED'))
+      ChargingSession.wallbox.delete_all
+      get page('wallbox')
+
+      expect(response).to redirect_to(page(nil))
+    ensure
+      Sensor::Config.setup(ENV)
+    end
+  end
+
   describe 'the wallbox sessions' do
     def day = 3.days.ago.to_date
 
@@ -540,10 +664,19 @@ describe 'Charging sessions' do
     # A guest charges at the wallbox alone (see ChargingSession#guest_without_car)
     it 'gives the guest the wallbox sessions alone, without a new session' do
       get page('offsite', timeframe: Date.current.year.to_s, car: 'guest')
-      expect(response).to redirect_to(page('wallbox', timeframe: Date.current.year.to_s, car: 'guest'))
+      expect(response).to redirect_to(page(nil, timeframe: Date.current.year.to_s, car: 'guest'))
 
       follow_redirect!
       expect(response.body).not_to include('charging_sessions/offsite', 'charging_sessions/new')
+    end
+
+    # The list of the guest has no kind in its address, but the sessions to
+    # review are those of the wallbox alone, like their number
+    it 'leads from the guest to the wallbox sessions to review' do
+      allow(Summary).to receive(:missing_or_stale_days_for).and_return([])
+      get page(nil, car: 'guest')
+
+      expect(review_switch['href']).to eq(page('wallbox', review: '1'))
     end
 
     it 'names the guest in an empty list, without sums' do
@@ -926,13 +1059,13 @@ describe 'Charging sessions' do
       expect(review_switch).to have_attributes(text: include('1 unconfirmed'))
     end
 
-    # A kind names its sessions to review with a dot in the switch, also seen
-    # from the other kind
-    it 'marks the kind with proposals in the switch' do
+    # A kind with sessions to review has a dot in the filter, also seen from
+    # the other kind
+    it 'marks the kind with proposals in the filter' do
       allow(Summary).to receive(:missing_or_stale_days_for).and_return([])
       get page('wallbox')
 
-      expect(response.parsed_body.css('nav a .sr-only').map(&:text)).to eq([', 1 unconfirmed'])
+      expect(filter_links.select { it.at_css('.bg-attention-strong') }.map { it.text.squish }).to eq(['Offsite, 1 unconfirmed'])
     end
 
     it 'lists the proposals alone, which it dismisses at once' do

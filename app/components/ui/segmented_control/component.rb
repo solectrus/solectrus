@@ -2,12 +2,10 @@
 # by side, the current one raised. Items are hashes with :name, :href and
 # :current, as the items of Ui::Tabs::Component. It looks the same on white and
 # on gray. With `stretch: true`, it takes the full width on a phone, and each
-# segment the same part of it, like the switch of a list in its head. An item
-# with a :note has a tiny amber dot after its name, like a list with sessions
-# to review, and a screen reader reads the note. With `size: :small`, it fits
-# into the head of a sheet beside the title (see Ui::SheetPage::Component).
-# An item with an :icon shows it before its name, like the switch of the
-# places and the visits.
+# segment the same part of it, like the switch of a list in its head. With
+# `size: :small`, it fits into the head of a sheet beside the title (see
+# Ui::SheetPage::Component). An item with an :icon shows it before its name,
+# like the switch of the places and the visits.
 #
 # An item with :params is a button that sends a form instead of a link, like
 # the switch of the language: `method:` defaults to :patch. The raised
@@ -77,7 +75,7 @@ class Ui::SegmentedControl::Component < ViewComponent::Base
   def segment(item)
     return form_segment(item) if item[:params]
 
-    link_to safe_join([item_icon(item[:icon]), item[:name], dot(item[:note])].compact),
+    link_to safe_join([item_icon(item[:icon]), item[:name]].compact),
             item[:href],
             class: [ITEM_CLASS, @size[:item], item[:current] ? CURRENT_CLASS : OTHER_CLASS, ('max-lg:flex-1' if @stretch)],
             'aria-current': ('page' if item[:current])
@@ -98,11 +96,5 @@ class Ui::SegmentedControl::Component < ViewComponent::Base
 
   def item_icon(name)
     icon(name) if name
-  end
-
-  def dot(note)
-    return unless note
-
-    safe_join([render(Ui::Dot::Component.new(tone: :attention, size: :small, inline: true, class: 'ml-1.5')), tag.span(", #{note}", class: 'sr-only')])
   end
 end

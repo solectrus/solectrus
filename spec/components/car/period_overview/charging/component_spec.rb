@@ -185,10 +185,10 @@ describe Car::PeriodOverview::Charging::Component, type: :component do
   context 'with sessions without a car' do
     before { allow(report).to receive(:unassigned_sessions).and_return(sums(count: 2)) }
 
-    it 'names them at the link to the wallbox sessions' do
+    it 'names them at the link to the list of all sessions' do
       link = html.at_css('div.max-lg\:hidden > a[href*="/charging_sessions/"]')
 
-      expect(link['href']).to include('/charging_sessions/wallbox/2025')
+      expect(link['href']).to include('/charging_sessions/2025')
       expect(link.text).to include(I18n.t('car_breakdown.unassigned', count: 2))
     end
 
@@ -196,7 +196,7 @@ describe Car::PeriodOverview::Charging::Component, type: :component do
     it 'opens the list in a sheet on a phone' do
       link = html.at_css('div.lg\:hidden > a[href*="/charging_sessions/"]')
 
-      expect(link['href']).to include('/charging_sessions/wallbox/2025?sheet=1')
+      expect(link['href']).to include('/charging_sessions/2025?sheet=1')
       expect(link['data-turbo-frame']).to eq('modal')
     end
   end

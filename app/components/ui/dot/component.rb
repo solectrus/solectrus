@@ -1,7 +1,7 @@
 # A small round mark without text: `tone: :attention` says that something
 # waits for the user, `:count` that something is new, `:unread` that an entry
 # is not read yet. Without a tone, the classes of the caller paint it, like
-# the color of a car. `size: :small` with `inline: true` fits behind a word.
+# the color of a car.
 #
 # `cut_out: true` sets it on an icon of the colored bar: a ring in the color
 # of the bar cuts it free, and the amber takes its light step, as the strong
@@ -17,24 +17,19 @@ class Ui::Dot::Component < ViewComponent::Base
   }.freeze
   private_constant :TONES
 
-  SIZES = { small: 'size-1.5', medium: 'size-2.5' }.freeze
-  private_constant :SIZES
-
   # The classes of the dot, for a caller that builds its own tag without a
   # view, like Ui::MenuItem
-  def self.classes(tone: nil, size: :medium, inline: false, cut_out: false)
+  def self.classes(tone: nil, cut_out: false)
     [
-      (inline ? 'inline-block align-middle' : 'block'),
-      'shrink-0 rounded-full',
-      SIZES[size],
+      'block size-2.5 shrink-0 rounded-full',
       (TONES[tone][cut_out ? :cut_out : :light] if tone),
       ('ring-2 ring-chrome' if cut_out),
     ]
   end
 
-  def initialize(tone: nil, size: :medium, inline: false, cut_out: false, **html_options)
+  def initialize(tone: nil, cut_out: false, **html_options)
     super()
-    @look = { tone:, size:, inline:, cut_out: }
+    @look = { tone:, cut_out: }
     @html_options = html_options
   end
 

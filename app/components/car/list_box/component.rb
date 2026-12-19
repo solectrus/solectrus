@@ -1,8 +1,9 @@
 # A list below the car page, of the charging sessions or the places: a head
 # with the switch of the lists (see Ui::SegmentedControl::Component), its
-# filter, the sums of the list and the button of its map, and the list as the content. The
-# desktop has it on the white page without a card of its own. A phone has the
-# head on the gray page, and the list in the cards of a grouped list.
+# filter, the sums of the list, the button of its map and the button for a
+# new entry, and the list as the content. The desktop has it on the white
+# page without a card of its own. A phone has the head on the gray page, and
+# the list in the cards of a grouped list.
 #
 # The map is a button with its name on the desktop, and an icon at the end of
 # the sums on a phone. It opens the map over the list, which fills the
@@ -56,7 +57,17 @@ class Car::ListBox::Component < ViewComponent::Base
   # A small switch beside the sums, like the one of the sessions to review
   renders_one :switch
 
-  def head? = segments.any? || totals.present? || map_button? || filter? || switch?
+  # The button for a new entry at the right end of the head, on the desktop
+  # alone. A phone has it in the title bar.
+  renders_one :add, Ui::AddButton::Component
+
+  def head? = phone_head? || add?
+
+  def phone_head? = segments.any? || filter? || summary?
+
+  # Whether the head has something at its right, before the button for a new
+  # entry
+  def summary? = totals.present? || map_button? || switch?
 
   def map_button? = @map_button && map_path.present?
 

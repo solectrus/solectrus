@@ -3,11 +3,12 @@
 # `content_for :sub_nav`.
 #
 # The desktop starts with the way back, and then the pages as pills (`tabs`),
-# or the title of the page. At the right stand the button for a new entry
-# (`add`), the select of the car and the timeframe. A phone has the title bar
-# with the way back (`back`, see Ui::TitleBar::Component) and the button for
-# a new entry. Its period and the cars as chips stand at the top of the
-# content, as on the car page (see Timeframe::Pager::Component).
+# or the title of the page. At the right stand the select of the car and
+# the timeframe. A phone has the title bar with the way back (`back`, see
+# Ui::TitleBar::Component) and the button for a new entry (`add`), which the
+# desktop has in the head of the list (see Car::ListBox::Component). Its
+# period and the cars as chips stand at the top of the content, as on the car
+# page (see Timeframe::Pager::Component).
 class Car::SubNav::Component < ViewComponent::Base
   # The timeframe of the desktop, for example in its frame
   renders_one :timeframe

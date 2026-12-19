@@ -176,21 +176,22 @@ class ChargingSession < ApplicationRecord
   # The sessions of the cars and, with `guest`, the guest sessions
   scope :of_cars, ->(cars, guest: false) { guest ? where(car: cars).or(wallbox.where(car_id: nil, guest: true)) : where(car: cars) }
 
-  # The sessions of the list of a kind. The filter is a car id or :guest, nil
-  # for "all" (see CarSelection#filter). The list holds the sessions that
-  # count, like the numbers of the car page. `open` adds the sessions to
-  # review of the admin, and `review` lists them alone (see
-  # ChargingSession::Review). The filter applies to them too, so a car has no
+  # The sessions of the list of a kind, or of each kind with nil. The filter
+  # is a car id or :guest, nil for "all" (see CarSelection#filter). The list
+  # holds the sessions that count, like the numbers of the car page. `open`
+  # adds the sessions to review of the admin, and `review` lists them alone
+  # (see ChargingSession::Review). The filter applies to them too, so a car has no
   # session that is not assigned. The list never shows a dismissed proposal.
   # `public_only` leaves out the sessions of the days that only the admin
   # sees (see Car::AdminOnlyDays).
   scope :listed,
         lambda { |kind, timeframe: nil, filter: nil, open: false, review: false, public_only: false|
-          scope = where(kind:, dismissed: false)
+          scope = where(kind: kind || kinds.keys, dismissed: false)
           scope = scope.where(started_at: ...Car::AdminOnlyDays.beginning) if public_only
-          scope = scope.merge(to_review(kind)) if review
           scope = scope.in_timeframe(timeframe) if timeframe
-          scope = scope.effective.assigned unless open || review
+          next scope.merge(to_review(kind, filter)) if review
+
+          scope = scope.effective.assigned unless open
           case filter
           when :guest then scope.where(guest: true)
           when Integer then scope.where(car_id: filter)
@@ -198,7 +199,8 @@ class ChargingSession < ApplicationRecord
           end
         }
 
-  # The list of the charges of a kind (see .joined), newest first
+  # The list of the charges of a kind, or of each kind with nil (see .joined),
+  # newest first
   scope :list_for, ->(kind, timeframe: nil, filter: nil, open: false, review: false, public_only: false) { listed(kind, timeframe:, filter:, open:, review:, public_only:).joined.order(started_at: :desc) }
 
   # The kinds that the list offers. Without a wallbox, the wallbox sessions

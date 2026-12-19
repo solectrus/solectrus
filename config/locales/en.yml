@@ -306,6 +306,7 @@ en:
     place_lists:
       places: Destinations
       visits: Visits
+    all_short: Everywhere
     wallbox_short: Wallbox
     guest_short: Guest
     offsite_short: Offsite
@@ -448,6 +449,9 @@ en:
   charging_sessions:
     # The sessions to review of a list (see ChargingSession::Review)
     open:
+      all:
+        one: 1 to review
+        other: '%{count} to review'
       wallbox:
         one: 1 not assigned
         other: '%{count} not assigned'
@@ -496,6 +500,7 @@ en:
       one: charging session
       other: charging sessions
     empty:
+      all: No charging sessions
       wallbox: No charging sessions at the wallbox
       offsite: No offsite charging sessions
       guest: No guest charging sessions

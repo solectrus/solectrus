@@ -46,7 +46,7 @@ class Car::Select::Component < ViewComponent::Base
   # The button shows the short name, the menu the full name. A car shows in
   # its color. A choice without a car has an icon in the width of the car
   # icon, so the names stand in one column.
-  def self.menu_items(helpers, cars:, selected:, path:, all: true, guest: false)
+  def self.menu_items(helpers, cars:, selected:, path:, all: true, guest: false, data: { turbo_action: 'replace' }) # rubocop:disable Metrics/ParameterLists
     item = lambda do |name, param, leading:, short_name: nil, separator_before: false|
       Ui::MenuItem::Component.new(
         name:,
@@ -56,7 +56,7 @@ class Car::Select::Component < ViewComponent::Base
         href: path.call(param),
         id: param.to_s,
         current: param.to_s == selected,
-        data: { turbo_action: 'replace' },
+        data:,
       )
     end
     other_icon = ->(name) { helpers.icon(name, class: 'shrink-0 w-[1.25em] opacity-60') }

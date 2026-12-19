@@ -5,12 +5,18 @@
 class ChargingSession::Row::Component < ViewComponent::Base
   include ChargingSession::Texts
 
-  def initialize(charging_session:)
+  # In a `mixed` list of each kind, a row says where the session charged: it
+  # names the place of a wallbox session too, and starts with a ring, of the
+  # PV share or with the icon of an offsite session. Without `show_car`, the
+  # row leaves the car out, for a list of one car.
+  def initialize(charging_session:, mixed: false, show_car: true)
     super()
+    @mixed = mixed
+    @show_car = show_car
     @charging_session = charging_session
   end
 
-  attr_reader :charging_session
+  attr_reader :charging_session, :mixed, :show_car
 
   delegate :admin?, to: :helpers
 
@@ -84,11 +90,19 @@ class ChargingSession::Row::Component < ViewComponent::Base
   # An offsite session has no PV share
   def pv_percent = (charging_session.pv_percent&.round&.clamp(0, 100) if charging_session.wallbox?)
 
-  # The columns of the cells on a phone. A wallbox session starts with the
-  # ring of its PV share (see Ui::TableRow leading:), an offsite session with
-  # its text.
+  # Whether the row starts with a ring (see Ui::TableRow leading:), which
+  # the desktop shows in a mixed list alone
+  def leading? = charging_session.wallbox? || mixed
+
+  # The place is for a screen reader alone where the row shows something else
+  # in place of it: the mark of a proposal, or in a list of wallbox sessions,
+  # which all charged at home, the bar of the PV share. A phone names the car
+  # there, also without `show_car`, so its second line is not empty.
+  def place_hidden? = charging_session.proposal? || (charging_session.wallbox? && !mixed)
+
+  # The columns of the cells on a phone, after the ring
   def phone_columns
-    if charging_session.wallbox?
+    if leading?
       { text: 'max-lg:col-start-2', value: 'max-lg:col-start-3' }
     else
       { text: 'max-lg:col-start-1', value: 'max-lg:col-start-2' }

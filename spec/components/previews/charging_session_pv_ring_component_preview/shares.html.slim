@@ -3,3 +3,6 @@
     .flex.flex-col.items-center.gap-1
       = render ChargingSession::PvRing::Component.new(percent:)
       span.text-caption.font-mono.text-muted = percent.nil? ? 'nil' : "#{percent} %"
+  .flex.flex-col.items-center.gap-1
+    = render ChargingSession::PvRing::Component.new(offsite: true)
+    span.text-caption.font-mono.text-muted offsite

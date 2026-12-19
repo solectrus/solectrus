@@ -1,5 +1,5 @@
-# The list of the charging sessions, a page below the car page: the wallbox
-# sessions or the offsite sessions of the selected car (see
+# The list of the charging sessions, a page below the car page: all sessions
+# of the selected car, or the wallbox or the offsite sessions alone (see
 # Cars::ChargingSessionListing). The offsite sessions also have their map over the
 # list, and the admin edits a session in its form. A phone shows the list and
 # its forms in a sheet over the car page (see SheetPage).
@@ -17,12 +17,12 @@ class Cars::ChargingSessionsController < ApplicationController
   before_action :new_charging_session, only: %i[new create]
 
   def index
-    # An unknown kind goes to the list of the default kind in the timeframe
-    return redirect_to(charging_page_path(listed_kinds.first)) unless params.key?(:kind) && kind.in?(listed_kinds)
+    # A kind that the list does not offer goes to the list of all sessions
+    return redirect_to(charging_page_path(nil)) if kind && listed_kinds.exclude?(kind)
 
     # A car that the page does not offer goes to "all", like on the car page.
     # The sessions to review that no car narrows are in "all" alone.
-    return redirect_to(cars_charging_sessions_path(kind:, timeframe: timeframe.to_param, car: nil, review: params[:review])) if !car_selection.valid? || review_of_all?
+    return redirect_to(charging_page_path(kind, car: nil)) if !car_selection.valid? || review_of_all?
 
     return render_next_page if next_page?
 
@@ -36,7 +36,7 @@ class Cars::ChargingSessionsController < ApplicationController
   # The form of an offsite session opens without Nominatim, and asks it once
   # it opened, if necessary (see ChargingSession::AddressLookup#prepare)
   def edit
-    mark_ongoing(@charging_session.kind, [@charging_session])
+    mark_ongoing([@charging_session])
     return unless @charging_session.offsite?
 
     lookup = ChargingSession::AddressLookup.new(@charging_session)
@@ -87,18 +87,18 @@ class Cars::ChargingSessionsController < ApplicationController
 
   # The rows of a next page of the list
   def render_next_page
-    pagy, sessions = pagy(:countless, listed_sessions(kind))
-    mark_ongoing(kind, sessions)
-    previous_started_at = listed_sessions(kind).offset(pagy.offset - 1).pick(:started_at)
+    pagy, sessions = pagy(:countless, listed_sessions)
+    mark_ongoing(sessions)
+    previous_started_at = listed_sessions.offset(pagy.offset - 1).pick(:started_at)
 
-    render ChargingSession::Rows::Component.new(sessions:, pagy:, timeframe:, previous_started_at:, frame: true), layout: false
+    render ChargingSession::Rows::Component.new(sessions:, pagy:, timeframe:, previous_started_at:, **row_options, frame: true), layout: false
   end
 
   # The days of the timeframe without a fresh summary, and so without their
   # sessions (see Summary::Builder::Component). Without a state of charge,
   # the offsite sessions come from the user alone.
   def pending_days
-    return [] if timeframe.now? || (kind == 'offsite' && !ChargingSession::OffsiteDetection.enabled?)
+    return [] if timeframe.now? || (listed_kind == 'offsite' && !ChargingSession::OffsiteDetection.enabled?)
 
     Sensor::Summarizer.build_few(Summary.missing_or_stale_days_for(timeframe))
   end
@@ -107,16 +107,16 @@ class Cars::ChargingSessionsController < ApplicationController
   # on a Turbo broadcast (which could not know the viewer's timeframe). The
   # timeframe, the car and the kind come from the page that opened the form
   # (see #list_source).
-  def list_stream = turbo_stream.update('list', charging_list_component(kind))
+  def list_stream = turbo_stream.update('list', charging_list_component)
 
   # The list of the timeframe and the car of the form, for a form that no
   # list opened (see FormPageResponse)
   def default_list_path = charging_page_path(kind)
 
-  # The list of a kind in the timeframe and with the car of this list, with
-  # its sessions to review alone or not
-  def charging_page_path(kind, review: review_only?)
-    cars_charging_sessions_path(kind:, timeframe: timeframe.to_param, car: car_selection.to_param, review: ('1' if review))
+  # The list of a kind, or of all sessions with nil, in the timeframe of this
+  # list and by default with its car, with the sessions to review alone or not
+  def charging_page_path(kind, car: car_selection.to_param, review: review_only?)
+    cars_charging_sessions_path(kind:, timeframe: timeframe.to_param, car:, review: ('1' if review))
   end
 
   # The admin can narrow the list to its sessions to review, with the switch
@@ -125,7 +125,7 @@ class Cars::ChargingSessionsController < ApplicationController
 
   # Whether the list shows the sessions to review of a car, which no car
   # narrows (see ChargingSession.review_by_car?)
-  def review_of_all? = review_only? && car_selection.to_param && !ChargingSession.review_by_car?(kind)
+  def review_of_all? = review_only? && car_selection.to_param && !ChargingSession.review_by_car?(listed_kind)
 
   # Where the timeframe, the car and the kind come from: the address of the
   # list itself, or the list that opened the form (see
@@ -168,7 +168,7 @@ class Cars::ChargingSessionsController < ApplicationController
     { href: new_cars_charging_session_path(return_to: list_address), label: t('charging_sessions.new') }
   end
 
-  helper_method def list_box = (@list_box ||= charging_list_component(kind))
+  helper_method def list_box = (@list_box ||= charging_list_component)
 
   # The detection writes energy, time and cost of a wallbox session, so the
   # user changes who charged and the note alone. The car field carries the
@@ -187,9 +187,9 @@ class Cars::ChargingSessionsController < ApplicationController
   end
 
   # The kind of the list in its address, or of the list that sent the
-  # request (see #list_source)
+  # request (see #list_source). Nil is the list of all sessions.
   helper_method def kind
-    params[:kind] || list_source[:kind] || ChargingSession.listed_kinds.first
+    params[:kind] || list_source[:kind]
   end
 
   # A wallbox session changes each session of its charge. An offsite session

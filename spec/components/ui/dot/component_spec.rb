@@ -11,10 +11,4 @@ describe Ui::Dot::Component, type: :component do
     expect(page).to have_css('span.absolute.bg-attention.ring-2.ring-chrome', visible: :all)
     expect(page).to have_no_css('.bg-attention-strong', visible: :all)
   end
-
-  it 'stands behind a word' do
-    render_inline(described_class.new(tone: :count, size: :small, inline: true))
-
-    expect(page).to have_css('span.inline-block.align-middle.size-1\.5.bg-danger', visible: :all)
-  end
 end

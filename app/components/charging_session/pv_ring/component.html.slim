@@ -1,5 +1,6 @@
-span class='relative flex shrink-0 items-center justify-center size-10 rounded-full' style=ring_style aria-hidden='true'
-  span class='flex items-center justify-center size-7.5 rounded-full bg-surface'
-    - if percent
-      span class='text-caption font-semibold tabular-nums text-fg-secondary'
-        = percent
+span class='relative flex shrink-0 items-center justify-center size-10 lg:size-8 rounded-full' style=ring_style *html_options
+  span class='flex items-center justify-center size-7.5 lg:size-6 rounded-full bg-surface text-caption text-fg-secondary'
+    - if offsite
+      = icon offsite_icon
+    - elsif percent
+      span.font-semibold.tabular-nums = percent

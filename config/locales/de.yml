@@ -306,6 +306,7 @@ de:
     place_lists:
       places: Ziele
       visits: Besuche
+    all_short: Überall
     wallbox_short: Wallbox
     guest_short: Gast
     offsite_short: Auswärts
@@ -448,6 +449,9 @@ de:
   charging_sessions:
     # The sessions to review of a list (see ChargingSession::Review)
     open:
+      all:
+        one: 1 zu prüfen
+        other: '%{count} zu prüfen'
       wallbox:
         one: 1 nicht zugeordnet
         other: '%{count} nicht zugeordnet'
@@ -496,6 +500,7 @@ de:
       one: Ladevorgang
       other: Ladevorgänge
     empty:
+      all: Keine Ladevorgänge
       wallbox: Keine Ladevorgänge an der Wallbox
       offsite: Keine Auswärtsladungen
       guest: Keine Gastladungen

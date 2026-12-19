@@ -678,7 +678,7 @@ describe 'Car Stats' do
           get(cars_stats_path(sensor_name: 'car_charging', timeframe: day.to_s), headers:)
 
           html = Nokogiri::HTML4(response.body) # rubocop:disable Rails/ResponseParsedBody
-          link = html.at_css(%(a[href="#{cars_charging_sessions_path(kind: 'wallbox', timeframe: day.to_s, car: nil)}"]))
+          link = html.at_css(%(a[href="#{cars_charging_sessions_path(timeframe: day.to_s, car: nil)}"]))
           expect(link.at_css('.sr-only').text).to eq(I18n.t('car_breakdown.unassigned', count: 1))
         end
 

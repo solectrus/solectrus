@@ -1,4 +1,12 @@
-= render Car::ListBox::Component.new(label: t('charging_sessions.title'), segments: kinds, totals: totals_text, totals_note:, stats:, map_path:, map_label:, map_button: !sheet) do |box|
+= render Car::ListBox::Component.new(label: t('charging_sessions.title'), totals: totals_text, totals_note:, stats:, map_path:, map_label:, map_button: !sheet) do |box|
+  - if filter.render?
+    - box.with_filter do
+      .max-lg:w-full.max-lg:flex.max-lg:justify-center
+        = render filter
+
+  - if add
+    - box.with_add(**add)
+
   / The sessions to review beside the sums: an amber link with their number
     shows them alone, and then an amber button with an x shows each session
     again. Both have the same height, so the head keeps its layout.
@@ -19,7 +27,7 @@
   - if review_only? && sessions.any?
     - box.with_note do
       .flex.items-center.justify-between.gap-4.text-callout.max-lg:flex-col.max-lg:items-start.max-lg:gap-2
-        p.text-fg-secondary = t(".review_hint.#{kind}")
+        p.text-fg-secondary = t(".review_hint.#{kind_key}")
         - if dismiss_all?
           = render Ui::Button::Component.new( \
               type: :button,
@@ -34,10 +42,10 @@
             )
 
   - if sessions.empty? && review_only?
-    = render Ui::EmptyState::Component.new(icon: 'check', title: t(".reviewed.#{kind}"))
+    = render Ui::EmptyState::Component.new(icon: 'check', title: t(".reviewed.#{kind_key}"))
   - elsif sessions.empty?
     = render Ui::EmptyState::Component.new(icon: KIND_ICONS[kind], title: empty_title, text: empty_text)
   - else
-    .grid.w-full.lg:select-text.lg:px-3.lg:pb-2 class=GRID_COLUMNS
+    .grid.w-full.lg:select-text.lg:px-3.lg:pb-2 class=grid_columns
       .lg:contents.ui-list-card
-        = render ChargingSession::Rows::Component.new(sessions:, pagy:, timeframe:)
+        = render ChargingSession::Rows::Component.new(sessions:, pagy:, timeframe:, mixed:, show_car:)

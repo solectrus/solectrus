@@ -1,7 +1,7 @@
-# The list of the charging sessions, a page below the car page: a head
-# with the switch of the kinds, the sums of the kind and, for the offsite
-# sessions of the admin, the button of their map. Below, a table on the
-# desktop and a grouped list on a phone, grouped by week or month (see
+# The list of the charging sessions, a page below the car page: a head with
+# the filter, the sums of the list and, for the admin, the button of the map
+# of the offsite sessions and the button for a new session. Below, a table on
+# the desktop and a grouped list on a phone, grouped by week or month (see
 # Timeframe::RowGroups), and a next page that loads when it comes into view.
 #
 # The sums are the sessions that count, like the chart above. The admin also
@@ -15,29 +15,39 @@ class ChargingSession::List::Component < ViewComponent::Base
   ReviewSwitch = Data.define(:number, :on, :href)
   public_constant :ReviewSwitch
 
-  # The icon of each kind, in the switch of the kinds and in an empty list
-  KIND_ICONS = { 'wallbox' => 'house', 'offsite' => 'road' }.freeze
+  # The icon of all sessions (nil) and of each kind, in the filter and in an
+  # empty list
+  KIND_ICONS = { nil => 'layer-group', 'wallbox' => 'house', 'offsite' => 'charging-station' }.freeze
   public_constant :KIND_ICONS
 
-  # `selection` is the car of the page (see CarSelection). `kinds` are the
-  # items of the switch, empty for one kind. `map_path` opens the map of the
-  # sessions, or is nil. `review` is the switch of the sessions to review,
-  # or nil. In the `sheet` of a phone, the head of the sheet has the button
-  # of the map.
-  def initialize(charging_sessions:, kind:, selection:, pagy: nil, timeframe: nil, kinds: [], map_path: nil, review: nil, sheet: false) # rubocop:disable Metrics/ParameterLists
+  # `kind` is the kind of the sessions, nil for a list of each kind.
+  # `selection` is the car of the page (see CarSelection). `filter` is the
+  # filter of the car and the kind (see ChargingSession::Filter::Component).
+  # `map_path` opens the map of the sessions, or is nil. `review` is the
+  # switch of the sessions to review, or nil. `add` is the button of the
+  # desktop for a new session, a hash with :href and :label, or nil. `mixed`
+  # and `show_car`: see ChargingSession::Row::Component. In the `sheet` of a
+  # phone, the head of the sheet has the button of the map.
+  def initialize(charging_sessions:, kind:, selection:, filter:, add:, mixed:, show_car:, pagy: nil, timeframe: nil, map_path: nil, review: nil, sheet: false) # rubocop:disable Metrics/ParameterLists
     super()
     @charging_sessions = charging_sessions
     @kind = kind
     @selection = selection
     @pagy = pagy
     @timeframe = timeframe
-    @kinds = kinds
+    @filter = filter
     @map_path = map_path
     @review = review
+    @add = add
+    @mixed = mixed
+    @show_car = show_car
     @sheet = sheet
   end
 
-  attr_reader :charging_sessions, :kind, :pagy, :timeframe, :kinds, :review, :sheet
+  attr_reader :charging_sessions, :kind, :pagy, :timeframe, :filter, :review, :add, :mixed, :show_car, :sheet
+
+  # The kind in the keys of the texts
+  def kind_key = kind || 'all'
 
   # The map shows the sessions that count, like the sums, so a list of
   # proposals alone has nothing to show on it
@@ -100,7 +110,7 @@ class ChargingSession::List::Component < ViewComponent::Base
 
   # An empty list names the guest or the kind in its title, and the car of
   # the page below it
-  def empty_title = t(@selection.guest? ? 'charging_sessions.empty.guest' : "charging_sessions.empty.#{kind}")
+  def empty_title = t(@selection.guest? ? 'charging_sessions.empty.guest' : "charging_sessions.empty.#{kind_key}")
 
   def empty_text
     car = @selection.car
@@ -108,13 +118,14 @@ class ChargingSession::List::Component < ViewComponent::Base
   end
 
   # The list of the proposals alone dismisses them at once, for a time
-  # without receipts (see #6021)
+  # without receipts (see #6021). The list of each kind does not, because it
+  # also holds sessions that are no proposals.
   def dismiss_all? = review_only? && kind == 'offsite' && review.number.positive?
 
   # The text of the switch of the sessions to review, like "3 unconfirmed",
   # with the number in bold, like the sums beside it
   def review_label
-    text = t("charging_sessions.open.#{kind}", count: review.number)
+    text = t("charging_sessions.open.#{kind_key}", count: review.number)
     number = review.number.to_s
     safe_join([tag.span(number, class: 'font-bold'), text.delete_prefix(number)])
   end
@@ -124,10 +135,17 @@ class ChargingSession::List::Component < ViewComponent::Base
   REVIEW_ON_CLASS = 'px-2.5 bg-attention text-on-attention hover:brightness-110'.freeze
   private_constant :REVIEW_CLASS, :REVIEW_OFF_CLASS, :REVIEW_ON_CLASS
 
-  # The columns of the table from lg up: the day, the time, the car, the
-  # energy, the state of charge, the place or the PV share, and the cost
-  GRID_COLUMNS = 'lg:grid-cols-[auto_auto_auto_auto_auto_minmax(0,1fr)_auto]'.freeze
-  public_constant :GRID_COLUMNS
+  # The columns of the table from lg up: the day, the time, the energy, the
+  # state of charge, the place or the PV share, and the cost. The ring of a
+  # mixed list comes first, the car follows the time.
+  GRID_COLUMNS = {
+    6 => 'lg:grid-cols-[auto_auto_auto_auto_minmax(0,1fr)_auto]',
+    7 => 'lg:grid-cols-[auto_auto_auto_auto_auto_minmax(0,1fr)_auto]',
+    8 => 'lg:grid-cols-[auto_auto_auto_auto_auto_auto_minmax(0,1fr)_auto]',
+  }.freeze
+  private_constant :GRID_COLUMNS
+
+  def grid_columns = GRID_COLUMNS[[mixed, show_car].count(true) + 6]
 
   private
 

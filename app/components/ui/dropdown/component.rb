@@ -109,11 +109,14 @@ class Ui::Dropdown::Component < ViewComponent::Base # rubocop:disable Metrics/Cl
   # beside what it belongs to. `center_always` keeps it under the button at
   # every width, for a button that stands in the middle of a wide area: a menu
   # pinned right would open away from it and run past the edge of the card.
+  # `left` is for a button at the left of the desktop, which stands in the
+  # middle of a phone.
   def menu_position_classes
     case menu_position
     when :center then "#{CENTERED} lg:landscape:left-auto lg:landscape:right-0 lg:landscape:translate-x-0 lg:landscape:origin-top-right"
     when :center_always then CENTERED
     when :right then 'right-0 origin-top-right'
+    when :left then "#{CENTERED} lg:left-0 lg:translate-x-0 lg:origin-top-left"
     else
       raise ArgumentError, "Unknown menu_position: #{menu_position.inspect}"
     end
@@ -251,9 +254,10 @@ class Ui::Dropdown::Component < ViewComponent::Base # rubocop:disable Metrics/Cl
   end
 
   # An entry of the menu. The top and the bottom item have places of their
-  # own, and an entry without a link has no place in a menu.
+  # own, and an entry without a link has no place in a menu, unless it is
+  # disabled.
   def menu_entry(item)
-    return if item == top_item || item == bottom_item || item.href.nil?
+    return if item == top_item || item == bottom_item || (item.href.nil? && !item.disabled)
 
     item.call(with_icon: icons?, with_check: choices, css_extra: menu_item_classes(item))
   end

@@ -7,13 +7,13 @@ class SegmentedControlComponentPreview < ViewComponent::Preview
     render Ui::SegmentedControl::Component.new(label: 'Timeframe', items:)
   end
 
-  # Full width on a phone, with a note on a segment
+  # Full width on a phone
   # @display max_width 390px
-  def stretch_with_note
+  def stretch
     render Ui::SegmentedControl::Component.new(
-      label: 'Sessions',
+      label: 'Places',
       stretch: true,
-      items: [{ name: 'All', href: '#', current: true }, { name: 'To review', href: '#', note: '2 sessions' }],
+      items: [{ name: 'Destinations', icon: 'location-dot', href: '#', current: true }, { name: 'Visits', icon: 'calendar', href: '#' }],
     )
   end
 

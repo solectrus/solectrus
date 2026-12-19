@@ -22,4 +22,4 @@ ruby:
   its Ui::SubmitButton::Component below the fields, as in the modal.
 - if action
   - content_for :settings_actions do
-    = render Ui::AddButton::Component.new(href: action[:href], label: action[:label], look: :card)
+    = render Ui::AddButton::Component.new(href: action[:href], label: action[:label])

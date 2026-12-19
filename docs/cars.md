@@ -285,21 +285,29 @@ energy of each day stays on its day. An offsite session over midnight stays one 
 
 ### The list
 
-The list of the sessions (`/cars/1/charging_sessions/offsite/2025`) shows one kind at a
-time, of the selected car, "all" or the guest. Its sums are the sessions that count, so
-they agree with the chart. A charge over midnight is one row (`ChargingSession.joined`) and
-counts once, while the data keeps a session for each day, so the daily sums stay exact. A
-charge that goes on shows without its end. The table does not store this state, like for
-an ongoing visit.
+The list of the sessions (`/cars/1/charging_sessions/2025`) shows the sessions of both
+kinds, of the selected car, "all" or the guest. One button holds the filter of the car and
+of the kind (`/cars/1/charging_sessions/offsite/2025`), and names what narrows the list. A
+guest charges at the wallbox alone, so the kind is fixed there. A list of both kinds names
+the place of each session, and a ring before it shows the PV share of a wallbox session.
+The ring of an offsite session has an icon in place of the share. A list of wallbox
+sessions shows the share as a bar. A list of one car leaves the car out of its rows,
+except among the sessions to review and while the filter has no choice of the car. The
+sums are the sessions that count, so they agree with the chart. A charge over midnight is
+one row (`ChargingSession.joined`) and counts once, while the data keeps a session for
+each day, so the daily sums stay exact. A charge that goes on shows without its end. The
+table does not store this state, like for an ongoing visit.
 
 The admin also sees the sessions to review: the proposals, and the wallbox sessions that
 are not assigned. The sums leave them out. A session that is not assigned can be the charge
 of any car, so the list of each car and of the guest names it too, and its link opens the
-list of "all". A filter shows the sessions to review alone.
+list of "all". A filter shows the sessions to review alone. In the list of both kinds, it
+shows a car its own proposals and each session that is not assigned. Only the list of the
+offsite sessions can dismiss all proposals at once.
 
 The offsite sessions have a map over their list, for the admin. The wallbox sessions have
-no map, because they all share one place. The area of a circle shows the share of the
-energy.
+no map, because they all share one place. So the list of both kinds has none either. The
+area of a circle shows the share of the energy.
 
 The form of a session:
 
@@ -1056,7 +1064,7 @@ Each has a timeframe and a select of the car, and its way back leads to the over
 same timeframe and with the same car. On a phone, the overview opens both lists in a sheet
 (see the section "Sheets with pages" in [docs/ui.md](ui.md)).
 
-- The charging sessions (`/cars/2/charging_sessions/wallbox/2025`, see [The list](#the-list)).
+- The charging sessions (`/cars/2/charging_sessions/2025`, see [The list](#the-list)).
   The link from the wallbox on the power balance opens the list too.
 - The places (`/cars/2/places/2025`) and the visits (`/cars/2/visits/2025`), see
   [Location](#location). Only a car with a location has places, so without one the overview
