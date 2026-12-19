@@ -99,5 +99,10 @@ class Car::PeriodOverview::Card::Component < ViewComponent::Base
     ]
   end
 
-  def link_class = 'active:text-link lg:hover:text-link'
+  # The links to the lists are gray, so the figures stay in front: on a phone
+  # each one fills its part of the row at the foot of the card, on a wider
+  # screen it stands beside the title.
+  PHONE_LINK_CLASS = 'flex flex-1 items-center justify-center px-1 text-callout font-medium text-fg-secondary focus-ring active:opacity-70'.freeze
+  WIDE_LINK_CLASS = ['col-start-2 row-start-1 self-center justify-self-end', *Ui::Button::Component.classes(style: :quiet)].compact.freeze
+  private_constant :PHONE_LINK_CLASS, :WIDE_LINK_CLASS
 end

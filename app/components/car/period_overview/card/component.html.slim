@@ -28,10 +28,11 @@ section class=[BOX, 'overflow-hidden text-fg', grow_class, layout_class] aria-la
             span class=['text-2xl [&_.sensor-value-unit]:text-[0.65em]', VALUE] = cell.figure.value
         = render tooltip(sheet)
 
-    / A wider screen: the total and the cost on top, the rates below
+    / A wider screen: the total and the cost on top, the rates below. The
+      cursor alone shows that a figure is a link, without a color on hover.
     .hidden.lg:contents
       - wide_figures.each do |cell, place|
-        = figure_tag(cell.figure, class: ['flex min-w-0 items-center px-2 focus-ring', *place], link_class:)
+        = figure_tag(cell.figure, class: ['flex min-w-0 items-center px-2 focus-ring', *place])
           span class=['flex flex-col', press_class(cell.figure)] data-tooltip-target='anchor'
             span class=VALUE
               = cell.figure.value
@@ -57,7 +58,7 @@ section class=[BOX, 'overflow-hidden text-fg', grow_class, layout_class] aria-la
       - if links.any?
         div class=(phone ? ['col-span-2 row-start-3 flex h-11 divide-x divide-faint/60 lg:hidden', ('border-t border-faint/60' unless bar? && !empty)] : 'max-lg:hidden lg:contents')
           - links.each do |cell|
-            = link_to (phone ? cell.sheet_href : cell.href), data: (Ui::TurboModal::Component.link_data if phone), class: 'group relative flex min-w-0 flex-1 items-center justify-center px-1 text-callout font-medium text-link focus-ring active:opacity-70 lg:col-start-2 lg:row-start-1 lg:justify-self-end lg:px-2 lg:hover:underline'
+            = link_to (phone ? cell.sheet_href : cell.href), data: (Ui::TurboModal::Component.link_data if phone), class: ['group min-w-0', phone ? PHONE_LINK_CLASS : WIDE_LINK_CLASS]
               span class='flex min-w-0 items-center gap-1 click-animation lg:gap-1.5'
                 span.truncate = cell.label
                 - if cell.notes.any?

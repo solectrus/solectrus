@@ -40,6 +40,11 @@ class ButtonComponentPreview < ViewComponent::Preview
     render Ui::Button::Component.new(style: :control, icon: 'map', href: '#', title: 'Map')
   end
 
+  # A gray text whose ground shows on hover, like a link beside a title
+  def quiet
+    render Ui::Button::Component.new(style: :quiet, label: 'Places', href: '#')
+  end
+
   # Beside a chart
   def chart
     render_with_template

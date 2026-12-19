@@ -26,7 +26,18 @@ module Car::PeriodOverview::Driving::Savings
   def savings_link_label
     return t('.savings') unless amounts
 
-    safe_join([icon(gain? ? 'piggy-bank' : 'circle-exclamation'), t(gain? ? '.saved' : '.extra', amount: amount(amounts.savings.abs))], ' ')
+    # A piggy bank and the amount, green or red, like the savings of the heat
+    # pump on a phone. It has no word, so a screen reader hears its name.
+    tag.span(class: ['font-bold', gain? ? 'text-signal-positive' : 'text-signal-negative']) do
+      safe_join([icon('piggy-bank'), tag.span(t('.savings'), class: 'sr-only'), amount(amounts.savings)], ' ')
+    end
+  end
+
+  # The savings in words. Only a loss has an icon, because it stands out.
+  def savings_text(savings)
+    return t('.saved', amount: savings) if gain?
+
+    safe_join([icon('circle-exclamation'), t('.extra', amount: savings)], ' ')
   end
 
   # The comparison of the cars as the comparison page shows it, nil without
@@ -74,7 +85,7 @@ module Car::PeriodOverview::Driving::Savings
     Ui::ShareBar::Component::Segment.new(
       value: amounts.savings.abs,
       css: ['px-3 text-body', gain? ? 'bg-signal-positive-soft text-signal-positive-strong' : 'bg-signal-negative-soft text-signal-negative-strong'],
-      labels: [safe_join([icon(gain? ? 'piggy-bank' : 'circle-exclamation'), t(gain? ? '.saved' : '.extra', amount: savings)], ' '), savings],
+      labels: [savings_text(savings), savings],
     )
   end
 

@@ -13,6 +13,7 @@
 # - `:chart`: a small round button beside a chart, like the zoom
 # - `:control`: a gray button in the head of a list, with the height and the
 #   colors of the dropdown beside it, like the map of the places
+# - `:quiet`: a gray text whose ground shows on hover, like the title of a chart
 # - `:tertiary`: no look of its own
 #
 # `size: :large` makes a primary button as wide as its container and taller,
@@ -54,6 +55,10 @@ class Ui::Button::Component < ViewComponent::Base
     control: {
       label: "h-9 rounded-control px-3 focus-ring click-animation #{Ui::Dropdown::Component.button_class(:default)}",
       icon: "size-9 shrink-0 justify-center rounded-control focus-ring click-animation #{Ui::Dropdown::Component.button_class(:default)}",
+    },
+    quiet: {
+      label: "rounded-control px-2 py-2 text-callout font-medium text-fg-secondary focus-ring #{Ui::Dropdown::Component.button_class(:plain)}",
+      icon: "size-9 justify-center rounded-control text-fg-secondary focus-ring #{Ui::Dropdown::Component.button_class(:plain)}",
     },
     tertiary: { label: '', icon: '' },
   }.freeze

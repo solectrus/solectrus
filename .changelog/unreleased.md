@@ -28,6 +28,7 @@ Keep every section, an empty one included.
 
 - The car overview on a phone shows costs beside the charged energy and distance. Tap either figure to open Charging or Driving.
 - The car overview on desktop shows charging and driving costs beside their totals. The tooltip of the bar of the charging sources names the energy and the share of each source.
+- The car overview on a phone shows the savings against a combustion car in green beside a piggy bank, or in red for a loss, like the savings of the heat pump. On a desktop, the bar now names them "Savings".
 - The tooltip of the charging cost now names the cost of charging away from home "Offsite charging", like the tooltip of the charged energy. Before, it read "Price paid".
 - The page Forecast is now called Outlook, also in its address /outlook. The old address /forecast leads there, so bookmarks and the installed app keep working.
 - With the chart of the price, the outlook now fills the height of the window on a desktop. Before, its charts stopped at a height of 700 pixels. The PV forecast now takes more of the height than the temperature.

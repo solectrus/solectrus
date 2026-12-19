@@ -9,7 +9,7 @@ en:
   per_day: Ø per day
   ev: EV
   combustion: Combustion car
-  saved: '%{amount} saved'
+  saved: '%{amount} savings'
   extra: '%{amount} more'
   savings_note: The savings compare the EV with a fictional combustion car that would have driven the same distance.
   no_savings:

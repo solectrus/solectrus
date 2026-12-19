@@ -9,7 +9,7 @@ de:
   per_day: Ø pro Tag
   ev: E-Auto
   combustion: Verbrenner
-  saved: '%{amount} gespart'
+  saved: '%{amount} Ersparnis'
   extra: '%{amount} mehr'
   savings_note: Die Ersparnis vergleicht das E-Auto mit einem fiktiven Verbrenner, der dieselbe Strecke gefahren wäre.
   no_savings:

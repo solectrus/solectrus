@@ -135,7 +135,7 @@ describe Car::PeriodOverview::Driving::Component, type: :component do
     # The whole bar is the cost of the combustion car
     it 'shows the cost of the car beside the savings, and links to the comparison' do
       expect(comparison_bar.parent['href']).to eq('/cars/savings/2025')
-      expect(bar_parts).to eq([[25.0, []], [75.0, ['75 € saved', '75 €']]])
+      expect(bar_parts).to eq([[25.0, []], [75.0, ['75 € savings', '75 €']]])
     end
 
     # A bar above the timeline of a day looks like one of its lanes
@@ -145,7 +145,8 @@ describe Car::PeriodOverview::Driving::Component, type: :component do
       expect(comparison_bar.parent['class']).to include('max-lg:hidden')
       expect(link['href']).to eq('/cars/savings/2025?sheet=1')
       expect(link['data-turbo-frame']).to eq('modal')
-      expect(link.text.squish).to eq('75 € saved')
+      expect(link.text.squish).to eq('Savings 75 €')
+      expect(link.at_css('.text-signal-positive svg.fa-piggy-bank')).to be_present
       expect(card.css('> div.max-lg\\:hidden a[href*="/savings"]')).to be_empty
     end
 
@@ -163,7 +164,7 @@ describe Car::PeriodOverview::Driving::Component, type: :component do
       it 'shows the extra cost beside the cost of the combustion car, in red' do
         expect(bar_parts).to eq([[89.286, []], [10.714, ['12 € more', '12 €']]])
         expect(comparison_bar.at_css('.text-signal-negative-strong')).to be_present
-        expect(card.at_css('> div.lg\\:hidden > a').text.squish).to eq('12 € more')
+        expect(card.at_css('> div.lg\\:hidden > a .text-signal-negative').text.squish).to eq('Savings -12 €')
       end
     end
 

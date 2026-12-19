@@ -60,7 +60,9 @@
       = render StatsWithChart::Component.new(sensor_name: chart_name, timeframe:, chart: chart_name.present?) do |pair|
         / A day grows with its timelines, so the window scrolls. On the
           desktop its cards have at least the height of a period.
-        div class=['flex flex-1 flex-col gap-3 lg:gap-6 lg:grid lg:grid-cols-2', (timeframe.day? ? 'lg:landscape:min-h-165' : 'min-h-0 max-lg:overflow-y-auto')] data=pair.refresh_options
+          On a phone, a period scrolls in itself. It reaches to the edges of
+          the screen, so the touch target of the zoom fits in.
+        div class=['flex flex-1 flex-col gap-3 lg:gap-6 lg:grid lg:grid-cols-2', (timeframe.day? ? 'lg:landscape:min-h-165' : 'min-h-0 max-lg:-mx-4 max-lg:overflow-y-auto max-lg:px-4')] data=pair.refresh_options
           / Until the figures come, a placeholder in their layout keeps their
             place, so the chart does not move and draw itself again. The
             cards hold the figures of the charging and of the driving.
