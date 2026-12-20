@@ -25,6 +25,7 @@ Keep every section, an empty one included.
 - The admin sees a band when updates are available for PostgreSQL, Redis or InfluxDB. Without HELIOS, its button leads to HELIOS, which makes such updates easier. With HELIOS, the button opens HELIOS, and the band also reports an outdated HELIOS. After an update, the band goes away when the admin returns to the tab. "Remind me later" hides the band for 14 days.
 
 - A bonus of the electricity supplier can be entered in the settings, below the tariffs. It has a period of its own, like a month, a year or a billing from the 12th to the 11th. With a bonus for the car, the heat pump or the battery, like the one for charging the car at times that the supplier controls, the energy that it took from the grid in the period gets cheaper, so the grid costs, the mean price paid per kWh and the costs of the car or the heat pump fall, also in the comparisons with a combustion car and with an oil or gas heating. The tooltips of the grid import, the costs, the heat pump and the charging of the car show the bonus in a row of its own. A bonus for the battery counts for the savings and the amortization. A bonus for the contract, like one for new customers, lowers the base fee in its period (#6318)
+- An AI agent can enter a bonus of the electricity supplier, for example from a screenshot of the supplier's app. If a month shows a bonus for the car and one for the battery, the agent enters both. This needs the write access in the settings of the AI access (#6318)
 
 ## Improvements
 

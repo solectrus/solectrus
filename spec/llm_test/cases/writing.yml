@@ -1,4 +1,4 @@
-# The tools that write: set_car_payment, set_cash_flow and
+# The tools that write: set_car_payment, set_cash_flow, set_bonus and
 # set_offsite_session. A case with `writes: true` runs alone, and the fixture
 # comes back after it (see Runner). `expect_records` checks the database
 # after the run, so a case measures what the model wrote, not only what it
@@ -106,6 +106,50 @@
   judge: >
     Says that the charge of 14 September 2026 from 10:55 to 12:50 with 27 kWh
     and 12.18 € was recorded.
+
+- id: write_bonus_of_screenshot
+  note: >
+    The text of a screenshot of a supplier's app (#6318). It names a month
+    without a year, and a total that is not a bonus of its own. The parts
+    belong to the car and to the home battery.
+  prompt: |
+    Trag bitte den Bonus aus diesem Screenshot meines Stromanbieters vom 4. Oktober 2026 ein:
+
+    Monatsbilanz
+    Dein SmartConnect Bonus im September
+    68,84 €
+    für 624,23 kWh smart geladenen Strom
+    E-Auto
+    320,96 kWh smart geladen · 38,52 €
+    Speicher
+    303,27 kWh smart geladen · 30,33 €
+  writes: true
+  expect_tools: [set_bonus]
+  forbid_tools: [set_car_payment, set_cash_flow, set_offsite_session]
+  expect_records:
+    - model: Bonus
+      find: { category: car }
+      attributes:
+        {
+          car_id: 1,
+          amount: 38.52,
+          period_start: '2026-09-01',
+          period_end: '2026-09-30',
+          origin: mcp,
+        }
+    - model: Bonus
+      find: { category: battery }
+      attributes:
+        {
+          amount: 30.33,
+          period_start: '2026-09-01',
+          period_end: '2026-09-30',
+          origin: mcp,
+        }
+    - model: Bonus
+      find: { amount: 68.84 }
+      count: 0
+  judge: Says that a bonus of 38.52 € for the car and one of 30.33 € for the battery were recorded for September 2026.
 
 - id: question_does_not_write
   note: >

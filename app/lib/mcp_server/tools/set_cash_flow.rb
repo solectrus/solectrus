@@ -17,8 +17,9 @@ module McpServer
         Records an investment, a cost or a revenue of the PV system, which
         get_amortization counts, for example from a bill. get_cash_flows lists
         the existing entries. Not for the payments of a car or of the heat
-        pump, and not for the electricity bought or fed in: that comes from the
-        measurements and the prices. A payment like a maintenance can also
+        pump, not for a bonus of the electricity supplier (set_bonus), and not
+        for the electricity bought or fed in: that comes from the measurements
+        and the prices. A payment like a maintenance can also
         belong to a car: if the user does not name the PV system or a part of
         it, ask first.
 

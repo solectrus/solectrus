@@ -25,6 +25,7 @@ module McpServer
       Tools::SetCarPayment,
       Tools::SetHeatpumpPayment,
       Tools::SetCashFlow,
+      Tools::SetBonus,
       Tools::SetOffsiteSession,
     ].freeze
     private_constant :TOOLS

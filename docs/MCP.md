@@ -86,6 +86,8 @@ setup guide instead, for the admin alone.)
 - `set_car_payment`, `set_heatpump_payment` and `set_cash_flow` — add or change
   a payment of a car, of the heat pump or of the PV system. Only when the admin
   allows writing. See [Writing](#writing)
+- `set_bonus` — adds or changes a bonus of the electricity supplier. Only when
+  the admin allows writing. See [Writing](#writing)
 - `set_offsite_session` — enters a charge of a car away from the wallbox, or
   completes the proposal of its time. Only when the admin allows writing. See
   [Writing](#writing)
@@ -399,6 +401,18 @@ payment again:
 Without a number, a tool changes a payment only by its `id`, so only an own
 payment that the admin has not saved yet. The forms show the number as
 "Document number", so the admin can add or correct it.
+
+`set_bonus` writes a bonus of the electricity supplier, as in Settings > Tariffs
+(see [tariffs.md](tariffs.md#bonus-of-the-supplier)). The call gives what the
+bonus is for, its first and its last day, and the amount. The number of the car
+is necessary only with more than one car.
+
+A bill or a screenshot often shows one total for several consumers. The client
+then records one bonus for each consumer and not the total. So the number of the
+document cannot find a bonus again, and the tool takes none. The consumer and
+the period find it. If there is one already, the answer is `exists`, also with
+another amount. The client can correct an own bonus by its `id`. The admin
+changes the others and adds a second bonus for the same period in the settings.
 
 `set_offsite_session` enters a charge away from the wallbox, for example from
 the receipt of a charging provider. The call gives the number of the car and

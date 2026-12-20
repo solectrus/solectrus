@@ -40,6 +40,32 @@ describe 'Settings bonuses' do
       expect(response.parsed_body.at_css('#list').text.squish).to include('February 2025', 'Battery', '30.33')
     end
 
+    context 'with a bonus of an AI client' do
+      let!(:bonus) { create_bonus(:battery, Date.new(2025, 2, 1), 30.33).tap { it.update!(origin: :mcp) } }
+
+      it 'marks it in the list until the admin saves it' do
+        get settings_bonuses_path
+        expect(response.parsed_body.at_css('#list [aria-label="Entered by AI"]')).to be_present
+
+        patch settings_bonus_path(bonus), params: { bonus: { note: 'Checked' } }
+        expect(bonus.reload.origin).to eq('user')
+
+        get settings_bonuses_path
+        expect(response.body).not_to include('Entered by AI')
+      end
+
+      it 'names it in the head of the modal, else in the form' do
+        form = "form[action='#{settings_bonus_path(bonus)}']"
+
+        get edit_settings_bonus_path(bonus), headers: { 'Turbo-Frame' => 'modal' }
+        expect(response.body).to include('Entered by AI')
+        expect(response.parsed_body.at_css(form).text).not_to include('Entered by AI')
+
+        get edit_settings_bonus_path(bonus)
+        expect(response.parsed_body.at_css(form).text).to include('Entered by AI')
+      end
+    end
+
     context 'with several cars' do
       let(:cars) { Car.configured }
 

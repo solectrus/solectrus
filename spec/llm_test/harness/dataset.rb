@@ -166,6 +166,7 @@ module LlmTest
       seed_prices!
       seed_cash_flows!
       Car::Payment.delete_all
+      Bonus.delete_all
       Car.find(1).payments.create!(category: :insurance, date: last_month, amount: INSURANCE)
       seed_sessions!
     end

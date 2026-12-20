@@ -60,7 +60,7 @@ module McpServer
         tf = parse_timeframe(timeframe)
         raise ArgumentError, whole_days_message(timeframe) if tf.now? || tf.hours?
 
-        selected = find_car(car)
+        selected = (find_car(car) if car)
         summarize(tf)
 
         cars = selected ? [selected] : CarSelection.new(nil, timeframe: tf).offered
@@ -111,17 +111,6 @@ module McpServer
         Sensor::Summarizer.new(pending).call
       end
       private_class_method :summarize
-
-      def self.find_car(number)
-        return if number.nil?
-
-        Car.configured.find { it.id == number.to_i } ||
-          raise(ArgumentError, "Unknown car #{number}. This instance has: #{car_list}.")
-      end
-      private_class_method :find_car
-
-      def self.car_list = Car.configured.map { "#{it.id} (#{it.display_name})" }.join(', ')
-      private_class_method :car_list
 
       def self.figures(report)
         {

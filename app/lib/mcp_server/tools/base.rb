@@ -103,6 +103,15 @@ module McpServer
                 "Invalid #{label}: #{value.inspect} is not an ISO 8601 date (e.g. \"2026-06-21\")."
         end
 
+        # The configured car with the number. An unknown number names the cars of
+        # the instance, so the client can pick the right one.
+        def find_car(number)
+          Car.configured.find { it.id == number.to_i } ||
+            raise(ArgumentError, "Unknown car #{number}. This instance has: #{car_list}.")
+        end
+
+        def car_list = Car.configured.map { "#{it.id} (#{it.display_name})" }.join(', ')
+
         # An inverted range silently matches nothing, and "no entries" is an
         # answer a client believes - so the swapped dates are named instead.
         def reject_inverted_range(first_day, last_day)

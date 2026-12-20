@@ -49,14 +49,8 @@ module McpServer
         raise ArgumentError, "Missing #{missing.join(', ')}: #{missing.one? ? 'it is' : 'they are'} needed without `id`."
       end
 
-      # The car that the call gives, nil without one. An unknown number names
-      # the cars of the instance, so the client can pick the right one.
-      def car_of(args)
-        return unless args.key?(:car)
-
-        Car.configured.find { it.id == args[:car].to_i } ||
-          raise(ArgumentError, "Unknown car #{args[:car]}. This instance has: #{Car.configured.map { "#{it.id} (#{it.display_name})" }.join(', ')}.")
-      end
+      # The car that the call gives, nil without one
+      def car_of(args) = (find_car(args[:car]) if args.key?(:car))
 
       # The arguments with the date of `key` read as ISO 8601, where the call
       # gives it
@@ -78,10 +72,10 @@ module McpServer
       # else the number of its document, finds it. Without them, an entry with
       # the same values of `match` is the same payment, unless it has a number
       # of another document: then the tool adds nothing and names the entry.
-      # The block serializes an entry.
-      def record_payment(scope, reference:, attributes:, match:, arguments:, id: nil, &)
+      # The block serializes an entry, and `exists_hint` says what else to do.
+      def record_payment(scope, reference:, attributes:, match:, arguments:, id: nil, exists_hint: EXISTS_HINT, &) # rubocop:disable Metrics/ParameterLists
         entry, twin = payment_of(scope, id:, reference:, match:)
-        return { result: 'exists', entry: yield(twin), hint: EXISTS_HINT } if twin
+        return { result: 'exists', entry: yield(twin), hint: exists_hint } if twin
 
         previous = yield(entry) if entry.persisted?
         entry.assign_attributes(attributes)
@@ -100,7 +94,7 @@ module McpServer
 
         # One without a number, or any for a call without a number
         twin = (reference ? scope.where(reference: nil) : scope).find_by(match)
-        [scope.new(reference:), twin]
+        [scope.new, twin]
       end
 
       EXISTS_HINT =

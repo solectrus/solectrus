@@ -134,7 +134,11 @@ describe 'MCP payload size' do # rubocop:disable RSpec/DescribeClass
       # The age of a live price in get_current_values raised it from 49_200,
       # by ~30 bytes. A price holds for its hour, so without the note a model
       # takes a price of 40 minutes for a source that stopped.
-      'tool definitions + instructions' => 49_300,
+      #
+      # set_bonus raised it from 49_300, by ~2_300 bytes. A screenshot of a
+      # supplier names a month without a year, and a total beside the part of
+      # each consumer. The tool says what to record from it.
+      'tool definitions + instructions' => 51_600,
       'get_current_values (all sensors)' => 13_500,
       'list_sensors' => 18_000,
       'get_sensor_details (3 sensors)' => 1_000,

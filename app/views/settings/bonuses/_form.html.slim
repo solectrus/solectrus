@@ -10,6 +10,9 @@ ruby:
   )
 
 = form_page_with(model: bonus, url: bonus.persisted? ? settings_bonus_path(bonus) : settings_bonuses_path) do |f|
+  / The head of the modal names an entry of an AI client (see the view edit),
+    the form does it in the sheet of a phone and on a page of its own
+  = render OriginNote::Component.new(record: bonus) unless form_in_modal?
   / A choice of the contract and a change of the start move the end along, and
     the hint follows the choice (see bonus_period_controller.ts)
   div data-controller='bonus-period' data-bonus-period-consumer-months-value=Bonus::CONSUMER_MONTHS data-bonus-period-contract-months-value=Bonus::CONTRACT_MONTHS
