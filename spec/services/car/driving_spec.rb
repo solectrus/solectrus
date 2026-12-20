@@ -290,6 +290,113 @@ describe Car::Driving do
       end
     end
 
+    # 5 kWh of grid energy for 1.50 EUR and 25 km on each day. February costs
+    # 42 EUR before its bonus, so the bonus leaves nothing, or less.
+    context 'with a bonus of the supplier for February' do
+      def month(number) = driving.totals(Date.new(2026, number, 1).all_month)
+
+      def soc(value) = quarter.each { summary(it, :car_battery_soc_1, :last, value) }
+
+      # The bonus gives the sessions of its period a new cost
+      def bonus(amount) = create_bonus(:car, Date.new(2026, 2, 1), amount, car:)
+
+      before do
+        Price.electricity.sole.update!(value: 0.30)
+        ChargingSession.delete_all
+        SummaryValue.delete_all
+        quarter.each do |date|
+          charge(date, 5_000)
+          summary(date, :car_odometer_1, :sum, 25)
+        end
+        allow(ChargingSession).to receive(:kwh_per_percent).and_return(car.id => 0.5)
+      end
+
+      [42, 56].each do |amount|
+        it "takes #{amount} EUR off February alone, with the state of charge" do
+          soc(50)
+          bonus(amount)
+
+          expect(month(1).cost).to be_within(0.001).of(46.5)
+          expect(month(2).cost).to be_within(0.001).of(42 - amount)
+          expect(month(3).cost).to be_within(0.001).of(46.5)
+        end
+
+        it "takes #{amount} EUR off February alone, without the state of charge" do
+          bonus(amount)
+
+          expect(month(1).cost).to be_within(0.001).of(46.5)
+          expect(month(2).cost).to be_within(0.001).of(42 - amount)
+          expect(month(3).cost).to be_within(0.001).of(46.5)
+        end
+      end
+
+      it 'adds up: the days and their sources give the month' do
+        bonus(56)
+        days = driving.days(car, Date.new(2026, 2, 1).all_month)
+
+        expect(days.sum { it.last.cost }).to be_within(0.001).of(-14)
+        expect(days.sum { |date, _| driving.sources(car, date).grid.cost }).to be_within(0.001).of(-14)
+      end
+
+      # Without a grid share, the wallbox counts as PV
+      it 'takes the bonus off the wallbox without a grid share' do
+        ChargingSession.find_each { it.update!(kwh_grid: nil, cost_grid: nil) }
+        bonus(56)
+        sources = driving.sources(car, Date.new(2026, 2, 10))
+
+        expect(sources.pv.cost).to be_within(0.001).of(-0.5)
+        expect(sources.grid.cost).to eq(0)
+      end
+
+      # February then drives 4 of its 28 days: 100 km on 20 kWh
+      it 'takes only the part of the driven energy off a month with a gap in its distance' do
+        SummaryValue.where(date: Date.new(2026, 2, 5)..Date.new(2026, 2, 28)).delete_all
+        bonus(28)
+
+        expect(month(2).cost / month(2).energy_wh * 1000).to be_within(0.001).of(0.30 - 0.20)
+      end
+
+      # February charges 5 kWh and drives 700 km, on the energy of other months
+      it 'takes no more than the bonus off a month that drives more than it charges' do
+        ChargingSession.on_dates(Date.new(2026, 2, 2)..Date.new(2026, 2, 28)).delete_all
+        before = month(2).cost
+        bonus(10)
+        after = described_class.new(Car::Ledger.new(cars, described_class.reach(quarter, min_date:)), min_date:).totals(Date.new(2026, 2, 1).all_month).cost
+
+        expect(after).to be_within(0.001).of(before - 10)
+      end
+
+      # The window of February 28 holds no grid energy, but the bonus comes
+      # from the grid energy of the first days of the month
+      it 'takes the bonus off the grid on a day with PV energy alone around it' do
+        ChargingSession.on_dates(Date.new(2026, 2, 10)..quarter.end).find_each { it.update!(kwh_grid: 0) }
+        ChargingSession.reprice(quarter)
+        before = driving.sources(car, Date.new(2026, 2, 28))
+        bonus(28)
+        after = described_class.new(Car::Ledger.new(cars, described_class.reach(quarter, min_date:)), min_date:).sources(car, Date.new(2026, 2, 28))
+
+        expect(before.grid.cost).to be_within(0.001).of(0)
+        expect(after.pv.cost).to be_within(0.001).of(before.pv.cost)
+        expect(after.grid.cost).to be_within(0.001).of(-1)
+      end
+
+      it 'takes nothing off the current month after it' do
+        bonus(42)
+        travel_to Date.new(2026, 3, 20).in_time_zone.change(hour: 12)
+
+        expect(driving.totals(Date.new(2026, 3, 1)..Date.new(2026, 3, 20)).cost).to be_within(0.001).of(30)
+      end
+
+      it 'takes the same bonus off without the PV system' do
+        bonus(42)
+        ledger = Car::Ledger.new(cars, described_class.reach(quarter, min_date:))
+        without_pv = described_class.new(ledger.without_pv, min_date:)
+
+        expect(without_pv.totals(Date.new(2026, 2, 1).all_month).cost).to be_within(0.001).of(0)
+        expect(without_pv.totals(Date.new(2026, 3, 1).all_month).cost).to be_within(0.001).of(46.5)
+      end
+    end
+
     context 'with two cars' do
       let(:cars) { [car, Car.create!(id: 2)] }
 

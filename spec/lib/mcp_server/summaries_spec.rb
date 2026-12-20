@@ -58,6 +58,23 @@ describe McpServer::Summaries do
       end
     end
 
+    # A bonus of the supplier counts only with each day of its period, so
+    # the rest of both months comes on top of the limit for the timeframe
+    it 'builds the whole months of a bonus for a week over the end of a month' do
+      [5, 6].each { create_bonus(:battery, Date.new(2024, it, 1), 10) }
+
+      expect(described_class.refresh(Timeframe.new('2024-05-29..2024-06-04'))).to eq({})
+      expect(Sensor::Summarizer).to have_received(:new).with((Date.new(2024, 5, 1)..Date.new(2024, 6, 30)).to_a)
+    end
+
+    it 'leaves out the bonus of a long period and says so' do
+      travel_to Time.zone.local(2025, 1, 10, 12)
+      create_bonus(:battery, Date.new(2024, 1, 1), 100, period_end: Date.new(2024, 12, 31))
+
+      expect(described_class.refresh(Timeframe.new('2024-06-01..2024-06-02'))[:summary_note]).to include('364 other days')
+      expect(Sensor::Summarizer).to have_received(:new).with([Date.new(2024, 6, 1), Date.new(2024, 6, 2)])
+    end
+
     # Hour timeframes and "now" are answered from raw measurements, so building
     # a summary for them would be work nothing reads.
     it 'builds nothing for a timeframe that reads no summaries' do

@@ -97,6 +97,34 @@ class Car::Ledger
     }
   end
 
+  # { source => bonus } of the supplier (see Bonus) that the cost of the
+  # wallbox sessions on the given dates is already lower by: of the grid, and
+  # of the wallbox for the sessions without a grid share. A session without a
+  # price has no cost that could hold it.
+  def bonus(dates)
+    rows = Bonus.in_use? ? rows_on(dates) : []
+    rows.each_with_object({ grid: 0.0, wallbox: 0.0 }) do |row, result|
+      sums = row.sums
+      next unless row.car_id && row.kind == 'wallbox' && sums.costed?
+
+      result[:grid] += discount.call(row.car_id, row.date, sums.kwh - sums.kwh_unsplit, sums.kwh_grid)
+      result[:wallbox] += discount.call(row.car_id, row.date, sums.kwh_unsplit, sums.kwh_unsplit)
+    end
+  end
+
+  # The bonus of the wallbox sessions of a car on a day, which their cost is
+  # lower by. The energy of a session without a grid share counts as grid
+  # energy, as in Bonus::SessionDiscount. Each day of the driving asks, so
+  # without a bonus it groups no sessions.
+  def daily_bonus(car, date)
+    return 0.0 unless Bonus.in_use?
+
+    wallbox = daily_kind_sessions(car, date, 'wallbox')
+    return 0.0 if wallbox.none?
+
+    discount.call(car.id, date, wallbox.kwh, wallbox.kwh_grid + wallbox.kwh_unsplit)
+  end
+
   # The charged energy (kWh) of a percentage point of a car, nil without
   # enough sessions (see ChargingSession.kwh_per_percent)
   def kwh_per_percent(car)
@@ -108,6 +136,8 @@ class Car::Ledger
   def without_pv = @without_pv ||= Car::Ledger::WithoutPv.new(self)
 
   private
+
+  def discount = @discount ||= Bonus::SessionDiscount.new(dates)
 
   def guest_row?(row) = row.car_id.nil? && row.guest
 

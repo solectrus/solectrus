@@ -78,6 +78,50 @@ describe Balance::ConsumeDetails::Component, type: :component do
     end
   end
 
+  # The bonus is a part of the energy costs of the query
+  context 'with a bonus of the supplier' do
+    let(:base_fee) { 15.0 }
+    let(:values) { super().merge(%i[grid_bonus sum] => 20.0) }
+
+    it 'takes the bonus off the energy costs of the tariff' do
+      expect(page.text).to match(/Energy costs.*−[[:space:]]*Bonus.*\+[[:space:]]*Base fee.*=[[:space:]]*Import costs/m)
+      expect(page).to have_css('.sensor-grid-bonus.text-signal-positive .sensor-value-number', text: '20')
+      expect(page).to have_css('.sensor-grid-energy-costs .sensor-value-number', text: '55')
+      expect(page).to have_css('.sensor-grid-costs .sensor-value-number', text: '50')
+    end
+
+    context 'without a base fee' do
+      let(:base_fee) { 0.0 }
+
+      it 'shows the energy costs and the bonus' do
+        expect(page).to have_no_text('Base fee')
+        expect(page).to have_css('.sensor-grid-energy-costs .sensor-value-number', text: '70')
+      end
+    end
+
+    context 'when it is higher than the other costs' do
+      let(:grid_costs) { -50.0 }
+
+      it 'shows the sums with a minus' do
+        expect(page).to have_css('.sensor-grid-costs.text-signal-positive .sensor-value-number', text: /\A−50/)
+        expect(page).to have_css('.sensor-total-costs.text-signal-positive .sensor-value-number', text: /\A−/)
+      end
+    end
+  end
+
+  # The bonus of the contract is a part of the base fee of the query
+  context 'with a bonus of the contract' do
+    let(:base_fee) { 5.0 }
+    let(:values) { super().merge(%i[contract_bonus sum] => 10.0, %i[grid_bonus sum] => 20.0) }
+
+    it 'shows the amounts of the tariff and both bonuses in one row' do
+      expect(page).to have_css('.sensor-grid-energy-costs .sensor-value-number', text: '65')
+      expect(page).to have_css('.sensor-grid-bonus .sensor-value-number', text: '30')
+      expect(page).to have_css('.sensor-grid-base-fee .sensor-value-number', text: '15')
+      expect(page).to have_css('.sensor-grid-costs .sensor-value-number', text: '50')
+    end
+  end
+
   # A reduced grid fee (section 14a EnWG, module 1) can turn the base fee
   # into a credit
   context 'with a negative base fee' do

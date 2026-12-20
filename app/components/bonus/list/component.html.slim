@@ -1,0 +1,8 @@
+- if bonuses.any?
+  = render Ui::AmountTable::Component.new(grid_columns:, total:, unit: Currency.symbol) do
+    - groups.each do |bonus, year|
+      - if year && grouped?
+        = render Ui::GroupHeader::Component.new(title: year.to_s, href: year_path(year))
+      = render Bonus::List::Row::Component.new(bonus:, filter:, car_column: car_column?)
+- else
+  = render empty_state

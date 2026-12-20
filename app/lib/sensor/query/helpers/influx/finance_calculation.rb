@@ -40,6 +40,7 @@ module Sensor
           # included, because grid_costs, which it sums, already contains it.
           def calculated_value(sensor, dependency_values, sensor_names_with_data)
             return super if sensor.calculated?
+            return contract_bonus if sensor.name == :contract_bonus
 
             value = dynamic_value(sensor, dependency_values) || tiered_value(sensor, dependency_values) || sensor.calculate_with_prices(**dependency_values, prices:)
             sensor.with_base_fee(value, base_fee)
@@ -55,6 +56,12 @@ module Sensor
               finance_sensors.any?(&:carries_base_fee?) ? base_fee_for(priced_range) : 0
           end
 
+          # The bonus of the contract that belongs to a single data point, as a
+          # part of its base fee
+          def contract_bonus
+            (@contract_bonus ||= {})[priced_range] ||= contract_bonus_for(priced_range)
+          end
+
           # The time range whose prices apply: the timeframe, or a part of it
           # between two changes of the prices (see Influx::Total). It answers
           # #beginning, #ending and #date like a timeframe.
@@ -66,6 +73,11 @@ module Sensor
           # overrides with a rate.
           def base_fee_for(timeframe)
             BaseFee.for(timeframe)
+          end
+
+          # In the unit of the fee as well
+          def contract_bonus_for(timeframe)
+            BaseFee.new(timeframe).contract_bonus
           end
 
           # Loaded once per date, and only the price types the involved

@@ -70,6 +70,21 @@ describe Heatpump::Savings do
       expect(Heatpump::Comparison).to have_received(:new).twice
     end
 
+    # The days of a period share its bonus, so each of them counts
+    context 'with a part of the period of a bonus' do
+      let(:timeframe) { Timeframe.new('2026-01-10..2026-01-12') }
+
+      it 'calculates again with a new build of another day of the period' do
+        create_bonus(:heatpump, Date.new(2026, 1, 4), 10, period_end: Date.new(2026, 1, 20))
+        create_summary(date: Date.new(2026, 1, 5))
+        described_class.new(timeframe, heating:).amounts
+        Summary.find(Date.new(2026, 1, 5)).touch(time: 1.minute.from_now)
+
+        amounts
+        expect(Heatpump::Comparison).to have_received(:new).exactly(3).times
+      end
+    end
+
     it 'keeps the amounts of another timeframe' do
       create_summary(date: Date.new(2026, 2, 1))
 

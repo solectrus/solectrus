@@ -4,6 +4,10 @@
 # One of the two halves of grid_costs, next to grid_base_fee. Its own sensor
 # rather than an expression buried in that sum, so the breakdown in the tooltip
 # reads the very number the sum is made of.
+#
+# A bonus of the supplier (see Bonus) lowers it, whatever consumer it belongs
+# to. So the price paid per kWh falls as well (see
+# Sensor::Definitions::ElectricityRate).
 class Sensor::Definitions::GridEnergyCosts < Sensor::Definitions::FinanceBase
   value
 
@@ -19,8 +23,13 @@ class Sensor::Definitions::GridEnergyCosts < Sensor::Definitions::FinanceBase
     [:electricity]
   end
 
+  def bonus_categories = Bonus::ENERGY_SENSORS.keys
+
+  # The energy at the electricity price, which BonusAmount reads as well
+  def energy_costs_sql = electricity_cost_sql { energy_sql(:grid_import_power, it) }
+
   def sql_calculation
-    "#{electricity_cost_sql { energy_sql(:grid_import_power, it) }} / 1000.0"
+    with_bonus_sql("#{energy_costs_sql} / 1000.0")
   end
 
   def calculate_with_prices(grid_import_power:, prices:)

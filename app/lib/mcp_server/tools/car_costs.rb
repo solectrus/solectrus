@@ -100,9 +100,13 @@ module McpServer
       end
       private_class_method :preamble
 
+      # The other days in the period of a bonus come on top of the limit, as in
+      # McpServer::Summaries.refresh
       def self.summarize(timeframe)
         pending = Car::Report.pending_days(timeframe)
-        raise ArgumentError, pending_days_message(pending) if pending.size > McpServer::Summaries::MAX_DAYS
+        days = Car::Report.reach(timeframe)
+        own, others = pending.partition { days.cover?(it) }
+        raise ArgumentError, pending_days_message(pending) if own.size > McpServer::Summaries::MAX_DAYS || others.size > McpServer::Summaries::MAX_BONUS_DAYS
 
         Sensor::Summarizer.new(pending).call
       end

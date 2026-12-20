@@ -27,6 +27,11 @@ module McpServer
     MAX_DAYS = 31
     public_constant :MAX_DAYS
 
+    # What the period of a bonus of the supplier (see Bonus.days_to_build) can
+    # add to these days
+    MAX_BONUS_DAYS = 2 * MAX_DAYS
+    public_constant :MAX_BONUS_DAYS
+
     module_function
 
     # Builds the summaries `timeframe` needs and returns {}, or - where there
@@ -37,13 +42,30 @@ module McpServer
     # "Now" and the hour timeframes are answered from raw measurements and need
     # no summary at all; Summary.missing_or_stale_days_for reports nothing
     # pending for them.
+    #
+    # The limit counts the days of the timeframe. The other days in the period of
+    # a bonus come on top, so a week in a month with a bonus still gets its days.
+    # A longer period, like a whole year, stays out of the answer, which says so.
     def refresh(timeframe)
       pending = Summary.missing_or_stale_days_for(timeframe)
       return {} if pending.empty?
-      return note(pending) if pending.size > MAX_DAYS
 
-      Sensor::Summarizer.new(pending).call
-      {}
+      dates = timeframe.effective_dates
+      own, others = pending.partition { dates.cover?(it) }
+      return note(own) if own.size > MAX_DAYS
+
+      others_fit = others.size <= MAX_BONUS_DAYS
+      Sensor::Summarizer.new(others_fit ? pending : own).call
+      others_fit ? {} : bonus_note(others)
+    end
+
+    def bonus_note(pending)
+      {
+        summary_note:
+          'A bonus of the electricity supplier is missing from the costs in ' \
+            "this answer: #{pending.size} other days of its period have no " \
+            'summary yet. Open the SOLECTRUS web UI to have them built.',
+      }
     end
 
     def note(pending)

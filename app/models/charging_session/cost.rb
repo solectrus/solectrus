@@ -28,14 +28,23 @@ class ChargingSession::Cost
   #
   # `kwh_tiers` and `kwh_grid_tiers` hold the energy of tier 2 and up, as
   # { aggregation => kWh } (see Price::Schedule#electricity_cost)
-  def call(date, kwh, kwh_grid, kwh_tiers = {}, kwh_grid_tiers = {})
+  #
+  # `bonus` is the part of the bonus of the supplier (see
+  # Bonus::SessionDiscount). It lowers the cost of the grid share, or of the
+  # full energy without one.
+  def call(date, kwh, kwh_grid, kwh_tiers = {}, kwh_grid_tiers = {}, bonus: 0.0)
     return [nil, nil] unless prices.priced?(:electricity, date)
-    return [prices.electricity_cost(date, kwh, kwh_tiers)&.round(2), nil] unless kwh_grid
+
+    unless kwh_grid
+      cost = prices.electricity_cost(date, kwh, kwh_tiers)
+      return [cost && (cost - bonus).round(2), nil]
+    end
 
     grid = prices.electricity_cost(date, kwh_grid, kwh_grid_tiers)
     pv = feed_in_money(date, kwh - kwh_grid, kwh_tiers, kwh_grid_tiers)
     return [nil, nil] unless grid && pv
 
+    grid -= bonus
     [(grid + pv).round(2), grid.round(2)]
   end
 

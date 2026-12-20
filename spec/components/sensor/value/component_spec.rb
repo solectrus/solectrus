@@ -203,6 +203,38 @@ describe Sensor::Value::Component, type: :component do
         end
       end
 
+      # The result of a calculation, where the color alone is not enough
+      context 'with minus: true' do
+        let(:options) { { sign: :value_based_reverse, minus: true } }
+        let(:raw_data) { { grid_costs: -45.67 } }
+
+        it 'keeps the minus sign and the color' do
+          render_inline(component)
+
+          expect(page).to have_css('.text-signal-positive .sensor-value-number', exact_text: '−46')
+        end
+
+        context 'with a positive value' do
+          let(:raw_data) { { grid_costs: 45.67 } }
+
+          it 'shows no sign' do
+            render_inline(component)
+
+            expect(page).to have_css('.sensor-value-number', exact_text: '46')
+          end
+        end
+
+        context 'with a value that rounds to zero' do
+          let(:raw_data) { { grid_costs: -0.001 } }
+
+          it 'shows no sign' do
+            render_inline(component)
+
+            expect(page).to have_no_text('−')
+          end
+        end
+      end
+
       context 'with invalid sign value' do
         let(:options) { { sign: :invalid } }
 

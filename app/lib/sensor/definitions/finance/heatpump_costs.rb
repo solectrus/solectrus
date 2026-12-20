@@ -26,4 +26,6 @@ class Sensor::Definitions::HeatpumpCosts < Sensor::Definitions::Base
   def costs_pv_sensor_name
     :heatpump_costs_pv
   end
+
+  def bonus_sensor_name = :heatpump_bonus
 end

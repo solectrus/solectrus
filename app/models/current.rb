@@ -22,6 +22,9 @@ class Current < ActiveSupport::CurrentAttributes
   # Price.seasons_in_use?)
   attribute :seasons_in_use
 
+  # The categories with a bonus of the supplier (see Bonus.in_use?)
+  attribute :bonus_categories
+
   # The names of the prices with a dynamic entry (see Price.dynamic_names)
   attribute :dynamic_names
 end

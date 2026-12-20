@@ -10,6 +10,10 @@ class Car::EnergySources
   Source =
     Data.define(:energy_wh, :cost) do
       def +(other) = with(energy_wh: energy_wh + other.energy_wh, cost: cost + other.cost)
+
+      # Whether the source has energy or a cost (see Car::Report::Source). The
+      # sums of the days leave a tiny rest, which is no cost.
+      def counts? = energy_wh.positive? || cost.round(2).nonzero?
     end
   public_constant :Source
 
@@ -20,8 +24,8 @@ class Car::EnergySources
 
   def +(other) = with(pv: pv + other.pv, grid: grid + other.grid, offsite: offsite + other.offsite)
 
-  # { source => Source } of the sources with energy
-  def present = to_h.select { |_, source| source.energy_wh.positive? }
+  # { source => Source } of the sources with energy or a cost
+  def present = to_h.select { |_, source| source.counts? }
 
   # The same energy without the PV system: the grid gives all the energy of
   # the wallbox, and an offsite session keeps its energy and its cost. So

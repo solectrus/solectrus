@@ -5,7 +5,9 @@
 # - A wallbox session of the car outside the new period loses the car, also
 #   a car that the user chose, and the next build runs the detection on
 #   these days again (see ChargingSession::Detection). It also loses its
-#   state of charge, which belongs to the car.
+#   state of charge, which belongs to the car. The bonus of the car belongs to
+#   its other sessions of the period then, so they get a new cost (see
+#   ChargingSession::Repricing).
 # - A proposal of an offsite session of the car outside the new period
 #   goes, and the next build finds the proposals of these days again (see
 #   ChargingSession::OffsiteDetection).
@@ -33,10 +35,14 @@ class Car::PeriodChange
   attr_reader :car
 
   # The sessions of the car outside the new period: a wallbox session loses
-  # the car, a proposal goes
+  # the car, a proposal goes. The update skips the callbacks of the session, so
+  # the lock and the new cost come here.
   def release_sessions
+    Price::Invalidation.lock
     outside = car.charging_sessions.where.not(started_at: car.period_times)
+    dates = outside.wallbox.map(&:date)
     outside.wallbox.update_all(car_id: nil, assigned_manually: false, soc_from: nil, soc_to: nil) # rubocop:disable Rails/SkipsModelValidations
+    ChargingSession.reprice_bonus_periods(dates)
     outside.proposals.delete_all
   end
 

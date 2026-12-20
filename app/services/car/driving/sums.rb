@@ -3,10 +3,11 @@
 # sums, so the window of each day of a long period costs no loop over its
 # days.
 #
-# The keys are :distance (km), :energy_wh, :cost and :uncosted (the sessions
-# without a cost), and [source, :kwh or :cost] for each source of
-# Car::EnergySources. Only the comparison asks for the sources, so they have
-# running sums of their own.
+# The keys are :distance (km), :energy_wh, :cost (before the bonus of the
+# supplier), :bonus and :uncosted (the sessions without a cost), and
+# [source, :kwh or :cost] for each source of Car::EnergySources, with the cost
+# as the sessions store it. Only the comparison asks for the sources, so they
+# have running sums of their own.
 class Car::Driving::Sums
   def initialize(ledger, car)
     @ledger = ledger
@@ -30,12 +31,15 @@ class Car::Driving::Sums
   def running_sums
     @running_sums ||=
       begin
-        sums = { distance: [0.0], energy_wh: [0.0], cost: [0.0], uncosted: [0] }
+        sums = { distance: [0.0], energy_wh: [0.0], cost: [0.0], bonus: [0.0], uncosted: [0] }
         ledger.dates.each do |date|
           sessions = ledger.daily_sessions(car, date)
+          # Without a cost, there is nothing that the bonus could lower
+          bonus = sessions.costed? ? ledger.daily_bonus(car, date) : 0.0
           add(sums[:distance], ledger.daily_distance(car, date))
           add(sums[:energy_wh], sessions.kwh * 1000.0)
-          add(sums[:cost], sessions.cost)
+          add(sums[:cost], sessions.cost + bonus)
+          add(sums[:bonus], bonus)
           add(sums[:uncosted], sessions.uncosted)
         end
         sums

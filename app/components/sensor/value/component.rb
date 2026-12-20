@@ -42,6 +42,13 @@ class Sensor::Value::Component < ViewComponent::Base
     "#{NO_BREAK_SPACE}#{unit}"
   end
 
+  # With `sign:`, the color alone tells a value below zero. The result of a
+  # calculation needs its minus too (`minus: true`), or the rows do not add up
+  # for the reader. An amount that rounds to zero has none.
+  def minus?
+    options[:minus] && options[:sign].present? && raw_value.negative? && value.match?(/[1-9]/)
+  end
+
   def css_classes
     classes = ['sensor-value']
     classes << "sensor-#{sensor.name.to_s.dasherize}"
@@ -143,7 +150,7 @@ class Sensor::Value::Component < ViewComponent::Base
   end
 
   def formatter_options
-    options.except(:class, :sign, :unit, :unit_label)
+    options.except(:class, :sign, :minus, :unit, :unit_label)
   end
 
   # Extract value from either a Data object or a direct value

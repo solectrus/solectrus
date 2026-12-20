@@ -40,8 +40,19 @@ class ChargingSession::Detection::Persistence
     rows = results.flat_map { |date, sessions| merge(date, sessions, existing.fetch(date, [])) }.map { with_soc(it) }
     kept = rows.to_set { it[:started_at].to_i }
     removed = existing.values.flatten.reject { kept.include?(it.started_at.to_i) }
+    return if rows.empty? && removed.empty?
 
     ChargingSession.where(id: removed.map(&:id)).delete_all if removed.any?
+    write(rows)
+
+    # The detection knows no bonus, and all sessions in the period of a bonus share
+    # it. Days without a session keep their shares, so they return above.
+    ChargingSession.reprice_bonus_periods(results.keys)
+  end
+
+  private
+
+  def write(rows)
     return if rows.empty?
 
     ChargingSession.upsert_all(
@@ -50,8 +61,6 @@ class ChargingSession::Detection::Persistence
       update_only: UPDATED_COLUMNS,
     )
   end
-
-  private
 
   # { local date => [detected wallbox session, ...] } of the given dates
   def existing_by_date(dates)

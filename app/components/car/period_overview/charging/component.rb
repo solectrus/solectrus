@@ -52,7 +52,7 @@ class Car::PeriodOverview::Charging::Component < ViewComponent::Base
       Car::Tooltip::Component::Part.new(label: t('sensors.car_charging'), value: energy, href: chart_href(:car_charging)),
       *energy_parts,
       (Car::Tooltip::Component::Part.new(label: t('sensors.car_charging_costs'), value: cost.value, href: chart_href(:car_charging_costs)) if report.sessions.cost?),
-      *cost.parts.reject(&:color),
+      *cost.parts,
     ].compact
     Car::Figure.new(sensor_name: :car_charging, value: energy, title: t('car_breakdown.charging'), parts:, notes: cost.notes)
   end
@@ -69,18 +69,20 @@ class Car::PeriodOverview::Charging::Component < ViewComponent::Base
   # The cost beside the charged energy
   def cost_cell = Car::PeriodOverview::Card::Component::Cell.new(figure: cost_figure, label: t('.cost'))
 
-  # The cost, which the title of its tooltip names, with the cost of each
-  # source as a sum: each one after the first with a plus sign, and the cost
-  # with an equals sign below them. The cost of the guest is a part of the
-  # cost, so it has neither.
+  # The cost, which the title of its tooltip names, with its summands: each one
+  # after the first with its sign, and the cost with an equals sign below them.
+  # The cost of the guest is a part of the cost, so it has neither.
   def cost_figure
     figure = plain_cost_figure
-    sources = figure.parts.select(&:color)
-    return figure unless sources.many?
+    return figure unless report.sessions.cost?
+    return figure if summands.one? && !guest_cost
 
-    summands = sources.map { it == sources.first ? it : it.with(value: safe_join(['+ ', it.value])) }
-    total = Car::Tooltip::Component::Part.new(label: t('.total'), value: safe_join(['= ', figure.value]))
-    figure.with(parts: [*summands, total, *figure.parts.reject(&:color)])
+    parts =
+      summands.zip(rounded_cost.parts).map.with_index do |(summand, value), index|
+        Car::Tooltip::Component::Part.new(label: summand.label, value: index.zero? ? currency(value) : signed_currency(value), color: summand.color)
+      end
+    parts << Car::Tooltip::Component::Part.new(label: t('.total'), value: safe_join(['= ', cost_value(rounded_cost.sum, sign: :neutral, minus: true, **rounded_cost.options)])) if summands.many?
+    figure.with(parts: [*parts, *figure.parts])
   end
 
   # The link to the list of the sessions, with the sessions that the numbers
@@ -147,43 +149,56 @@ class Car::PeriodOverview::Charging::Component < ViewComponent::Base
     @shares.fetch(key, 0)
   end
 
-  # Sessions without a price have no cost, so their sum of 0 is no number. A
-  # cost without the cost of each session is a minimum with a sign. The
-  # tooltip has the cost of each source, the cost of the guest, and why the
-  # cost is a minimum.
+  # Sessions without a price have no cost, so their sum of 0 is no number. The
+  # tooltip has the cost of the guest, which the cost of "all" holds, and why
+  # the cost is a minimum.
   def plain_cost_figure
     @plain_cost_figure ||= begin
       sessions = report.sessions
-      cost = (safe_join([('≥ ' unless sessions.costed?), render(Sensor::Value::Component.new(sessions.cost, :total_costs))]) if sessions.cost?)
-      Car::Figure.new(sensor_name: :car_charging_costs, title: t('.cost_title'), value: cost || '–', parts: cost_parts, notes: cost_notes(sessions))
+      parts = guest_cost ? [Car::Tooltip::Component::Part.new(label: t('.guest'), value: currency(guest_cost))] : []
+      Car::Figure.new(sensor_name: :car_charging_costs, title: t('.cost_title'), value: sessions.cost? ? cost_value(sessions.cost) : '–', parts:, notes: cost_notes(sessions))
     end
   end
+
+  # A cost without the cost of each session is a minimum with a sign
+  def cost_value(cost, **) = safe_join([('≥ ' unless report.sessions.costed?), render(Sensor::Value::Component.new(cost, :total_costs, **))])
 
   # Why the cost is a minimum
   def cost_notes(sessions) = [(t('charging_sessions.cost_incomplete') if sessions.cost? && !sessions.costed?)].compact
 
-  # The cost of each source in the color of the bar, and on "all" the cost
-  # of the guest, which the cost holds. A single source without the guest
-  # would repeat the cost.
-  def cost_parts
-    @cost_parts ||=
-      if report.sessions.cost? && (sources.many? || guest_cost)
+  # A part of the cost in the color of its source
+  Summand = Data.define(:key, :label, :amount) do
+    def color = Car::ChargingSource[key].color
+  end
+  private_constant :Summand
+
+  # The cost of each source, also one without energy. With a bonus of the
+  # supplier, the cost of the grid splits into the energy costs of the tariff and
+  # the bonus, as in SplittedCosts::Component. So does the cost of the wallbox, for the sessions
+  # without a grid share (see ChargingSession::Cost).
+  def summands
+    @summands ||=
+      report.sources.select(&:counts?).flat_map do |source|
+        key = source.key
+        bonus = report.bonus.fetch(key, 0.0)
+        next Summand.new(key:, label: t(cost_label_key(key)), amount: source.cost) if bonus.round(2).zero?
+
         [
-          *sources.map { source_part(it) },
-          (Car::Tooltip::Component::Part.new(label: t('.guest'), value: currency(guest_cost)) if guest_cost),
-        ].compact
-      else
-        []
+          Summand.new(key:, label: t('sensors.grid_energy_costs_short'), amount: source.cost + bonus),
+          Summand.new(key:, label: t('sensors.grid_bonus_short'), amount: -bonus),
+        ]
       end
+  end
+
+  # The summands, rounded to add up to the cost as shown. The cost of the grid
+  # takes the rest, or the one of the wallbox without it.
+  def rounded_cost
+    @rounded_cost ||= RoundedSum.new(summands.map(&:amount), rest: summands.index { it.key.in?(%i[grid wallbox]) }, unit: :money)
   end
 
   def energy_part(source)
     style = Car::ChargingSource[source.key]
     Car::Tooltip::Component::Part.new(label: t(style.label_key), value: render(energy_value(source.kwh)), color: style.color, percent: share_of(source.key))
-  end
-
-  def source_part(source)
-    Car::Tooltip::Component::Part.new(label: t(cost_label_key(source.key)), value: currency(source.cost), color: Car::ChargingSource[source.key].color)
   end
 
   # The cost of the guest sessions, which "all" holds, or nil
@@ -194,7 +209,9 @@ class Car::PeriodOverview::Charging::Component < ViewComponent::Base
     guest.cost if guest.cost? && guest.cost.positive?
   end
 
-  def currency(value) = Sensor::ValueFormatter.new(value, unit: Sensor::Registry[:total_costs].unit).to_s
+  def currency(value) = Sensor::ValueFormatter.new(value, unit: :money, **rounded_cost.options).to_s
+
+  def signed_currency(value) = "#{value.negative? ? '−' : '+'} #{currency(value.abs)}"
 
   # The wallbox sessions that are not assigned. "all" names them, because its
   # numbers leave them out. They can be the charge of any car or of the guest,

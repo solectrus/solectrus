@@ -108,9 +108,11 @@ module Price::Invalidation
 
   # A change of a price and the writes of a build of the summaries wait for
   # each other until the first one commits. So a build cannot write the
-  # tiers of a tariff that a change replaced in the meantime. PostgreSQL
-  # names an advisory lock by a number, so the number comes from the name of
-  # the table.
+  # tiers of a tariff that a change replaced in the meantime. A change of a
+  # bonus or of the car of a session waits as well, so the sessions of the
+  # build get their part of the bonus (see Bonus and
+  # ChargingSession::Repricing). PostgreSQL names an advisory lock by a number,
+  # so the number comes from the name of the table.
   def self.lock
     Price.connection.execute("SELECT pg_advisory_xact_lock(hashtext('prices'))")
   end

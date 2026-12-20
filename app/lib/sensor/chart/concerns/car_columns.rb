@@ -45,9 +45,10 @@ module Sensor
           timeframe.partial_period?(period_start(column.begin), sql_grouping_period)
         end
 
-        # Nil for an empty column, so it has no bar
+        # Nil for an empty column, so it has no bar. A cost can be below zero
+        # with a bonus of the supplier (see Bonus::SessionDiscount).
         def presence(value)
-          value if value&.positive?
+          value if value&.round(2)&.nonzero?
         end
       end
     end

@@ -1,7 +1,9 @@
 # A ledger as if the grid gave all the energy of the wallbox: each kWh at the
 # electricity price of the day, at the amount of its tier of the tariff
 # (#6250). An offsite session keeps its cost. A day
-# before the first electricity price has no cost for its wallbox sessions.
+# before the first electricity price has no cost for its wallbox sessions. A
+# bonus of the supplier counts in full, because it is there without the PV
+# system too.
 # The car without the PV system of the comparison with a combustion car
 # drives on it (see Car::Comparison), and each other value is the one of the
 # ledger.
@@ -13,6 +15,7 @@ class Car::Ledger::WithoutPv < SimpleDelegator
 
     offsite = daily_kind_sessions(car, date, 'offsite')
     cost = electricity_cost(date, wallbox)
+    cost -= daily_bonus(car, date) if cost
     sessions.with(
       cost: offsite.cost + (cost || 0.0),
       uncosted: offsite.uncosted + (cost ? 0 : wallbox.rows),

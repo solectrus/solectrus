@@ -1,0 +1,30 @@
+/ A row of the grid from lg up, each cell in one line: the period, the
+  category, the car, the note and the amount. Below, the same cells form a cell
+  of a grouped list: the note over the period, the category and the car, the
+  amount at the right.
+= render Ui::TableRow::Component.new(href: edit_path, nav_title:, css_class: 'group') do |row|
+  / The place of the mark of an AI client at the end of the column of the
+    period
+  .flex.items-center.gap-1.5.lg:whitespace-nowrap.lg:p-2.lg:tabular-nums.max-lg:col-start-1.max-lg:row-start-2.max-lg:min-w-0.max-lg:text-subhead.max-lg:text-muted
+    / A long period wraps on a phone, so the category stays
+    = row.link do
+      = period
+      span.lg:hidden
+        = " · #{category_name}"
+        - if car_column? && bonus.car
+          = " · #{bonus.car.short_name}"
+    span.max-lg:hidden = render Ui::FilterLink::Component.new(filter:, narrowed: filter.with_year(bonus.period_start), label: t('.filter_by_year'))
+    = render OriginBadge::Component.new(record: bonus)
+  .inline-flex.items-center.gap-1.5.whitespace-nowrap.p-2.max-lg:hidden
+    = render Bonus::CategoryPill::Component.new(category: bonus.category)
+    = render Ui::FilterLink::Component.new(filter:, narrowed: filter.with_category(bonus.category), label: t('.filter_by_category'))
+  - if car_column?
+    / Only a bonus for a car has one
+    .inline-flex.items-center.gap-1.5.whitespace-nowrap.p-2.max-lg:hidden
+      - if bonus.car
+        = render Car::Badge::Component.new(car: bonus.car, short: true)
+        = render Ui::FilterLink::Component.new(filter:, narrowed: filter.with_car(bonus.car), label: t('.filter_by_car'))
+  .truncate.lg:p-2.lg:text-callout.lg:text-muted.max-lg:col-start-1.max-lg:row-start-1.max-lg:text-headline.max-lg:text-fg
+    = bonus.note || category_name
+  .tabular-nums.text-right.whitespace-nowrap.lg:p-2.max-lg:col-start-2.max-lg:row-span-2.max-lg:row-start-1.text-signal-positive
+    = amount

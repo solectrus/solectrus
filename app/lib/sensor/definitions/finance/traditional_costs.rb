@@ -16,11 +16,15 @@ class Sensor::Definitions::TraditionalCosts < Sensor::Definitions::FinanceBase
     true
   end
 
+  # Alike for the bonuses of the supplier, but not for the one of the battery:
+  # there is no battery without the PV system, so its bonus is a saving.
+  def bonus_categories = %i[car heatpump]
+
   def sql_calculation
     deps = dependencies
     cost = electricity_cost_sql { |aggregation| "(#{deps.map { energy_sql(it, aggregation) }.join(' + ')})" }
 
-    with_base_fee_sql("#{cost} / 1000.0")
+    with_base_fee_sql(with_bonus_sql("#{cost} / 1000.0"))
   end
 
   # The fee itself is added by Sensor::Definitions::FinanceBase#with_base_fee.

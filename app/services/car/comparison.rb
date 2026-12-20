@@ -122,8 +122,8 @@ class Car::Comparison # rubocop:disable Metrics/ClassLength
 
   # { source => Car::EnergySources::Source } of the car, with and without
   # the PV system: the energy and the cost by the source of the charged
-  # energy, a source without energy left out. They add up to the energy and
-  # the cost.
+  # energy, a source without energy and cost left out. They add up to the
+  # energy and the cost.
   def sources = energy_sources.present
   def sources_without_pv = energy_sources.without_pv(cost_without_pv).present
 

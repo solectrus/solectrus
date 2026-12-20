@@ -18,6 +18,7 @@ module PlaceVisitsBuild
   def pending_visit_days
     return [] unless Place::VisitDetection.enabled?
 
-    Summary.missing_or_stale_days_for(build_timeframe)
+    # The lists show no costs
+    Summary.missing_or_stale_days_for(build_timeframe, bonuses: Bonus.none)
   end
 end

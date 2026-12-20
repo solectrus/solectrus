@@ -385,6 +385,8 @@ Rails.application.routes.draw do
       get '(:name)', on: :collection, action: :index, as: ''
     end
 
+    resources :bonuses, except: :show
+
     resource :heatpump, only: %i[edit update], path_names: { edit: '' }
     resources :heatpump_payments, except: :show
     resources :cars, only: %i[index edit update]

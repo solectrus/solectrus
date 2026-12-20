@@ -47,6 +47,10 @@ class Car < ApplicationRecord
   has_many :place_visits, dependent: :delete_all
   has_many :payments, class_name: 'Car::Payment', dependent: :delete_all, inverse_of: :car
 
+  # A bonus lowers the costs of the grid as well (see Bonus), so it must not go
+  # with the car
+  has_many :bonuses, dependent: :restrict_with_error, inverse_of: :car
+
   # The fuel of the combustion car that the car compares with, nil without a
   # comparison. Its prices come from InfluxDB (see Car::FuelPrices).
   enum :fuel_type, { petrol: 'petrol', diesel: 'diesel', lpg: 'lpg' }, prefix: :fuel, validate: { allow_nil: true }
@@ -65,8 +69,7 @@ class Car < ApplicationRecord
   validates :fuel_consumption, presence: true, if: :fuel_type
   validates :combustion_tax, numericality: { greater_than_or_equal_to: 0, less_than: 1_000_000 }, allow_nil: true
   validate :period_in_order
-  validate :offsite_sessions_in_period, if: -> { will_save_change_to_active_from? || will_save_change_to_active_until? }
-  validate :payments_in_period, if: -> { will_save_change_to_active_from? || will_save_change_to_active_until? }
+  validate :offsite_sessions_in_period, :payments_in_period, :bonuses_in_period, if: -> { will_save_change_to_active_from? || will_save_change_to_active_until? }
 
   # A new car takes its number as short name, until the user gives it one
   before_validation -> { self.short_name ||= id&.to_s }, on: :create
@@ -226,6 +229,17 @@ class Car < ApplicationRecord
     return if outside.zero?
 
     errors.add(:base, :payments_outside, count: outside)
+  end
+
+  # The period of a bonus holds a day of the period of use (see Bonus), so a
+  # change must keep such a day for each bonus of the car
+  def bonuses_in_period
+    return if new_record? || active_from.nil?
+
+    outside = bonuses.pluck(:period_start, :period_end).count { |from, to| !active_during?(from..to) }
+    return if outside.zero?
+
+    errors.add(:base, :bonuses_outside, count: outside)
   end
 
   def clear_current

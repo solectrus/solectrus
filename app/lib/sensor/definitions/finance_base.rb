@@ -97,6 +97,11 @@ class Sensor::Definitions::FinanceBase < Sensor::Definitions::Base
     value ? value + base_fee : base_fee
   end
 
+  # The consumers whose bonus of the supplier (see Bonus) this sensor carries,
+  # as the categories of Bonus (see #with_bonus_sql). The values from InfluxDB,
+  # like the chart of a day, have no bonus: it is known for whole days alone.
+  def bonus_categories = []
+
   # What energy costs at the electricity price, by the tiers of the tariff
   # (#6250): the energy of tier 1 at its amount, of each other tier at its
   # own. Tier 1 is the energy minus the other tiers, so with three tiers
@@ -253,6 +258,19 @@ class Sensor::Definitions::FinanceBase < Sensor::Definitions::Base
   # The base fee term alone, zero on a day without a fee.
   def base_fee_sql
     coalesce(BASE_FEE_COLUMN)
+  end
+
+  # `expression` with the bonuses that fall on one day of the daily CTE.
+  # Without a bonus for one of them, the SQL stays as it is, so the query runs
+  # without the join of the bonuses. A bonus lowers costs. A sensor of savings
+  # adds it instead, with the factor 1.
+  def with_bonus_sql(expression, factor: -1)
+    return expression if bonus_categories.empty?
+
+    categories = bonus_categories & Bonus.consumers_in_use
+    return expression if categories.empty?
+
+    "(#{expression} + #{factor} * (#{categories.map { coalesce("bonus_#{it}") }.join(' + ')}))"
   end
 
   # Helper for Wh to kWh conversion

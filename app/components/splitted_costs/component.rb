@@ -5,14 +5,19 @@ class SplittedCosts::Component < ViewComponent::Base
   # saying so, otherwise the missing amount reads as "free".
   #
   # base_fee is the part of grid_costs that is the base fee of the tariff. Only
-  # the house carries one, and the breakdown then reads as a calculation:
-  # base fee + energy costs = grid costs, + opportunity costs = total.
+  # the house carries one. bonus is the amount that the supplier credits for
+  # this consumer (see Bonus), which grid_costs is already lower by. The one of
+  # the house is the bonus of the contract, which base_fee is lower by as well,
+  # so the row of the fee shows the one of the tariff. With one of them, the
+  # breakdown reads as a calculation: base fee + energy costs - bonus = grid
+  # costs, + opportunity costs = total.
   def initialize( # rubocop:disable Metrics/ParameterLists
     power_grid_ratio:,
     costs: nil,
     grid_costs: nil,
     pv_costs: nil,
     base_fee: nil,
+    bonus: nil,
     note: nil,
     show_power_breakdown: true
   )
@@ -20,6 +25,7 @@ class SplittedCosts::Component < ViewComponent::Base
     @costs = costs
     @grid_costs = grid_costs
     @base_fee = base_fee
+    @bonus = bonus
     @pv_costs = pv_costs
     @power_grid_ratio = power_grid_ratio
     @note = note
@@ -35,12 +41,9 @@ class SplittedCosts::Component < ViewComponent::Base
     breakdown? ? rounded.sum : @costs
   end
 
-  # With a base fee, the subtotal of the two rows as shown
+  # The subtotal of the rows of the calculation as shown
   def grid_costs
-    return unless @grid_costs
-    return rounded.parts.first unless base_fee?
-
-    (base_fee + energy_costs).round(precision)
+    rounded.parts.first(3).sum.round(precision) if @grid_costs
   end
 
   def base_fee
@@ -48,7 +51,12 @@ class SplittedCosts::Component < ViewComponent::Base
   end
 
   def energy_costs
-    rounded.parts.second if base_fee?
+    rounded.parts.second if calculation?
+  end
+
+  # Below zero, because it lowers the costs
+  def bonus
+    rounded.parts.third if bonus?
   end
 
   def pv_costs
@@ -56,13 +64,20 @@ class SplittedCosts::Component < ViewComponent::Base
   end
 
   def base_fee?
-    @grid_costs && @base_fee&.nonzero?
+    tariff_fee.nonzero?
   end
+
+  def bonus?
+    credit.nonzero?
+  end
+
+  # Whether the grid costs split into rows of their own
+  def calculation? = base_fee? || bonus?
 
   # The sign in front of a row of the calculation. The first row has none, but
   # keeps the space, so all labels start in one column.
   def operator(sign)
-    return unless base_fee?
+    return unless calculation?
 
     tag.span(sign, class: 'inline-block w-4')
   end
@@ -93,18 +108,18 @@ class SplittedCosts::Component < ViewComponent::Base
 
   private
 
+  # The base fee without the bonus of the contract
+  def tariff_fee = @grid_costs && @base_fee ? @base_fee + credit : 0.0
+
+  # The bonus as a positive value
+  def credit = @grid_costs ? @bonus.to_f : 0.0
+
   def rounded
     @rounded ||= RoundedSum.new(raw_parts, unit: :money)
   end
 
-  # With a base fee, the grid costs split into the fee and the energy costs, in
-  # the order of GridCosts::Breakdown::Component, so all three rows add up to the
-  # total as shown.
-  def raw_parts
-    if base_fee?
-      [@base_fee, @grid_costs - @base_fee, @pv_costs.to_f]
-    else
-      [@grid_costs.to_f, @pv_costs.to_f]
-    end
-  end
+  # The grid costs split into the fee, the energy costs and the bonus, in the
+  # order of GridCosts::Breakdown::Component, so all rows add up to the total as
+  # shown. Without a fee and a bonus, the energy costs are all of them.
+  def raw_parts = [tariff_fee, @grid_costs.to_f - tariff_fee + credit, -credit, @pv_costs.to_f]
 end

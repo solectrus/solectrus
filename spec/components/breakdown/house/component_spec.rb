@@ -39,6 +39,25 @@ describe Breakdown::House::Component, type: :component do
     )
   end
 
+  # A bonus of the supplier can be higher than the costs of the house
+  it 'shows the costs of the house below zero' do
+    values = { house_costs: -2.0, house_costs_grid: -3.0, house_costs_pv: 1.0, house_without_custom_costs: -2.3, custom_01_costs: 0.3, custom_01_costs_grid: 0.2, custom_01_costs_pv: 0.1 }
+    costs = Sensor::Data::Single.new({ **data.raw_data, **values }, timeframe:, times: { house_power: updated_at })
+    component = described_class.new(data: HouseBalance.new(costs), timeframe:, sensor_name: :house_power)
+
+    expect(render_inline(component).css('#tooltip-content-house_power .splitted-costs')).to be_present
+  end
+
+  # The base fee of the query is already lower by the bonus of the contract
+  it 'shows the base fee of the tariff and the bonus of the contract' do
+    values = { house_costs: 6.0, house_costs_grid: 5.0, house_costs_pv: 1.0, house_without_custom_costs: 5.7, custom_01_costs: 0.3, custom_01_costs_grid: 0.2, custom_01_costs_pv: 0.1, grid_base_fee: 2.0, contract_bonus: 10.0 }
+    costs = Sensor::Data::Single.new({ **data.raw_data, **values }, timeframe:, times: { house_power: updated_at })
+    component = described_class.new(data: HouseBalance.new(costs), timeframe:, sensor_name: :house_power)
+    text = render_inline(component).css('#tooltip-content-house_power .splitted-costs').text.squish
+
+    expect(text).to match(/Base fee.*12\.00.*Energy costs.*3\.00.*Bonus.*10\.00.*Grid costs.*5\.00/)
+  end
+
   describe '#table_rows' do
     it 'includes sensors with non-zero values' do
       sensors = component.table_rows.map { |r| r[:sensor].name }

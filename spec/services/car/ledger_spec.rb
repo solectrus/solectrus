@@ -37,6 +37,26 @@ describe Car::Ledger do
     expect(ledger.daily_sessions(car, Date.new(2026, 1, 9))).to eq(ChargingSession::Sums.empty)
   end
 
+  # The wallbox sessions of the car share it by their energy, and no other
+  # session has a part
+  it 'sums the bonus of the supplier in the cost of the sessions' do
+    create_bonus(:car, january.begin, 2, car:)
+    create_bonus(:car, january.begin, 5, car: other_car)
+    ledger = described_class.new([car], january)
+
+    expect(ledger.bonus(january)).to match(grid: 0.0, wallbox: be_within(0.001).of(2))
+    expect(ledger.sessions(january).cost).to be_within(0.01).of((11 * 0.2545) + 4 - 2)
+    expect(ledger.bonus(Date.new(2026, 1, 11)..january.end)).to eq(grid: 0.0, wallbox: 0.0)
+  end
+
+  # The energy of a session without a grid share counts as grid energy
+  it 'gives the grid and the sessions without a split their part of the bonus' do
+    ChargingSession.find_by!(car:, kwh: 10).update!(kwh_grid: 4)
+    create_bonus(:car, january.begin, 2, car:)
+
+    expect(described_class.new([car], january).bonus(january)).to match(grid: be_within(0.001).of(1.6), wallbox: be_within(0.001).of(0.4))
+  end
+
   it 'sums the guest sessions and the sessions that are not assigned' do
     expect(ledger.guest_sessions(january).kwh).to eq(5.0)
     expect(ledger.unassigned_sessions(january).kwh).to eq(7.0)

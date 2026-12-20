@@ -73,6 +73,14 @@ describe GridImport::Rate::Component, type: :component do
       expect(figure(Timeframe.new('2026-W15'))).not_to include('Ø')
     end
 
+    it 'shows it for a week in a month with a bonus' do
+      Price.create!(name: :electricity, starts_at: '2026-01-01', amount_per_kwh: 0.31)
+      create_bonus(:battery, Date.new(2026, 4, 1), 10)
+
+      expect(figure(Timeframe.new('2026-W15'))).to include('Ø')
+      expect(figure(Timeframe.new('2026-W10'))).not_to include('Ø')
+    end
+
     it 'shows it for a week with a new price' do
       Price.create!(name: :electricity, starts_at: '2026-01-01', amount_per_kwh: 0.31)
       Price.create!(name: :electricity, starts_at: '2026-04-08', amount_per_kwh: 0.33)

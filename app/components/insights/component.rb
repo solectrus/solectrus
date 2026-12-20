@@ -184,11 +184,12 @@ class Insights::Component < ViewComponent::Base
     SplittedCosts::Component.new(
       power_grid_ratio: insights.power_grid_ratio,
       costs: insights.costs,
-      grid_costs: insights.costs_grid,
-      pv_costs: insights.costs_pv,
       base_fee: insights.base_fee,
+      **cost_parts,
     )
   end
+
+  def cost_parts = { grid_costs: insights.costs_grid, pv_costs: insights.costs_pv, bonus: insights.bonus }
 
   # The heat pump page shows the costs on a card of their own, with insights
   # of their own. The energy there leaves them out, as its tooltip does.
@@ -209,9 +210,8 @@ class Insights::Component < ViewComponent::Base
 
     SplittedCosts::Component.new(
       power_grid_ratio: nil,
-      grid_costs: insights.costs_grid,
-      pv_costs: insights.costs_pv,
       show_power_breakdown: false,
+      **cost_parts,
     )
   end
 end

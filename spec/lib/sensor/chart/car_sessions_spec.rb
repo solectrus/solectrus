@@ -60,6 +60,18 @@ describe Sensor::Chart::CarSessions do
     end
   end
 
+  # The bonus of the supplier can be higher than the cost of the grid energy
+  context 'with a grid cost below zero' do
+    let(:timeframe) { Timeframe.new('2026') }
+    let(:cars) { [other_car] }
+
+    before { ChargingSession.where(car: other_car).update_all(cost: 1, cost_grid: -1) } # rubocop:disable Rails/SkipsModelValidations
+
+    it 'keeps it, so the parts add up to the cost' do
+      expect(column(chart, 6)).to eq('wallbox_costs_pv' => 2.0, 'wallbox_costs_grid' => -1.0, 'offsite' => nil)
+    end
+  end
+
   context 'with a week without a session' do
     let(:timeframe) { Timeframe.new('2026-W30') }
 

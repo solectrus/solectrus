@@ -766,6 +766,23 @@ The block gets the aggregation (`:sum`, `:sum_tier2` and up) and gives the SQL o
 
 `calculate_with_prices` keeps one amount per call. The InfluxDB paths call it once for each tier with the amount of that tier (see `Influx::FinanceCalculation`).
 
+### Bonus
+
+The bonus of a consumer (see [tariffs.md](tariffs.md#bonus-of-the-supplier)) follows the pattern of the base fee. A sensor declares the consumers whose bonus it carries with `bonus_categories`. The default is none. `with_bonus_sql` puts the term into the `sql_calculation`. The daily CTE has a column for each consumer, for example `bonus_car`. Without a bonus, the SQL stays the same. The InfluxDB paths have no such bonus.
+
+| Sensor                                      | Bonus of                       | Effect                |
+| ------------------------------------------- | ------------------------------ | --------------------- |
+| `grid_energy_costs`                         | Every consumer                 | Lowers the costs      |
+| `wallbox_costs_grid`, `heatpump_costs_grid` | Its own consumer               | Lowers the costs      |
+| `traditional_costs`                         | Every consumer but the battery | Lowers the costs      |
+| `battery_savings`                           | The battery                    | Raises the savings    |
+| `grid_bonus`                                | Every consumer                 | The amount on its own |
+| `wallbox_bonus`, `heatpump_bonus`           | Its own consumer               | The amount on its own |
+
+The tooltips of the costs show the amount as a row of its own, next to the energy costs without it. A power sensor names the bonus of its costs with `bonus_sensor_name`. The sensors with an amount share the module `BonusAmount`, and each one names the costs that hold its bonus with `costs_sensor_name`.
+
+The bonus of the contract is not a part of these sensors. It lowers the base fee of each day, in `pb_base_fee_per_day` and in `BaseFee`, so each sensor that carries the fee carries the bonus too. `contract_bonus` gives the amount on its own, also in the InfluxDB paths. The tooltips add it to the fee again, so they show the base fee of the tariff and the bonus in a row of its own.
+
 ### Helper Methods
 
 **Available in FinanceBase:**
@@ -774,6 +791,7 @@ The block gets the aggregation (`:sum`, `:sum_tier2` and up) and gives the SQL o
 - `greatest(expression, fallback)` → GREATEST SQL function
 - `coalesce(expression, fallback)` → COALESCE SQL function
 - `with_base_fee_sql(expression)` → the expression plus the base fee of one day, if the sensor carries the fee
+- `with_bonus_sql(expression, factor: -1)` → the expression less the bonus of one day, if the sensor carries one. A sensor of savings adds the bonus with the factor `1`
 - `electricity_cost_sql { |aggregation| ... }` → the energy priced by the tiers of the tariff
 - `energy_sql(sensor, aggregation, coalesce: true)` → the column of a sensor in the daily CTE, `0` for a tier without values
 

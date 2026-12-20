@@ -33,7 +33,7 @@
           .flex.items-baseline.gap-1 data= { 'stats-with-chart--component-target': sensor_name == :house_power ? 'current' : nil, 'sensor-name': sensor_name, value: data.house_power, time: data.time.to_i }
             = render Sensor::Value::Component.new(data.house_power || 0, :house_power, context: timeframe.now? ? :rate : :total)
 
-          - if !timeframe.now? && data.house_costs&.positive?
+          - if !timeframe.now? && data.house_costs&.nonzero?
             .hidden id="tooltip-content-house_power" data-tooltip-target="html"
               .tooltip-layout
                 = render Ui::Tooltip::Header::Component.new(title: Sensor::Registry[:house_power].display_name, sensor_name: :house_power, value: data.house_power || 0, total: true)
@@ -43,6 +43,7 @@
                     grid_costs: data.house_costs_grid,
                     pv_costs: data.house_costs_pv,
                     base_fee: (data.try(:grid_base_fee) if Sensor::Registry[:house_power].costs_carry_base_fee?),
+                    bonus: data.try(:contract_bonus),
                   ) do
                   = render EnergySources::Component.new(timeframe:, sensor_name: :house_power, total: data.house_power)
 

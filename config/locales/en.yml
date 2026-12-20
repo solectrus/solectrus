@@ -192,6 +192,11 @@ en:
     grid_costs_short: Grid costs
     grid_base_fee: Grid connection base fee
     grid_base_fee_short: Base fee
+    grid_bonus: Bonus of the electricity supplier
+    grid_bonus_short: Bonus
+    contract_bonus: Bonus for the contract
+    wallbox_bonus: EV charging bonus
+    heatpump_bonus: Heat pump bonus
     grid_energy_costs: Grid energy costs
     grid_energy_costs_short: Energy costs
     autarky: Autarky
@@ -523,6 +528,7 @@ en:
       cash_flows: Cash flows for the amortization
       electricity: Price of the electricity from the grid
       feed_in: Compensation for the feed-in
+      bonuses: Bonus of the electricity supplier
       grid_fee: Time-variable grid fee
       generators: Generation and forecast
       consumers: Consumers in the house
@@ -620,6 +626,13 @@ en:
         The standing charge of a gas connection does not belong here, because the gas price includes it.
       payments_intro: The running costs of the heat pump, for example the maintenance, repairs or a meter of its own, reduce the savings.
       heating_tab: Heating
+    bonuses:
+      name: Bonus
+      new: New bonus
+      edit: Edit bonus
+      contract_hint: For example for new customers. Lowers the base fee, spread evenly over the period.
+      consumer_hint: Makes the grid energy for it cheaper in the whole period.
+      amount_hint: Total for the period, including VAT
     heatpump_payments:
       name: Payments
       new: New payment
@@ -654,7 +667,7 @@ en:
       new: Add cash flow
       edit: Edit cash flow
       amount_hint: "Negative: outgoing payment (e.g. purchase or repair)\nPositive: incoming payment (e.g. subsidy or compensation)"
-      category_hint: Determines how the amount enters the amortization – investment raises the investment base, subsidy/refund lower it, operating cost/repair/compensation affect the operating cash flow, manual savings extend it to periods without measured data, other stays neutral.
+      category_hint: Determines how the amount enters the amortization – investment raises the investment base, subsidy/refund lower it, operating cost/repair/compensation affect the operating cash flow, manual savings extend it to periods without measured data, other stays neutral. A bonus of the electricity supplier belongs to the tariffs.
       groups:
         investment_base: Investment base
         operating: Operating
@@ -770,6 +783,17 @@ en:
           subsidy: Subsidy
           ghg_quota: GHG quota
           sale: Sale
+      bonus:
+        assignment: Applies to
+        period_start: Applies from
+        period_end: Applies until
+        amount: Amount
+        note: Note
+        categories:
+          car: Electric vehicle
+          heatpump: Heat pump
+          battery: Battery
+          contract: Contract
       heatpump/payment:
         categories:
           purchase: Purchase
@@ -856,6 +880,19 @@ en:
           payments_outside:
             one: The period leaves out 1 payment of the car.
             other: The period leaves out %{count} payments of the car.
+          bonuses_outside:
+            one: The period leaves out 1 bonus of the car.
+            other: The period leaves out %{count} bonuses of the car.
+        bonus:
+          attributes:
+            period_start:
+              too_early: cannot be before the installation
+              in_future: cannot be in the future
+              inactive: is outside the period of use of the car
+            period_end:
+              before_start: must not be before the start
+              too_early: cannot be before the installation
+              not_over: must be in the past
         car/payment:
           attributes:
             date:
@@ -961,8 +998,12 @@ en:
     grid_quote: 'Grid share: portion of consumption covered by grid import.'
     autarky: 'Autarky: share of consumption not bought from the grid. Grid energy counts when it is imported, even if the home battery hands it out later.'
     grid_costs: 'Cost of electricity imported from the grid, including the monthly base fee.'
-    grid_base_fee: 'Fixed monthly charge for the grid connection, prorated by day. It is part of the grid import costs.'
-    grid_energy_costs: 'Cost of the energy imported from the grid, without the base fee. The two together make up the grid import costs.'
+    grid_base_fee: 'Fixed monthly charge for the grid connection, prorated by day and already lower by a bonus of the electricity supplier for the contract. It is part of the grid import costs.'
+    grid_bonus: 'Bonuses of the electricity supplier for EVs, heat pump and battery, shared out over the days of their period. The grid import costs are already lower by them.'
+    contract_bonus: 'Bonus of the electricity supplier for the contract, for example for new customers, shared out over the days of its period. The base fee is already lower by it.'
+    wallbox_bonus: 'Bonus of the electricity supplier for EV charging, shared out over the days of its period. The EV charging costs are already lower by it.'
+    heatpump_bonus: 'Bonus of the electricity supplier for the heat pump, shared out over the days of its period. The heat pump costs are already lower by it.'
+    grid_energy_costs: 'Cost of the energy imported from the grid, without the base fee and less a bonus of the electricity supplier. The two together make up the grid import costs.'
     grid_revenue: 'Revenue from electricity fed into the grid (feed-in tariff).'
     grid_balance: 'Net grid balance: feed-in revenue minus grid import costs.'
     house_costs: 'Electricity cost attributable to household consumption.'

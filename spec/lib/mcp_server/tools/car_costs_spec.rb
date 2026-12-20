@@ -113,6 +113,23 @@ describe McpServer::Tools::CarCosts do
     end
   end
 
+  # The figures of January read the days from November 19, 2025
+  context 'with a bonus of the supplier from October on' do
+    def bonus(category) = create_bonus(category, Date.new(2025, 10, 1), 10, period_end: Date.new(2025, 11, 30))
+
+    it 'builds the other days of a bonus for a car on top of the limit' do
+      bonus(:car)
+
+      expect { call(timeframe: '2026-01', car: 1) }.to change { Summary.where(date: ..Date.new(2025, 11, 18)).count }.by(49)
+    end
+
+    it 'leaves the days of a bonus for another consumer alone' do
+      bonus(:heatpump)
+
+      expect { call(timeframe: '2026-01', car: 1) }.not_to(change(Summary, :count))
+    end
+  end
+
   context 'with a stale summary' do
     let(:date) { Date.new(2026, 1, 20) }
 

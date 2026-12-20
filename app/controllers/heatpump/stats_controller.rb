@@ -65,6 +65,7 @@ class Heatpump::StatsController < ApplicationController
           q.avg :heatpump_cop, :avg
           q.sum :heatpump_costs_pv, :sum
           q.sum :heatpump_costs_grid, :sum
+          q.sum :heatpump_bonus, :sum if Bonus.in_use?
           q.avg :outdoor_temp, :avg
         end
         .call

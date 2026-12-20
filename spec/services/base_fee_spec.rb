@@ -156,6 +156,43 @@ describe BaseFee do
     end
   end
 
+  # 365 days from the start, so each day takes 1 off
+  describe 'with a bonus of the contract' do
+    before { create_bonus(:contract, Date.new(2025, 2, 1), 365, period_end: Date.new(2026, 1, 31)) }
+
+    it 'lowers the fee in its period' do
+      create_price('2024-01-01', 31)
+
+      expect(base_fee('2025-01')).to be_within(0.001).of(31)
+      expect(base_fee('2025-03')).to be_within(0.001).of(0)
+      expect(base_fee('2026-01')).to be_within(0.001).of(0)
+      expect(base_fee('2026-02')).to be_within(0.001).of(31)
+    end
+
+    it 'adds up with another one of one month' do
+      create_price('2024-01-01', 31)
+      create_bonus(:contract, Date.new(2025, 5, 1), 15.5, period_end: Date.new(2025, 5, 31))
+
+      expect(base_fee('2025-05')).to be_within(0.001).of(-15.5)
+      expect(base_fee('2025-06')).to be_within(0.001).of(1)
+    end
+
+    it 'gives the bonus on its own' do
+      create_price('2024-01-01', 31)
+
+      expect(described_class.new(Timeframe.new('2025-05')).contract_bonus).to be_within(0.001).of(31)
+      expect(described_class.new(Timeframe.new('2025-05')).contract_bonus_per_hour).to be_within(0.0001).of(1 / 24.0)
+      expect(described_class.new(Timeframe.new('2026-02')).contract_bonus).to eq(0)
+    end
+
+    it 'falls below zero without a fee' do
+      create_price('2024-01-01')
+
+      expect(base_fee('2025-05')).to be_within(0.001).of(-31)
+      expect(described_class).to be_any
+    end
+  end
+
   # Asked by callers that split a value into fee and energy, before they build
   # the second half.
   describe '.any?' do

@@ -72,7 +72,7 @@ describe 'Cars Visits' do
         get cars_visits_path(place: work.id)
 
         expect(response.body).to include('sequential-frames')
-        expect(Summary).to have_received(:missing_or_stale_days_for).with(an_object_having_attributes(id: :all))
+        expect(Summary).to have_received(:missing_or_stale_days_for).with(an_object_having_attributes(id: :all), bonuses: Bonus.none)
       end
 
       it 'keeps the current day as fresh as in a day' do
@@ -86,7 +86,7 @@ describe 'Cars Visits' do
         login_as_admin
         get cars_visits_path(timeframe: '2026-09', place: work.id)
 
-        expect(Summary).to have_received(:missing_or_stale_days_for).once.with(an_object_having_attributes(id: :month))
+        expect(Summary).to have_received(:missing_or_stale_days_for).once.with(an_object_having_attributes(id: :month), bonuses: Bonus.none)
       end
     end
 

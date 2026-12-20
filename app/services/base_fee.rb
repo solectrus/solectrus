@@ -6,6 +6,10 @@
 # Each price record defines the complete tariff for its validity window, so a
 # record without amount_per_month means "no base fee" from that date on.
 #
+# The bonus of a contract (see Bonus) lowers the fee: each day of its period
+# takes the same part off. So the fee can fall below zero, also where the tariff
+# has none.
+#
 # The SQL backend says the same in one column of the daily CTE (see
 # Sensor::Query::Helpers::Sql::CteBuilder#base_fee_column). This is its
 # counterpart for the InfluxDB paths, which have no prices table to join.
@@ -25,7 +29,7 @@ class BaseFee
   # into fee and energy asks this first: without a fee there is nothing to
   # split off, and a second segment would stay empty at every point.
   def self.any?(schedule = fee_schedule)
-    schedule.any? { |_, monthly| monthly&.nonzero? }
+    Bonus.contract_in_use? || schedule.any? { |_, monthly| monthly&.nonzero? }
   end
 
   # Every electricity record, newest first: the first one starting on or before
@@ -39,6 +43,23 @@ class BaseFee
     @timeframe = timeframe
   end
 
+  def amount
+    any_fee? ? sum_of_days { fee_on(it) } : 0
+  end
+
+  # Spread over the very window #amount was measured on, so the points of a
+  # chart add up to the fee that falls on the part of it they cover.
+  def per_hour = rate(amount)
+
+  # The bonuses of a contract that #amount is already lower by
+  def contract_bonus
+    any_fee? ? sum_of_days { contract_bonus_on(it) } : 0
+  end
+
+  def contract_bonus_per_hour = rate(contract_bonus)
+
+  private
+
   # A day the window only touches counts by the fraction it covers, so two
   # adjacent windows never bill it twice.
   #
@@ -46,25 +67,19 @@ class BaseFee
   # carries the name of today but ends yesterday, and a window crossing a month
   # boundary holds days of two months, which carry different shares of the
   # monthly amount.
-  def amount
-    return 0 unless any_fee?
-
+  def sum_of_days
     (from.to_date..to.to_date).sum do |date|
       covered = [to, date.end_of_day].min - [from, date.beginning_of_day].max
-      fee_on(date) * covered / 1.day.to_i
+      yield(date) * covered / 1.day.to_i
     end
   end
 
-  # Spread over the very window #amount was measured on, so the points of a
-  # chart add up to the fee that falls on the part of it they cover.
-  def per_hour
-    return 0 unless any_fee?
+  def rate(sum)
+    return 0 if sum.zero?
 
     hours = (to - from) / 1.hour.to_i
-    hours.positive? ? amount / hours : 0
+    hours.positive? ? sum / hours : 0
   end
-
-  private
 
   attr_reader :timeframe
 
@@ -84,12 +99,23 @@ class BaseFee
   end
 
   def fee_on(date)
-    monthly = schedule.find { |starts_at, _| starts_at <= date }&.last
-    return 0 unless monthly
+    monthly = schedule.find { |starts_at, _| starts_at <= date }&.last || 0
 
     # Not date.end_of_month.day: this runs once per day of the window, and the
     # lookup allocates no Date.
-    monthly / Time.days_in_month(date.month, date.year)
+    (monthly / Time.days_in_month(date.month, date.year)) - contract_bonus_on(date)
+  end
+
+  def contract_bonus_on(date)
+    contract_bonuses.sum { |days, per_day| days.cover?(date) ? per_day : 0 }
+  end
+
+  # [[days, amount per day], ...]
+  def contract_bonuses
+    @contract_bonuses ||=
+      (Bonus.contract_in_use? ? Bonus.for_contract.pluck(:period_start, :period_end, :amount) : []).map do |from, to, amount|
+        [from..to, amount / ((to - from).to_i + 1)]
+      end
   end
 
   def schedule

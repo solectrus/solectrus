@@ -20,4 +20,6 @@ class Sensor::Definitions::WallboxPower < Sensor::Definitions::Base
   def costs_pv_sensor_name
     :wallbox_costs_pv
   end
+
+  def bonus_sensor_name = :wallbox_bonus
 end

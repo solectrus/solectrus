@@ -209,6 +209,52 @@ describe Insights do
     end
   end
 
+  describe '#bonus' do
+    subject { insights.bonus }
+
+    let(:sensor) { Sensor::Registry[:heatpump_power] }
+    let(:january) { Date.new(2025, 1, 1) }
+
+    before do
+      stub_feature(:heatpump, :power_splitter)
+      Price.create!(name: :electricity, starts_at: january, amount_per_kwh: 0.30)
+      month_of_summaries(january) { { heatpump_power: 4000, heatpump_power_grid: 2000, grid_import_power: 5000 } }
+    end
+
+    it { is_expected.to be_nil }
+
+    context 'with a bonus of the heat pump' do
+      before { create_bonus(:heatpump, january, 10) }
+
+      it { is_expected.to be_within(0.001).of(10) }
+
+      it 'is the amount by which the grid costs are lower' do
+        expect(insights.costs_grid).to be_within(0.001).of((31 * 2 * 0.30) - 10)
+      end
+    end
+
+    # The house carries the base fee, which the bonus lowers
+    context 'with a bonus of the contract' do
+      let(:sensor) { Sensor::Registry[:house_power] }
+      let(:timeframe) { Timeframe.new('2025-02') }
+
+      before do
+        month_of_summaries(january.next_month) { { house_power: 4000, house_power_grid: 2000, grid_import_power: 5000 } }
+        create_bonus(:contract, january, 365, period_end: Date.new(2025, 12, 31))
+      end
+
+      it { is_expected.to be_within(0.001).of(28) }
+    end
+
+    context 'with a bonus and a sensor that has none' do
+      let(:sensor) { Sensor::Registry[:inverter_power] }
+
+      before { create_bonus(:heatpump, january, 10) }
+
+      it { is_expected.to be_nil }
+    end
+  end
+
   describe '#related_sensor_name' do
     subject { insights.related_sensor_name }
 

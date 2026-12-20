@@ -41,11 +41,12 @@ class GridImport::Rate::Component < ViewComponent::Base
   # The bar shows a price that changes within a day alone, a dynamic one or
   # one with tiers. A fixed price tells no more than the tariff, also with a
   # new price in the timeframe, so the tooltip and the sheet show it alone.
+  # With a bonus, the price paid differs from the tariff, so the bar shows it.
   # The live view only hides it (#hidden?).
   def render?
     return false if value.nil?
 
-    variant != :link || now? || variable_price?
+    variant != :link || now? || variable_price? || bonus?
   end
 
   # The live chart of the price takes its point from the bar (#link_data),
@@ -75,8 +76,9 @@ class GridImport::Rate::Component < ViewComponent::Base
   # whole timeframe
   def mean? = !now? && !one_price?
 
-  # One electricity price for the whole timeframe
-  def one_price? = schedule.one_electricity_price?(timeframe.effective_dates)
+  # One electricity price for the whole timeframe, without a bonus of the
+  # supplier, which lowers the price paid
+  def one_price? = !bonus? && schedule.one_electricity_price?(timeframe.effective_dates)
 
   # A dynamic price or one with tiers in the timeframe, today in the live
   # view
@@ -108,6 +110,13 @@ class GridImport::Rate::Component < ViewComponent::Base
   end
 
   private
+
+  # Whether a day of the timeframe has a bonus. The last hours count none.
+  def bonus?
+    return @bonus if defined?(@bonus)
+
+    @bonus = !timeframe.hours? && Bonus.any_in?(timeframe.effective_dates)
+  end
 
   def schedule = @schedule ||= Price::Schedule.new
 end

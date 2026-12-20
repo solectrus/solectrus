@@ -64,7 +64,7 @@
           - elsif costs || power_grid_ratio
             / The battery has a grid share but no costs of its own -- what it
             / stores is billed to the consumers taking it back out
-            = render SplittedCosts::Component.new(power_grid_ratio:, costs:, grid_costs: costs_grid, pv_costs: costs_pv, base_fee:, note: costs_note) do
+            = render SplittedCosts::Component.new(power_grid_ratio:, costs:, grid_costs: costs_grid, pv_costs: costs_pv, base_fee:, bonus:, note: costs_note) do
               = render EnergySources::Component.new(timeframe:, sensor_name: sensor.name, total: data.public_send(sensor.name))
 
           - elsif grid_costs_breakdown

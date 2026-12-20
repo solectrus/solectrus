@@ -66,6 +66,7 @@ class AmortizationCalculator
       Date.current,
       CashFlow.all.cache_key_with_version,
       Price.all.cache_key_with_version,
+      Bonus.all.cache_key_with_version,
       *parameters,
     ].join('/')
   end

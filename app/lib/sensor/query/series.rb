@@ -80,6 +80,10 @@ module Sensor
         BaseFee.per_hour(timeframe)
       end
 
+      def contract_bonus_for(timeframe)
+        BaseFee.new(timeframe).contract_bonus_per_hour
+      end
+
       def fetch_aggregated_series(interpolate: false)
         query_string = build_series_flux_query(interpolate:)
         result = query(query_string)

@@ -14,16 +14,21 @@
 # days need a summary (see .pending_days).
 class Car::Report # rubocop:disable Metrics/ClassLength
   # A source of the charged energy with its energy (kWh) and its cost
-  Source = Data.define(:key, :kwh, :cost)
+  Source =
+    Data.define(:key, :kwh, :cost) do
+      # Whether the source has energy or a cost. The grid can have a cost
+      # without energy: the bonus of the supplier in a period of PV energy alone
+      # (see Bonus::SessionDiscount).
+      def counts? = kwh.positive? || cost.round(2).nonzero?
+    end
   public_constant :Source
 
   # The days that a report of the timeframe reads and that have no fresh
   # summary yet. The running day is stale after the tolerance of the shown
-  # timeframe, not of the days it reads, so a day keeps it fresh.
+  # timeframe, not of the days it reads, so a day keeps it fresh. A bonus of a
+  # car needs its whole period (see Bonus.days_to_build).
   def self.pending_days(timeframe)
-    days = reach(timeframe)
-    current_tolerance = Summary.current_tolerance_minutes(from: timeframe.effective_beginning_date, to: timeframe.effective_ending_date)
-    Summary.missing_or_stale_days(from: days.begin, to: days.end, current_tolerance:)
+    Summary.missing_or_stale_days_for(timeframe, dates: reach(timeframe), bonuses: Bonus.for_car)
   end
 
   # The days that a report of the timeframe reads
@@ -101,6 +106,12 @@ class Car::Report # rubocop:disable Metrics/ClassLength
   # so the split needs no check of its own.
   def sources(dates: self.dates)
     memo(:sources, dates) { self.class.sources_of(sessions(:wallbox, dates:), sessions(:offsite, dates:), parts: sessions(:wallbox).wallbox_parts) }
+  end
+
+  # { source => bonus } of the supplier that the cost of the sources is already
+  # lower by (see Car::Ledger#bonus)
+  def bonus
+    memo(:bonus) { ledger.bonus(dates) }
   end
 
   # Whether a selected car has an odometer. Without one, the period has no

@@ -87,6 +87,15 @@ describe Car do
       expect(car.errors[:base]).to eq(['The period leaves out 1 payment of the car.'])
     end
 
+    it 'refuses a period that leaves the period of a bonus outside' do
+      car = described_class.create!(id: 1)
+      create_bonus(:car, Date.new(2026, 4, 1), 10, car:)
+
+      expect(car.update(active_from: Date.new(2026, 4, 30))).to be(true)
+      expect(car.update(active_from: Date.new(2026, 5, 1))).to be(false)
+      expect(car.errors[:base]).to eq(['The period leaves out 1 bonus of the car.'])
+    end
+
     it 'refuses a period without a first day' do
       car = described_class.create!(id: 1)
       ChargingSession.create!(kind: :offsite, origin: :user, car:, started_at: Time.zone.local(2026, 3, 1, 12), kwh: 10, cost: 5)
@@ -94,6 +103,18 @@ describe Car do
       expect(car.update(active_from: nil)).to be(false)
       expect(car.errors[:active_from]).to be_present
     end
+  end
+
+  it 'stays while it has a bonus' do
+    car = described_class.create!(id: 1)
+    car.payments.create!(category: 'insurance', date: Date.current, amount: 480)
+    bonus = create_bonus(:car, Date.new(2026, 4, 1), 10, car:)
+
+    expect(car.destroy).to be(false)
+    expect(car.reload.payments.count).to eq(1)
+
+    bonus.destroy!
+    expect(car.reload.destroy).to be_truthy
   end
 
   describe '.names' do

@@ -63,6 +63,15 @@ describe Car::Comparison do
     expect(comparison.sources_without_pv.transform_values { [it.energy_wh.round, it.cost.round(2)] }).to eq(grid: [30_000, (electricity_price * 30).round(2)])
   end
 
+  # A month of PV energy alone takes the bonus of the supplier off its grid
+  # cost (see Bonus::SessionDiscount)
+  it 'keeps the cost of a source without energy' do
+    ChargingSession.sole.update!(kwh_grid: 0, cost: 1.4, cost_grid: -1.0)
+
+    expect(comparison.sources.transform_values { it.cost.round(2) }).to eq(pv: 2.4, grid: -1.0)
+    expect(comparison.sources.values.sum(&:cost)).to be_within(0.001).of(comparison.cost)
+  end
+
   # "all" adds the guest to the cars of the car page, but the guest has no
   # combustion car
   it 'leaves out the guest sessions' do

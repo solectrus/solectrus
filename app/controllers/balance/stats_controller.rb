@@ -74,6 +74,7 @@ class Balance::StatsController < ApplicationController
           q.sum :battery_discharging_power_grid, :sum
           q.sum :co2_reduction, :sum
           q.sum :grid_base_fee, :sum
+          Bonus.sensor_names.each { q.sum it, :sum }
           q.sum :grid_costs, :sum
           q.sum :grid_energy_costs, :sum
           q.sum :grid_export_power, :sum

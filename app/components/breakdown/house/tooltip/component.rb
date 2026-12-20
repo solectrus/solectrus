@@ -25,7 +25,7 @@ class Breakdown::House::Tooltip::Component < ViewComponent::Base
     return if timeframe.now?
     return unless costs
 
-    render SplittedCosts::Component.new(power_grid_ratio:, costs:, grid_costs:, pv_costs:, base_fee:) do
+    render SplittedCosts::Component.new(power_grid_ratio:, costs:, grid_costs:, pv_costs:, base_fee:, bonus:) do
       render EnergySources::Component.new(timeframe:, sensor_name: sensor.name, total: data.public_send(sensor.name))
     end
   end
@@ -56,6 +56,8 @@ class Breakdown::House::Tooltip::Component < ViewComponent::Base
   def base_fee
     data.try(:grid_base_fee) if sensor.costs_carry_base_fee?
   end
+
+  def bonus = sensor_costs_field(:bonus_sensor_name)
 
   def sensor_costs_field(method)
     field = sensor.public_send(method)

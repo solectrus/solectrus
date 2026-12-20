@@ -149,6 +149,44 @@ The figures without PV of the car and of the heat pump price the energy by its t
 
 `get_prices` of MCP lists a dynamic entry without a value, with its price sensor, its factor and its surcharge. The price sensors answer `get_current_values` and `get_series`, not `get_totals`.
 
+## Bonus of the supplier
+
+Some suppliers credit a bonus, for example for charging the car at times that the supplier controls ([#6318](https://github.com/solectrus/solectrus/issues/6318)). The rules of these bonuses differ for each supplier and change often, so SOLECTRUS does not calculate them. The admin enters the amount as the bill states it, its period and the kind of the bonus (see `Bonus`):
+
+- A car, the heat pump or the battery. The bonus lowers the costs of this consumer alone, by the same amount for each kWh of grid energy that it took in the period.
+- The contract, like a bonus for new customers or for loyalty. The bonus lowers the base fee in the period.
+
+The period has a first and a last day, because not each bill covers a calendar month. It can be a billing from the 12th to the 11th, or a whole year. Two bonuses can overlap. Their parts add up.
+
+The bonuses have a table of their own, `bonuses`, and are not in `payments`. A payment has the day on which it was paid. A bonus has a period and changes the costs of its days, like a price.
+
+The form offers only the consumers of the installation. A wallbox without a configured car counts as a car. A bonus needs no sponsorship, because the Power Splitter runs in every installation. Only the costs of each consumer need one.
+
+### The bonus of a consumer
+
+Which kWh earned the bonus is not known, so a single day or a single charge holds an average. The period is exact. The discount has no limit, so a price below zero is possible.
+
+- If the consumer took no grid energy in the period, each day gets the same part.
+- The bonus needs a period that is over, because the grid energy of the coming days is not known yet. The form starts out with the last month.
+- The bonus counts while each day of its period has a summary. Otherwise the days that are there share the whole amount. So a page that shows a part of a period with a bonus builds the missing days of the whole period, and a day shows the same costs as in the view of its month.
+
+The bonus always lowers the grid costs and the mean price paid per kWh. The bonus of a car or the heat pump changes neither the savings of the PV system nor the amortization, because it is there without the PV system too. The bonus of the battery raises both, because there is no battery without the PV system.
+
+The bonus counts for whole days alone. The live view, the last hours, the chart of a day and the price of a quarter hour show the tariff without it.
+
+All sensors read the bonus of a day from one place, `Bonus::Daily`. The summaries hold no bonus, so a new bonus builds no day again. The charging sessions store their cost, so the sessions of the period get a new one (see [cars.md](cars.md#a-bonus-of-the-supplier)).
+
+### The bonus of the contract
+
+The amount does not depend on the energy, so it does not change the price per kWh. Each day of the period takes the same part off the base fee. So the house carries the bonus, like the base fee. The fee can fall below zero, also in a tariff without a base fee.
+
+- The form starts out with twelve months, because most suppliers pay a bonus for the first year. The admin can enter any other period, up to several years.
+- The start can be today at the latest, and the end can be in the future. The bonus counts for the period, not for the day of its payment.
+- The period does not depend on the price entries. A new entry in this time does not end the bonus. If the contract ends early, the admin changes the end.
+- A lower base fee in the price entry gives the same costs. But then the admin shares out the amount by hand, ends it with one more entry, and repeats it in each new entry. And the list of the prices no longer shows the tariff.
+- The tooltips of the costs show the base fee of the tariff and the bonus in a row of its own. The charts show the base fee less the bonus, like the energy costs.
+- The bonus changes neither the savings of the PV system nor the amortization, as the base fee.
+
 ## The electricity price in the charts
 
 The balance has a chart of the electricity price in the group Finance. A timeframe of hours or a day shows the price of each quarter hour as a bar, with the difference of the tier of the grid fee. The bars take their colors from the cheapest to the most expensive price of the day, and the cheapest and the most expensive quarter hour show their price on a label. A quarter hour without a price is a gap. The live view shows the last hour as a line in steps, in the colors of the whole day.
@@ -188,6 +226,9 @@ The battery can charge from the grid in a cheap tier and discharge in an expensi
 - No retry for days without spot prices.
 - A gap takes the mean of its day, never the last known price. The last price before a gap can be the highest or the lowest of the day.
 - No aggregation of the price sensors, so MCP does not offer `get_totals` for them.
+- No rules of a supplier for a bonus, like a minimum energy or a share of the price. The amount and the period say it all, and the admin corrects them when the bill differs.
+- No bonus for the whole grid import. A fixed credit for each month is a lower base fee, which can be negative. A discount on each kWh is a lower price.
+- The category "compensation" of the cash flows is for special cases, like a payment of the manufacturer for a battery that was switched off. A bonus of the supplier does not belong there, because it lowers the costs of the grid energy or the base fee.
 - A price sensor stays as long as an entry names it. A collector can end, like tibber-collector after its contract, but its prices stay in InfluxDB, and so must the mapping. The form refuses a save without the sensor and has no fallback.
 
 ## Known limits
@@ -195,6 +236,7 @@ The battery can charge from the grid in a cheap tier and discharge in an expensi
 - The new aggregations are final once released.
 - The grid shares of the Power Splitter are corrected per day, not per quarter hour. So on a dynamic day, the costs of the consumers minus the battery term match `grid_energy_costs` only approximately. The difference is in the size of the correction.
 - A collector that stops is found only after the hour that its last price holds.
+- The bonus of a car follows its charging sessions on the car page and the grid energy of the wallbox in the balance. With guest charges or more than one car, a single day can differ between the two. The month agrees.
 - The build of today on slow hardware is not measured yet.
 
 ## Rollback

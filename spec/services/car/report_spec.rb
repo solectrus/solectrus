@@ -163,6 +163,16 @@ describe Car::Report do
       )
     end
 
+    it 'asks for the whole month of a bonus for a car at the edge of these days' do
+      create_bonus(:car, Date.new(2025, 11, 1), 10)
+      create_bonus(:battery, Date.new(2025, 10, 1), 10, period_end: Date.new(2025, 11, 30))
+      described_class.pending_days(timeframe)
+
+      expect(Summary).to have_received(:missing_or_stale_days).with(
+        from: Date.new(2025, 11, 1), to: Date.new(2026, 9, 23), current_tolerance: 155,
+      )
+    end
+
     # The days it reads reach far back, but the running day stays as fresh
     # as on the other pages of a day
     it 'keeps the tolerance of a single day' do

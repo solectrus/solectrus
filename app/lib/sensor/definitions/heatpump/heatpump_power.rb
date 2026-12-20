@@ -21,6 +21,8 @@ class Sensor::Definitions::HeatpumpPower < Sensor::Definitions::Base
     :heatpump_costs_pv
   end
 
+  def bonus_sensor_name = :heatpump_bonus
+
   # As the tooltip of the heat pump card shows it (Heatpump::PowerCard::Component)
   def power_source_sensor_names
     { pv: :heatpump_power_pv, grid: :heatpump_power_grid }

@@ -67,6 +67,7 @@ class House::StatsController < ApplicationController
           end
           q.sum :house_without_custom_costs, :sum
           q.sum :grid_base_fee, :sum
+          q.sum :contract_bonus, :sum if Bonus.contract_in_use?
         end
         .call
 

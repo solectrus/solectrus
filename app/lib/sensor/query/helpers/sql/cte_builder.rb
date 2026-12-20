@@ -58,6 +58,8 @@ module Sensor
                   #{['dv.*', *build_price_columns].join(",\n        ")}
                 FROM daily_values dv
                 #{build_join_clauses}
+                #{bonus_join}
+                #{contract_bonus_join}
               )
             SQL
           end

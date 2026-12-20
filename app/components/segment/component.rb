@@ -177,6 +177,9 @@ class Segment::Component < ViewComponent::Base # rubocop:disable Metrics/ClassLe
     data.try(:grid_base_fee) if sensor.costs_carry_base_fee?
   end
 
+  # The bonus of the supplier that #costs_grid is already lower by
+  def bonus = sensor_costs(sensor.bonus_sensor_name)
+
   def now?
     parent.timeframe.now?
   end

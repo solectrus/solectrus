@@ -1,0 +1,26 @@
+ruby:
+  # The consumer of a saved bonus stays a choice, also when its sensor is gone
+  assignments = (Bonus.assignments | [(bonus.assignment if bonus.persisted?)].compact).map { [Bonus.new(assignment: it).assignment_name, it] }
+  # What the bonus does, for the contract or for a consumer
+  assignment_hint = safe_join(
+    [
+      tag.span(t('settings.bonuses.contract_hint'), hidden: !bonus.for_contract?, data: { bonus_period_target: 'contractHint' }),
+      tag.span(t('settings.bonuses.consumer_hint'), hidden: bonus.for_contract?, data: { bonus_period_target: 'consumerHint' }),
+    ],
+  )
+
+= form_page_with(model: bonus, url: bonus.persisted? ? settings_bonus_path(bonus) : settings_bonuses_path) do |f|
+  / A choice of the contract and a change of the start move the end along, and
+    the hint follows the choice (see bonus_period_controller.ts)
+  div data-controller='bonus-period' data-bonus-period-consumer-months-value=Bonus::CONSUMER_MONTHS data-bonus-period-contract-months-value=Bonus::CONTRACT_MONTHS
+    = f.group do
+      = f.select :assignment, assignments, { hint: assignment_hint }, autofocus: true, data: { bonus_period_target: 'assignment', action: 'bonus-period#change' }
+      / The start and the end side by side on the desktop, and cells of the
+        group on a phone. The max limits the year to four digits.
+      .grid.grid-cols-1.md:grid-cols-2.gap-4.ui-form-contents
+        = f.date_field :period_start, required: true, max: '9999-12-31', data: { bonus_period_target: 'start', action: 'bonus-period#move' }
+        = f.date_field :period_end, required: true, max: '9999-12-31', data: { bonus_period_target: 'end' }
+      = f.number_field :amount, step: '0.01', min: 0, currency: true, hint: t('settings.bonuses.amount_hint')
+      = f.text_field :note
+
+  = render Ui::SubmitButton::Component.new delete_path: (settings_bonus_path(bonus) if bonus.persisted?)

@@ -6,9 +6,9 @@
 # carries the fee (see Sensor::Definitions::HouseCostsGrid), which keeps the
 # per-consumer costs summing up to grid_costs.
 #
-# An includer names its power sensor, and nothing else: the whole definition -
-# dependencies, prices, and both calculations - follows from that name and is
-# the same for every consumer.
+# An includer names its power sensor and nothing else: the whole definition -
+# dependencies, prices, the bonus, and both calculations - follows from that
+# name and is the same for every consumer.
 module Sensor::Definitions::ConsumerGridCosts
   # The sensor that holds the part of this consumer's power which came from the
   # grid - must be implemented by the includer.
@@ -33,8 +33,14 @@ module Sensor::Definitions::ConsumerGridCosts
     [:electricity]
   end
 
+  # The bonus that its grid energy shares out, none for a custom consumer
+  def bonus_categories = [Bonus::ENERGY_SENSORS.key(power_sensor)].compact
+
+  # The energy at the electricity price, which BonusAmount reads as well
+  def energy_costs_sql = electricity_cost_sql { energy_sql(power_sensor, it, coalesce: false) }
+
   def sql_calculation
-    with_base_fee_sql("#{electricity_cost_sql { energy_sql(power_sensor, it, coalesce: false) }} / 1000.0")
+    with_base_fee_sql(with_bonus_sql("#{energy_costs_sql} / 1000.0"))
   end
 
   # The fee itself, where the includer carries it, is added by

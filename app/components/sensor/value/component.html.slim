@@ -6,6 +6,8 @@ span[
   - else
     span.sensor-value-number
       strong.font-medium
+        - if minus?
+          |&minus;
         = integer_part
       - if decimal_part
         small.sensor-value-decimal

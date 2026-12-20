@@ -248,6 +248,56 @@ describe Summary do
     end
   end
 
+  # A bonus counts only with a summary for each day of its period
+  describe 'a month with a bonus of the supplier' do
+    let(:february) { Date.new(2025, 2, 1) }
+    let(:gap) { Date.new(2025, 2, 10) }
+
+    before do
+      travel_to Time.zone.local(2025, 3, 10, 12)
+      (Date.new(2025, 1, 1)..Date.new(2025, 2, 28)).each { create_summary(date: it) }
+      described_class.where(date: [gap, Date.new(2025, 1, 10)]).delete_all
+    end
+
+    def days_to_build(timeframe) = described_class.missing_or_stale_days_for(Timeframe.new(timeframe))
+
+    it 'needs the missing days of the whole period for a part of it' do
+      expect(days_to_build('2025-02-20')).to be_empty
+
+      create_bonus(:battery, february, 10)
+      expect(days_to_build('2025-02-20')).to eq([gap])
+      expect(days_to_build('2025-01-28..2025-02-03')).to eq([gap])
+      expect(days_to_build('2025-01-20')).to be_empty
+    end
+
+    it 'needs only the named dates for a page that shows no bonus' do
+      create_bonus(:battery, february, 10)
+      timeframe = Timeframe.new('2025-02-20')
+
+      expect(described_class.missing_or_stale_days_for(timeframe, bonuses: Bonus.none)).to be_empty
+      expect(described_class.missing_or_stale_days_for(timeframe, dates: gap..Date.new(2025, 2, 20), bonuses: Bonus.none)).to eq([gap])
+    end
+
+    it 'needs no other day for a bonus of the contract' do
+      create_bonus(:contract, february, 10, period_end: Date.new(2026, 1, 31))
+
+      expect(days_to_build('2025-02-20')).to be_empty
+    end
+
+    it 'keeps the share of the fresh days of the timeframe' do
+      create_bonus(:battery, february, 10)
+
+      expect(described_class.fresh_percentage(Timeframe.new('2025-02-20'))).to eq(100)
+    end
+
+    it 'starts the month of the installation with its first day' do
+      month = Date.new(2020, 11, 1)
+      create_bonus(:battery, month, 10)
+
+      expect(days_to_build('2020-11-30')).to eq((Date.new(2020, 11, 27)..Date.new(2020, 11, 30)).to_a)
+    end
+  end
+
   describe '.reset!' do
     before do
       create_summary(

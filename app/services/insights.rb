@@ -54,6 +54,11 @@ class Insights # rubocop:disable Metrics/ClassLength
     data.grid_base_fee if costs_grid && sensor.costs_carry_base_fee?
   end
 
+  # The bonus of the supplier that #costs_grid is already lower by
+  def bonus
+    data.public_send(bonus_sensor) if costs_grid && bonus_sensor
+  end
+
   def sensors_with_grid_ratio
     @sensors_with_grid_ratio ||=
       %i[
@@ -238,6 +243,7 @@ class Insights # rubocop:disable Metrics/ClassLength
       *grid_power_cost_sensors,
       *grid_import_rate_sensors,
       *cost_sensors,
+      bonus_sensor,
       RELATED_SENSOR_NAMES[sensor.name],
       *power_source_sensor_names&.values,
     ]
@@ -325,6 +331,14 @@ class Insights # rubocop:disable Metrics/ClassLength
     end
 
     [costs_sensor_name, *(:grid_base_fee if sensor.costs_carry_base_fee?)]
+  end
+
+  # Nil without a bonus for the sensor
+  def bonus_sensor
+    name = sensor.bonus_sensor_name
+    return unless name.in?(Bonus.sensor_names) && ApplicationPolicy.power_splitter?
+
+    name if Sensor::Config.exists?(name, check_policy: false)
   end
 
   # Example: custom_01_costs, house_without_custom_costs, wallbox_costs, ...

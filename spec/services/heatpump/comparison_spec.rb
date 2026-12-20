@@ -56,6 +56,18 @@ describe Heatpump::Comparison do
     expect(comparison.cost_without_pv).to be_within(0.0001).of(2 * 3 * electricity)
   end
 
+  # The bonus is there without the PV system too
+  it 'lowers the costs with and without the PV system by the bonus of the heat pump' do
+    before = [comparison.cost, comparison.cost_without_pv]
+    # The other days of the month have no energy of the heat pump
+    (Date.new(2026, 1, 1).all_month.to_a - Summary.pluck(:date)).each { create_summary(date: it) }
+    create_bonus(:heatpump, Date.new(2026, 1, 1), 1)
+    after = described_class.new(timeframe, heating:)
+
+    expect(before.first - after.cost).to be_within(0.0001).of(1)
+    expect(before[1] - after.cost_without_pv).to be_within(0.0001).of(1)
+  end
+
   # The amounts in cents add up, so the savings are the rounded costs
   # less the rounded costs of the heat pump
   it 'gives the savings as the page shows them' do

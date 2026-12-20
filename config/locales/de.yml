@@ -192,6 +192,11 @@ de:
     grid_costs_short: Netzkosten
     grid_base_fee: Grundpreis Netzanschluss
     grid_base_fee_short: Grundpreis
+    grid_bonus: Bonus des Stromanbieters
+    grid_bonus_short: Bonus
+    contract_bonus: Bonus für den Vertrag
+    wallbox_bonus: Bonus E-Auto
+    heatpump_bonus: Bonus Wärmepumpe
     grid_energy_costs: Verbrauchspreis Netzbezug
     grid_energy_costs_short: Verbrauchspreis
     autarky: Autarkie
@@ -523,6 +528,7 @@ de:
       cash_flows: Zahlungen für die Amortisation
       electricity: Preis für den Strom aus dem Netz
       feed_in: Vergütung für die Einspeisung
+      bonuses: Bonus des Stromanbieters
       grid_fee: Zeitvariables Netzentgelt
       generators: Erzeugung und Prognose
       consumers: Verbraucher im Haus
@@ -620,6 +626,13 @@ de:
         Der Grundpreis eines Gasanschlusses gehört nicht dazu, er steckt schon im Gaspreis.
       payments_intro: Die laufenden Kosten der Wärmepumpe, etwa Wartung, Reparaturen oder ein eigener Zähler, mindern die Ersparnis.
       heating_tab: Heizung
+    bonuses:
+      name: Bonus
+      new: Neuer Bonus
+      edit: Bonus bearbeiten
+      contract_hint: Etwa für Neukunden. Senkt den Grundpreis, gleichmäßig über den Zeitraum verteilt.
+      consumer_hint: Macht den Netzstrom dafür im gesamten Zeitraum günstiger.
+      amount_hint: Gesamtbetrag für den Zeitraum, brutto
     heatpump_payments:
       name: Zahlungen
       new: Neue Zahlung
@@ -654,7 +667,7 @@ de:
       new: Neue Zahlung
       edit: Zahlung bearbeiten
       amount_hint: "Negativ: Auszahlung (z.B. Anschaffung oder Reparatur)\nPositiv: Einzahlung (z.B. Förderung oder Entschädigung)"
-      category_hint: Bestimmt, wie der Betrag in die Amortisation einfließt – Investition erhöht die Investitionsbasis, Förderung/Erstattung senken sie, Betriebskosten/Reparatur/Entschädigung wirken auf den laufenden Ertrag, Ersparnis (manuell) ergänzt ihn um Zeiträume ohne Messdaten, Sonstiges bleibt neutral.
+      category_hint: Bestimmt, wie der Betrag in die Amortisation einfließt – Investition erhöht die Investitionsbasis, Förderung/Erstattung senken sie, Betriebskosten/Reparatur/Entschädigung wirken auf den laufenden Ertrag, Ersparnis (manuell) ergänzt ihn um Zeiträume ohne Messdaten, Sonstiges bleibt neutral. Ein Bonus des Stromanbieters gehört zu den Tarifen.
       groups:
         investment_base: Investitionsbasis
         operating: Laufender Betrieb
@@ -770,6 +783,17 @@ de:
           subsidy: Förderung
           ghg_quota: THG-Quote
           sale: Verkauf
+      bonus:
+        assignment: Gilt für
+        period_start: Gilt von
+        period_end: Gilt bis
+        amount: Betrag
+        note: Notiz
+        categories:
+          car: E-Auto
+          heatpump: Wärmepumpe
+          battery: Stromspeicher
+          contract: Vertrag
       heatpump/payment:
         categories:
           purchase: Anschaffung
@@ -856,6 +880,19 @@ de:
           payments_outside:
             one: Der Zeitraum lässt 1 Zahlung des Autos aus.
             other: Der Zeitraum lässt %{count} Zahlungen des Autos aus.
+          bonuses_outside:
+            one: Der Zeitraum lässt 1 Bonus des Autos aus.
+            other: Der Zeitraum lässt %{count} Boni des Autos aus.
+        bonus:
+          attributes:
+            period_start:
+              too_early: darf nicht vor der Inbetriebnahme liegen
+              in_future: darf nicht in der Zukunft liegen
+              inactive: liegt nicht in der Nutzungszeit des Autos
+            period_end:
+              before_start: darf nicht vor dem Beginn liegen
+              too_early: darf nicht vor der Inbetriebnahme liegen
+              not_over: muss in der Vergangenheit liegen
         car/payment:
           attributes:
             date:
@@ -961,8 +998,12 @@ de:
     grid_quote: 'Bezugsquote: Anteil des Verbrauchs, der aus dem Netz gedeckt wird.'
     autarky: 'Autarkie: Anteil des Verbrauchs, der nicht aus dem Netz bezogen wurde. Netzstrom zählt beim Bezug, auch wenn er erst später aus dem Hausakku entnommen wird.'
     grid_costs: 'Kosten für den aus dem Netz bezogenen Strom, einschließlich des monatlichen Grundpreises.'
-    grid_base_fee: 'Monatlicher Grundpreis für den Netzanschluss, tagesanteilig verteilt. Er ist Teil der Netzbezugskosten.'
-    grid_energy_costs: 'Verbrauchspreis-Anteil der Netzbezugskosten: Kosten für die aus dem Netz bezogene Energie, ohne den Grundpreis. Beide zusammen ergeben die Netzbezugskosten.'
+    grid_base_fee: 'Monatlicher Grundpreis für den Netzanschluss, tagesanteilig verteilt. Ein Bonus des Stromanbieters für den Vertrag ist bereits abgezogen. Er ist Teil der Netzbezugskosten.'
+    grid_bonus: 'Boni des Stromanbieters für E-Autos, Wärmepumpe und Stromspeicher, auf die Tage ihres Zeitraums verteilt. In den Netzbezugskosten sind sie bereits abgezogen.'
+    contract_bonus: 'Bonus des Stromanbieters für den Vertrag, etwa für Neukunden, auf die Tage seines Zeitraums verteilt. Im Grundpreis ist er bereits abgezogen.'
+    wallbox_bonus: 'Bonus des Stromanbieters für das Laden des E-Autos, auf die Tage seines Zeitraums verteilt. In den Ladekosten ist er bereits abgezogen.'
+    heatpump_bonus: 'Bonus des Stromanbieters für die Wärmepumpe, auf die Tage seines Zeitraums verteilt. In den Kosten der Wärmepumpe ist er bereits abgezogen.'
+    grid_energy_costs: 'Verbrauchspreis-Anteil der Netzbezugskosten: Kosten für die aus dem Netz bezogene Energie, ohne den Grundpreis und abzüglich eines Bonus des Stromanbieters. Beide zusammen ergeben die Netzbezugskosten.'
     grid_revenue: 'Erlös aus der Einspeisung ins Netz (Einspeisevergütung).'
     grid_balance: 'Netzbilanz: Einspeisevergütung minus Netzbezugskosten.'
     house_costs: 'Stromkosten, die dem Hausverbrauch zuzurechnen sind.'

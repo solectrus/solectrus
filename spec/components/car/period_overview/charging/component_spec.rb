@@ -28,6 +28,7 @@ describe Car::PeriodOverview::Charging::Component, type: :component do
     instance_double(
       Car::Report,
       timeframe: Timeframe.new('2025'),
+      bonus: {},
       guest_sessions: sums,
       proposal_count: 0,
       unassigned_sessions: sums,
@@ -57,6 +58,77 @@ describe Car::PeriodOverview::Charging::Component, type: :component do
 
     it 'fills the bar with the sources' do
       expect(bar_styles).to eq(['flex: 84.906 1 0%', 'flex: 15.094 1 0%'])
+    end
+  end
+
+  # The cost of the grid is already lower by the bonus of the supplier
+  context 'with a bonus of the supplier' do
+    let(:wallbox) { sums(count: 12, kwh: 1924.0, kwh_grid: 767.0, cost: 78.0, cost_grid: -20.0) }
+
+    before { allow(report).to receive(:bonus).and_return({ grid: 234.0 }) }
+
+    it 'names the bonus beside the energy costs of the tariff' do
+      expect(cost_tooltip).to start_with('Energy cost of chargingLost feed-in revenue98 €Energy costs+ 214 €Bonus− 234 €Offsite charging+ 60 €Total= 138 €')
+    end
+
+    it 'shows a total below zero with the same minus' do
+      allow(report).to receive(:sessions).with(no_args).and_return(sums(count: 12, kwh: 1924.0, cost: -50.0))
+      allow(report).to receive(:sources).and_return(Car::Report.sources_of(sums(count: 12, kwh: 1924.0, kwh_grid: 1924.0, cost: -50.0, cost_grid: -50.0), sums, parts: %i[pv grid]))
+
+      expect(cost_tooltip).to include('Energy costs184 €Bonus− 234 €Total= −50 €')
+    end
+
+    context 'with the grid alone' do
+      let(:wallbox) { sums(count: 1, kwh: 50.0, kwh_grid: 50.0, cost: 3.0, cost_grid: 3.0) }
+      let(:offsite) { sums }
+
+      before { allow(report).to receive(:bonus).and_return({ grid: 12.0 }) }
+
+      it 'splits its cost too' do
+        expect(cost_tooltip).to include('Energy costs15.00 €Bonus− 12.00 €Total= 3.00 €')
+      end
+    end
+
+    context 'without the power splitter' do
+      let(:wallbox) { sums(count: 12, kwh: 1924.0, cost: 78.0, kwh_unsplit: 1924.0, cost_unsplit: 78.0) }
+
+      before { allow(report).to receive(:bonus).and_return({ wallbox: 234.0 }) }
+
+      it 'splits the cost of the wallbox' do
+        expect(cost_tooltip).to include('Energy costs312 €Bonus− 234 €Offsite charging+ 60 €Total= 138 €')
+      end
+    end
+
+    # The power splitter started within the month of the bonus
+    context 'with the power splitter for a part of the sessions' do
+      let(:wallbox) { sums(count: 2, kwh: 1000.0, kwh_grid: 500.0, cost: 200.0, cost_grid: 100.0, kwh_unsplit: 500.0, cost_unsplit: 100.0) }
+      let(:offsite) { sums }
+
+      before { allow(report).to receive(:bonus).and_return({ grid: 50.0, wallbox: 50.0 }) }
+
+      it 'gives each source its part of the bonus' do
+        expect(cost_tooltip).to include('Energy costs150 €Bonus− 50 €Energy costs+ 150 €Bonus− 50 €Total= 200 €')
+      end
+    end
+  end
+
+  # A negative price of the spot market turns a cost into a credit
+  context 'with a negative cost of the grid' do
+    let(:wallbox) { sums(count: 12, kwh: 1924.0, kwh_grid: 767.0, cost: 78.0, cost_grid: -20.0) }
+
+    it 'subtracts it' do
+      expect(cost_tooltip).to include('Lost feed-in revenue98 €Grid import costs− 20 €Offsite charging+ 60 €Total= 138 €')
+    end
+  end
+
+  # A month of PV energy alone takes the bonus of the supplier off its grid cost
+  context 'with a cost of the grid without its energy' do
+    let(:wallbox) { sums(count: 1, kwh: 30.0, kwh_grid: 0.0, cost: 1.4, cost_grid: -1.0) }
+    let(:offsite) { sums }
+
+    it 'names it in the tooltip of the cost, but not in the bar' do
+      expect(bar_styles.size).to eq(1)
+      expect(cost_tooltip).to include('2.40', '1.00', '1.40')
     end
   end
 
@@ -185,7 +257,7 @@ describe Car::PeriodOverview::Charging::Component, type: :component do
 
     it 'keeps PV and grid, and shows the charge as a part of its own' do
       expect(source_rows).to eq(['Photovoltaics1,157 kWh55 %', 'Grid767 kWh37 %', 'Wallbox20 kWh1 %', 'Offsite charging154 kWh7 %'])
-      expect(cost_tooltip).to include('Lost feed-in revenue98 €Grid import costs+ 214 €Wallbox+ 6.00 €Offsite charging+ 60 €Total= 378 €')
+      expect(cost_tooltip).to include('Lost feed-in revenue98.00 €Grid import costs+ 214.00 €Wallbox+ 6.00 €Offsite charging+ 60.00 €Total= 378.00 €')
     end
   end
 

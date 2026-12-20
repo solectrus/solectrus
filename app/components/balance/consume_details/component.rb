@@ -1,4 +1,6 @@
 class Balance::ConsumeDetails::Component < ViewComponent::Base
+  include GridCosts::Split
+
   def initialize(data:)
     super()
     @data = data
@@ -17,20 +19,9 @@ class Balance::ConsumeDetails::Component < ViewComponent::Base
       )
   end
 
-  # The grid costs split into base fee and energy costs. The base fee keeps its
-  # value, the energy costs take the rest of the grid costs.
+  # The grid costs split into base fee, bonus and energy costs
   def import_costs
-    @import_costs ||=
-      RoundedSum.new(
-        [data.grid_base_fee, raw_energy_costs],
-        unit: :money,
-        **shared_precision,
-      )
-  end
-
-  # Only worth splitting where there is a fee to split off.
-  def base_fee?
-    data.try(:grid_base_fee).to_f.nonzero? && raw_energy_costs.present?
+    @import_costs ||= RoundedSum.new(grid_cost_parts, unit: :money, **shared_precision)
   end
 
   private
@@ -39,14 +30,13 @@ class Balance::ConsumeDetails::Component < ViewComponent::Base
   # precision: the finest that any row needs. Without it, the single sum finds
   # its own.
   def shared_precision
-    return {} unless base_fee?
+    return {} unless breakdown?
 
     @shared_precision ||= {
       precision:
         RoundedSum.finest_formatter(
           [
-            raw_energy_costs,
-            data.grid_base_fee,
+            *grid_cost_parts,
             data.grid_costs,
             data.opportunity_costs,
             data.total_costs,
@@ -54,10 +44,5 @@ class Balance::ConsumeDetails::Component < ViewComponent::Base
           unit: :money,
         ).precision,
     }
-  end
-
-  # Absent on an install without a grid meter, and the breakdown with it.
-  def raw_energy_costs
-    @raw_energy_costs ||= data.try(:grid_energy_costs)
   end
 end

@@ -151,6 +151,37 @@ describe SplittedCosts::Component, type: :component do
     end
   end
 
+  # The grid costs and the base fee are already lower by the bonus
+  context 'with a bonus in the grid costs' do
+    subject(:component) do
+      described_class.new(costs: -0.48, power_grid_ratio: 50, grid_costs: -2.0, pv_costs: 1.52, base_fee: -4.41, bonus: 5.0)
+    end
+
+    it 'adds up the rows as a calculation' do
+      render_inline(component)
+
+      expect(page.text).to match(/Base fee.*\+\s*Energy costs.*−\s*Bonus.*=\s*Grid costs.*\+\s*Opportunity costs.*=\s*Economic costs/m)
+      expect(page).to have_css('.text-signal-positive', text: '5.00')
+      expect(page).to have_css('.text-signal-positive', text: '−2.00')
+      expect(page).to have_css('.sensor-total-costs.splitted-costs-amount', text: '−0.48')
+      expect([component.base_fee, component.energy_costs, component.bonus, component.grid_costs, component.pv_costs, component.costs]).to eq([0.59, 2.41, -5.0, -2.0, 1.52, -0.48])
+    end
+
+    context 'without a base fee' do
+      subject(:component) do
+        described_class.new(costs: -0.48, power_grid_ratio: 50, grid_costs: -2.0, pv_costs: 1.52, bonus: 5.0)
+      end
+
+      it 'starts with the energy costs' do
+        render_inline(component)
+
+        expect(page).to have_no_text 'Base fee'
+        expect(page.text).to match(/Energy costs.*−\s*Bonus.*=\s*Grid costs/m)
+        expect(component.energy_costs).to eq(3.0)
+      end
+    end
+  end
+
   describe '#costs' do
     context 'without breakdown' do
       it 'returns original costs' do

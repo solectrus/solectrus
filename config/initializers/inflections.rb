@@ -14,3 +14,8 @@
 # ActiveSupport::Inflector.inflections(:en) do |inflect|
 #   inflect.acronym 'RESTful'
 # end
+
+# Rails takes "bonus" for a plural
+ActiveSupport::Inflector.inflections(:en) do |inflect|
+  inflect.irregular 'bonus', 'bonuses'
+end

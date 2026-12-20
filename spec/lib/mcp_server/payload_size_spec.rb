@@ -136,7 +136,7 @@ describe 'MCP payload size' do # rubocop:disable RSpec/DescribeClass
       # takes a price of 40 minutes for a source that stopped.
       'tool definitions + instructions' => 49_300,
       'get_current_values (all sensors)' => 13_500,
-      'list_sensors' => 17_100,
+      'list_sensors' => 18_000,
       'get_sensor_details (3 sensors)' => 1_000,
       'get_system_info' => 400,
       # The grid fee is a third price, so the seed of each price raised it

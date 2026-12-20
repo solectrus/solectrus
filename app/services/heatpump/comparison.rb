@@ -8,7 +8,8 @@
 #   energy costs the electricity price, PV energy the lost feed-in revenue.
 #   Its compared payments add to them (see Heatpump::Payment).
 # - The heat pump without the PV system: the grid gives all its energy, at
-#   the electricity price of each day, and the same payments add to it.
+#   the electricity price of each day, and the same payments add to it. A
+#   bonus of the supplier (see Bonus) lowers both by the same amount.
 # - The heating: the fuel for the heat of the heat pump at the price of each
 #   day (see FuelPrices), and its running costs per year, like the
 #   maintenance and the chimney sweep (`fixed_cost`).
@@ -252,8 +253,11 @@ class Heatpump::Comparison
     cost_without_pv = price && schedule.electricity_cost(date, power_wh, power_tiers.fetch(date, {}))
     return unless cost_without_pv
 
-    Day.new(date:, heat_wh:, power_wh:, cost:, cost_without_pv: cost_without_pv / 1000.0, price:)
+    Day.new(date:, heat_wh:, power_wh:, cost:, cost_without_pv: (cost_without_pv / 1000.0) - bonuses[date].to_f, price:)
   end
+
+  # { date => bonus } of the supplier in the costs of the heat pump
+  def bonuses = @bonuses ||= Bonus.in_use? ? values_of(:heatpump_bonus) : {}
 
   # { date => { sum_tier2: Wh, ... } } of the heat pump in tier 2 and up of
   # the tariff, with the money of a dynamic electricity price (see
@@ -288,6 +292,7 @@ class Heatpump::Comparison
       Sensor::Query::Total
         .new(timeframe) do |q|
           QUERY_SENSORS.each { q.sum it, :sum }
+          q.sum :heatpump_bonus, :sum if Bonus.in_use?
           q.group_by :day
         end
         .call

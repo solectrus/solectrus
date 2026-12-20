@@ -58,6 +58,7 @@ class Car::Savings
       Summary.where(date: reach).cache_key_with_version,
       ChargingSession.all.cache_key_with_version,
       Price.all.cache_key_with_version,
+      Bonus.all.cache_key_with_version,
       Car::Payment.all.cache_key_with_version,
       *cars.map(&:fuel_type).uniq.sort.map { Car::FuelPrices.new(it).cache_version },
     ]

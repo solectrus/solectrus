@@ -153,7 +153,8 @@ of the car. A charging session can only go to a car whose period holds its time.
 
 An offsite session of the user has no detection, so the model refuses a period that leaves
 an accepted offsite session of the car outside. The same applies to a payment (see
-[Comparison](#comparison-with-a-combustion-car)).
+[Comparison](#comparison-with-a-combustion-car)) and to a bonus, whose period must hold a day of
+the period of use (see [A bonus of the supplier](#a-bonus-of-the-supplier)).
 
 A change of the variable of a sensor with daily values calls `Summary.reset!` and replaces
 its history.
@@ -537,6 +538,29 @@ The cost stays stored, and a page does not calculate it. Dynamic prices will cha
 15 minutes and come from InfluxDB. The cost of a session then depends on when its power
 flowed, so only the detection, which reads the power curve, can calculate it.
 
+### A bonus of the supplier
+
+A bonus of the electricity supplier for a car lowers the cost of its wallbox sessions in the
+period of the bonus (see [tariffs.md](tariffs.md#bonus-of-the-supplier)). Each kWh of grid
+energy gets the same discount, so each session holds an average. The stored cost of a
+session contains the discount, so every number of the car page follows it: the list, the
+driving cost and the savings against a combustion car. The cost of a session can fall below
+zero.
+
+All sessions of a car in the period share the bonus. If a session changes its car, or a build
+finds other sessions, the sessions of the period get a new cost. A guest charge, a session
+without a car and an offsite session get no bonus.
+
+A bonus for a wallbox without a configured car lowers the costs of the wallbox, but not the
+cost of its sessions. The bonus of the contract lowers the base fee, so it does not
+change the cost of a session.
+
+The car without the PV system gets the same discount, because the bonus is there without the
+PV system too.
+
+The tooltip of the charging cost shows the bonus as a row of its own, next to the energy
+costs of the tariff without it (`Car::Ledger#bonus`).
+
 ## Numbers of a period
 
 `Car::Report` gives every number of a timeframe of a day or longer. It reads the days
@@ -641,6 +665,21 @@ cost of the month    =  charging cost   −  value of the energy in the battery 
 value at an end      =  k  ×  state of charge  ×  price per kWh of the window there
 ```
 
+The charging cost and the prices in this balance are those before the bonus of the supplier.
+A high bonus can lower the cost of a month to zero or less, and a factor of such a cost says
+nothing about missing data. So the factor scales the cost before the bonus, and each day then
+subtracts its part of the bonus:
+
+```
+bonus of a day  =  driven energy of the day  ×  bonus of the month  ÷  energy of the month
+```
+
+The energy of the month is its charged energy, or its driven energy if that is higher. This
+applies to each month, also to the current one. A month that drives on all of its charged
+energy has the whole bonus. A month that charged for the next one, or whose distance is
+missing, has only the part of its driven energy. A month that also drives on the energy of
+other months has the whole bonus, but never more.
+
 A factor for the energy and a factor for the cost scale each day of the month. So the
 month and the year hold the state of charge at their own ends, and the days still add up
 to them. A week or a free range across the end of a month stays near its balance, but not
@@ -669,7 +708,8 @@ The cost alone keeps its days with a session without a cost, or without a price 
 end. In a year, such a month stays out of the cost of the other months.
 
 The days around the period need a summary and a detection too, so the car page builds them
-before it shows the period (`Car::Report.pending_days`). A day reads its whole calendar
+before it shows the period (`Car::Report.pending_days`). The period of a bonus for
+a car counts in full. A day reads its whole calendar
 year for the factors of its months, and the windows of its days.
 
 ### Rejected designs

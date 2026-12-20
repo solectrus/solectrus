@@ -54,9 +54,10 @@ class Heatpump::Savings
     { precision: amounts.precision, heating_cost: amounts.heating_cost.to_f, heatpump_cost: amounts.heatpump_cost.to_f }
   end
 
-  # A summary of the timeframe changes when its day is built again. Today is
-  # part of the key, because a relative timeframe like the current week
-  # covers other days tomorrow.
+  # A summary of the timeframe changes when its day is built again. The key
+  # takes the whole period of a bonus, which shares its amount out over all of its
+  # days (see Bonus.days_to_build). Today is part of the key, because a relative
+  # timeframe like the current week covers other days tomorrow.
   def cache_key
     from = timeframe.effective_beginning_date
     to = timeframe.effective_ending_date
@@ -66,8 +67,9 @@ class Heatpump::Savings
       Date.current,
       from,
       to,
-      Summary.where(date: from..to).cache_key_with_version,
+      Summary.where(date: Bonus.days_to_build(from..to)).cache_key_with_version,
       Price.all.cache_key_with_version,
+      Bonus.all.cache_key_with_version,
       Heatpump::Payment.all.cache_key_with_version,
       heating.fuel_type,
       heating.efficiency,

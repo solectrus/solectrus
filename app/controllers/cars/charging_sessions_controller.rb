@@ -100,7 +100,7 @@ class Cars::ChargingSessionsController < ApplicationController
   def pending_days
     return [] if timeframe.now? || (listed_kind == 'offsite' && !ChargingSession::OffsiteDetection.enabled?)
 
-    Sensor::Summarizer.build_few(Summary.missing_or_stale_days_for(timeframe))
+    Sensor::Summarizer.build_few(Summary.missing_or_stale_days_for(timeframe, bonuses: Bonus.for_car))
   end
 
   # Refresh the list straight from the mutating request, so it does not depend

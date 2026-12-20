@@ -3,8 +3,8 @@ module Sensor
     module Helpers
       module Sql
         # The price columns of the daily CTE (see CteBuilder): the amounts of
-        # the prices, the tiers, the base fee, and the factor and the
-        # surcharge of a dynamic price
+        # the prices, the tiers, the base fee, the bonuses of the supplier,
+        # and the factor and the surcharge of a dynamic price
         module PriceColumns
           PRICE_ALIASES = Sensor::Definitions::FinanceBase::PRICE_ALIASES
           private_constant :PRICE_ALIASES
@@ -20,6 +20,8 @@ module Sensor
               columns << 'pb.money_per_kwh AS pb_money_per_kwh'
               columns.concat(tier_price_columns)
               columns << base_fee_column
+              columns << "contract.amount AS #{Sensor::Definitions::ContractBonus::COLUMN}" if contract_bonus?
+              columns.concat(Bonus::ENERGY_SENSORS.keys.map { "bonus_#{it}" }) if bonus?
             end
             if required_prices.include?(:feed_in)
               columns << 'pf.money_per_kwh AS pf_money_per_kwh'
@@ -42,13 +44,53 @@ module Sensor
           # The share of the monthly base fee that falls on this day: the
           # monthly amount divided by the length of its month. Over a full
           # month the shares add up to exactly the monthly amount, over a
-          # partial one they prorate by day. BaseFee applies the same rule in the
-          # InfluxDB path.
+          # partial one they prorate by day. A bonus of the contract takes its
+          # part off, also on a day without a fee. BaseFee applies the same rules in
+          # the InfluxDB path.
           def base_fee_column
+            fee = "pb.money_per_month / EXTRACT(DAY FROM (date_trunc('month', dv.date) + INTERVAL '1 month - 1 day'))"
+            fee = "COALESCE(#{fee} - contract.amount, #{fee}, -contract.amount)" if contract_bonus?
+            "#{fee} AS #{Sensor::Definitions::FinanceBase::BASE_FEE_COLUMN}"
+          end
+
+          def contract_bonus? = required_prices.include?(:electricity) && Bonus.contract_in_use?
+
+          # The part of the bonuses of the contract (see Bonus) that falls on this day,
+          # NULL without one. Each bonus gives a row for each of its days, so the
+          # query reads the bonuses once and not for each day. PostgreSQL drops
+          # the join from a query without the base fee.
+          def contract_bonus_join
+            return unless contract_bonus?
+
+            dates = timeframe.effective_dates
+            first_day = "GREATEST(period_start, DATE '#{dates.begin}')"
+            last_day = "LEAST(period_end, DATE '#{dates.end}')"
             <<~SQL.squish
-              pb.money_per_month
-                / EXTRACT(DAY FROM (date_trunc('month', dv.date) + INTERVAL '1 month - 1 day'))
-                AS #{Sensor::Definitions::FinanceBase::BASE_FEE_COLUMN}
+              LEFT JOIN (
+                SELECT #{first_day} + day AS date, SUM(amount / (period_end - period_start + 1)) AS amount
+                FROM bonuses
+                CROSS JOIN LATERAL generate_series(0, #{last_day} - #{first_day}) AS day
+                WHERE category = 'contract'
+                GROUP BY 1
+              ) contract ON contract.date = dv.date
+            SQL
+          end
+
+          # The bonuses (see Bonus) belong to the grid costs, so a query with
+          # the electricity price reads them, while there is one
+          def bonus? = required_prices.include?(:electricity) && Bonus.in_use?
+
+          # One row per day with a bonus, with a column for each consumer
+          def bonus_join
+            return unless bonus?
+
+            columns = Bonus::ENERGY_SENSORS.keys.map { "SUM(amount) FILTER (WHERE category = '#{it}') AS bonus_#{it}" }
+            <<~SQL.squish
+              LEFT JOIN (
+                SELECT date, #{columns.join(', ')}
+                FROM (#{Bonus::Daily.sql(timeframe.effective_dates)}) bonus_amounts
+                GROUP BY date
+              ) bonus_days ON bonus_days.date = dv.date
             SQL
           end
 

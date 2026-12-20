@@ -91,21 +91,25 @@ class Summary < ApplicationRecord
     to = timeframe.effective_ending_date
 
     total_count = (to - from).to_i + 1
-    fresh_count = total_count - missing_or_stale_days_for(timeframe).length
+    fresh_count = total_count - missing_or_stale_days(from:, to:).length
 
     (fresh_count * 100.0 / total_count)
   end
 
   # The same question for a whole timeframe: which of its days have no summary
   # yet, or a stale one. "Now" and the hour-resolution timeframes are answered
-  # from raw measurements, so they need no summaries at all.
-  def self.missing_or_stale_days_for(timeframe)
+  # from raw measurements, so they need no summaries at all. With a bonus of the
+  # supplier, the rest of its period counts as well (see Bonus.days_to_build).
+  #
+  # A page that reads more days than it shows names them as `dates`, and a page
+  # that does not show each bonus names its `bonuses`. The tolerance of the
+  # running day stays the one of the timeframe.
+  def self.missing_or_stale_days_for(timeframe, dates: nil, bonuses: Bonus.for_consumers)
     return [] if timeframe.now? || timeframe.hours?
 
-    missing_or_stale_days(
-      from: timeframe.effective_beginning_date,
-      to: timeframe.effective_ending_date,
-    )
+    shown = timeframe.effective_dates
+    days = Bonus.days_to_build(dates || shown, bonuses:)
+    missing_or_stale_days(from: days.begin, to: days.end, current_tolerance: current_tolerance_minutes(from: shown.begin, to: shown.end))
   end
 
   def self.missing_or_stale_days(from:, to:, current_tolerance: current_tolerance_minutes(from:, to:))

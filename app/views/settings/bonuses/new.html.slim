@@ -1,0 +1,5 @@
+- heading = t('settings.bonuses.new')
+= render 'settings/sub_nav', title: heading, back_href: list_path, back_label: title, save: form_page_id(@bonus)
+
+= render Ui::FormPage::Component.new(title: heading) do
+  = render 'form', bonus: @bonus

@@ -32,6 +32,12 @@
 # months of a year scale together to their charged energy and their
 # charging cost (see #year_factors).
 #
+# The bonus of the supplier (see Bonus::SessionDiscount) can lower the cost of
+# a month to zero or less, and a factor of such a cost says nothing about
+# missing data. So the rates and the factors hold the cost before the bonus.
+# Each driven Wh then takes off the bonus that a charged Wh of its month got
+# on average, but a month never more than its bonus (see #bonus_per_wh).
+#
 # On Car::Ledger#without_pv, the cost is the cost without the PV system. The
 # comparison with a combustion car shows it (see Car::Comparison).
 class Car::Driving # rubocop:disable Metrics/ClassLength
@@ -109,9 +115,10 @@ class Car::Driving # rubocop:disable Metrics/ClassLength
   end
 
   # The rates of a car per km at the window of a date: the energy (Wh), and
-  # the cost, nil without a cost rate. Nil without an energy rate, also in
-  # the widest window. The window and the factor per km that turns its sums
-  # into the rates give the sources of a day (see #sources).
+  # the cost before the bonus of the supplier, nil without a cost rate. Nil
+  # without an energy rate, also in the widest window. The window and the
+  # factor per km that turns its sums into the rates give the sources of a
+  # day (see #sources).
   Rate = Data.define(:energy_wh, :cost, :window, :per_km)
   public_constant :Rate
 
@@ -122,15 +129,17 @@ class Car::Driving # rubocop:disable Metrics/ClassLength
   end
 
   # The Car::EnergySources of a car on a date (see Car::Ledger#daily_sources),
-  # nil without a cost rate: the sums of each source in the window at the
-  # rate of the day, scaled like the day (see #day). So the sources add up
-  # to the energy and the cost of the day. Each day is computed once.
+  # nil without a distance or a cost rate: the sums of each source in the
+  # window at the rate of the day, scaled like the day (see #day). The source
+  # with the bonus takes the rest of the cost, so the sources add up to the
+  # energy and the cost of the day. Each day is computed once.
   def sources(car, date)
     memo(:sources, car.id, date) do
-      rate = rate(car, date)
-      next unless rate&.cost
+      day = day(car, date)
+      next unless day&.cost_rated?
 
-      share = ledger.daily_distance(car, date) * rate.per_km
+      rate = rate(car, date)
+      share = day.distance * rate.per_km
       energy, cost = month_factors(car, date.beginning_of_month)
       sources = Car::EnergySources.members.index_with do |source|
         Car::EnergySources::Source.new(
@@ -138,7 +147,9 @@ class Car::Driving # rubocop:disable Metrics/ClassLength
           cost: sum(car, rate.window, [source, :cost]) * share * cost,
         )
       end
-      Car::EnergySources.new(**sources)
+      key = bonus_source(car, date, rate.window)
+      rest = day.cost - sources.except(key).values.sum(&:cost)
+      Car::EnergySources.new(**sources, key => sources[key].with(cost: rest))
     end
   end
 
@@ -179,18 +190,48 @@ class Car::Driving # rubocop:disable Metrics/ClassLength
     Rate.new(energy_wh: charged_wh * per_km, cost:, window:, per_km:)
   end
 
-  # The driving of a car on a date, scaled to the balance of its month
+  # The driving of a car on a date, scaled to the balance of its month, less
+  # the bonus of its energy
   def day(car, date)
     day = window_day(car, date)
     return unless day
 
-    energy, cost = month_factors(car, date.beginning_of_month)
-    day.with(energy_wh: day.energy_wh * energy, cost: day.cost * cost)
+    month = date.beginning_of_month
+    energy, cost = month_factors(car, month)
+    energy_wh = day.energy_wh * energy
+    bonus = day.cost_rated? ? energy_wh * bonus_per_wh(car, month) : 0.0
+    day.with(energy_wh:, cost: (day.cost * cost) - bonus)
   end
 
-  # The driving of a car on a date at the rates of its window, or nil without
-  # a rate. The balance of the month asks for each of its days, so each day is
-  # computed once.
+  # The bonus of the sessions of a car in a month for each Wh that they
+  # charged. The energy decides and not the distance, so a month that charges
+  # for the next one, or whose distance is missing, takes only its part. A
+  # month that drives on more energy than it charged shares the bonus out over
+  # its driven energy, so its days never take more than the bonus.
+  def bonus_per_wh(car, month)
+    memo(:bonus_per_wh, car.id, month) do
+      dates = in_bounds(car, month.all_month)
+      bonus = dates ? sum(car, dates, :bonus) : 0.0
+      next 0.0 unless bonus.positive?
+
+      driven_wh = month_window(car, dates).energy_wh * month_factors(car, month).first
+      bonus / [sum(car, dates, :energy_wh), driven_wh].max
+    end
+  end
+
+  # The source that holds the bonus of a day: the grid, or without a grid
+  # share the whole wallbox, which counts as PV (see Car::Ledger#daily_sources).
+  # The bonus comes from the month, so the month decides, and without a bonus
+  # the window of the day.
+  def bonus_source(car, date, window)
+    month = in_bounds(car, date.all_month)
+    range = month && sum(car, month, :bonus).round(2).nonzero? ? month : window
+    %i[kwh cost].any? { sum(car, range, [:grid, it]).round(2).nonzero? } ? :grid : :pv
+  end
+
+  # The driving of a car on a date at the rates of its window, before the
+  # bonus, or nil without a rate. The balance of the month asks for each of its
+  # days, so each day is computed once.
   def window_day(car, date)
     memo(:window_day, car.id, date) do
       distance = ledger.daily_distance(car, date)
@@ -222,7 +263,7 @@ class Car::Driving # rubocop:disable Metrics/ClassLength
 
   # The factors to the balance of a month: the charged energy and its cost
   # less the energy that the battery holds more at the end of the month than
-  # at the end of the month before, and its value
+  # at the end of the month before, and its value, before the bonus
   def balance_factors(car, dates, ends)
     wh_per_percent, soc_start, soc_end = ends
     energy_wh = sum(car, dates, :energy_wh) - ((soc_end - soc_start) * wh_per_percent)

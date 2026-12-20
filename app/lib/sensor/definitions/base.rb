@@ -279,6 +279,11 @@ class Sensor::Definitions::Base # rubocop:disable Metrics/ClassLength
   # which a cost breakdown names then.
   def costs_carry_base_fee? = false
 
+  # Returns the sensor name for the bonus of the supplier that the grid costs
+  # of this sensor contain (e.g., :wallbox_bonus). A cost breakdown names it. A
+  # sensor with the base fee has the bonus of the contract, which lowers the fee.
+  def bonus_sensor_name = (:contract_bonus if costs_carry_base_fee?)
+
   # Whether the trend weights its average (see Dsl#trend): only with the
   # weight sensor. The weight only shapes the value, so it needs no
   # permission.

@@ -59,7 +59,7 @@ describe GridCosts::Breakdown::Component, type: :component do
       expect(page).to have_css('.sensor-grid-base-fee.text-signal-negative')
       expect(page).to have_css('.sensor-grid-energy-costs.text-signal-positive')
       expect(page).to have_css('.sensor-grid-costs.text-signal-positive')
-      expect(numbers).to eq(%w[12.79 16.33 3.54])
+      expect(numbers).to eq(%w[12.79 16.33 −3.54])
     end
   end
 
@@ -79,6 +79,54 @@ describe GridCosts::Breakdown::Component, type: :component do
     it 'shows the grid costs alone' do
       expect(page).to have_no_text('Base fee')
       expect(numbers).to eq(%w[50])
+    end
+  end
+
+  # The bonus is a part of the energy costs of the query
+  context 'with a bonus of the supplier' do
+    let(:base_fee) { 15.0 }
+    let(:values) { super().merge(%i[grid_bonus sum] => 20.0) }
+
+    it 'takes the bonus off the energy costs of the tariff' do
+      expect(page.text).to match(/Base fee.*Energy costs.*−[[:space:]]*Bonus.*=[[:space:]]*Grid costs/m)
+      expect(page).to have_css('.sensor-grid-bonus.text-signal-positive')
+      expect(numbers).to eq(%w[15 55 20 50])
+    end
+
+    context 'without a base fee' do
+      let(:base_fee) { 0.0 }
+
+      it 'shows the energy costs and the bonus' do
+        expect(page).to have_no_text('Base fee')
+        expect(numbers).to eq(%w[70 20 50])
+      end
+    end
+  end
+
+  # The bonus of the contract is a part of the base fee of the query
+  context 'with a bonus of the contract' do
+    let(:base_fee) { 5.0 }
+    let(:values) { super().merge(%i[contract_bonus sum] => 10.0) }
+
+    it 'shows the base fee of the tariff and the bonus' do
+      expect(numbers).to eq(%w[15 45 10 50])
+    end
+
+    context 'without a base fee in the tariff' do
+      let(:base_fee) { -10.0 }
+
+      it 'shows the energy costs and the bonus' do
+        expect(page).to have_no_text('Base fee')
+        expect(numbers).to eq(%w[60 10 50])
+      end
+    end
+
+    context 'with a bonus of a consumer' do
+      let(:values) { super().merge(%i[grid_bonus sum] => 20.0) }
+
+      it 'adds both up in one row' do
+        expect(numbers).to eq(%w[15 65 30 50])
+      end
     end
   end
 

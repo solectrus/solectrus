@@ -54,6 +54,9 @@ class Sensor::Definitions::BatterySavings < Sensor::Definitions::FinanceBase
     [:battery_charging_power, *grid]
   end
 
+  # The battery earns the bonus of the supplier for it
+  def bonus_categories = [:battery]
+
   def sql_calculation
     # Resolved once: every #grid_dependencies asks Sensor::Config, which
     # resolves the feature flag behind the Power Splitter sensors.
@@ -63,7 +66,7 @@ class Sensor::Definitions::BatterySavings < Sensor::Definitions::FinanceBase
     # minus lost revenue from charging PV (what you lose by not feeding in)
     discharge = electricity_cost_sql { discharge_sql(it, grid_deps) }
     charge = feed_in_cost_sql { pv_sql(:battery_charging_power, it, grid_deps) }
-    "(#{discharge} - #{charge}) / 1000.0"
+    with_bonus_sql("(#{discharge} - #{charge}) / 1000.0", factor: 1)
   end
 
   def calculate_with_prices(

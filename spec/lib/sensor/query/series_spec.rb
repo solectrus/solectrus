@@ -160,6 +160,34 @@ describe Sensor::Query::Series do
       end
     end
 
+    # A rate as well, so it adds up with the base fee that it lowers
+    context 'with a bonus of the contract' do
+      subject(:series_query) do
+        described_class.new(%i[grid_import_power grid_base_fee contract_bonus], timeframe)
+      end
+
+      let(:timeframe) { Timeframe.new('P2H') }
+
+      before do
+        Price.delete_all
+        Price.create!(name: :electricity, amount_per_kwh: 0.30, starts_at: 1.year.ago.to_date)
+        days = Date.current.beginning_of_month.prev_month..Date.current.end_of_month
+        create_bonus(:contract, days.begin, days.count * 24, period_end: days.end)
+        add_influx_point(
+          name: Sensor::Config.measurement(:grid_import_power),
+          fields: {
+            Sensor::Config.field(:grid_import_power) => 1000.0,
+          },
+          time: 1.hour.ago,
+        )
+      end
+
+      it 'gives its hourly share to every data point' do
+        expect(result.contract_bonus(:avg, :avg).values).to be_present.and all(be_within(0.0001).of(1))
+        expect(result.grid_base_fee(:avg, :avg).values).to be_present.and all(be_within(0.0001).of(-1))
+      end
+    end
+
     # Buckets are cut on the configured timezone, not on UTC - otherwise a
     # daily bucket in Europe/Berlin would end at 02:00 local time and every
     # local day would be split across two of them.

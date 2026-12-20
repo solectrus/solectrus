@@ -57,6 +57,7 @@ describe Sensor::Summarizer do
         expect(Summary).to have_received(:missing_or_stale_days).with(
           from: timeframe.effective_beginning_date,
           to: timeframe.effective_ending_date,
+          current_tolerance: Summary::CURRENT_TOLERANCE,
         )
       end
 
