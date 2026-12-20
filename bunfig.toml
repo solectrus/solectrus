@@ -13,7 +13,28 @@ bun = true
 [lint]
 # Many of the recommended rules only warn, and a warning must fail too
 maxWarnings = 0
+# Also run the rules that need types
+typeAware = true
 ignorePatterns = ["public/", "vendor/"]
+
+[lint.rules]
+# Turbo and the transitions return promises that nobody has to wait for
+"@typescript-eslint/no-floating-promises" = "off"
+"@typescript-eslint/no-misused-promises" = [
+  "error",
+  { checksVoidReturn = false },
+]
+# Reports an `await` that is necessary, when a method sets the field after a
+# check that it is empty
+"@typescript-eslint/await-thenable" = "off"
+"@typescript-eslint/require-await" = "off"
+"@typescript-eslint/no-unnecessary-type-assertion" = "off"
+# Chart.js and the events of Turbo hand over values of the type `any`
+"@typescript-eslint/no-unsafe-argument" = "off"
+"@typescript-eslint/no-unsafe-assignment" = "off"
+"@typescript-eslint/no-unsafe-call" = "off"
+"@typescript-eslint/no-unsafe-member-access" = "off"
+"@typescript-eslint/no-unsafe-return" = "off"
 
 [fmt]
 singleQuote = true
