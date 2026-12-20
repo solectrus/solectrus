@@ -36,7 +36,10 @@ class Heatpump::ComparisonAmounts
   def heating_cost = fuel_cost + fixed_cost
 
   def savings = heating_cost - heatpump_cost
-  def savings_without_pv = heating_cost - without_pv_cost
+
+  # The part of the savings that the PV system brings. It can be higher than
+  # the savings, when the heat pump without PV costs more than the heating.
+  def pv_savings = without_pv_cost - heatpump_cost
 
   private
 

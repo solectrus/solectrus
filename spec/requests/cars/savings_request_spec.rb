@@ -257,7 +257,7 @@ describe 'Cars Savings' do
       it 'shows the savings, the calculation of each column and the months' do
         get_comparison cars_savings_path(timeframe: '2026')
 
-        expect(response.parsed_body.text.squish).to include('Without PV, it would be', 'Per 100 km190.26 €')
+        expect(response.parsed_body.text.squish).to include('Saved by PV', 'Per 100 km190.26 €')
         expect(rows).to include('Consumption per 100 km 8.0 liters', '× Distance 150 km', '= Fuel needed 12 liters', 'Price per liter 1.90 – 2.10 €', '= Fuel cost 24 €', '+ Vehicle tax 266 €', '= Running costs 290 €', 'Per 100 km 193.33 €')
 
         # 30 kWh for 150 km, 10 kWh of them from the grid for 3.00 EUR, and

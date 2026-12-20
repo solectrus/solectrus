@@ -11,7 +11,7 @@ de:
   no_distance: Im Zeitraum gibt es keine Strecke mit Ladedaten und Kraftstoffpreis.
   figures:
     savings: Eingesparte laufende Kosten
-    savings_without_pv: Ohne PV wären es
+    pv_savings: Durch PV gespart
     savings_per_100km: Pro 100 km
   details:
     show: Rechenweg anzeigen

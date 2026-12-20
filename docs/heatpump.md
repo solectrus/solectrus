@@ -12,7 +12,7 @@ The comparison has three columns:
 - The heat pump without the PV system: the grid gives all its energy, at the electricity price of each day and tier.
 - The fossil heating: the fuel for the heat at the price of each day, and its running costs per year.
 
-The savings are the costs of the fossil heating less the costs of the heat pump. The comparison shows the savings without the PV system too.
+The savings are the costs of the fossil heating less the costs of the heat pump. The comparison also shows the part of the savings that the PV system brings.
 
 ### The heat
 

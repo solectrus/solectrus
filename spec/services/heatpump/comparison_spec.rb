@@ -66,7 +66,7 @@ describe Heatpump::Comparison do
     expect(amounts.heatpump_cost).to eq(0.84)
     expect(amounts.without_pv_cost).to eq(1.53)
     expect(amounts.savings).to be_within(0.001).of(3.36)
-    expect(amounts.savings_without_pv).to be_within(0.001).of(2.67)
+    expect(amounts.pv_savings).to be_within(0.001).of(0.69)
   end
 
   # 365 EUR a year is 1 EUR for each of the two compared days of 2026

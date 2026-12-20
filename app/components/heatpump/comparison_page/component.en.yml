@@ -3,7 +3,7 @@ en:
   without_pv: Heat pump without PV
   with_pv: (with PV)
   savings: Saved heating costs
-  savings_without_pv: Without PV, it would be
+  pv_savings: Saved by PV
   liters: liters
   to_settings: To the settings
   none_title: Comparison not set up yet

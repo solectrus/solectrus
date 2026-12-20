@@ -65,7 +65,7 @@ class Heatpump::ComparisonPage::Component < ViewComponent::Base
   WITHOUT_PV_TRACK = "grid min-w-0 overflow-hidden transition-[grid-template-rows] #{MOTION} @max-3xl:grid-rows-[0fr] @max-3xl:group-data-without-pv/comparison:grid-rows-[1fr]".freeze
   WITHOUT_PV_WIDTH = '@3xl:w-[calc((100cqw-2*var(--gap))/3)]'.freeze
 
-  # The figure without PV beside the savings: on a desktop, it fades and
+  # The savings by the PV beside the savings: on a desktop, it fades and
   # keeps its place. A phone wraps it below the savings, where its place
   # would be an empty gap, so it goes away there.
   WITHOUT_PV_FIGURE = "#{WITHOUT_PV_FADE} max-lg:hidden max-lg:group-data-without-pv/comparison:block".freeze

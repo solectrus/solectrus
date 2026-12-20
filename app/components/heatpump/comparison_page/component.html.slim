@@ -24,7 +24,7 @@
         = left_out_warning
 
     / The savings beside the cost of the columns as bars, in the order of the
-      columns. The savings without PV stand smaller beside them. Both sides
+      columns. The savings by the PV stand smaller beside them. Both sides
       start at the top.
     section.grid.grid-cols-1.lg:grid-cols-2.gap-6.md:gap-8.p-5.md:p-8.lg:p-0 class=CARD
       .self-start.flex.flex-wrap.items-baseline-last.gap-x-10.gap-y-4
@@ -33,7 +33,7 @@
             = t('.savings')
             = render info_icon(savings_notes)
           div class="mt-1 text-4xl md:text-5xl font-bold tabular-nums #{savings_color_of(amounts.savings)}" = amount(amounts.savings)
-        div class=WITHOUT_PV_FIGURE = small_figure(t('.savings_without_pv'), amount(amounts.savings_without_pv), savings_color_of(amounts.savings_without_pv))
+        div class=WITHOUT_PV_FIGURE = small_figure(t('.pv_savings'), amount(amounts.pv_savings), savings_color_of(amounts.pv_savings))
 
       div
         - columns.each_with_index do |column, index|

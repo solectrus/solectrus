@@ -20,12 +20,12 @@
     = render Car::ComparisonWarnings::Component.new(gaps:, timeframe:)
 
     / The figures of the comparison beside the cost of the columns as bars, in
-      the order of the columns. The savings lead, the savings without PV stand
+      the order of the columns. The savings lead, the savings by the PV stand
       smaller beside them, and the savings per 100 km below. The two savings
       share the baseline of their last line, so each label stays close above
       its number. Both sides start at the top, so the head keeps its place
       when the car without PV comes or goes (see WITHOUT_PV_SHIFT). On a
-      phone, the savings without PV wrap below and open and close like
+      phone, the savings by the PV wrap below and open and close like
       their bar, so they leave no gap. The padding in place of a row gap
       closes with them.
     section.grid.grid-cols-1.lg:grid-cols-2.gap-6.md:gap-8.p-5.md:p-8.lg:p-0 class=CARD

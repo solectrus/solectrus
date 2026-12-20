@@ -26,6 +26,7 @@ describe Heatpump::ComparisonAmounts do
   it 'adds the rounded parts of each column' do
     expect([amounts.heatpump_cost, amounts.without_pv_cost, amounts.heating_cost]).to eq([813, 1492, 2225])
     expect(amounts.savings).to eq(1412)
+    expect(amounts.pv_savings).to eq(679)
   end
 
   context 'without payments' do

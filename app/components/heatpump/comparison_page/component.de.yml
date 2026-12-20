@@ -3,7 +3,7 @@ de:
   without_pv: Wärmepumpe ohne PV
   with_pv: (mit PV)
   savings: Eingesparte Heizkosten
-  savings_without_pv: Ohne PV wären es
+  pv_savings: Durch PV gespart
   liters: Liter
   to_settings: Zu den Einstellungen
   none_title: Vergleich noch nicht eingerichtet

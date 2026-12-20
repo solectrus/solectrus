@@ -104,7 +104,7 @@ class Car::ComparisonPage::Component < ViewComponent::Base
     per_100km = amounts.savings_per_100km
     [
       [t('.figures.savings'), amount(amounts.savings), savings_color_of(amounts.savings)],
-      [t('.figures.savings_without_pv'), amount(amounts.savings_without_pv), savings_color_of(amounts.savings_without_pv)],
+      [t('.figures.pv_savings'), amount(amounts.pv_savings), savings_color_of(amounts.pv_savings)],
       [t('.figures.savings_per_100km'), money(per_100km, precision: 2), (savings_color_of(per_100km) if per_100km)],
     ]
   end

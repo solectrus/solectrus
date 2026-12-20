@@ -46,7 +46,10 @@ class Car::ComparisonAmounts
   def combustion_cost = fuel_cost + shared_cost + tax
 
   def savings = combustion_cost - car_cost
-  def savings_without_pv = combustion_cost - car_cost_without_pv
+
+  # The part of the savings that the PV system brings. It can be higher than
+  # the savings, when the car without PV costs more than the combustion car.
+  def pv_savings = car_cost_without_pv - car_cost
 
   # A cost of the comparison per 100 km (`cost` names it, for example
   # :car_cost or :fuel_cost), nil without a distance. It comes from the

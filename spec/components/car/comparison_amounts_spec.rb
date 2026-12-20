@@ -56,7 +56,7 @@ describe Car::ComparisonAmounts do
 
   it 'gives the savings as the difference of the rounded totals' do
     expect(amounts.savings).to eq(9349)
-    expect(amounts.savings_without_pv).to eq(7639)
+    expect(amounts.pv_savings).to eq(1710)
   end
 
   # 16106.4 and 6756.4 EUR for 65,047 km are 24.761 and 10.387 EUR, and

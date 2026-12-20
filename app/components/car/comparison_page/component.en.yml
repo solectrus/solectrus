@@ -11,7 +11,7 @@ en:
   no_distance: The timeframe has no distance with charging data and a fuel price.
   figures:
     savings: Saved running costs
-    savings_without_pv: Without PV, it would be
+    pv_savings: Saved by PV
     savings_per_100km: Per 100 km
   details:
     show: Show the calculation
