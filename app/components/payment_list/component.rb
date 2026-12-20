@@ -25,7 +25,7 @@ class PaymentList::Component < ViewComponent::Base
 
   def car_column? = @cars.many?
 
-  # The columns of the grid: the date, the car, the category, the note and
+  # The columns of the grid: the date, the category, the car, the note and
   # the amount
   def grid_columns
     car_column? ? 'grid-cols-[auto_auto_auto_minmax(0,1fr)_auto]' : 'grid-cols-[auto_auto_minmax(0,1fr)_auto]'

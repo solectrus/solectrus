@@ -1,7 +1,7 @@
 # A payment in the list (see PaymentList::Component): a row of the grid on
 # the desktop and a cell of a grouped list on a phone. On the desktop, a
-# chevron beside the date, the car and the category narrows the list to the
-# year, the car or the category of the row (see ListFilter). It shows while
+# chevron beside the date, the category and the car narrows the list to the
+# year, the category or the car of the row (see ListFilter). It shows while
 # the pointer rests on the row, and not for a value that the filter holds
 # already.
 class PaymentList::Row::Component < ViewComponent::Base
