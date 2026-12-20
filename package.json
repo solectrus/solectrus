@@ -1,7 +1,7 @@
 {
   "name": "solectrus",
   "private": true,
-  "packageManager": "bun@1.4.5",
+  "packageManager": "bun@1.5.0",
   "scripts": {
     "lint": "eslint --cache .",
     "format": "bun fmt",
@@ -68,6 +68,6 @@
     }
   ],
   "engines": {
-    "bun": "1.4.x"
+    "bun": "1.5.x"
   }
 }
