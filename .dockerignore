@@ -15,14 +15,12 @@ Dockerfile
 
 # Editor, linter and tool configuration
 .annotaterb.yml
-.eslintcache
 .rspec
 .rubocop.yml
 .ruby-lsp
 .simplecov
 .slim-lint.yml
 .vscode
-eslint.config.mjs
 **/*.DS_Store
 
 # Local environment and process setup

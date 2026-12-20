@@ -22,7 +22,6 @@
 /config/master.key
 
 /node_modules
-.eslintcache
 
 # dotenv
 .env

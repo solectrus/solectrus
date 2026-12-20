@@ -43,8 +43,8 @@ ParallelCI.run do
 
   parallel_step 'Style and security' do
     check 'Ruby', 'bin/rubocop --parallel'
-    check 'JavaScript', 'bun run lint'
-    check 'TypeScript', 'bun run tsc'
+    check 'TypeScript lint', 'bun run lint'
+    check 'TypeScript types', 'bun run check'
     check 'Shell', "shellcheck $(git ls-files '*.sh')"
     check 'Markdown, JSON, YAML, CSS', 'bun run format:check'
     check 'Gem audit', 'bin/bundler-audit'

@@ -9,8 +9,8 @@
     "types": ["vite/client"],
 
     // Vite transpiles each file on its own, without the type information of
-    // the others. These two options make tsc reject what that cannot handle,
-    // and keep a type-only import out of the bundle.
+    // the others. These two options make the type check reject what that
+    // cannot handle, and keep a type-only import out of the bundle.
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
 

@@ -30,7 +30,7 @@ After changing code, run the matching linter and fix what it reports:
 
 - Ruby (`.rb`): `bin/rubocop` (`-A` to auto-correct, review the result)
 - Slim (`.slim`): `bin/slim-lint`
-- TypeScript (`.ts`): `bun run tsc` **and** `bun run lint` — both must pass
+- TypeScript (`.ts`): `bun run check` **and** `bun run lint` — both must pass
 - Shell (`.sh`): `shellcheck`
 - Markdown, JSON, YAML, CSS: `bun run format` (`bun fmt`)
 

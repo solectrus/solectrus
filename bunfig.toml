@@ -10,6 +10,11 @@ minimumReleaseAge = 259200 # seconds (3 days)
 # applies to `bun run` and `bun <bin>`, but not to `bunx`.
 bun = true
 
+[lint]
+# Many of the recommended rules only warn, and a warning must fail too
+maxWarnings = 0
+ignorePatterns = ["public/", "vendor/"]
+
 [fmt]
 singleQuote = true
 sortTailwindcss = true

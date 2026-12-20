@@ -37,11 +37,11 @@ jobs:
       - name: Brakeman security scan
         run: bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error
 
-      - name: Lint with ESLint
+      - name: Lint TypeScript
         run: bun run lint
 
       - name: Check for TypeScript errors
-        run: bun run tsc
+        run: bun run check
 
       - name: Lint with SlimLint
         run: bin/slim-lint .

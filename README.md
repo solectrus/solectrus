@@ -84,16 +84,16 @@ RuboCop:
 bin/rubocop
 ```
 
-ESLint:
+TypeScript, linter:
 
 ```
 bun run lint
 ```
 
-TypeScript:
+TypeScript, type check:
 
 ```
-bun run tsc
+bun run check
 ```
 
 There is a shortcut to run **all** test and linting tools:
