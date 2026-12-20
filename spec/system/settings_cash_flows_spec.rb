@@ -69,6 +69,37 @@ describe 'Cash flow settings' do
       expect(CashFlow.last.note).to eq('Wechselrichter')
     end
 
+    it 'discards the input that a save refused, in the modal and on a page' do
+      CashFlow.create!(date: Date.new(2023, 8, 1), amount: -5000, note: 'Wechselrichter')
+      visit '/settings/cash_flows'
+
+      click_on '01.08.2023'
+      within('#modal') do
+        save_without_note
+        click_on 'Änderungen verwerfen'
+
+        expect(page).to have_field('cash_flow_note', with: 'Wechselrichter')
+        expect(page).to have_field('cash_flow_date', with: '2023-08-01')
+        expect(page).to have_button('Speichern', disabled: true)
+      end
+
+      visit '/settings/cash_flows/new'
+      save_without_note
+      click_on 'Änderungen verwerfen'
+
+      expect(page).to have_no_css('form[data-form-dirty-unsaved-value]')
+      expect(page).to have_no_field('cash_flow_date', with: '2023-09-15')
+      expect(page).to have_button('Speichern', disabled: true)
+    end
+
+    def save_without_note
+      fill_in 'cash_flow_date', with: '2023-09-15'
+      fill_in 'cash_flow_amount', with: '-77'
+      fill_in 'cash_flow_note', with: ' '
+      click_on 'Speichern'
+      expect(page).to have_css('form[data-form-dirty-unsaved-value]')
+    end
+
     it 'closes the modal without unsaved changes at once' do
       CashFlow.create!(date: Date.new(2023, 8, 1), amount: -5000, note: 'Wechselrichter')
       visit '/settings/cash_flows'

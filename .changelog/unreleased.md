@@ -101,6 +101,7 @@ Keep every section, an empty one included.
 - With the odometer of a car, a page with the data of today now also opens when the clock of InfluxDB is slightly behind. Before, it could show an error now and then until a reload.
 - The chart of the fuel prices, in the comparison with a combustion car and with an oil or a gas heating, now changes to a new price at the date of that price. Before, the line showed each price one week too early, the price of gas one month.
 - The car overview now keeps the split into PV and grid while a car is charging. Before, a charge that had just started could show the charged energy and the charging costs of the whole timeframe without the split, until the power splitter caught up.
+- The button to discard the changes of a form on a desktop now also works after an error, and brings back the saved values. Before, it did nothing once the form showed an error.
 
 ## Maintenance
 

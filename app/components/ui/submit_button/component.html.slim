@@ -7,7 +7,8 @@
   with the first submit button. It moves to the right edge with order-last,
   the delete button to the left edge with order-first. The discard button
   stands next to the save button and is dimmed and inactive with it. It
-  resets the form to the values of the page.
+  resets the form to the values of the page, or loads it again if it came
+  back with errors (see form_dirty_controller.ts).
 .flex.items-center.justify-end.gap-3.max-lg:hidden class=row_class
   = render Ui::Button::Component.new(type: :submit, icon: 'check', label:, class: SAVE_CLASS, **self.class.save_attributes)
   button.rounded-control.p-2.text-muted.hover:text-fg-secondary.hover:bg-fill.transition.duration-200.peer-disabled:pointer-events-none.peer-disabled:opacity-40.focus-ring[

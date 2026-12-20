@@ -1,5 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
-import { visit } from '@hotwired/turbo';
+import { visit, type FrameElement } from '@hotwired/turbo';
 import type ConfirmDialogController from '../../components/ui/confirm_dialog/component_controller';
 import { CHANGED_ATTRIBUTE } from '@/utils/unsavedChanges';
 
@@ -17,7 +17,9 @@ import { CHANGED_ATTRIBUTE } from '@/utils/unsavedChanges';
 //
 // A form that comes back with errors (`unsaved`) shows the input that the
 // save refused as its rendered values. It counts as changed until a save
-// succeeds, so its save buttons stay enabled and a visit asks first.
+// succeeds, so its save buttons stay enabled and a visit asks first. A reset
+// would only bring back the refused input, so the discard button loads the form
+// again.
 //
 // While the form holds changes, it carries an attribute, so the sheet and the
 // modal ask before they close it (see utils/unsavedChanges.ts).
@@ -91,9 +93,40 @@ export default class extends Controller<HTMLFormElement> {
   // A reset button, like the discard button of Ui::SubmitButton::Component,
   // brings back the values of the page. The event fires before the fields
   // change, so the check waits for them.
-  private readonly handleReset = (): void => {
-    setTimeout(this.handleChange);
+  private readonly handleReset = (event: Event): void => {
+    if (this.unsavedValue) {
+      event.preventDefault();
+      void this.reload();
+    } else {
+      setTimeout(this.handleChange);
+    }
   };
+
+  // Replaces the form with a new one from the address that opened it: the one
+  // of its frame, like the modal, or the one of the page
+  private async reload(): Promise<void> {
+    const frame = this.element.closest<FrameElement>('turbo-frame[src]');
+
+    try {
+      const response = await fetch(frame?.src ?? window.location.href, {
+        headers: frame ? { 'Turbo-Frame': frame.id } : {},
+      });
+      if (!response.ok) return;
+
+      const page = new DOMParser().parseFromString(
+        await response.text(),
+        'text/html',
+      );
+      const form = page.getElementById(this.element.id);
+      if (!form) return;
+
+      this.element.replaceWith(form);
+      // The focus stays on the discard button
+      form.querySelector<HTMLElement>('button[type="reset"]')?.focus();
+    } catch {
+      // Offline, the form keeps its input
+    }
+  }
 
   // A click on a link. Neither Turbo, the browser nor the title bar follows it.
   private readonly handleClick = (event: Event): void => {
