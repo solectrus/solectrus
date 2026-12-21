@@ -64,6 +64,7 @@ Keep every section, an empty one included.
 - The comparisons with a combustion car and with an oil or a gas heating now show beside the savings how much of them the PV system brings, as "Saved by PV". Before, they showed the savings without PV, which were easy to mistake for the costs without PV.
 - The comparison with an oil or a gas heating links the generated heat, the performance factor and the electricity needed of the heat pump to the heat pump page. The fossil heating names its heat "Identical generated heat", so it is clear that both columns make the same heat.
 - The details of the grid import and of the feed-in on a phone now list all figures of the energy first, then the money. Before, the money stood between the total and the lowest and highest day.
+- The calendar in the details of a figure shows stronger colors in dark mode, so the days stand out from the background.
 
 ## Fixes
 

@@ -15,8 +15,8 @@
           - if date
             = link_to link_path_for_date(date),
                       data: { turbo_frame: @frame },
-                      class: ['aspect-square', background_class(value)],
-                      style: "opacity: #{opacity(value)}" do
+                      class: 'aspect-square heatmap-cell',
+                      style: cell_style(value) do
               = render Insights::HeatmapTile::Tooltip::Component.new(value:, sensor:, date:)
 
               span.block.h-full
@@ -40,8 +40,8 @@
           - date = Date.new(year, month)
           = link_to link_path_for_date(date.strftime('%Y-%m')),
                     data: { turbo_frame: @frame },
-                    class: ['aspect-square', background_class(value)],
-                    style: "opacity: #{opacity(value)}" do
+                    class: 'aspect-square heatmap-cell',
+                    style: cell_style(value) do
               = render Insights::HeatmapTile::Tooltip::Component.new(value:, sensor:, date:, date_format: :month)
 
               span.block.h-full

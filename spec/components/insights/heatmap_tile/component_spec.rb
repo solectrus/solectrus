@@ -23,6 +23,36 @@ describe Insights::HeatmapTile::Component, type: :component do
     end
   end
 
+  describe 'the color of the cells' do
+    def styles = render_inline(component).css('.heatmap-cell').pluck('style')
+
+    context 'with a sensor of one color' do
+      let(:sensor) { Sensor::Registry[:grid_import_power] }
+      let(:data) { { 1 => { 1 => 0, 2 => 1000, 3 => 2000 } } }
+
+      it 'names the color of the sensor, except without a value' do
+        expect(styles).to eq([nil, '--heatmap-color: var(--color-sensor-grid); opacity: 0.5', '--heatmap-color: var(--color-sensor-grid); opacity: 1.0'])
+      end
+    end
+
+    context 'with the balance of the grid' do
+      let(:sensor) { Sensor::Registry[:grid_power] }
+      let(:data) do
+        {
+          1 => {
+            1 => { grid_costs: 10, grid_revenue: 0, grid_balance: -10 },
+            2 => { grid_costs: 5, grid_revenue: 5, grid_balance: 0 },
+            3 => { grid_costs: 0, grid_revenue: 20, grid_balance: 20 },
+          },
+        }
+      end
+
+      it 'tells the import from the feed-in' do
+        expect(styles).to match([/color-sensor-grid.*0\.5/, nil, /color-sensor-revenue.*1/])
+      end
+    end
+  end
+
   describe '#use_range_based_opacity?' do
     subject(:use_range_based_opacity?) do
       component.send(:use_range_based_opacity?) # rubocop:disable Style/Send

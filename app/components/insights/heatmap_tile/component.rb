@@ -125,13 +125,14 @@ class Insights::HeatmapTile::Component < ViewComponent::Base
     value[:grid_balance]
   end
 
-  def background_class(value)
-    if value.nil? || (value.respond_to?(:zero?) && value.zero?)
-      return 'bg-inherit'
-    end
-    return 'bg-inherit' if grid_power? && grid_balance(value).zero?
+  # The color of the sensor and its strength by the value. The stylesheet
+  # turns the color into the one of the cell (insights/component.css). A cell
+  # without a value to show has none.
+  def cell_style(value)
+    return if (strength = opacity(value)).nil?
 
-    grid_power? ? grid_balance_color(value) : sensor_background_color
+    color = grid_power? ? grid_balance_color(value) : sensor_background_color
+    "--heatmap-color: var(--color-#{color.delete_prefix('bg-')}); opacity: #{strength}"
   end
 
   def opacity(value)

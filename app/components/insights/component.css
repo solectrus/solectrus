@@ -191,6 +191,25 @@
   }
 }
 
+/*
+ * A day or a month of the heatmap in the color of its sensor
+ * (--heatmap-color), more opaque with a larger value. The dark palette of a
+ * sensor is made for a large area with white text, so even the largest value
+ * would sink into the group. Dark mode keeps the hue and lifts the color, and
+ * a grey stays grey. A browser without relative colors keeps the color.
+ */
+.heatmap-cell {
+  background-color: var(--heatmap-color, transparent);
+
+  @supports (color: oklch(from red l c h)) {
+    @variant dark {
+      background-color: oklch(
+        from var(--heatmap-color, transparent) max(l, 0.65) min(c * 1.7, 0.19) h
+      );
+    }
+  }
+}
+
 /* The group holds at least the smallest grid and its padding, so a grid that
    does not fit scrolls the page instead of leaving its group */
 .insights-subpage .tooltip-group:has(.heatmap-year) {
