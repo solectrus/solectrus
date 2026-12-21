@@ -11,11 +11,6 @@ class Insights # rubocop:disable Metrics/ClassLength
   }.freeze
   private_constant :RELATED_SENSOR_NAMES
 
-  # The lowest day of these sensors says little: a day of the heat pump
-  # without heating, or a short charge at the wallbox
-  SENSOR_NAMES_WITHOUT_MINIMUM = %i[heatpump_power wallbox_power].freeze
-  private_constant :SENSOR_NAMES_WITHOUT_MINIMUM
-
   def initialize(sensor:, timeframe:)
     @sensor = sensor
     @timeframe = timeframe
@@ -158,8 +153,10 @@ class Insights # rubocop:disable Metrics/ClassLength
     extremum(:max)&.dig(key)
   end
 
+  # The lowest day of an energy or of its costs says little: a day without sun
+  # or without heating. A measured value like a temperature has both ends.
   def minimum(key = :value)
-    return if sensor.name.in?(SENSOR_NAMES_WITHOUT_MINIMUM)
+    return if sensor.allowed_aggregations.first == :sum
 
     extremum(:min)&.dig(key)
   end

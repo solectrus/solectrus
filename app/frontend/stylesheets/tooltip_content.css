@@ -192,9 +192,10 @@
       @apply text-lg;
     }
 
+    /* A larger sum with four digits would break its label into two lines */
     .tooltip-total > .sensor-value:last-child,
     .tooltip-total > :last-child .sensor-value {
-      @apply text-2xl;
+      @apply text-xl;
     }
   }
 

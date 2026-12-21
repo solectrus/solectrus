@@ -1,4 +1,4 @@
-class Insights::Component < ViewComponent::Base # rubocop:disable Metrics/ClassLength
+class Insights::Component < ViewComponent::Base
   def initialize(sensor:, timeframe:, controller_namespace:)
     super()
     @insights = Insights.new(sensor:, timeframe:)
@@ -91,7 +91,7 @@ class Insights::Component < ViewComponent::Base # rubocop:disable Metrics/ClassL
 
   # The first row of the sheet: the total of the period
   def total_row
-    return unless tooltip_values?
+    return if !tooltip_values? || costs_by_source
     return unless (total = total_value)
 
     Insights::Total::Component.new(total:, running: running_period?, average: average?)
@@ -102,16 +102,14 @@ class Insights::Component < ViewComponent::Base # rubocop:disable Metrics/ClassL
     insights.custom_power_sensor? || sensor.name.in?(%i[house_power wallbox_power heatpump_power])
   end
 
-  # The battery has a grid share but no costs of its own: what it stores is
-  # billed to the consumers taking it back out. A costs sensor is money
-  # itself, so its parts stand here, below its total.
-  def splitted_costs
-    case sensor.name
-    when :battery_power, :battery_charging_power
-      splitted_costs_of_battery
-    when :heatpump_costs
-      splitted_costs_by_source
-    end
+  # A costs sensor is the costs itself: its parts, as the tooltip of the costs
+  # card on the heat pump page shows them. They end in the total, so they stand
+  # in for its row.
+  def costs_by_source
+    return unless sensor.name == :heatpump_costs && tooltip_values?
+    return unless insights.costs_grid && insights.costs_pv
+
+    SplittedCosts::Component.new(power_grid_ratio: nil, show_power_breakdown: false, **cost_parts)
   end
 
   # The costs of a consumer, below all figures of its energy. Without a
@@ -207,23 +205,5 @@ class Insights::Component < ViewComponent::Base # rubocop:disable Metrics/ClassL
   # of their own. The energy there leaves them out, as its tooltip does.
   def costs_on_own_card?
     controller_namespace == 'heatpump' && sensor.name == :heatpump_power
-  end
-
-  def splitted_costs_of_battery
-    return unless insights.power_grid_ratio
-
-    SplittedCosts::Component.new(power_grid_ratio: insights.power_grid_ratio, note: insights.costs_note)
-  end
-
-  # A costs sensor is the costs itself: its parts, as the tooltip of the costs
-  # card on the heat pump page shows them
-  def splitted_costs_by_source
-    return unless insights.costs_grid && insights.costs_pv
-
-    SplittedCosts::Component.new(
-      power_grid_ratio: nil,
-      show_power_breakdown: false,
-      **cost_parts,
-    )
   end
 end

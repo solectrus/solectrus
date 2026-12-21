@@ -218,11 +218,11 @@ describe Insights::Component, type: :component do
     end
 
     # The tooltip of the costs card shows the parts of the costs
-    describe '#splitted_costs' do
+    describe '#costs_by_source' do
       let(:sensor) { Sensor::Registry[:heatpump_costs] }
 
       it 'splits the costs into grid and PV' do
-        costs = component.splitted_costs
+        costs = component.costs_by_source
 
         expect(costs.grid_costs).to be_positive
         expect(costs.pv_costs).to be_positive

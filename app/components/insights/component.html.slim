@@ -6,11 +6,11 @@
   - if grid_import
     = render grid_import
 
-  - elsif (total = total_row)
-    = render total do
-      / The energy of a consumer by its source belongs to its total
-      - if consumer? && (grid_ratio = insights.power_grid_ratio)
-        / The bar and its parts read as one block
+  - else
+    / All figures of the sensor itself share the group of the total
+    - details = capture do
+      - if tooltip_values? && (grid_ratio = insights.power_grid_ratio)
+        / The bar, its parts and its note read as one block
         .space-y-1
           = render SplittedCosts::Ratio::Component.new(grid_ratio:)
 
@@ -21,9 +21,10 @@
                   .label-value-swatch class= "bg-sensor-#{source}"
               = render Sensor::Value::Component.new(value, sensor.name, **total_format.except(:unit))
 
-  - if sensor.name == :inverter_power
-    - if insights.multi_inverter? || (permitted? && insights.specific_yield)
-      .tooltip-group
+          - if (note = insights.costs_note)
+            p.text-subhead.text-muted = note
+
+      - if sensor.name == :inverter_power
         - if insights.multi_inverter?
           / The share of each string as a bar, all in one row of the list
           .insights-bars
@@ -38,75 +39,72 @@
           = render Insights::Row::Component.new(label: t('.per_kwp')) do
             = render Sensor::Value::Component.new(insights.specific_yield, :specific_yield, context: :total, scaling: :kilo)
 
-  - elsif permitted?
-    - if sensor.name == :grid_power
-      .tooltip-group
-        = render Insights::Row::Component.new(label: Sensor::Registry[:grid_import_power].display_name) do
-          = render Sensor::Value::Component.new(data, :grid_import_power, context: :total, scaling: :kilo)
-        = render Insights::Row::Component.new(label: Sensor::Registry[:grid_export_power].display_name) do
-          = render Sensor::Value::Component.new(data, :grid_export_power, context: :total, scaling: :kilo)
+      - if permitted?
+        - if sensor.name == :grid_power
+          = render Insights::Row::Component.new(label: Sensor::Registry[:grid_import_power].display_name) do
+            = render Sensor::Value::Component.new(data, :grid_import_power, context: :total, scaling: :kilo)
+          = render Insights::Row::Component.new(label: Sensor::Registry[:grid_export_power].display_name) do
+            = render Sensor::Value::Component.new(data, :grid_export_power, context: :total, scaling: :kilo)
 
-    - elsif sensor.name == :battery_power
-      .tooltip-group
-        = render Insights::Row::Component.new(label: t('.discharge')) do
-          = render Sensor::Value::Component.new(data, :battery_discharging_power, context: :total, scaling: :kilo, precision: 0)
-        = render Insights::Row::Component.new(label: t('.charge')) do
-          = render Sensor::Value::Component.new(data, :battery_charging_power, context: :total, scaling: :kilo, precision: 0)
+        - elsif sensor.name == :battery_power
+          = render Insights::Row::Component.new(label: t('.discharge')) do
+            = render Sensor::Value::Component.new(data, :battery_discharging_power, context: :total, scaling: :kilo, precision: 0)
+          = render Insights::Row::Component.new(label: t('.charge')) do
+            = render Sensor::Value::Component.new(data, :battery_charging_power, context: :total, scaling: :kilo, precision: 0)
 
-    - elsif sensor.name == :battery_soc && !timeframe.day?
-      .tooltip-group
-        = render Insights::Row::Component.new(label: t('.full')) do
-          span = days(insights.battery_full_days)
-        = render Insights::Row::Component.new(label: t('.empty')) do
-          span = days(insights.battery_empty_days)
-        = render Insights::Row::Component.new(label: t('.charged_consecutively'), url: battery_soc_longest_streak_path) do
-          span = days(insights.battery_soc_longest_streak[:length])
+        - elsif sensor.name == :battery_soc && !timeframe.day?
+          = render Insights::Row::Component.new(label: t('.full')) do
+            span = days(insights.battery_full_days)
+          = render Insights::Row::Component.new(label: t('.empty')) do
+            span = days(insights.battery_empty_days)
+          = render Insights::Row::Component.new(label: t('.charged_consecutively'), url: battery_soc_longest_streak_path) do
+            span = days(insights.battery_soc_longest_streak[:length])
 
-  - if tooltip_values? && (costs = splitted_costs)
-    = render costs
+        - if (per_day = insights.per_day_value)
+          = render Insights::Row::Component.new(label: t('.average_per_day')) do
+            = render Sensor::Value::Component.new(per_day, sensor.name, context: :total, scaling: :kilo)
 
-  - if permitted? && !grid_import
-    - if sensor.name == :grid_power && insights.grid_costs && insights.feed_in_revenue
+        - if (min_day = insights.minimum(:date))
+          = render Insights::Row::Component.new(label: t('.minimum'), note: l(min_day), url: day_path(min_day)) do
+            = render Sensor::Value::Component.new(insights.minimum(:value), sensor.name, context: :total, scaling: :kilo)
+
+        - if (max_day = insights.maximum(:date))
+          = render Insights::Row::Component.new(label: t('.maximum'), note: l(max_day), url: day_path(max_day)) do
+            = render Sensor::Value::Component.new(insights.maximum(:value), sensor.name, context: :total, scaling: :kilo)
+
+    - if (costs = costs_by_source)
+      = render costs
+
+    - if (total = total_row)
+      = render total do
+        = details
+
+    - elsif details.present?
+      .tooltip-group = details
+
+    / The energy stands together above, so the money comes below it
+    - if permitted? && sensor.name == :grid_power && insights.grid_costs && insights.feed_in_revenue
       .tooltip-group
         div
           = render GridCosts::Graph::Component.new(costs: insights.grid_costs, revenue: insights.feed_in_revenue)
 
-    ruby:
-      min_day = insights.minimum(:date)
-      max_day = insights.maximum(:date)
-      per_day = insights.per_day_value
-    - if min_day || max_day || per_day
+    - if tooltip_values? && (costs = consumer_costs)
+      = render costs
+
+    - if tooltip_values? && (related = insights.related_sensor_name)
       .tooltip-group
-        - if min_day
-          = render Insights::Row::Component.new(label: t('.minimum'), note: l(min_day), url: day_path(min_day)) do
-            = render Sensor::Value::Component.new(insights.minimum(:value), sensor.name, context: :total, scaling: :kilo)
+        = render Insights::Row::Component.new(label: Sensor::Registry[related].display_name) do
+          = render Sensor::Value::Component.new(data, related, context: :total)
 
-        - if max_day
-          = render Insights::Row::Component.new(label: t('.maximum'), note: l(max_day), url: day_path(max_day)) do
-            = render Sensor::Value::Component.new(insights.maximum(:value), sensor.name, context: :total, scaling: :kilo)
-
-        - if per_day
-          = render Insights::Row::Component.new(label: t('.average_per_day')) do
-            = render Sensor::Value::Component.new(per_day, sensor.name, context: :total, scaling: :kilo)
-
-  / The energy stands together above, so the money comes below it
-  - if tooltip_values? && (costs = consumer_costs)
-    = render costs
-
-  - if tooltip_values? && !grid_import && (related = insights.related_sensor_name)
-    .tooltip-group
-      = render Insights::Row::Component.new(label: Sensor::Registry[related].display_name) do
-        = render Sensor::Value::Component.new(data, related, context: :total)
-
-  / The calendar comes last: a row that opens it on a phone, a tall grid on
-    the desktop
-  - if permitted? && insights.heatmap_data
-    = render Insights::Heatmap::Component.new(data: insights.heatmap_data, sensor:, timeframe:)
-
-  / The weighted value, like the outdoor temperature while heating: a
-    figure derived from the days above, so it comes last
+  / The weighted value, like the outdoor temperature while heating, has a
+    group of its own with its explanation below it
   - if tooltip_values? && (weighted = weighted_value)
     .tooltip-group
       = render Insights::Row::Component.new(label: sensor.weighted_name(:short)) do
         = render Sensor::Value::Component.new(weighted, sensor.name, context: :total)
     p.tooltip-footnote = sensor.weighted_description
+
+  / The calendar comes last: a row that opens it on a phone, a tall grid on
+    the desktop
+  - if permitted? && insights.heatmap_data
+    = render Insights::Heatmap::Component.new(data: insights.heatmap_data, sensor:, timeframe:)

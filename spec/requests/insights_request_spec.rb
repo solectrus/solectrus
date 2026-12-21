@@ -74,7 +74,7 @@ describe 'Insights' do
       get_insights('battery_charging_power')
 
       expect(page).to have_css('.splitted-costs-ratio')
-      expect(page).to have_css('.insights-row', text: 'Minimum')
+      expect(page).to have_css('.insights-row', text: 'Maximum')
       expect(page).to have_no_link(href: sponsoring_path)
     end
 
@@ -87,8 +87,7 @@ describe 'Insights' do
       expect(page).to have_css('.insights-row', text: 'Maximum')
     end
 
-    # A figure derived from the days, so it comes last
-    it 'shows the outdoor temperature while heating in the last row' do
+    it 'shows the outdoor temperature while heating in a row of its own' do
       stub_feature(:trends, :heatpump)
       create_summary(date: Date.new(2025, 1, 1), values: [[:outdoor_temp, :avg, 2.0], [:outdoor_temp, :min, -1.0], [:outdoor_temp, :max, 5.0], [:heatpump_heating_power, :sum, 30_000]])
       create_summary(date: Date.new(2025, 1, 2), values: [[:outdoor_temp, :avg, 14.0], [:outdoor_temp, :min, 10.0], [:outdoor_temp, :max, 18.0], [:heatpump_heating_power, :sum, 0]])
@@ -218,7 +217,7 @@ describe 'Insights' do
     it 'shows the costs of a consumer below all figures of its energy' do
       get_insights('custom_power_01')
 
-      expect(page.find('.insights').text.squish).to match(/Total.*75 %.*Minimum.*Maximum.*Ø per day.*Grid costs.*Economic costs/)
+      expect(page.find('.insights').text.squish).to match(/Total.*75 %.*Ø per day.*Maximum.*Grid costs.*Economic costs/)
     end
 
     # Without a feed-in price, the PV share has no costs
@@ -230,14 +229,32 @@ describe 'Insights' do
       expect(page).to have_css('.tooltip-total', text: /Economic costs.*0.30/)
     end
 
-    %w[heatpump_power wallbox_power].each do |name|
-      it "shows the highest day of #{name} alone" do
-        create_summary(date: Date.new(2025, 1, 2), values: [[name.to_sym, :sum, 3000]])
-        get_insights(name)
+    it 'shows the grid share of the battery by the tiers of the price' do
+      Price.create!(name: :electricity, starts_at: Date.new(2024, 1, 1), amount_per_kwh: 0.3, tier_amounts: [0.2], tier_labels: %w[HT NT], windows: [{ tier: 2, day_type: 'weekday', from: '00:00', to: '06:00' }])
+      create_summary(date: Date.new(2025, 1, 2), values: [[:battery_charging_power, :sum, 5000], [:battery_charging_power_grid, :sum, 3000], [:battery_charging_power_grid, :sum_tier2, 2500]])
+      get_insights('battery_charging_power')
 
-        expect(page).to have_css('.insights-row', text: 'Maximum')
-        expect(page).to have_no_css('.insights-row', text: 'Minimum')
-      end
+      expect(page.all('.insights-row-part').map { it.text.squish }).to match([/NT.*2.5 kWh/, /HT.*0.5 kWh/])
+    end
+
+    # A measured value has both ends, an energy only the highest day
+    it 'shows the lowest day of a temperature alone' do
+      stub_feature(:trends, :heatpump)
+      create_summary(date: Date.new(2025, 1, 2), values: [[:outdoor_temp, :avg, 2.0], [:outdoor_temp, :min, -1.0], [:outdoor_temp, :max, 5.0], [:heatpump_power, :sum, 3000]])
+
+      get_insights('outdoor_temp')
+      expect(page).to have_css('.insights-row', text: 'Minimum')
+
+      get_insights('heatpump_power')
+      expect(Capybara.string(response.body)).to have_css('.insights-row', text: 'Maximum').and have_no_css('.insights-row', text: 'Minimum')
+    end
+
+    it 'shows the costs of the heat pump without a second sum' do
+      create_summary(date: Date.new(2025, 1, 2), values: [[:heatpump_power, :sum, 10_000], [:heatpump_power_grid, :sum, 2000]])
+      get_insights('heatpump_costs')
+
+      expect(page).to have_css('.tooltip-total', text: 'Economic costs')
+      expect(page).to have_no_css('.insights-row', text: 'Total')
     end
 
     context 'with a consumer that is not configured' do
