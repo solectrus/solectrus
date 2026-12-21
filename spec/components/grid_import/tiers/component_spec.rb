@@ -45,7 +45,7 @@ describe GridImport::Tiers::Component, type: :component do
     it 'lists the tiers of each price in a group with its title' do
       render_inline(described_class.new(timeframe: Timeframe.new('2026-04')))
 
-      expect(page.all('.tooltip-group').map { it.first('div').text }).to eq(['Electricity price', 'Grid fee'])
+      expect(page.all('.tooltip-group').map { it.first('div').text }).to eq(['By electricity price', 'By grid fee'])
       expect(rows.map(&:first)).to eq(%w[NT HT NT ST])
       expect(page.all('.sensor-value-number').map(&:text)).to eq(%w[4.567 7.778 3.000 9.345])
     end

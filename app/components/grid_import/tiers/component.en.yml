@@ -1,2 +1,4 @@
 en:
+  by_electricity: By electricity price
+  by_grid_fee: By grid fee
   without_tiers: Without price tiers

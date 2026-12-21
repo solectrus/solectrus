@@ -1,2 +1,4 @@
 de:
+  by_electricity: Nach Strompreis
+  by_grid_fee: Nach Netzentgelt
   without_tiers: Ohne Preisstufen
