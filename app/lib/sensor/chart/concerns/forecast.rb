@@ -13,7 +13,7 @@ module Sensor
 
         # The charts of the outlook form one group: their y-axes take the
         # width of the widest one, so the time lines up (see
-        # ElectricityRateForecast), and a hover moves all of them (HOVER_SYNC)
+        # ElectricityRateForecast)
         GROUP = 'outlook'.freeze
 
         # A shade behind the time after now (chartPluginNowShade.ts), from the
@@ -35,17 +35,7 @@ module Sensor
         # The time axis of the forecast
         TIME_OPTIONS = { tooltipFormat: 'cccc, HH:mm', unit: 'day' }.freeze
 
-        # The crosshair of the charts of the outlook, without its zoom and its
-        # sync, which fails with Chart.js 4 (see chartPluginHoverSync.ts)
-        CROSSHAIR = { zoom: { enabled: false }, sync: { enabled: false } }.freeze
-
-        # A hover over one chart of the outlook moves the crosshair and the
-        # tooltip of the others to the same time, so the price, the sun and the
-        # temperature read together (chartPluginHoverSync.ts)
-        HOVER_SYNC = { group: GROUP }.freeze
-
         public_constant :BOUNDARY_INTERVAL, :NOON_HOUR, :MS_PER_SECOND, :SERIES_INTERVAL, :GROUP, :TIME_OPTIONS, :NOW_SHADE, :NOW_LABEL_ROOM, :TOP_ROOM, :MAX_TICKS
-        public_constant :CROSSHAIR, :HOVER_SYNC
 
         def type
           'line'
@@ -64,7 +54,10 @@ module Sensor
               mode: 'index',
             },
             layout: { padding: { top: first_chart? ? NOW_LABEL_ROOM : TOP_ROOM } },
-            plugins: { hoverSync: HOVER_SYNC },
+            # A hover or a zoom shows the same time in all charts of the
+            # outlook, so the price, the sun and the temperature read together
+            # (chartPluginSync.ts)
+            plugins: { chartSync: true },
           )
         end
 

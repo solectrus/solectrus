@@ -110,7 +110,7 @@ class Sensor::Chart::Base # rubocop:disable Metrics/ClassLength
     zoom: { enabled: false },
     # Disable the cross-chart sync of this plugin: it does not work with
     # Chart.js 4, and it fires a window-level CustomEvent on every mousemove.
-    # The outlook links its charts with chartPluginHoverSync.ts.
+    # The outlook links its charts with chartPluginSync.ts.
     sync: { enabled: false },
   }.freeze
   private_constant :CROSSHAIR

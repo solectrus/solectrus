@@ -58,8 +58,9 @@ describe Sensor::Chart::ElectricityRateForecast do
       expect(chart.options.dig(:plugins, :extremes)).to eq(dataset: 'electricity_rate', step: 15.minutes.in_milliseconds, unit: 'ct', room: true)
     end
 
-    it 'follows the hover over the other charts of the outlook' do
-      expect(chart.options.dig(:plugins, :hoverSync)).to eq(group: 'outlook')
+    it 'follows the hover and the zoom of the other charts of the outlook' do
+      expect(chart.options.dig(:plugins, :chartSync)).to be(true)
+      expect(chart.options.dig(:plugins, :zoom, :zoom)).to include(drag: { enabled: true }, mode: 'x')
     end
 
     it 'names the days below the chart, at their noon' do

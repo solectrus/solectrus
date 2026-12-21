@@ -178,7 +178,7 @@ describe Sensor::Chart::OutdoorTempForecast do
     end
 
     it 'follows the hover over the other charts of the outlook' do
-      expect(chart.options.dig(:plugins, :hoverSync)).to eq(group: 'outlook')
+      expect(chart.options.dig(:plugins, :chartSync)).to be(true)
     end
 
     it 'names the current time, as the top chart of the outlook' do

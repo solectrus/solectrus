@@ -35,7 +35,7 @@ import { CrosshairPlugin } from 'chartjs-plugin-crosshair';
 import { buildCustomXAxisPlugin } from '@/utils/chartPluginCustomXAxis';
 import { buildNowShadePlugin } from '@/utils/chartPluginNowShade';
 import { buildPriceStepsPlugin } from '@/utils/chartPluginPriceSteps';
-import { buildHoverSyncPlugin } from '@/utils/chartPluginHoverSync';
+import { buildChartSyncPlugin } from '@/utils/chartPluginSync';
 import { buildExtremesPlugin } from '@/utils/chartPluginExtremes';
 import { buildRoundedStackTopPlugin } from '@/utils/chartPluginRoundedStackTop';
 
@@ -387,7 +387,7 @@ export default class extends Controller<HTMLCanvasElement> {
       ...buildCustomXAxisPlugin(options),
       ...buildNowShadePlugin(options, this.getCssVar.bind(this)),
       ...buildPriceStepsPlugin(options, this.getCssVar.bind(this)),
-      ...buildHoverSyncPlugin(options),
+      ...buildChartSyncPlugin(options),
       ...buildExtremesPlugin(
         options,
         this.getCssVar.bind(this),
