@@ -88,12 +88,6 @@ class SplittedCosts::Component < ViewComponent::Base
     rounded.precision if breakdown?
   end
 
-  def power_pv_ratio
-    return unless power_grid_ratio
-
-    100 - power_grid_ratio
-  end
-
   def breakdown?
     @grid_costs || @pv_costs
   end

@@ -2,13 +2,11 @@
 # in the tooltip of the grid import (see Price::TierEnergy): a group for the
 # electricity price and one for the grid fee, each with a title while both
 # have tiers, as the two parts of a bill. The rows of a group take the digits
-# of the total in the header, so they add up to it as shown. The insights show
-# their total with fewer digits and give its `format`.
+# of the total in the header, so they add up to it as shown.
 class GridImport::Tiers::Component < ViewComponent::Base
-  def initialize(timeframe:, format: nil)
+  def initialize(timeframe:)
     super()
     @timeframe = timeframe
-    @format = format
   end
 
   attr_reader :timeframe
@@ -30,7 +28,7 @@ class GridImport::Tiers::Component < ViewComponent::Base
     return if rows.blank?
 
     parts = rows.map(&:last)
-    energy = RoundedSum.new(parts, **(@format || { unit: :watt, context: :total, scaling: parts.sum, precision: 3 }))
+    energy = RoundedSum.new(parts, unit: :watt, context: :total, scaling: parts.sum, precision: 3)
     [name, rows, energy] if energy.sum.to_f.positive?
   end
 end

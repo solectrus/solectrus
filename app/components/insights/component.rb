@@ -61,27 +61,17 @@ class Insights::Component < ViewComponent::Base # rubocop:disable Metrics/ClassL
     end
   end
 
-  # The price of the grid import, as its tooltip shows it
-  def grid_import_rate
-    GridImport::Rate::Component.value_for(data:, timeframe:) if sensor.name == :grid_import_power
-  end
+  # The grid import has groups of its own
+  def grid_import
+    return if sensor.name != :grid_import_power || !tooltip_values?
 
-  # The grid costs split into base fee, energy costs and bonus, as the tooltip
-  # of the grid import shows them. It ends in the sum, so it stands in for the
-  # row of the grid costs.
-  def grid_costs_breakdown
-    return unless sensor.name == :grid_import_power
-
-    breakdown = GridCosts::Breakdown::Component.new(data:)
-    breakdown if breakdown.breakdown?
-  end
-
-  # The energy of each price tier, with the digits of the total in the first row
-  def grid_import_tiers
-    return if sensor.name != :grid_import_power || timeframe.now?
-    return unless insights.raw_value(sensor.name)
-
-    GridImport::Tiers::Component.new(timeframe:, format: total_format)
+    @grid_import ||=
+      Insights::GridImport::Component.new(
+        insights:,
+        total: total_row,
+        permitted: permitted?,
+        max_path: insights.maximum(:date)&.then { day_path(it) },
+      )
   end
 
   # The strings show their values with the decimals of the largest one, so a
@@ -107,22 +97,37 @@ class Insights::Component < ViewComponent::Base # rubocop:disable Metrics/ClassL
     Insights::Total::Component.new(total:, running: running_period?, average: average?)
   end
 
-  # The share of PV and grid, and the costs it causes. A consumer shows the
-  # share also without prices. The battery has a grid share but no costs of
-  # its own: what it stores is billed to the consumers taking it back out.
-  def splitted_costs
-    return splitted_costs_with_prices if insights.custom_power_sensor?
+  # A consumer takes its energy from PV and grid, and has costs
+  def consumer?
+    insights.custom_power_sensor? || sensor.name.in?(%i[house_power wallbox_power heatpump_power])
+  end
 
+  # The battery has a grid share but no costs of its own: what it stores is
+  # billed to the consumers taking it back out. A costs sensor is money
+  # itself, so its parts stand here, below its total.
+  def splitted_costs
     case sensor.name
-    when :house_power, :wallbox_power, :heatpump_power
-      splitted_costs_with_prices
-    when :inverter_power
-      splitted_costs_with_prices if insights.costs
     when :battery_power, :battery_charging_power
       splitted_costs_of_battery
     when :heatpump_costs
       splitted_costs_by_source
     end
+  end
+
+  # The costs of a consumer, below all figures of its energy. Without a
+  # feed-in price, only the costs of the grid share are known.
+  def consumer_costs
+    return if !consumer? || costs_on_own_card?
+
+    costs =
+      SplittedCosts::Component.new(
+        power_grid_ratio: nil,
+        show_power_breakdown: false,
+        costs: insights.costs,
+        base_fee: insights.base_fee,
+        **cost_parts,
+      )
+    costs if costs.costs?
   end
 
   # The energy by its source, below the share, as [[label, source, value,
@@ -194,17 +199,6 @@ class Insights::Component < ViewComponent::Base # rubocop:disable Metrics/ClassL
 
   def permitted_timeframe?
     !timeframe.relative? || ApplicationPolicy.relative_timeframe?
-  end
-
-  def splitted_costs_with_prices
-    return SplittedCosts::Component.new(power_grid_ratio: insights.power_grid_ratio) if costs_on_own_card?
-
-    SplittedCosts::Component.new(
-      power_grid_ratio: insights.power_grid_ratio,
-      costs: insights.costs,
-      base_fee: insights.base_fee,
-      **cost_parts,
-    )
   end
 
   def cost_parts = { grid_costs: insights.costs_grid, pv_costs: insights.costs_pv, bonus: insights.bonus }

@@ -1,0 +1,5 @@
+.splitted-costs-ratio
+  div
+    = render Sensor::Value::Component.new(pv_ratio, :autarky)
+    =< t('.generated')
+  = render Ui::ShareBar::Component.new(size: :medium, segments:, class: 'mt-1')

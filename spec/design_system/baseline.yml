@@ -27,7 +27,7 @@ components/heatpump:
   own_look: 3
 components/insights:
   off_scale_text: 1
-  own_look: 5
+  own_look: 6
 components/nav:
   own_look: 1
 components/notification:

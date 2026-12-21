@@ -63,7 +63,8 @@ Keep every section, an empty one included.
 - The comparison with a gas heating shows the gas price in cents, like the electricity price, for example 11.45 ct/kWh. The hint beside it now says that the price is the average of the current contracts of households. Offers for new customers often differ a lot.
 - The comparisons with a combustion car and with an oil or a gas heating now show beside the savings how much of them the PV system brings, as "Saved by PV". Before, they showed the savings without PV, which were easy to mistake for the costs without PV.
 - The comparison with an oil or a gas heating links the generated heat, the performance factor and the electricity needed of the heat pump to the heat pump page. The fossil heating names its heat "Identical generated heat", so it is clear that both columns make the same heat.
-- The details of the grid import and of the feed-in on a phone now list all figures of the energy first, then the money. Before, the money stood between the total and the lowest and highest day.
+- The details of the grid import on a phone are shorter: first the energy with the mean and the highest day, then the costs with the price. With price tiers, a bar shows the share of each tier. The lowest day is left out, because it is close to zero in most summers.
+- The details of the feed-in and of a consumer, like the house or the heat pump, on a phone now list all figures of the energy first, then the money. Before, the money stood between the total and the lowest and highest day. The share of PV stands below the total, and the steps of the costs are closer together, so more fits on the screen. The heat pump and the wallbox no longer show their lowest day, because it says little.
 - The calendar in the details of a figure shows stronger colors in dark mode, so the days stand out from the background.
 
 ## Fixes

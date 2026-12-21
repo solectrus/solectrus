@@ -8,11 +8,10 @@
         = figure
 
 - when :sheet
-  / The sheet of the insights on a phone stands in for the tooltip
-  .tooltip-group
-    = render Insights::Row::Component.new(label: Sensor::Registry[:electricity_rate].display_name) do
-      span.tabular-nums
-        = figure
+  / A row of the costs in the sheet of the insights
+  = render Insights::Row::Component.new(label: Sensor::Registry[:electricity_rate].display_name) do
+    span.tabular-nums
+      = figure
 
 - else
   / The segment is a link to the chart of the grid import, and a link cannot

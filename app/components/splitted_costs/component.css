@@ -34,33 +34,18 @@
 
 /*
  * In a tooltip on a phone, the bottom sheet shows the costs as a group of a
- * list (see tooltip_content.css). The share stands above it on the sheet
- * itself: on the lighter surface of a group, the dark sensor colors of the
- * bar would look different from the same colors in the balance. The note
- * stands below the share.
+ * list (see tooltip_content.css), and the share as another. The note stands
+ * below the share.
  */
 .bottom-sheet .tooltip-layout .splitted-costs {
   @apply text-body flex flex-col gap-5 text-left;
 
-  .tooltip-group:has(.splitted-costs-ratio) {
-    @apply bg-transparent px-0;
-
-    > * {
-      @apply py-0;
-    }
-  }
-
   .splitted-costs-note {
-    @apply text-subhead text-muted -mt-3 opacity-100;
+    @apply text-subhead text-muted -mt-3 px-4 opacity-100;
   }
 
   /* The gap of the sheet sets the space */
   .splitted-costs-sources {
     @apply mt-0;
-  }
-
-  /* The group draws the line above the total */
-  .splitted-costs-total {
-    @apply m-0 border-t-0 font-semibold;
   }
 }

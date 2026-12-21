@@ -1,11 +1,7 @@
 .splitted-costs
   - if show_power_breakdown? && power_grid_ratio
     .tooltip-group
-      .splitted-costs-ratio
-        div
-          = render Sensor::Value::Component.new(power_pv_ratio, :autarky)
-          =< t('.generated')
-        = render Ui::ShareBar::Component.new(size: :medium, segments: Ui::ShareBar::Component.segments('bg-sensor-pv' => power_pv_ratio, 'bg-sensor-grid' => power_grid_ratio), class: 'mt-1')
+      = render SplittedCosts::Ratio::Component.new(grid_ratio: power_grid_ratio)
 
   / What the caller adds, like the energy by source, stands below the share
   - if content.present?
@@ -17,7 +13,7 @@
       = note
 
   - if costs?
-    div class= ['tooltip-group splitted-costs-list', ('splitted-costs-list-spaced' if show_power_breakdown?)]
+    div class= ['tooltip-group tooltip-calculation splitted-costs-list', ('splitted-costs-list-spaced' if show_power_breakdown?)]
       - if base_fee?
         .label-value-row
           span

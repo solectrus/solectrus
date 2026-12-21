@@ -198,6 +198,33 @@
     }
   }
 
+  /* The steps of a calculation read as one block: close together, with a line
+     above the result alone. A row below the result, like the price, stands
+     apart as in any group. */
+  .tooltip-calculation {
+    @apply divide-y-0;
+
+    > * {
+      @apply py-0.5;
+    }
+
+    > :first-child {
+      @apply pt-3;
+    }
+
+    > .tooltip-total {
+      @apply border-line mt-2 border-t py-2;
+    }
+
+    > .tooltip-total + * {
+      @apply border-line border-t py-3;
+    }
+
+    > :last-child:not(.tooltip-total) {
+      @apply pb-3;
+    }
+  }
+
   /* The sheet has room for a label and its value on one line. The gap stays
      small, so a label as long as "Energie aus Photovoltaik" with a swatch and
      an operator still fits beside its value on a 393px screen. */

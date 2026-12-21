@@ -197,11 +197,11 @@ describe Insights::Component, type: :component do
       end
     end
 
-    describe '#splitted_costs of the energy' do
+    describe '#consumer_costs' do
       let(:sensor) { Sensor::Registry[:heatpump_power] }
 
       it 'shows the costs on the balance' do
-        expect(component.splitted_costs).to be_costs
+        expect(component.consumer_costs).to be_costs
       end
 
       # The costs have a card of their own there
@@ -213,8 +213,7 @@ describe Insights::Component, type: :component do
             controller_namespace: 'heatpump',
           )
 
-        expect(component.splitted_costs).not_to be_costs
-        expect(component.splitted_costs.power_grid_ratio).to eq(23)
+        expect(component.consumer_costs).to be_nil
       end
     end
 

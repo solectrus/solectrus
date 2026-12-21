@@ -1,0 +1,33 @@
+= render total do
+  - if tiers.any?
+    div data-price-tiers=''
+      / Three tiers with short names fit on one line of a phone
+      .flex.flex-wrap.justify-between.gap-x-2.gap-y-1.text-subhead
+        - tiers.each do |tier|
+          span.inline-flex.items-center.gap-1.5>
+            span.label-value-swatch class=tier.css
+            => tier.name
+            strong.font-medium.tabular-nums = Sensor::ValueFormatter.new(tier.percent, unit: :percent, precision: 0).to_s
+      = render Ui::ShareBar::Component.new(size: :medium, segments:, class: 'mt-2')
+
+  - if permitted?
+    - if (per_day = insights.per_day_value)
+      = render Insights::Row::Component.new(label: t('.average_per_day')) do
+        = render Sensor::Value::Component.new(per_day, :grid_import_power, context: :total, scaling: :kilo)
+
+    - if (max_day = insights.maximum(:date))
+      = render Insights::Row::Component.new(label: t('.maximum'), note: l(max_day), url: max_path) do
+        = render Sensor::Value::Component.new(insights.maximum(:value), :grid_import_power, context: :total, scaling: :kilo)
+
+- if breakdown.breakdown?
+  = render breakdown do
+    - if rate
+      = render rate
+
+- elsif costs? || rate
+  .tooltip-group
+    - if costs?
+      = render Insights::Row::Component.new(label: Sensor::Registry[:grid_costs].display_name) do
+        = render Sensor::Value::Component.new(data, :grid_costs, context: :total)
+    - if rate
+      = render rate

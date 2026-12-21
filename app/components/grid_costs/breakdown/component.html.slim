@@ -1,5 +1,5 @@
 - if breakdown?
-  .tooltip-group
+  .tooltip-group.tooltip-calculation
     - if base_fee?
       .label-value-row
         span = t('sensors.grid_base_fee_short')
@@ -24,6 +24,9 @@
         |&#61;&nbsp;
         = t('sensors.grid_costs_short')
       = render Sensor::Value::Component.new(costs.sum, :grid_costs, sign: :value_based_reverse, minus: true, **costs.options)
+
+    / What the caller adds, like the price, stands below the sum
+    = content
 
 - else
   = render Sensor::Value::Component.new(data, :grid_costs, sign: :value_based_reverse, class: 'text-xl')

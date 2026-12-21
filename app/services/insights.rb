@@ -3,14 +3,18 @@ class Insights # rubocop:disable Metrics/ClassLength
   private_constant :BATTERY_SENSOR_NAMES
 
   # The value that the tooltip of a balance segment shows below the energy
-  # (Segment::Component). The insights show it too, so they leave nothing of
-  # the tooltip out.
+  # (Segment::Component). The insights show it too.
   RELATED_SENSOR_NAMES = {
     inverter_power: :co2_reduction,
     grid_import_power: :grid_costs,
     grid_export_power: :grid_revenue,
   }.freeze
   private_constant :RELATED_SENSOR_NAMES
+
+  # The lowest day of these sensors says little: a day of the heat pump
+  # without heating, or a short charge at the wallbox
+  SENSOR_NAMES_WITHOUT_MINIMUM = %i[heatpump_power wallbox_power].freeze
+  private_constant :SENSOR_NAMES_WITHOUT_MINIMUM
 
   def initialize(sensor:, timeframe:)
     @sensor = sensor
@@ -155,6 +159,8 @@ class Insights # rubocop:disable Metrics/ClassLength
   end
 
   def minimum(key = :value)
+    return if sensor.name.in?(SENSOR_NAMES_WITHOUT_MINIMUM)
+
     extremum(:min)&.dig(key)
   end
 

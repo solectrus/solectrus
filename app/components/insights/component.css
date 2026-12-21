@@ -133,11 +133,11 @@
 
 /* Any other content of a group, like the bars of the strings or the rows of
    the costs, holds the room of the chevron the same way: the icon and the
-   gap of a row before it. The share of PV stands without a group around it
-   and keeps the full width. */
+   gap of a row before it. A bar of shares has no value at its end, so it
+   takes the full width. */
 .insights:has(.insights-row-link)
   .tooltip-group
-  > :not(.insights-row, .splitted-costs-ratio) {
+  > :not(.insights-row, :has([data-stacked-bar])) {
   padding-right: calc(1.25 * var(--text-sm) + --spacing(3));
 }
 
