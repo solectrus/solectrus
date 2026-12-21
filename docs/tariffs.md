@@ -94,7 +94,7 @@ Each path asks this object which amount applies at a time: the build of the summ
 
 ## Energy per tier in the summaries
 
-On a day with windows, the summary stores the energy of tier 2 and up of each price with tiers. The electricity price has the aggregations `sum_tier2` and `sum_tier3`, the grid fee has `sum_grid_fee_tier2` and `sum_grid_fee_tier3`. A tier of a sensor is a tier of the tariff that bills the energy of the sensor. At the moment, this is always the electricity price with its grid fee. Tier 1 of each price is the daily sum minus its other tiers. While a price has tiers, a day without its windows gets no tier values of it, and the build removes the ones of an earlier build.
+On a day with windows, the summary stores the energy of tier 2 and up of each price with tiers. The electricity price has the aggregations `sum_tier2` and `sum_tier3`, the grid fee has `sum_grid_fee_tier2` and `sum_grid_fee_tier3`. The tiers are always the ones of the electricity price of the house and of its grid fee. Tier 1 of each price is the daily sum minus its other tiers. While a price has tiers, a day without its windows gets no tier values of it, and the build removes the ones of an earlier build.
 
 Only the sensors that the electricity price applies to get these rows. A finance sensor names them in `electricity_sensors`. These are the grid import, the grid shares of the consumers, the discharge of the battery with its grid share, the grid share of the charge, and the parts of the total consumption.
 
@@ -143,7 +143,7 @@ The tooltip of the grid import shows the energy of each tier, so a user can comp
 
 The tooltip of a consumer and its insights show its energy by source: the PV share first, then the grid share by the tiers of one price. Both show the grid share as one row, with its tiers below it. Two groups each add up to the grid share, which reads as a double count. The price is the electricity price if it has tiers in the timeframe, else the grid fee. A heat pump with a flat energy price and the grid fee of module 3 then shows its energy in NT. The PV share is the energy of the consumer minus its grid share. The grid share of the rest of the house is the grid share of the house minus the grid shares of the consumers inside it.
 
-A charging session of the own wallbox stores its energy in tier 2 and up of both prices, of all of it and of its grid share. The keys are the names of the aggregations, like `sum_grid_fee_tier2`. These are the tiers of the tariff that bills the energy of the wallbox, as in the summaries. A session has few tier boundaries, so the segment around each boundary inside the session is split at the boundary, as in the hourly totals. On a dynamic day, the session stores its money beside its energy per tier, with the wallbox as the shape. The grid share pays the electricity price. The PV share earns the feed-in money of all of the energy minus the one of the grid share. A change of an amount, a factor or a surcharge prices the sessions again from these stored values.
+A charging session of the own wallbox stores its energy in tier 2 and up of both prices, of all of it and of its grid share. The keys are the names of the aggregations, like `sum_grid_fee_tier2`. These are the tiers of the price of the house and of its grid fee, as in the summaries. A session has few tier boundaries, so the segment around each boundary inside the session is split at the boundary, as in the hourly totals. On a dynamic day, the session stores its money beside its energy per tier, with the wallbox as the shape. The grid share pays the electricity price. The PV share earns the feed-in money of all of the energy minus the one of the grid share. A change of an amount, a factor or a surcharge prices the sessions again from these stored values.
 
 The figures without PV of the car and of the heat pump price the energy by its tiers as well, and read the stored money of a dynamic day.
 
@@ -225,6 +225,7 @@ The battery can charge from the grid in a cheap tier and discharge in an expensi
 - One window of 15 minutes for a dynamic price, the resolution of the spot market. An hourly window removes the load shifting that a dynamic tariff is for.
 - No retry for days without spot prices.
 - A gap takes the mean of its day, never the last known price. The last price before a gap can be the highest or the lowest of the day.
+- The savings compare with exactly the same consumption at the same time, only without PV. So each kWh costs the price at the time of its use. A load that can move in time, like a water heater or a car, gets no cheaper price, because nobody can measure when it runs without PV. If it runs in the cheap tier without PV, the savings are higher than the real ones (#4850).
 - No aggregation of the price sensors, so MCP does not offer `get_totals` for them.
 - No rules of a supplier for a bonus, like a minimum energy or a share of the price. The amount and the period say it all, and the admin corrects them when the bill differs.
 - No bonus for the whole grid import. A fixed credit for each month is a lower base fee, which can be negative. A discount on each kWh is a lower price.
@@ -248,37 +249,55 @@ An older version reads a dynamic entry as a price without an amount and shows no
 
 After a downgrade and a new upgrade, the summaries need one reset in the system settings. The release notes say so.
 
-## Room for a rule per consumer
+## Plan: a price of its own for the heat pump and the wallbox
 
-A load that can move in time, like a water heater or a car, uses PV at noon ([#4850](https://github.com/solectrus/solectrus/issues/4850)). Without PV, it runs in the cheap tier. Its savings are then worth the amount of the cheap tier, not the amount of the tier at the time of use. A fixed tier per consumer, like NT all day, changes only the formula in `FinanceBase`. It needs the daily sum of the consumer and no new build of the summaries. That holds because the formula of the tiers exists only in that helper, in SQL and in Ruby.
+This part is a plan, and nothing of it is built yet ([#4850](https://github.com/solectrus/solectrus/issues/4850)). A heat pump or a wallbox can have a meter and an electricity price of its own, for example with the reduced grid fee of §14a EnWG module 2. The work starts after the release of the price tiers and the dynamic prices.
 
-## Room for tariffs per meter
+The heat pump and the wallbox each get an optional electricity price next to the one of the house. In the settings, "Tarife" then also lists "Wärmestrom" and "Autostrom", each only if the installation has the consumer. Such a price can be fixed, time-variable or dynamic, and it can have a base fee. Without an entry, the consumer pays the price of the house, as today.
 
-A consumer can also have a tariff of its own, like a heat pump with a meter of its own (#4850). This is not part of this work either. The tariff belongs to the meter, not to the consumer, because the wiring of the meters decides the bill:
+The price belongs to the consumer and not to the meter. The costs are linear in the energy, so the number of meters does not change them. An installation with three meters has two prices of its own. If the heat pump and the wallbox share a meter, the admin enters the same price for both, and the base fee for one of them alone.
 
-- In a cascade, the meter of the heat pump is behind the main meter. The bill is `(Z1 - Z2) * p_house + Z2 * p_heatpump`, with `Z1` the import of the main meter and `Z2` the reading of the meter of the heat pump. So the heat pump pays its own price for all of its energy, also for its PV share. Each kWh of PV that the installation uses itself saves the price of the house.
-- With a separate meter, the heat pump does not get PV. All of its energy is grid import at its own price, and the main meter does not count it.
+### The two kinds of wiring
 
-No further sensor for the grid import is necessary, because `heatpump_power` is the reading of the second meter. Only the wiring is missing. It has three cases:
+The price entry has a switch for a separate meter without PV. The entry has a start date, so the days before it keep their wiring.
 
-- The meters are a cascade. The sensor `grid_import_power` is `Z1`.
-- The meters are separate, and `grid_import_power` holds the energy of both. The bill then has the formula of the cascade, with `grid_import_power` as `Z1`.
-- The meters are separate, and `grid_import_power` holds the main meter alone. The bill then subtracts nothing, and the total grid import is the sum of both sensors.
+- Without the switch, the meters are a cascade: the meter of the consumer is behind the main meter. The bill is `(Z1 - Z2) * p_house + Z2 * p_own`, with `Z1` the import of the main meter and `Z2` the energy of the consumer. So the consumer pays its own price for all of its energy, also for its PV share. Each kWh of PV that the installation uses itself saves the price of the house.
+- With the switch, the consumer gets no PV. All of its energy is grid import at its own price. The sensor `grid_import_power` must hold the main meter alone, and the form says so. The bill is `Z1 * p_house + Z2 * p_own`, and the total grid import is the sum of both.
 
-The Power Splitter does not know the wiring. It splits the grid import in proportion, so it gives the heat pump a PV share also behind a separate meter. There, the grid share must be all of the energy of the heat pump, and only the rest of the grid import goes to the other consumers.
+### Calculation
 
-One question is open for the cascade. The heat pump pays its own price also for its PV share, but the costs of a consumer today have a grid part and a PV part. A decision on what the heat pump page shows must come first.
+- The grid costs are the grid import at the price of the house. For each consumer with its own price, they add its energy at that price. In a cascade, they also take away its energy at the price of the house.
+- The tier values of today, like `sum_tier2`, stay the tiers of the price of the house for each sensor. The tiers and the dynamic money of the own price get aggregations of their own, like `sum_own_tier2`. So no derived sensor for a meter is necessary. A prototype must prove this first.
+- The costs without PV price the energy of the consumer at its own price, at the time of its use.
+- With a separate meter, the grid share of the consumer is all of its energy. The correction of the daily sums then scales the grid shares of the other consumers to the grid import of the main meter.
 
-Four rules keep this possible:
+### What does not change
 
-1. A tariff belongs to one meter, and each price entry to one tariff. The electricity price of today is the tariff of the main meter.
-2. A meter is a sensor that the build of the summaries derives from measured sensors, like the grid import minus the meters of a cascade. An integral is linear, so the build integrates each sensor over the windows of the tariff and subtracts after that.
-3. The tier aggregations of a sensor are the tiers of the tariff that bills its energy, with its grid fee. Each meter gets its tiers from the windows of its own tariff, so the limit of three tiers applies to each price of each tariff.
-4. Each question to `Price::Schedule` names the price. A second tariff is a further name.
+- No new sensor for the energy is necessary, because `heatpump_power` and `wallbox_power` are the readings of the meters.
+- No new environment variable is necessary, so HELIOS stays as it is.
+- The Power Splitter stays as it is. It does not know the wiring, so it gives a consumer behind a separate meter a part of the grid import of the others. The sums of a day are right after the correction, but their distribution among the other consumers can differ a little. The chart of a day shows too little grid energy for the house while the consumer runs.
+
+### Not in the first version
+
+A separate meter whose energy is also in `grid_import_power` needs a change of the Power Splitter. Otherwise it books a part of this energy as a grid charge of the battery, which then comes back as grid energy at the discharge. The Power Splitter can read the wiring from PostgreSQL, which it already uses. It must then calculate the days from the start of the entry again. This waits until a user needs it.
+
+### Order of the work
+
+1. A prototype of the formula for the grid costs.
+2. The heat pump: the price and its form, the summaries, the costs, the comparison with an oil or a gas heating, and `get_prices` of MCP. This can be a release of its own.
+3. The wallbox: the same, and also the charging sessions, the car page and the comparison with a combustion car.
+
+### Open questions
+
+- What does the heat pump page show in a cascade? The costs of a consumer have a grid part and a PV part today, but here both parts pay the same price. The proposal is one sum without the two parts. The energy keeps them.
+- Which consumer gets the credit for the PV share of the heat pump in a cascade? The formula of the bill subtracts all of its energy from the import of the main meter, also its PV share. So the grid costs are lower than the sum of the costs of the consumers, by the PV share at the price of the house. Today, the two sums agree, apart from the grid energy through the battery.
+- Which price do the segment of the grid import and the chart of the electricity price show? The proposal is the price of the house alone. Otherwise the price paid per kWh mixes two prices.
+- Who carries the base fee of the own price, the consumer or the house? The house carries the base fee of today.
+- Does the time-variable grid fee of the house apply to a price of its own? The proposal is no, because the own price holds its grid fee already.
 
 ## Not here
 
-- A separate tariff per consumer or per meter, and tiers for the feed-in price.
+- Tiers for the feed-in price.
 - The market premium of the subsidized direct marketing (#4947). It changes every month with the market value of solar, and it pays nothing in a quarter hour with a negative price. A new entry each month comes close. The hint of a dynamic feed-in price says that it holds no market premium.
 - Energy sharing (#5334) splits the grid import and the grid export into a community part with its own price. It waits for a data source. The dynamic path must not prevent that.
 - A grid intensity for CO₂ that changes over the day (#3198) has the same shape as a dynamic price: energy per quarter hour times a series.
