@@ -11,8 +11,12 @@ Chart.defaults.animation = false;
 declare global {
   interface Window {
     clock: sinon.SinonFakeTimers;
+    Chart: typeof Chart;
   }
 }
+
+// A spec reads the points of a chart from its canvas
+window.Chart = Chart;
 
 // Get server time from meta tag
 const serverTimeElement = document.querySelector('meta[name="server-time"]');

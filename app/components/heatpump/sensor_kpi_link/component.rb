@@ -39,10 +39,7 @@ class Heatpump::SensorKpiLink::Component < ViewComponent::Base
   def link_data
     {
       turbo_prefetch: 'false',
-      'stats-with-chart--component-target': 'current',
-      'sensor-name': sensor_name,
-      value:,
-      time: data.time.to_i,
+      **StatsWithChart::Component.live_value_data(data, sensor_name),
       action: 'stats-with-chart--component#loadChart',
       stats_with_chart__component_sensor_name_param: sensor_name,
       stats_with_chart__component_chart_url_param: chart_url,

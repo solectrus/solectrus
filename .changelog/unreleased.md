@@ -53,6 +53,7 @@ Keep every section, an empty one included.
 - The car overview now keeps the split into PV and grid while a car is charging. Before, the split could disappear for a while.
 - The chart of the fuel prices now changes at the date of the new price. Before, it did so a week too early, for gas a month.
 - The live view now updates at the rate of the measurements. Before, other requests, like one of an AI agent, could slow it down to one update per minute.
+- The live charts now stop a curve when its source goes offline while another one still delivers. Before, the old values continued for up to 15 minutes, until a reload of the page.
 - The PV forecast now shows its range only on the days that have one. Before, a wide strip could cover the days in between.
 - The balance, the outlook and the single values now fit a phone in landscape. Before, parts were cut off and the charts of the forecast were flat lines.
 - The tables of the house consumption and of the generation now scroll in a short window. Before, their lower part was cut off, like on a tablet in landscape (#6254)

@@ -29,4 +29,20 @@ describe StatsWithChart::Component, type: :component do
     expect(rigid.stats_class).to include('min-h-fit')
     expect(regular.stats_class).not_to include('min-h-fit')
   end
+
+  describe '.live_value_data' do
+    let(:times) { { grid_import_power: 8.minutes.ago, heatpump_power: 1.second.ago } }
+    let(:data) do
+      Sensor::Data::Single.new({ grid_import_power: 500, heatpump_power: 400 }, timeframe: Timeframe.now, times:)
+    end
+
+    it 'names the time of the value beside the newest time of all sensors' do
+      expect(described_class.live_value_data(data, :grid_import_power)).to include(
+        'sensor-name': :grid_import_power,
+        value: 500,
+        time: times[:heatpump_power].to_i,
+        'reading-time': times[:grid_import_power].to_i,
+      )
+    end
+  end
 end

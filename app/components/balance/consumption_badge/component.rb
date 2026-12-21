@@ -48,12 +48,7 @@ class Balance::ConsumptionBadge::Component < ViewComponent::Base
       attrs[:tooltip_touch_value] = 'long'
     end
 
-    if timeframe.now?
-      attrs[:'stats-with-chart--component-target'] = 'current'
-      attrs[:'sensor-name'] = sensor_name
-      attrs[:value] = data.public_send(sensor_name)
-      attrs[:time] = data.time&.to_i
-    end
+    attrs.merge!(StatsWithChart::Component.live_value_data(data, sensor_name)) if timeframe.now?
 
     attrs
   end

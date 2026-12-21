@@ -28,10 +28,7 @@ class Heatpump::PowerCard::Component < ViewComponent::Base
   def link_data
     attrs = {
       turbo_prefetch: 'false',
-      'stats-with-chart--component-target': 'current',
-      'sensor-name': 'heatpump_power',
-      value: data.heatpump_power,
-      time: data.time.to_i,
+      **StatsWithChart::Component.live_value_data(data, :heatpump_power),
       action: 'stats-with-chart--component#loadChart',
       stats_with_chart__component_sensor_name_param: 'heatpump_power',
       stats_with_chart__component_chart_url_param:

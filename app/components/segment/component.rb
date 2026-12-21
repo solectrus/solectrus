@@ -199,10 +199,10 @@ class Segment::Component < ViewComponent::Base # rubocop:disable Metrics/ClassLe
   # Current reading without the `.to_f` fallback that #default_value applies,
   # so an absent value stays nil instead of becoming 0.0. "Absent" covers an
   # inactive sensor (e.g. grid_import_power while exporting) and a stale/down
-  # source alike. The live chart uses this as its data-value: nil renders a gap
-  # and skips the flash, rather than a misleading flat-0 line that can't be
-  # told apart from a real 0. The displayed tile keeps its own 0 fallback via
-  # Sensor::Value::Component.
+  # source alike. The live chart uses this as its data-value and decides what
+  # follows without a reading: a gap, or 0 where it fills gaps with zero (see
+  # Sensor::Chart::Base#with_live_hold). The displayed tile keeps its own 0
+  # fallback via Sensor::Value::Component.
   def raw_value
     options[:value] || data.public_send(sensor.name)
   end

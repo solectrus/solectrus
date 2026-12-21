@@ -21,12 +21,7 @@
       / below, so no electrical power scrolls in while the heat pump produces no
       / heat.
       - if timeframe.now?
-        span.hidden data= { \
-          'stats-with-chart--component-target': 'current',
-          'sensor-name': 'heatpump_power_env',
-          value: data.heatpump_power_env,
-          time: data.time.to_i,
-        }
+        span.hidden data= StatsWithChart::Component.live_value_data(data, :heatpump_power_env)
 
       - if data.heatpump_power
         .flex.w-full.items-stretch.gap-1.md:gap-2.text-fg-secondary
@@ -47,10 +42,7 @@
                           tooltip_touch_value: 'long',
                           tooltip_sheet_url_value: sensor_insights_path(Sensor::Registry[:heatpump_costs], timeframe:),
                           turbo_prefetch: 'false',
-                          'stats-with-chart--component-target': 'current',
-                          'sensor-name': 'heatpump_costs',
-                          value: data.heatpump_costs,
-                          time: data.time.to_i,
+                          **StatsWithChart::Component.live_value_data(data, :heatpump_costs),
                           action: 'stats-with-chart--component#loadChart',
                           stats_with_chart__component_sensor_name_param: 'heatpump_costs',
                           stats_with_chart__component_chart_url_param: heatpump_charts_path(sensor_name: 'heatpump_costs', timeframe:),

@@ -44,6 +44,15 @@ class Sensor::Chart::HeatpumpHeatingPower < Sensor::Chart::Base
     end
   end
 
+  # The data of a component come from the bridged heating power (see
+  # #transform_data), which hides the cadence of a slow heat meter. The raw
+  # series still shows it.
+  def live_hold_ms(item)
+    points = sensor_data(item[:sensor_name]).sort
+
+    super(item.merge(labels: points.map { |time, _| timestamp_to_ms(time) }, data: points.map(&:last)))
+  end
+
   def heating_data
     sensor_data(:heatpump_heating_power)
   end

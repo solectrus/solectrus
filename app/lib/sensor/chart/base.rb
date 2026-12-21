@@ -260,9 +260,36 @@ class Sensor::Chart::Base # rubocop:disable Metrics/ClassLength
     labels = master_labels(items)
     return unless labels
 
+    # From the raw series, so before the alignment fills the gaps
+    holds = items.to_h { [it[:sensor_name], live_hold_ms(it)] } if timeframe.now?
     align_to_master_grid!(labels, items)
 
-    { labels:, datasets: datasets(items), overlapping: overlapping_datasets? }.compact
+    datasets = datasets(items)
+    datasets = with_live_hold(datasets, holds) if holds
+
+    { labels:, datasets:, overlapping: overlapping_datasets? }.compact
+  end
+
+  # The live view adds points in the browser (see stats_with_chart) and gets
+  # the rule for an outage from here: how long the last value of a sensor
+  # holds, and the value after that. Without the latter, the curve gets a gap.
+  def with_live_hold(datasets, holds)
+    gap_value = 0 if fill_gaps_with_zero?
+
+    datasets.map do |dataset|
+      { **dataset, liveHoldMs: holds[dataset[:id].to_sym], gapValue: gap_value }.compact
+    end
+  end
+
+  # As long as the chart bridges a gap between two readings, because the next
+  # reading can still come. A consumer outside of house_power holds as long as
+  # Latest subtracts it from house_power. Otherwise, its power would be missing
+  # in both curves.
+  def live_hold_ms(item)
+    limit = effective_gap_bridge_limit(item[:labels], item[:data])
+    return limit unless Sensor::Config.house_power_excluded_sensors.any? { it.name == item[:sensor_name] }
+
+    [limit, Sensor::Query::Latest::MAX_AGE.in_milliseconds].max
   end
 
   # The grid of the chart: the labels of the longest series

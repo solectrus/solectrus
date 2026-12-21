@@ -3,7 +3,7 @@
   style= "--value: #{percent};"
 ]
   = link_to balance_home_path(sensor_name: 'battery_soc', timeframe:),
-            data: chart_data('battery_soc', battery_soc),
+            data: chart_data(:battery_soc),
             class: 'click-animation' do
     .soc-row class= 'w-full flex items-center justify-between gap-1 px-1 xl:px-3'
       = icon 'house', class: 'fa-sm soc-icon text-muted'
@@ -11,7 +11,7 @@
         = render Sensor::Value::Component.new(battery_soc.round, :battery_soc)
 
   = link_to balance_home_path(sensor_name: car_sensor_name, timeframe:),
-            data: chart_data(car_sensor_name, car_soc),
+            data: chart_data(car_sensor_name),
             class: 'click-animation' do
     .soc-row class= 'w-full flex items-center justify-between gap-1 px-1 xl:px-3'
       = icon 'car', class: ['fa-sm soc-icon', car_icon_class]

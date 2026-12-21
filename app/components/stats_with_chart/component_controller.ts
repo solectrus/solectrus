@@ -8,6 +8,11 @@ import { isModifiedClick, openLinkByRole } from '@/utils/click';
 
 type LineDatasetWithId = ChartDataset<'line'> & {
   id: string;
+
+  // How long the last value holds without a new reading, and the value after
+  // that (see Sensor::Chart::Base#with_live_hold)
+  liveHoldMs?: number;
+  gapValue?: number;
 };
 
 // A running mean, not a sum: the mean of equal samples stays exactly their
@@ -348,7 +353,7 @@ export default class extends Controller {
     // Most ticks only refine the mean of the open bucket. Animating that
     // redraws the chart for 300 ms on every tick, so animate a new bucket only.
     chart.update(opened ? undefined : 'none');
-    this.flashLatestPoint();
+    this.flashLatestPoint(bucketEndMs);
   }
 
   // Flux's `aggregateWindow` clips the trailing bucket at `range.stop`
@@ -400,7 +405,7 @@ export default class extends Controller {
   // slideXAxisWindow puts that point on the right edge; its dot overflows the
   // edge via the dataset clip (see Sensor::Chart::Base) so it isn't cut off.
   // setActiveElements doesn't auto-render, so trigger one.
-  private flashLatestPoint() {
+  private flashLatestPoint(bucketEndMs: number) {
     const chart = this.chart;
     const labels = chart?.data.labels;
     if (!chart || !labels?.length) return;
@@ -409,16 +414,18 @@ export default class extends Controller {
     const targets = this.currentTargets;
 
     // Flash only datasets that are actively contributing this tick: a present,
-    // non-zero reading. We skip two kinds of inactive curve:
-    //   - null  -> no reading at all. A stale/down source is dropped server
-    //              side (Segment#raw_value keeps it nil, not 0), so the curve
-    //              draws a gap; nothing to flash.
+    // non-zero value. We skip two kinds of inactive curve:
+    //   - null  -> no value to add (see `sampleFor`); nothing to flash.
     //   - 0     -> idle/flat. Many sensors report a real 0 when inactive
     //              (e.g. grid_import_power while exporting), so the curve sits
     //              on a flat 0 baseline. A dot blinking there reads as a
     //              "ghost"; only a non-zero value marks a live contribution.
     const active = chart.data.datasets.flatMap((dataset, datasetIndex) => {
-      const value = this.currentValueFor(dataset as LineDatasetWithId, targets);
+      const value = this.sampleFor(
+        dataset as LineDatasetWithId,
+        targets,
+        bucketEndMs,
+      );
       return value != null && value !== 0 ? [{ datasetIndex, index }] : [];
     });
     if (!active.length) return;
@@ -463,8 +470,9 @@ export default class extends Controller {
     this.liveBucketSamples.clear();
   }
 
-  // Pushes exactly one entry per dataset every tick — null when the value is
-  // missing — so labels and dataset.data stay aligned.
+  // Pushes exactly one entry per dataset every tick, so labels and dataset.data
+  // stay aligned. A bucket without any sample gets the value of a gap. This
+  // value is no reading, so it stays out of the mean.
   // Returns true when the sample opened a new bucket
   private upsertLiveBucket(chart: Chart, bucketEndMs: number): boolean {
     const labels = chart.data.labels;
@@ -483,10 +491,9 @@ export default class extends Controller {
     }
 
     for (const dataset of datasets) {
-      const sample =
-        dataset.id === HEAT_STACK.electrical && heatClamp !== null
-          ? heatClamp
-          : this.currentValueFor(dataset, targets);
+      let sample = this.sampleFor(dataset, targets, bucketEndMs);
+      if (sample !== null && dataset.id === HEAT_STACK.electrical)
+        sample = heatClamp ?? sample;
       let stats = this.liveBucketSamples.get(dataset.id);
       if (!stats)
         this.liveBucketSamples.set(dataset.id, (stats = { mean: 0, count: 0 }));
@@ -494,7 +501,7 @@ export default class extends Controller {
         stats.count++;
         stats.mean += (sample - stats.mean) / stats.count;
       }
-      const value = stats.count > 0 ? stats.mean : null;
+      const value = stats.count > 0 ? stats.mean : (dataset.gapValue ?? null);
       if (isUpdate) dataset.data[dataset.data.length - 1] = value;
       else dataset.data.push(value);
     }
@@ -522,11 +529,61 @@ export default class extends Controller {
     return Math.max(0, generated - environmental);
   }
 
-  private currentValueFor(
+  // The value that a dataset adds to the bucket. The stats show the last value
+  // of a sensor for longer than the chart holds it. When one source is offline
+  // while another delivers, the old values must not go into new points.
+  private sampleFor(
     dataset: LineDatasetWithId,
     targets: HTMLElement[],
+    bucketEndMs: number,
   ): number | null {
-    const value = this.targetValue(dataset.id, targets);
+    const target = this.targetFor(dataset.id, targets);
+    if (!target || !this.holdsReading(dataset, target, bucketEndMs))
+      return null;
+    if (this.lacksHeat(dataset, targets, bucketEndMs)) return null;
+
+    return this.currentValueFor(dataset, target);
+  }
+
+  // The electrical power is a share of the generated heat in the heat stack.
+  // Without a reading of the heat there is no share, as on the server. The
+  // environmental share needs this reading, so it tells whether there is one.
+  private lacksHeat(
+    dataset: LineDatasetWithId,
+    targets: HTMLElement[],
+    bucketEndMs: number,
+  ): boolean {
+    if (dataset.id !== HEAT_STACK.electrical) return false;
+
+    const datasets = (this.chart?.data.datasets ?? []) as LineDatasetWithId[];
+    const environmental = datasets.find(
+      ({ id }) => id === HEAT_STACK.environmental,
+    );
+    return (
+      environmental !== undefined &&
+      this.sampleFor(environmental, targets, bucketEndMs) === null
+    );
+  }
+
+  // Compares the buckets, not the times, as the server does
+  private holdsReading(
+    dataset: LineDatasetWithId,
+    target: HTMLElement,
+    bucketEndMs: number,
+  ): boolean {
+    const readingTime = Number(target.dataset.readingTime);
+    // Without a time of its own, the value is the one of now
+    if (!readingTime || dataset.liveHoldMs === undefined) return true;
+
+    const readingEndMs = this.computeBucketEnd(readingTime * 1000);
+    return bucketEndMs - readingEndMs <= dataset.liveHoldMs;
+  }
+
+  private currentValueFor(
+    dataset: LineDatasetWithId,
+    target: HTMLElement,
+  ): number | null {
+    const value = this.numericValue(target);
     if (value === null) return null;
 
     if (dataset.stack === 'usage') return -Math.abs(value);
@@ -534,15 +591,22 @@ export default class extends Controller {
     return value;
   }
 
+  private targetFor(
+    sensorName: string,
+    targets: HTMLElement[],
+  ): HTMLElement | undefined {
+    return targets.find((t) => t.dataset.sensorName === sensorName);
+  }
+
   private targetValue(
     sensorName: string,
     targets: HTMLElement[],
   ): number | null {
-    const target = targets.find((t) => t.dataset.sensorName === sensorName);
-    const rawValue = target?.dataset.value;
-    if (rawValue === undefined) return null;
+    return this.numericValue(this.targetFor(sensorName, targets));
+  }
 
-    const value = Number.parseFloat(rawValue);
+  private numericValue(target?: HTMLElement): number | null {
+    const value = Number.parseFloat(target?.dataset.value ?? '');
     return Number.isNaN(value) ? null : value;
   }
 

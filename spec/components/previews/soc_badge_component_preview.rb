@@ -31,11 +31,9 @@ class SocBadgeComponentPreview < ViewComponent::Preview
 
   def soc_badge(battery_soc: 75, car_soc: 80, connected: true)
     render Balance::SocBadge::Component.new(
-             battery_soc: battery_soc.to_f,
+             data: Sensor::Data::Single.new({ battery_soc:, car_battery_soc_1: car_soc }, timeframe: Timeframe.now, times: { battery_soc: Time.current }),
              car: Car.new(id: 1, short_name: '1'),
-             car_soc: car_soc.to_f,
              car_connected: connected,
-             time: Time.current,
              timeframe: Timeframe.now,
            )
   end

@@ -18,6 +18,20 @@ class StatsWithChart::Component < ViewComponent::Base
 
   attr_reader :sensor_name, :timeframe, :min_interval
 
+  # The data attributes of an element that shows a current value. The Stimulus
+  # controller takes the next point of the live chart from them. `time` is the
+  # newest reading of all sensors, `reading-time` the one of this value: when
+  # its source is offline, the chart holds the value only for a while.
+  def self.live_value_data(data, sensor_name, value: data.public_send(sensor_name))
+    {
+      'stats-with-chart--component-target': 'current',
+      'sensor-name': sensor_name,
+      value:,
+      time: data.time&.to_i,
+      'reading-time': data.reading_time(sensor_name)&.to_i,
+    }
+  end
+
   # Without a chart, the stats take the whole height
   def chart? = @chart
 

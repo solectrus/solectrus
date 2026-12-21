@@ -35,6 +35,49 @@ describe Sensor::Chart::Base do
     end
   end
 
+  # The rule for an outage that the live view applies to the points it adds
+  describe 'live hold' do
+    def dataset_of(chart, id) = chart.data[:datasets].find { it[:id].to_sym == id }
+
+    def add_readings(name, step:)
+      influx_batch do
+        (0..(50.minutes)).step(step) do |age|
+          add_influx_point(name: public_send(:"measurement_#{name}"), fields: { public_send(:"field_#{name}") => 500 }, time: age.seconds.ago)
+        end
+      end
+    end
+
+    it 'holds the last value of a dense sensor for 5 minutes and then leaves a gap' do
+      add_readings(:house_power, step: 30)
+      dataset = dataset_of(chart, :house_power)
+
+      expect(dataset[:liveHoldMs]).to eq(5.minutes.in_milliseconds)
+      expect(dataset).not_to have_key(:gapValue)
+    end
+
+    it 'holds the value of a slow sensor for two of its cycles' do
+      add_readings(:house_power, step: 600)
+
+      expect(dataset_of(chart, :house_power)[:liveHoldMs]).to eq(20.minutes.in_milliseconds)
+    end
+
+    it 'falls to zero in the power balance, where a consumer outside of house_power holds as long as it is subtracted' do
+      add_readings(:house_power, step: 30)
+      add_readings(:heatpump_power, step: 30)
+      balance = Sensor::Chart::PowerBalance.new(timeframe: Timeframe.now)
+
+      expect(dataset_of(balance, :house_power)).to include(liveHoldMs: 5.minutes.in_milliseconds, gapValue: 0)
+      expect(dataset_of(balance, :heatpump_power)).to include(liveHoldMs: 15.minutes.in_milliseconds, gapValue: 0)
+    end
+
+    it 'stays out of a chart that gets no live points' do
+      add_readings(:house_power, step: 30)
+      day = Sensor::Chart::HousePower.new(timeframe: Timeframe.day)
+
+      expect(dataset_of(day, :house_power)).not_to include(:liveHoldMs, :gapValue)
+    end
+  end
+
   describe 'shade after now' do
     def now_shade(string)
       Sensor::Chart::HousePower.new(timeframe: Timeframe.new(string)).options.dig(:plugins, :nowShade)

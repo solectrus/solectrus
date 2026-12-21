@@ -1,9 +1,10 @@
 describe Balance::SocBadge::Component, type: :component do
   subject(:html) do
-    render_inline(described_class.new(battery_soc: 75.0, car: Car.new(id: 1), car_soc: 12.0, car_connected:, time: Time.current, timeframe: Timeframe.now))
+    render_inline(described_class.new(data:, car: Car.new(id: 1), car_connected:, timeframe: Timeframe.now))
   end
 
   let(:car_connected) { true }
+  let(:data) { Sensor::Data::Single.new({ battery_soc: 75.0, car_battery_soc_1: 12.0 }, timeframe: Timeframe.now) }
   let(:car_icon_classes) { html.css('.soc-icon').last[:class].split }
 
   it 'shows both states of charge in the color of their level' do

@@ -25,6 +25,15 @@ class Sensor::Data::Base
     times[sensor_name]
   end
 
+  # The time of the reading that the value of a sensor comes from. A sensor
+  # with a field of its own takes the time of this field, also when other
+  # sensors correct its value, like house_power.
+  def reading_time(sensor_name)
+    return if times.empty?
+
+    times[sensor_name] || calculated_reading_time(Sensor::Registry[sensor_name])
+  end
+
   # The newest timestamp of a power sensor. The live view draws power, so this
   # tells its age. Another sensor, like the charge level of a car, can come
   # from a source that still delivers while the site is offline.
@@ -66,6 +75,40 @@ class Sensor::Data::Base
   end
 
   private
+
+  # A calculated value is as old as the readings that it cannot do without.
+  #
+  # A consumer outside of house_power does not count beside another input, like
+  # the heat pump in the COP: the chart holds its value until
+  # Sensor::Query::Latest drops it (see Sensor::Chart::Base#live_hold_ms). The
+  # series fills the gaps between its readings, which hides a slow cadence.
+  def calculated_reading_time(sensor)
+    return unless sensor.calculated?
+
+    times = needed_reading_times(sensor)
+    others = times.except(*Sensor::Config.house_power_excluded_sensors.map(&:name))
+    (others.presence || times).values.min
+  end
+
+  # The inputs join from the newest to the oldest, until they give a value:
+  # autarky needs the grid import, but a sum needs one of its parts only. Such a
+  # sum keeps the value of an old part until Sensor::Query::Latest drops it.
+  def needed_reading_times(sensor)
+    inputs = sensor.dependencies(context: :influx)
+    input_times = (inputs - [sensor.name]).index_with { reading_time(it) }.compact
+    known = {}
+
+    input_times.sort_by(&:last).reverse_each do |name, _|
+      value = public_send(name) if respond_to?(name)
+      next if value.nil?
+
+      known[name] = value
+      result = sensor.calculate(**inputs.index_with { known[it] }, context: :influx, sensor_names_with_data: known.keys)
+      return input_times.slice(*known.keys) unless result.nil?
+    end
+
+    {}
+  end
 
   # Each sensor reads as a method of its name, for example `data.house_power`.
   # A series builds one Single per data point, so a method per sensor and

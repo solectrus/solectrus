@@ -2,10 +2,7 @@
           class: link_class,
           data: { \
             turbo_prefetch: 'false',
-            'stats-with-chart--component-target': 'current',
-            'sensor-name': 'heatpump_cop',
-            value: data.heatpump_cop,
-            time: data.time.to_i,
+            **StatsWithChart::Component.live_value_data(data, :heatpump_cop),
             action: 'stats-with-chart--component#loadChart',
             stats_with_chart__component_sensor_name_param: 'heatpump_cop',
             stats_with_chart__component_chart_url_param: chart_url,

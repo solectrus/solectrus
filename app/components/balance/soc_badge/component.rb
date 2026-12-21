@@ -1,16 +1,17 @@
 # The state of charge of the home battery and of the one car in use (see
 # Balance::StatsNow::Component#car), with the plug of the car
 class Balance::SocBadge::Component < ViewComponent::Base
-  def initialize(battery_soc:, car:, car_soc:, car_connected:, time:, timeframe:)
+  def initialize(data:, car:, car_connected:, timeframe:)
     super()
-    @battery_soc = battery_soc
+    @data = data
     @car = car
-    @car_soc = car_soc
     @car_connected = car_connected
-    @time = time
     @timeframe = timeframe
   end
-  attr_reader :battery_soc, :car, :car_soc, :car_connected, :time, :timeframe
+  attr_reader :data, :car, :car_connected, :timeframe
+
+  delegate :battery_soc, to: :data
+  def car_soc = data.public_send(car_sensor_name)
 
   def percent
     [battery_soc, car_soc].max
@@ -25,13 +26,10 @@ class Balance::SocBadge::Component < ViewComponent::Base
 
   # A tap loads the chart of the state of charge, like any value of the
   # power balance
-  def chart_data(sensor_name, value)
+  def chart_data(sensor_name)
     {
       turbo_prefetch: 'false',
-      'stats-with-chart--component-target': 'current',
-      'sensor-name': sensor_name,
-      value:,
-      time: time.to_i,
+      **StatsWithChart::Component.live_value_data(data, sensor_name),
       action: 'stats-with-chart--component#loadChart',
       stats_with_chart__component_sensor_name_param: sensor_name,
       stats_with_chart__component_chart_url_param: balance_charts_path(sensor_name:, timeframe:),

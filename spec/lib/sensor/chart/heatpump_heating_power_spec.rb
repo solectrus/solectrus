@@ -195,6 +195,26 @@ describe Sensor::Chart::HeatpumpHeatingPower do
     end
   end
 
+  # The components come from the bridged heating power, which has a value in
+  # each bucket. The hold must follow the readings of the heat meter instead.
+  describe 'live hold' do
+    let(:timeframe) { Timeframe.now }
+
+    it 'holds the components of a slow heat meter for two of its cycles' do
+      influx_batch do
+        (0..(50.minutes)).step(30) do |age|
+          add_influx_point(name: measurement_heatpump_power, fields: { field_heatpump_power => 400 }, time: age.seconds.ago)
+        end
+        (0..(50.minutes)).step(600) do |age|
+          add_influx_point(name: measurement_heatpump_heating_power, fields: { field_heatpump_heating_power => 1600 }, time: age.seconds.ago)
+        end
+      end
+
+      env = chart.data[:datasets].find { it[:id] == :heatpump_power_env }
+      expect(env[:liveHoldMs]).to eq(20.minutes.in_milliseconds)
+    end
+  end
+
   describe 'dataset labels' do
     it 'names the energy sources like the donut beside the chart' do
       stub_series(heating: [800.0], grid: [100])
