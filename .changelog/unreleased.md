@@ -113,6 +113,7 @@ Keep every section, an empty one included.
 - The car overview now keeps the split into PV and grid while a car is charging. Before, a charge that had just started could show the charged energy and the charging costs of the whole timeframe without the split, until the power splitter caught up.
 - The button to discard the changes of a form on a desktop now also works after an error, and brings back the saved values. Before, it did nothing once the form showed an error.
 - The form of an entry, like a price or a payment, now keeps its save button when the window gets narrow while the form is open, or when a tablet turns to portrait. Before, the button disappeared until the window was wide again (#6356).
+- On a phone, the form of an entry, like a price, no longer jumps to its first field when it shows an error. Before, the keyboard or a picker could open over the message.
 
 ## Maintenance
 

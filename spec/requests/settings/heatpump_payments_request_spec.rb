@@ -109,6 +109,21 @@ describe 'Settings heat pump payments' do
       expect(response.parsed_body.at_css(form).text).to include('Entered by AI')
     end
 
+    # The save goes to an address without the parameter of the sheet, so a
+    # field of the form carries it. Else iOS would open the keyboard.
+    it 'focuses no field in the sheet when the form comes back with errors' do
+      payment = Heatpump::Payment.create!(category: :maintenance, date: Date.new(2024, 6, 1), amount: 150)
+      headers = { 'Turbo-Frame' => 'modal' }
+
+      get(edit_settings_heatpump_payment_path(payment, form_sheet: 1), headers:)
+      field = response.parsed_body.at_css("form[action='#{settings_heatpump_payment_path(payment)}'] input[name='form_sheet']")
+
+      patch(settings_heatpump_payment_path(payment), params: { form_sheet: field['value'], heatpump_payment: { amount: '' } }, headers:, as: :turbo_stream)
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include('input-error')
+      expect(response.body).not_to include('autofocus')
+    end
+
     it 'loads the next page into its frame' do
       26.times { Heatpump::Payment.create!(category: :maintenance, date: Date.new(2025, 1, 1) + it, amount: 5) }
 

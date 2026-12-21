@@ -30,7 +30,9 @@ module FormPageHelper
   #
   # The form keeps the list that opened it (see FormPageResponse). A field
   # carries it, not the address of the form, because a delete button
-  # replaces that address.
+  # replaces that address. A second field says that the form stands in the
+  # sheet of a phone, so it stays the form of the sheet when it comes back
+  # with errors.
   #
   # A form that comes back with errors holds input that is not saved yet,
   # although its fields show it as rendered (see form_dirty_controller.ts).
@@ -45,7 +47,13 @@ module FormPageHelper
       html: { class: 'ui-form', data: { **(turbo_frame_request? ? { controller: 'form-dirty' } : page_form_data), **form_page_target, **unsaved_data(model) } },
       **,
     ) do |f|
-      safe_join([(hidden_field_tag(:return_to, return_to, id: nil) if return_to), capture(f, &)])
+      safe_join(
+        [
+          (hidden_field_tag(:return_to, return_to, id: nil) if return_to),
+          (hidden_field_tag(Ui::FormPage::Component::SHEET_PARAM, 1, id: nil) if form_sheet?),
+          capture(f, &),
+        ],
+      )
     end
   end
 
