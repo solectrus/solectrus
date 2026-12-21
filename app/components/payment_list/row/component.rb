@@ -19,9 +19,6 @@ class PaymentList::Row::Component < ViewComponent::Base
   # The form leads back to this list (see ListAddress)
   def edit_path = helpers.edit_polymorphic_path([:settings, payment], return_to: helpers.list_address)
 
-  # The title of the form, which slides in on a phone
-  def nav_title = t("settings.#{payment.model_name.route_key}.edit")
-
   def category_name = payment.class.human_enum_name(:category, payment.category)
 
   def amount = number_to_currency(payment.signed_amount, precision: 2, unit: Currency.symbol)

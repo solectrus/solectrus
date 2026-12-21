@@ -68,6 +68,7 @@ Keep every section, an empty one included.
 - The details of a figure on a phone now follow one order: the energy with the mean and the highest day, then the money, then the calendar. Before, the money stood between the figures of the energy. The share of PV stands below the total, and the steps of the costs are closer together, so more fits on the screen.
 - The details of an energy or of its costs no longer show the lowest day, because it is close to zero for most of them. A temperature still shows its lowest and its highest day.
 - The calendar in the details of a figure shows stronger colors in dark mode, so the days stand out from the background.
+- On a phone, the form of a payment of a car or of the heat pump now opens in a sheet over the list, like the form of a price. Before, it opened on a page of its own.
 
 ## Fixes
 

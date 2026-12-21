@@ -18,9 +18,6 @@ class Bonus::List::Row::Component < ViewComponent::Base
   # The form leads back to this list (see ListAddress)
   def edit_path = helpers.edit_settings_bonus_path(bonus, return_to: helpers.list_address)
 
-  # The title of the form, which slides in on a phone
-  def nav_title = t('settings.bonuses.edit')
-
   def category_name = Bonus.human_enum_name(:category, bonus.category)
 
   # The month of the bonus, the first and the last month of a longer period of

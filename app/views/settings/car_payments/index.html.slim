@@ -1,5 +1,5 @@
 / One level below the cars on a phone, below them at the side on the desktop
-= render 'settings/sub_nav', title:, back_href: settings_cars_path, back_label: t('settings.cars.name'), action: { href: new_settings_car_payment_path(return_to: list_address), icon: 'plus', label: t('settings.car_payments.new') }
+= render 'settings/sub_nav', title:, back_href: settings_cars_path, back_label: t('settings.cars.name'), action: { href: new_settings_car_payment_path(return_to: list_address), icon: 'plus', label: t('settings.car_payments.new'), sheet: true }
 
 / The filter stands outside the frame, so a refresh of the list keeps it
 = render Ui::FilterBar::Component.new(filter:, category_pill: Car::PaymentCategoryPill::Component) do |bar|

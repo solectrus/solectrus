@@ -1,6 +1,6 @@
 / One level below the heat pump on a phone, below it at the side on the
   desktop
-= render 'settings/sub_nav', title:, back_href: edit_settings_heatpump_path, back_label: t('settings.heatpump.name'), action: { href: new_settings_heatpump_payment_path(return_to: list_address), icon: 'plus', label: t('settings.heatpump_payments.new') }
+= render 'settings/sub_nav', title:, back_href: edit_settings_heatpump_path, back_label: t('settings.heatpump.name'), action: { href: new_settings_heatpump_payment_path(return_to: list_address), icon: 'plus', label: t('settings.heatpump_payments.new'), sheet: true }
 
 / The filter stands outside the frame, so a refresh of the list keeps it
 = render Ui::FilterBar::Component.new(filter:, category_pill: Heatpump::PaymentCategoryPill::Component)

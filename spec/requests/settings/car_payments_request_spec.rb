@@ -34,6 +34,13 @@ describe 'Settings car payments' do
       expect(response.parsed_body.css('.text-signal-negative').map { it.text.squish }).to eq(['-€50.00'])
     end
 
+    it 'opens the form in a sheet on a phone' do
+      get new_settings_car_payment_path(form_sheet: 1), headers: { 'Turbo-Frame' => 'modal' }
+
+      form = response.parsed_body.at_css("form[action='#{settings_car_payments_path}']")
+      expect(response.parsed_body.at_css("header button[type='submit'][form='#{form['id']}']")).to be_present
+    end
+
     it 'introduces the payments without one' do
       get settings_car_payments_path
 

@@ -1,6 +1,6 @@
 / One level below the tariffs on a phone, below them at the side on the
   desktop
-= render 'settings/sub_nav', title:, back_href: settings_tariffs_path, back_label: t('settings.tariffs.name'), action: { href: new_settings_bonus_path(return_to: list_address), icon: 'plus', label: t('settings.bonuses.new') }
+= render 'settings/sub_nav', title:, back_href: settings_tariffs_path, back_label: t('settings.tariffs.name'), action: { href: new_settings_bonus_path(return_to: list_address), icon: 'plus', label: t('settings.bonuses.new'), sheet: true }
 
 / The filter stands outside the frame, so a refresh of the list keeps it
 = render Ui::FilterBar::Component.new(filter:, category_pill: Bonus::CategoryPill::Component) do |bar|

@@ -2,7 +2,7 @@
   category, the car, the note and the amount. Below, the same cells form a cell
   of a grouped list: the note over the period, the category and the car, the
   amount at the right.
-= render Ui::TableRow::Component.new(href: edit_path, nav_title:, css_class: 'group') do |row|
+= render Ui::TableRow::Component.new(href: edit_path, form_sheet: true, css_class: 'group') do |row|
   / The place of the mark of an AI client at the end of the column of the
     period
   .flex.items-center.gap-1.5.lg:whitespace-nowrap.lg:p-2.lg:tabular-nums.max-lg:col-start-1.max-lg:row-start-2.max-lg:min-w-0.max-lg:text-subhead.max-lg:text-muted

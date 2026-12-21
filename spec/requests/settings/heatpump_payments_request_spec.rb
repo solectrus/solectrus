@@ -40,6 +40,19 @@ describe 'Settings heat pump payments' do
       expect(response.body).to include('No payments yet')
     end
 
+    it 'opens the form in a sheet on a phone' do
+      payment = Heatpump::Payment.create!(category: :maintenance, date: Date.new(2024, 6, 1), amount: 150)
+
+      get settings_heatpump_payments_path
+      action = response.parsed_body.at_css('a.ui-title-bar-action')
+      expect(action['href']).to include('form_sheet=1')
+      expect(action['data-turbo-frame']).to eq('modal')
+
+      get edit_settings_heatpump_payment_path(payment, form_sheet: 1), headers: { 'Turbo-Frame' => 'modal' }
+      form = response.parsed_body.at_css("form[action='#{settings_heatpump_payment_path(payment)}']")
+      expect(response.parsed_body.at_css("header button[type='submit'][form='#{form['id']}']")).to be_present
+    end
+
     it 'adds a payment' do
       post settings_heatpump_payments_path, params: { heatpump_payment: { category: 'operating_costs', date: '2024-01-01', amount: '120', note: 'Meter' } }
 
