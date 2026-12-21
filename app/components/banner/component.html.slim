@@ -1,6 +1,6 @@
 / Over the Theme::Strip, which lies at the top edge of the viewport and would
   cover this banner, because the banner is the first thing on the page.
-.relative.z-10.bg-attention.p-3.text-on-attention.text-caption.md:text-body
+.relative.z-10.bg-banner.p-3.text-on-banner.text-caption.md:text-body
   .max-w-screen-xl.3xl:max-w-screen-2xl.mx-auto.sm:px-6.lg:px-8
     / The text wraps beside the button, which keeps its label on one line
     .flex.justify-between.items-center.gap-2
@@ -11,7 +11,7 @@
           = render Ui::Button::Component.new( \
               icon: 'xmark',
               style: :tertiary,
-              class: 'text-on-attention/60 text-lg',
+              class: 'text-on-banner/60 text-lg',
               **dismiss,
             )
 

@@ -11,7 +11,7 @@
 # no Ruby.
 #
 # The box sits at the bottom edge of the sidebar. Its color carries the state
-# at a glance: green is fine, amber asks for something, gray is the local
+# at a glance: green is fine, indigo offers something, gray is the local
 # development mode.
 #
 # The page More of a phone asks for a cell of a grouped list instead, as the
@@ -38,8 +38,8 @@ class PremiumStatus::Component < ViewComponent::Base
     free_trial: :positive,
     granted: :positive,
     development: :neutral,
-    locked_with_trial: :attention,
-    locked: :attention,
+    locked_with_trial: :info,
+    locked: :info,
     offline: :neutral,
   }.freeze
   private_constant :TONES
@@ -48,7 +48,7 @@ class PremiumStatus::Component < ViewComponent::Base
   # the settings of iOS. The neutral state keeps the gray tile of a cell.
   TILES = {
     positive: 'bg-success text-on-success',
-    attention: 'bg-attention text-on-attention',
+    info: 'bg-accent text-on-accent',
   }.freeze
   private_constant :TILES
 

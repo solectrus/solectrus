@@ -13,6 +13,7 @@ class Ui::Card::Component < ViewComponent::Base
     @subtitle = subtitle
     @icon = icon
     @tone = Ui::Notice::Component.tone_classes(tone)
+    @icon_class = Ui::Notice::Component.tone_icon_class(tone)
   end
 
   def call
@@ -30,7 +31,7 @@ class Ui::Card::Component < ViewComponent::Base
     return title unless @icon
 
     tag.div(class: 'flex items-center gap-4') do
-      safe_join([tag.div(icon(@icon, class: 'text-xl'), class: ['flex size-12 shrink-0 items-center justify-center rounded-full', @tone]), title])
+      safe_join([tag.div(icon(@icon, class: ['text-xl', @icon_class]), class: ['flex size-12 shrink-0 items-center justify-center rounded-full', @tone]), title])
     end
   end
 end

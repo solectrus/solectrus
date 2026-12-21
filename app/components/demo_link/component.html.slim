@@ -10,7 +10,7 @@
       = t('.sponsoring_only')
 
     - if PremiumStatus.trial_available?
-      = render Ui::Notice::Component.new(tone: :attention, icon: 'gift', class: 'text-left').with_content(t('.trial_hint_html'))
+      = render Ui::Notice::Component.new(tone: :info, icon: 'gift', class: 'text-left').with_content(t('.trial_hint_html'))
 
     .flex.flex-col.items-center.justify-center.gap-4.sm:flex-row.sm:gap-8
       - if demo_url

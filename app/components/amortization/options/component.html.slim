@@ -28,7 +28,7 @@
       h2.text-headline.font-semibold.truncate.text-center = t('amortization.index.parameters')
       = render Ui::Button::Component.new(type: :plain, icon: 'check', title: t('.done'), aria: { label: t('.done') }, data: { bottom_sheet_close: '' }, class: 'md:invisible')
     - if warning?
-      p.mb-4.flex.items-start.gap-2.text-callout.text-attention-strong
-        = icon 'triangle-exclamation', class: 'mt-0.5'
+      p.mb-4.flex.items-start.gap-2.text-callout.text-fg-secondary
+        = icon 'triangle-exclamation', class: 'mt-0.5 text-attention-strong'
         = t('amortization.index.uncertain_prognosis')
     = render Amortization::Controls::Component.new(period_years:, interest_rate:, view:)

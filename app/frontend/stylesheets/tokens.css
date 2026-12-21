@@ -47,13 +47,17 @@
   --color-faint: var(--color-slate-400);
 
   /* Something to review, like a charging session that is not assigned: the
-     fill of a badge or a pill with `on-attention` text, a text or a dot of
-     its own, which is darker so it reads at a small size, and a soft ground
-     for a hint. */
+     fill of a badge or a pill with `on-attention` text, and a text or a dot
+     of its own, which is darker so it reads at a small size. */
   --color-attention: var(--color-amber-500);
   --color-attention-strong: var(--color-amber-700);
-  --color-attention-soft: var(--color-amber-50);
   --color-on-attention: var(--color-slate-900);
+
+  /* The band at the top of the page that asks for an action, like the missing
+     registration. It must stand out from the indigo frame below it, so dark
+     mode only mutes it to a gold and keeps the dark text. */
+  --color-banner: var(--color-amber-200);
+  --color-on-banner: var(--color-slate-900);
 
   /* The accent of the app, indigo like the frame: the fill of the primary
      button with `on-accent` text, and its hover or press in `accent-strong`.
@@ -66,7 +70,7 @@
 
   /* The current choice of a row of chips or a menu, and a hint that informs
      (Ui::Notice): a light ground with `on-selected` text and a thin ring. A
-     hint about something to review takes `attention-soft`, a warning about a
+     hint about something to review takes `fill`, a warning about a
      loss `signal-negative-soft`. */
   --color-selected: var(--color-indigo-50);
   --color-on-selected: var(--color-indigo-700);
@@ -326,11 +330,7 @@
     --color-faint: var(--color-slate-500);
 
     --color-attention-strong: var(--color-amber-400);
-    --color-attention-soft: color-mix(
-      in oklab,
-      var(--color-amber-500) 10%,
-      transparent
-    );
+    --color-banner: oklch(78% 0.11 88);
 
     /* The accent keeps its fill and its darker hover, so the primary button
        looks the same in both modes. A lighter hover would leave its light

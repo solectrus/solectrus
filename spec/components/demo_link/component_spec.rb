@@ -57,7 +57,7 @@ describe DemoLink::Component, type: :component do
         allow(vc_test_controller).to receive(:admin?).and_return(admin)
         render_inline(component)
 
-        expect(page).to have_text 'free month starts with one click in the registration'
+        expect(page).to have_text 'free month starts in the registration'
       end
     end
 
@@ -75,7 +75,7 @@ describe DemoLink::Component, type: :component do
     it 'names no offer' do
       render_inline(component)
 
-      expect(page).to have_no_text 'free month starts with one click in the registration'
+      expect(page).to have_no_text 'free month starts in the registration'
     end
   end
 end

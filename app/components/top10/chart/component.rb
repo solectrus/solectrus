@@ -47,7 +47,7 @@ class Top10::Chart::Component < ViewComponent::Base # rubocop:disable Metrics/Cl
 
   def text_classes(record)
     if corresponding_date(record[:date]) == corresponding_date(Date.current)
-      'text-attention-strong'
+      'text-link'
     else
       'text-fg-secondary'
     end

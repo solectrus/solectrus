@@ -11,7 +11,7 @@ class Car::AdminOnlyNotice::Component < ViewComponent::Base
   end
 
   def call
-    render Ui::Notice::Component.new(tone: :attention, icon: 'lock', banner: (@banner ? :desktop : false), role: 'note') do |notice|
+    render Ui::Notice::Component.new(tone: :info, icon: 'lock', banner: (@banner ? :desktop : false), role: 'note') do |notice|
       notice.with_action { login_link }
       @text
     end

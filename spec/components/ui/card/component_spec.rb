@@ -12,7 +12,7 @@ describe Ui::Card::Component, type: :component do
     render_inline(described_class.new(title: 'Access', subtitle: 'An app asks for access.', icon: 'plug', tone: :attention))
 
     aggregate_failures do
-      expect(page).to have_css('.rounded-full.bg-attention-soft svg.fa-plug')
+      expect(page).to have_css('.rounded-full.bg-fill svg.fa-plug.text-attention-strong')
       expect(page).to have_css('p.text-muted', text: 'An app asks for access.')
     end
   end

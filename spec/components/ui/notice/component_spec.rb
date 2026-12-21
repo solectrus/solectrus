@@ -9,7 +9,7 @@ describe Ui::Notice::Component, type: :component do
   end
 
   {
-    attention: %w[bg-attention-soft fa-triangle-exclamation],
+    attention: %w[bg-fill fa-triangle-exclamation.text-attention-strong],
     danger: %w[bg-signal-negative-soft fa-circle-exclamation],
   }.each do |tone, (css_class, icon_class)|
     it "renders the tone #{tone}" do

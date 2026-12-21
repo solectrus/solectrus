@@ -14,7 +14,7 @@ describe PremiumStatus::Component, type: :component do
 
   # Whatever the state it names, the sidebar ends with one box.
   it 'renders a box' do
-    expect(html).to include('bg-attention-soft')
+    expect(html).to include('bg-selected')
   end
 
   context 'when in the intro phase' do
@@ -257,7 +257,7 @@ describe PremiumStatus::Component, type: :component do
           expect(link.text).to include('Become a sponsor')
           expect(link.text).not_to include('The full feature set')
           expect(link['data-turbo']).to eq('false')
-          expect(link.at_css('.fa-lock').parent['class']).to include('bg-attention')
+          expect(link.at_css('.fa-lock').parent['class']).to include('bg-accent')
         end
       end
 
