@@ -1,7 +1,9 @@
 / One save button for the desktop, which the form-dirty controller enables.
   Disabled from the start, as the form-dirty controller sets it on connect.
   Else it shows enabled until the controller connects. A phone has the save
-  button in the title bar instead (see Ui::TitleBar::Component).
+  button in the title bar instead (see Ui::TitleBar::Component). A white
+  modal has no such bar, so there the row shows at any width (see
+  ui_form.css).
 
   The save button comes first in the form, because Enter in a field submits
   with the first submit button. It moves to the right edge with order-last,
@@ -9,7 +11,7 @@
   stands next to the save button and is dimmed and inactive with it. It
   resets the form to the values of the page, or loads it again if it came
   back with errors (see form_dirty_controller.ts).
-.flex.items-center.justify-end.gap-3.max-lg:hidden class=row_class
+.ui-form-buttons.flex.items-center.justify-end.gap-3.max-lg:hidden class=row_class
   = render Ui::Button::Component.new(type: :submit, icon: 'check', label:, class: SAVE_CLASS, **self.class.save_attributes)
   button.rounded-control.p-2.text-muted.hover:text-fg-secondary.hover:bg-fill.transition.duration-200.peer-disabled:pointer-events-none.peer-disabled:opacity-40.focus-ring[
     type='reset'
@@ -28,5 +30,5 @@
                                        class: 'order-first mr-auto text-muted hover:text-signal-negative'
 / A phone has the delete button as a red line of its own below the fields
 - if delete_path
-  .mt-8.lg:hidden
+  .ui-form-delete.mt-8.lg:hidden
     = render Ui::Button::Component.new(type: :submit, label: t('ui.delete'), style: :danger, size: :large, **delete_options, data: Ui::ConfirmDialog::Component.delete_data)

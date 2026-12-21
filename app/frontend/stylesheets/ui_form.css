@@ -213,6 +213,21 @@
   }
 }
 
+/* A white modal has no head with a save button, unlike a tall sheet or a page.
+   Below lg, like after the window got narrow or a tablet turned, its form
+   keeps the row of buttons of the desktop (see Ui::SubmitButton::Component). */
+@variant max-lg {
+  #modal .bottom-sheet-panel:not(.is-tall) {
+    .ui-form-buttons {
+      @apply flex;
+    }
+
+    .ui-form-delete {
+      @apply hidden;
+    }
+  }
+}
+
 /* Where the label of a text area shows, the placeholder with its name would
    repeat it */
 .form-control:has(> .label) textarea::placeholder {

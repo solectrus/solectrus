@@ -53,6 +53,28 @@ describe 'Cash flow settings' do
       expect(page).to have_text('Noch keine Zahlungen')
     end
 
+    # The save button of a narrow window stands in the title bar or in the head
+    # of the sheet, and the modal of the desktop has neither
+    it 'keeps the buttons of the modal when the window gets narrow' do
+      CashFlow.create!(date: Date.new(2023, 8, 1), amount: -5000, note: 'Wechselrichter')
+      visit '/settings/cash_flows'
+      click_on '01.08.2023'
+      expect(page).to have_css('#modal form')
+
+      page.current_window.resize_to(800, 800)
+
+      within '#modal' do
+        expect(page).to have_button('Löschen', count: 1)
+        fill_in 'cash_flow_note', with: 'Speicher'
+        click_on 'Speichern'
+      end
+
+      expect(page).to have_text('Gespeichert').and have_text('Speicher')
+      expect(CashFlow.sole.note).to eq('Speicher')
+    ensure
+      page.current_window.resize_to(1280, 800)
+    end
+
     it 'asks before the modal closes with unsaved changes' do
       CashFlow.create!(date: Date.new(2023, 8, 1), amount: -5000, note: 'Wechselrichter')
       visit '/settings/cash_flows'
