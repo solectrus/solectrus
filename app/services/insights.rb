@@ -241,7 +241,7 @@ class Insights # rubocop:disable Metrics/ClassLength
       *sensor.chart_partner_names,
       *battery_grid_sensor,
       *grid_power_cost_sensors,
-      *grid_import_rate_sensors,
+      *grid_import_cost_sensors,
       *cost_sensors,
       bonus_sensor,
       RELATED_SENSOR_NAMES[sensor.name],
@@ -317,10 +317,11 @@ class Insights # rubocop:disable Metrics/ClassLength
   end
 
   # The price paid per kWh of the grid import (see GridImport::Rate::Component)
-  def grid_import_rate_sensors
+  # and the parts of its costs (see GridCosts::Split)
+  def grid_import_cost_sensors
     return [] unless sensor.name == :grid_import_power && !timeframe.now?
 
-    [:grid_energy_costs]
+    [:grid_energy_costs, :grid_base_fee, *(%i[grid_bonus contract_bonus] & Bonus.sensor_names)]
   end
 
   def cost_sensors

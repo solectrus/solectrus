@@ -115,6 +115,51 @@ describe 'Insights' do
       expect(page).to have_css('.insights-row', text: %r{Electricity price\s*30.00 ct/kWh})
     end
 
+    describe 'the grid import' do
+      def create_price(**)
+        Price.create!(name: :electricity, starts_at: Date.new(2024, 1, 1), amount_per_kwh: 0.3, **)
+      end
+
+      def labels = page.all('.tooltip-group .label-value-row').map { it.first('span, strong').text.squish }
+
+      it 'shows the parts of the costs in place of their sum alone' do
+        create_price(amount_per_month: 31)
+        create_bonus(:contract, Date.new(2025, 1, 1), 5)
+        create_summary(date: Date.new(2025, 1, 2), values: [[:grid_import_power, :sum, 3_000]])
+        get_insights('grid_import_power')
+
+        expect(labels).to match(['Base fee', /Energy costs\z/, /Bonus\z/, /Grid costs\z/])
+        expect(page).to have_no_css('.insights-row', text: 'Grid costs')
+      end
+
+      it 'shows the costs in one row without a base fee and a bonus' do
+        create_price
+        create_summary(date: Date.new(2025, 1, 2), values: [[:grid_import_power, :sum, 3_000]])
+        get_insights('grid_import_power')
+
+        expect(labels).to be_empty
+        expect(page).to have_css('.sensor-grid-costs', count: 1)
+      end
+
+      it 'shows the energy of each price tier with the digits of the total' do
+        create_price(tier_amounts: [0.2], tier_labels: %w[HT NT], windows: [{ tier: 2, day_type: 'weekday', from: '00:00', to: '06:00' }])
+        create_summary(date: Date.new(2025, 1, 2), values: [[:grid_import_power, :sum, 12_345], [:grid_import_power, :sum_tier2, 4_567]])
+        get_insights('grid_import_power')
+
+        expect(page).to have_css('.insights-row', text: /Total\s*12.3 kWh/)
+        expect(page).to have_css('.label-value-row', text: /NT\s*4.6 kWh/)
+        expect(page).to have_css('.label-value-row', text: /HT\s*7.7 kWh/)
+      end
+
+      it 'shows all figures of the energy above the costs and the price' do
+        create_price(amount_per_month: 31, tier_amounts: [0.2], tier_labels: %w[HT NT], windows: [{ tier: 2, day_type: 'weekday', from: '00:00', to: '06:00' }])
+        create_summary(date: Date.new(2025, 1, 2), values: [[:grid_import_power, :sum, 12_345], [:grid_import_power, :sum_tier2, 4_567]])
+        get_insights('grid_import_power')
+
+        expect(page.text).to match(/Total.*NT.*HT.*Maximum.*Base fee.*Grid costs.*Electricity price/m)
+      end
+    end
+
     it 'shows the grid share of a consumer' do
       get_insights('custom_power_01')
 

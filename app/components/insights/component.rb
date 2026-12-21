@@ -1,4 +1,4 @@
-class Insights::Component < ViewComponent::Base
+class Insights::Component < ViewComponent::Base # rubocop:disable Metrics/ClassLength
   def initialize(sensor:, timeframe:, controller_namespace:)
     super()
     @insights = Insights.new(sensor:, timeframe:)
@@ -64,6 +64,24 @@ class Insights::Component < ViewComponent::Base
   # The price of the grid import, as its tooltip shows it
   def grid_import_rate
     GridImport::Rate::Component.value_for(data:, timeframe:) if sensor.name == :grid_import_power
+  end
+
+  # The grid costs split into base fee, energy costs and bonus, as the tooltip
+  # of the grid import shows them. It ends in the sum, so it stands in for the
+  # row of the grid costs.
+  def grid_costs_breakdown
+    return unless sensor.name == :grid_import_power
+
+    breakdown = GridCosts::Breakdown::Component.new(data:)
+    breakdown if breakdown.breakdown?
+  end
+
+  # The energy of each price tier, with the digits of the total in the first row
+  def grid_import_tiers
+    return if sensor.name != :grid_import_power || timeframe.now?
+    return unless insights.raw_value(sensor.name)
+
+    GridImport::Tiers::Component.new(timeframe:, format: total_format)
   end
 
   # The strings show their values with the decimals of the largest one, so a

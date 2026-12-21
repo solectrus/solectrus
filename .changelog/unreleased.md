@@ -63,9 +63,11 @@ Keep every section, an empty one included.
 - The comparison with a gas heating shows the gas price in cents, like the electricity price, for example 11.45 ct/kWh. The hint beside it now says that the price is the average of the current contracts of households. Offers for new customers often differ a lot.
 - The comparisons with a combustion car and with an oil or a gas heating now show beside the savings how much of them the PV system brings, as "Saved by PV". Before, they showed the savings without PV, which were easy to mistake for the costs without PV.
 - The comparison with an oil or a gas heating links the generated heat, the performance factor and the electricity needed of the heat pump to the heat pump page. The fossil heating names its heat "Identical generated heat", so it is clear that both columns make the same heat.
+- The details of the grid import and of the feed-in on a phone now list all figures of the energy first, then the money. Before, the money stood between the total and the lowest and highest day.
 
 ## Fixes
 
+- On a phone, the details of the grid import now split the grid costs of a day, a month or a year into base fee and energy costs, like the tooltip on a desktop. Before, they showed the sum alone.
 - On a phone, the appearance and the notifications now open as often as needed. Before, the second visit could leave every page empty until the app was restarted.
 - The switches of the theme and of the color palette now slide their marking to the chosen option. Before, the marking faded out and showed again at the new place.
 - The date "Effective from" of a price now takes a year of four digits, from 2000 to at most two years ahead. Before, a typo like the year 202027 was saved, so the price never applied.
