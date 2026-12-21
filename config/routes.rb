@@ -313,10 +313,13 @@ Rails.application.routes.draw do
       # Tiles
       get '/tiles/:sensor_name(/:timeframe)', to: 'tiles#show', as: :tiles
 
-      # Insights
-      get '/insights/:sensor_name(/:timeframe)',
-          to: 'insights#index',
-          as: :insights
+      # Insights. A sensor without a trend has none, like the electricity
+      # price, whose chart has no value to add up over a period.
+      constraints SensorConstraint.new(:trendable?) do
+        get '/insights/:sensor_name(/:timeframe)',
+            to: 'insights#index',
+            as: :insights
+      end
 
       # The trends of a page, which the sheet of the insights opens with
       get '/trends/:timeframe', to: 'trends#index', as: :trends

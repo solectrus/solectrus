@@ -115,6 +115,15 @@ describe 'Insights' do
       expect(page).to have_css('.insights-row', text: %r{Electricity price\s*30.00 ct/kWh})
     end
 
+    # Their charts have no value to add up over a period
+    %w[electricity_rate power_balance heatpump_cop_scatter outdoor_temp_forecast].each do |name|
+      it "has no insights of #{name}, a sensor without a trend" do
+        get_insights(name, timeframe: '2025')
+
+        expect(response).to have_http_status(:not_found)
+      end
+    end
+
     describe 'the grid import' do
       def create_price(**)
         Price.create!(name: :electricity, starts_at: Date.new(2024, 1, 1), amount_per_kwh: 0.3, **)
