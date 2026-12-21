@@ -534,9 +534,13 @@ price gives a new cost to the sessions on the days of that price, before and aft
 change. The new cost comes from the stored energy and its grid share, so the change reads
 no InfluxDB data and gives the same cost as the detection.
 
-The cost stays stored, and a page does not calculate it. Dynamic prices will change every
-15 minutes and come from InfluxDB. The cost of a session then depends on when its power
-flowed, so only the detection, which reads the power curve, can calculate it.
+The cost stays stored, and a page does not calculate it. With price tiers or a dynamic
+price, the cost of a session depends on when its power flowed. So the detection, which
+reads the power curve, also stores the energy of each tier, and the money at the spot
+prices of a dynamic day. A new amount, factor or surcharge gives the new cost from these
+values. A change of the time windows, of the start of such a price or of its price sensor
+deletes the summaries of its days, and their next build detects the sessions again (see
+[tariffs.md](tariffs.md#changes-to-a-tariff)).
 
 ### A bonus of the supplier
 

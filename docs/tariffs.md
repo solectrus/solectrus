@@ -1,10 +1,10 @@
 # Tariffs
 
-The electricity price, the feed-in price and the grid fee of SOLECTRUS ([#4832](https://github.com/solectrus/solectrus/issues/4832), [#6250](https://github.com/solectrus/solectrus/issues/6250)). An electricity price can have up to three price tiers per day, such as HT and NT. It can also be dynamic, with a price for each quarter hour from the spot market, like the one of Tibber or aWATTar ([#2150](https://github.com/solectrus/solectrus/issues/2150)). The feed-in price has one tier, or it is dynamic under direct marketing ([#4947](https://github.com/solectrus/solectrus/issues/4947)). The grid fee is an optional layer with up to three tiers of its own on top of the electricity price. The interface says "Preisstufe" in German and "price tier" in English.
+The electricity price, the feed-in price and the grid fee of SOLECTRUS ([#4832](https://github.com/solectrus/solectrus/issues/4832), [#6250](https://github.com/solectrus/solectrus/issues/6250)). An electricity price can have up to three price tiers per day, such as HT and NT. It can also be dynamic, with a price for each quarter hour from the spot market, like the one of Tibber or aWATTar ([#2150](https://github.com/solectrus/solectrus/issues/2150)). The feed-in price has one tier, or it is dynamic under direct marketing ([#4947](https://github.com/solectrus/solectrus/issues/4947)). The grid fee is an optional layer with up to three tiers of its own on top of the electricity price. A [bonus of the supplier](#bonus-of-the-supplier) lowers the costs in its period. The interface says "Preisstufe" in German and "price tier" in English.
 
 ## Price entries
 
-A price entry is valid from its start date until the start date of the next entry of the same name. The entry has an amount per kWh, an optional base fee per month and a note. Only the electricity price has a base fee. The start date lies between January 1, 2000 and two years after today. The name of an entry stays as it was created, because the summaries and the charging sessions hold their energy and their cost by the name of the price.
+A price entry is valid from its start date until the start date of the next entry of the same name. The entry has an amount per kWh, an optional base fee per month and a note. Only the electricity price has a base fee. It can be negative, like with a high flat reduction of the grid fee (§14a EnWG module 1). The start date lies between January 1, 2000 and two years after today. The name of an entry stays as it was created, because the summaries and the charging sessions hold their energy and their cost by the name of the price.
 
 An electricity price or a grid fee has one tier or up to three tiers. Each tier has an amount and an optional label. The amount of tier 1 is the column `value`, which an older version reads alone. The amounts of tier 2 and up follow in order in the list `tier_amounts`, so the number of tiers is one more than the length of the list. Each of these tiers needs its amount.
 
@@ -55,7 +55,7 @@ A dynamic price changes every 15 minutes with the spot market. The summaries sto
 
 The spot prices come from InfluxDB. Two kinds of sensors hold them:
 
-- The sensor `public_grid_price` reads the exchange price from the measurement `PublicGrid` and its field `price`. HELIOS sets up the collector of public data that writes it in every installation, like the power splitter. A country with more than one bidding zone, like Italy or Sweden, gets no exchange price. Energy-Charts quotes it in euros alone, so another currency gets none either, and the form then offers the sensors of a supplier alone. Without any price sensor, the form offers no dynamic kind. The sensor has a fixed source and no variable, and a configuration cannot change it. The exchange price is net and suits the customers of any dynamic supplier.
+- The sensor `public_grid_price` reads the exchange price from the measurement `PublicGrid` and its field `price`. HELIOS sets up the collector of public data that writes it, if the currency is the euro and the country has a single bidding zone. Denmark, Italy and Sweden have more than one zone, and Energy-Charts has none for Cyprus and Malta. The dashboard does not know whether the collector runs, so its form offers the exchange price in each installation with the euro and tells if it has no prices. Energy-Charts quotes the price in euros alone, so with another currency, the form offers the sensors of a supplier alone. Without any price sensor, it then offers no dynamic kind. The sensor has a fixed source and no variable, and a configuration cannot change it. The exchange price is net and suits the customers of any dynamic supplier.
 - The sensors `electricity_price_1` to `electricity_price_5` and `feed_in_price_1` to `feed_in_price_5` hold the final price of a supplier. `INFLUX_SENSOR_*` maps them like every other sensor, so any collector works. `solectrus/tibber-collector` writes the gross price of each quarter hour, stamped at its start, for today and tomorrow.
 
 The rules for both kinds:
@@ -76,7 +76,7 @@ The sensor holds a spot price, and the entry turns it into the rate of the bill.
 
 The form of the electricity price has a switch of its kind: fixed, time-variable or dynamic. The feed-in price has fixed or dynamic. Fixed and time-variable both store an entry that is not dynamic. The number of tiers tells them apart. Time-variable shows two tiers. Fixed hides the tiers above tier 1, and a switch back to time-variable shows them again. The form of the grid fee has no switch. It adds a tier with a button.
 
-The form lists a row for each tier and adds one more with a button, up to three. The electricity price shows the button from two tiers on. A tier above 1 has a button that removes it. If the last tier above 1 goes, the electricity price is fixed again. The tiers above it then move down one place, with their names, amounts and painted times. The painted times of the removed tier become tier 1. The second and the third tier fill the empty labels with the usual names. An electricity price with two tiers gets HT and NT. A grid fee gets ST and NT, or ST, NT and HT. Tier 1 of the grid fee is the rest of the day, which is the standard tier (ST) of §14a EnWG module 3. The form of the grid fee has no base fee, and a note below the amounts explains tier 1.
+The form lists a row for each tier and adds one more with a button, up to three. The electricity price shows the button from two tiers on. A tier above 1 has a button that removes it. The tiers above it then move down one place, with their names, amounts and painted times. The painted times of the removed tier become tier 1. If the last tier above 1 goes, the electricity price is fixed again. A new tier fills the empty labels with the usual names. An electricity price with two tiers gets HT and NT, and its third tier gets no name. A grid fee gets ST and NT, or ST, NT and HT. Tier 1 of the grid fee is the rest of the day, which is the standard tier (ST) of §14a EnWG module 3. The form of the grid fee has no base fee, and a note below the amounts explains tier 1.
 
 The form does not show the windows as a list. It shows a bar of 96 quarter hours for each type of day, with the color of the tier of each quarter hour. A drag over a bar paints the chosen tier. A tap paints the whole hour. A drag that starts on the chosen tier paints tier 1, so the same tier takes back what it painted. Each bar is also a slider for the keyboard: the arrow keys move a mark, Space paints the chosen tier at the mark, and an arrow key with Shift paints along. Because each quarter hour has one tier, two windows cannot overlap.
 
@@ -116,7 +116,7 @@ The money of a sensor is the energy of each quarter hour times its spot price, s
 
 - If no 15-minute mean is positive but the energy is, the energy spreads evenly over the quarter hours with data. Without any data, it spreads over the whole day.
 - A sensor without energy has no money to pay, so its money is zero.
-- A quarter hour without a price takes the mean of the prices of its day. So a gap of the collector costs the usual price of the day. Without the mean, the whole day gets no money, and its week, month and year leave it out silently.
+- A quarter hour without a price takes the mean of the prices of its day. So a gap of the collector costs the usual price of the day. Without this rule, a single gap takes the money of the whole day, and its week, month and year leave the day out silently.
 - A day without any price gets no money. Its energy stays. The build does not retry, because the prices are there a day ahead unless the collector was down. A later rebuild picks up prices that arrived later.
 
 ## Money
@@ -156,11 +156,11 @@ Some suppliers credit a bonus, for example for charging the car at times that th
 - A car, the heat pump or the battery. The bonus lowers the costs of this consumer alone, by the same amount for each kWh of grid energy that it took in the period.
 - The contract, like a bonus for new customers or for loyalty. The bonus lowers the base fee in the period.
 
-The period has a first and a last day, because not each bill covers a calendar month. It can be a billing from the 12th to the 11th, or a whole year. Two bonuses can overlap. Their parts add up.
+The period has a first and a last day, because not each bill covers a calendar month. It can be a billing from the 12th to the 11th, or a whole year. Two bonuses can overlap. Their parts add up. The period can start in the month of the installation at the earliest, and it must end on the day of the installation or later.
 
 The bonuses have a table of their own, `bonuses`, and are not in `payments`. A payment has the day on which it was paid. A bonus has a period and changes the costs of its days, like a price.
 
-The form offers only the consumers of the installation. A wallbox without a configured car counts as a car. A bonus needs no sponsorship, because the Power Splitter runs in every installation. Only the costs of each consumer need one.
+An AI agent with write access can record a bonus as well (see [MCP.md](MCP.md)). The form offers only the consumers of the installation. A wallbox without a configured car counts as a car. A bonus needs no sponsorship, because the Power Splitter runs in every installation. Only the costs of each consumer need one.
 
 ### The bonus of a consumer
 
@@ -195,11 +195,11 @@ A week, a month, a year and all years show the price paid per kWh of each day, m
 
 A faint band behind the price paid spans a typical day of the period: from the mean of the lowest prices of its days up to the mean of their highest prices. So one extreme quarter hour, like a negative spot price, does not stretch the band of a whole year. The tooltip also names the lowest and the highest price of the period. A dynamic day takes its lowest and its highest rate from the extremes of the spot prices.
 
-The bar of the grid import shows the electricity price below its energy, and its tooltip shows it as well. The live view shows the price of now. A timeframe shows the price paid per kWh, as the chart does. A click on the price opens the chart.
+The tooltip of the grid import shows the electricity price. The segment of the grid import in the balance shows it below its energy only if the price changes within a day, by a dynamic price or by tiers, or if a bonus of a consumer lowers it. A fixed price stays in the tooltip. The live view shows the price of now, and a timeframe shows the price paid per kWh. A click on the price in the segment opens the chart.
 
-The charts and the bar show a price in the hundredth part of the currency, like ct/kWh, where it has a common symbol: for the euro, the dollar and the pound. Another currency shows its prices in the currency.
+The charts and the segment show a price in the hundredth part of the currency, like ct/kWh, where it has a common symbol: for the euro, the dollar and the pound. Another currency shows its prices in the currency.
 
-The outlook shows the electricity price of each quarter hour as a low chart of bars below the PV forecast. Its axis starts at the lowest price, not at zero, so the cheap hours stand out. The bars take their colors from the cheapest to the most expensive price of the chart, so the cheap hours show also on an expensive day. The cheapest and the most expensive quarter hour show their price on a label, if the chart is high enough for it. The tooltip names the price and the tiers of the electricity price and of the grid fee. Only a day whose quarter hours have more than one price shows in the chart, also by the tiers of the grid fee alone. Price tiers show the chart in the outlook of eight days as well.
+The outlook shows the electricity price of each quarter hour as a low chart of bars below the PV forecast. Its axis starts near the lowest price, not at zero, so the cheap hours stand out. The bars take their colors from the cheapest to the most expensive price of the chart, so the cheap hours show also on an expensive day. The cheapest and the most expensive quarter hour show their price on a label, if the chart is high enough for it. The tooltip names the price and the tiers of the electricity price and of the grid fee. A day with a fixed price shows in the chart only if its tiers give its quarter hours more than one price. The tiers of the grid fee alone are enough. Price tiers show the chart in the outlook of eight days as well.
 
 A dynamic price shows the chart only for today and tomorrow, because the spot prices reach only to tomorrow. If a day of the outlook of eight days has a dynamic price, the chart stays out there. A quarter hour of a dynamic day without a price shows grey, and its tooltip gives the reason: tomorrow, there is no price yet, today, the price is missing.
 
@@ -238,6 +238,7 @@ The battery can charge from the grid in a cheap tier and discharge in an expensi
 - A collector that stops is found only after the hour that its last price holds.
 - The bonus of a car follows its charging sessions on the car page and the grid energy of the wallbox in the balance. With guest charges or more than one car, a single day can differ between the two. The month agrees.
 - The build of today on slow hardware is not measured yet.
+- To do before the release: HELIOS switches on the collector of the exchange price only if the dashboard runs on the development channel. With a stable version of the dashboard, there is no exchange price, so a dynamic price that uses it gives no costs. So a release of HELIOS that removes this condition must come first.
 
 ## Rollback
 
