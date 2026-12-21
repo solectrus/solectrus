@@ -4,6 +4,11 @@
 # bucket exists in the container that bin/influxdb-restart.sh starts, so the
 # numbered ones have to be created here, with two plain HTTP calls like the
 # writes of the tests (see influx_client.rb).
+
+# The calls run while this file loads, and WebMock blocks real requests from
+# the moment it is required. VCR lets the ones to localhost through.
+require_relative 'vcr'
+
 module InfluxBucket
   class Error < StandardError
   end
