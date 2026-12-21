@@ -97,6 +97,14 @@ describe Sensor::Chart::Base do
     end
   end
 
+  describe 'zoom' do
+    it 'takes a drag of a few pixels as a click' do
+      options = Sensor::Chart::HousePower.new(timeframe: Timeframe.new(Date.current.iso8601)).options
+
+      expect(options.dig(:plugins, :zoom, :zoom, :drag)).to eq(enabled: true, threshold: 5)
+    end
+  end
+
   describe '#initialize' do
     it 'rejects a timeframe that is no Timeframe' do
       expect { Sensor::Chart::HousePower.new(timeframe: 'P7D') }.to raise_error(

@@ -60,7 +60,7 @@ describe Sensor::Chart::ElectricityRateForecast do
 
     it 'follows the hover and the zoom of the other charts of the outlook' do
       expect(chart.options.dig(:plugins, :chartSync)).to be(true)
-      expect(chart.options.dig(:plugins, :zoom, :zoom)).to include(drag: { enabled: true }, mode: 'x')
+      expect(chart.options.dig(:plugins, :zoom, :zoom)).to include(drag: include(enabled: true), mode: 'x')
     end
 
     it 'names the days below the chart, at their noon' do

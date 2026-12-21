@@ -614,10 +614,14 @@ class Sensor::Chart::Base # rubocop:disable Metrics/ClassLength
     }
   end
 
+  # A shorter drag (px) is a shaky click, which would zoom into a few minutes
+  MIN_DRAG = 5
+  private_constant :MIN_DRAG
+
   def zoom_options
     return {} unless type == 'line'
 
-    { zoom: { drag: { enabled: true }, mode: 'x' } }
+    { zoom: { drag: { enabled: true, threshold: MIN_DRAG }, mode: 'x' } }
   end
 
   def x_scale_options
