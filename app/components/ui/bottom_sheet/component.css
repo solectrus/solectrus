@@ -143,10 +143,10 @@
   }
 }
 
-/* The grabber and a row with the title and the close button. The content
-   below keeps the full width. */
+/* The grabber and a row with the title and the close button, which stands in
+   the middle of the title and ends with the content below it. */
 .bottom-sheet-header {
-  @apply relative flex shrink-0 items-start gap-4 px-6 pt-6 pb-3;
+  @apply relative flex shrink-0 items-center gap-4 px-6 pt-6 pb-3;
 }
 
 .bottom-sheet-grabber {
@@ -187,7 +187,7 @@
    serves a screen reader. Tab passes it by (utils/bottomSheet.ts). A dialog
    in the middle has no swipe, so there it shows. */
 .bottom-sheet-close {
-  @apply -mr-3 ml-auto flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full;
+  @apply ml-auto flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full;
   @apply max-md:sr-only;
   @apply text-muted bg-fill;
   @apply focus-ring;

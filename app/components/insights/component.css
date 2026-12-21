@@ -6,11 +6,11 @@
 
 /* The heading of the sheet: icon, and the name with the period below */
 .insights-heading {
-  @apply flex items-center gap-3;
+  @apply flex items-center gap-3 pb-1 leading-tight;
 }
 
 .insights-heading-period {
-  @apply text-subhead text-muted font-normal;
+  @apply text-subhead text-muted mt-0.5 font-normal;
 }
 
 /* Without a title above a group, more room than in a tooltip keeps the
