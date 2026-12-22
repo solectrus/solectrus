@@ -2,7 +2,7 @@ en:
   title: Course of the day
   charge: Charging
   offsite: Offsite
-  pv: '%{share} PV'
+  home: Home
   soc: SOC
   no_soc: No state of charge
   soc_label: SOC from %{from} % to %{to} %

@@ -8,7 +8,6 @@ export interface DayData {
   // The titles of the two lanes. The guest has no drives.
   charging: string;
   driving?: string;
-  socLabel: string;
   // [time, percent, known], known for the line from the point to the next one
   soc?: SocPoint[];
   // The same with the steps of the readings, for the tooltip
@@ -18,11 +17,12 @@ export interface DayData {
 
 export type SocPoint = [number, number, number];
 
-// The text above a bar, like "17 kWh" and below it "6 % PV"
+// The text above a bar, like "17 kWh", and the one below it, like a town. `general` takes the place of all towns if they have no room.
 export interface Badge {
   amount: number;
   unit: string;
   detail?: string;
+  general?: string;
 }
 
 // See Car::DayTimeline::Event

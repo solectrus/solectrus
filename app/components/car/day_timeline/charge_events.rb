@@ -94,14 +94,21 @@ module Car::DayTimeline::ChargeEvents
   # Whether a session counts for the day before
   def started_before?(session) = session.started_at < clock.beginning
 
-  # The energy above the bar, with the share of PV or where it charged. A
-  # session from the day before has none, so the texts add up to the figures
-  # of the day.
+  # The energy above the bar, and below it where it charged. A session
+  # from the day before has none, so the texts add up to the figures of the
+  # day.
   def charge_badge(session)
     return if started_before?(session)
 
-    detail = session.offsite? ? t('.offsite') : (pv_text(session) && t('.pv', share: pv_text(session)))
-    { amount: session.kwh.to_f, unit: 'kWh', detail: }.compact
+    { amount: session.kwh.to_f, unit: 'kWh', **(session.offsite? ? offsite_detail(session) : { detail: t('.home') }) }
+  end
+
+  # The town of the address, which only the admin sees, like in the tooltip
+  # (see #offsite_place). `general` stands for all towns if they have no
+  # room.
+  def offsite_detail(session)
+    town = Place::PostalAddress.town_in(session.address) if helpers.admin?
+    { detail: town || t('.offsite'), general: t('.offsite') }
   end
 
   def energy_text(session)

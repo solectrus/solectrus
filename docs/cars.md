@@ -1018,16 +1018,20 @@ Each car has one chart. It has three parts on the same axis, from the top down. 
 first two are in the order of the cards beside it:
 
 - The drives, as thin bars with their distance (see [The drives](#the-drives)).
-- The charging sessions, as thin bars too. The text above a bar names the energy and the
-  share of PV, or that the car charged offsite. A gray bar shows the time in which the car was
-  plugged in but did not charge, also in a pause of a session.
+- The charging sessions, as thin bars too. The text above a bar names the energy. The text
+  below it names the place: home for the wallbox, or the town of an offsite session. Only the
+  admin sees the town. Without a town, the text says that the car charged offsite. The share
+  of PV is in the tooltip. A gray bar shows the time in which the car was plugged in but did
+  not charge, also in a pause of a session.
 - The state of charge in percent, as a line through its readings (see
   [The line of the state of charge](#the-line-of-the-state-of-charge)). It has the most room.
 
-If two charges have no room for their texts beside each other, the texts lose their details
-first. Then, like the distances of the drives, they become one text with the sum. So the texts
-always add up to the figures of the day, and a drive with a short stop reads as one trip. The
-tooltip has the numbers of each part.
+If the energy of two charges has no room beside each other, the two become one text with the
+sum, like the distances of the drives. So the texts always add up to the figures of the day,
+and a drive with a short stop reads as one trip. If the texts below two bars have no room, they
+become one text if they are the same. Else the word offsite takes the place of all towns of the
+day, so the chart never mixes the two. Two texts that still have no room both go. The tooltip
+has the numbers of each part.
 
 On a day without a state of charge, a car has the bars alone, and a tile below them says so.
 The chart does not show the charging power, because the tooltip and the texts tell what a
@@ -1047,7 +1051,8 @@ alone.
 A chart with a state of charge has the zoom of the other charts, which shows it in the whole
 window.
 
-The admin opens the form of an offsite session with a click on it. A screen reader gets the
+The admin opens the form of an offsite session with a click on its bar or its texts. The tooltip
+also shows with the pointer above or below them, but a click there does nothing. A screen reader gets the
 events of the day as a list. If a session in the list has the focus of the keyboard, the chart
 shows its tooltip.
 

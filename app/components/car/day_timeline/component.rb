@@ -20,6 +20,10 @@ class Car::DayTimeline::Component < ViewComponent::Base
   ZOOM_CLASS = 'min-h-0 flex-1 [--zoom-top:-2.5rem] lg:[--zoom-top:-2.75rem]'.freeze
   private_constant :ZOOM_CLASS
 
+  # From empty to full in quarters. The tooltip shows the nearest one.
+  SOC_ICONS = %w[battery-empty battery-quarter battery-half battery-three-quarters battery-full].freeze
+  public_constant :SOC_ICONS
+
   # `named` names the car also on a single timeline, for "all" on a page that
   # offers a select: the select names no car then. The timeline stands beside
   # the cards of the day (see Car::PeriodOverview::Component), in the place
@@ -75,7 +79,7 @@ class Car::DayTimeline::Component < ViewComponent::Base
   # scrolls. Without a state of charge, only the thin lanes are there, and a
   # car has a tile below them that says so in the place of the line.
   def chart_height_class(lane)
-    if lane && !lane.soc? then lane.driving? ? 'h-40' : 'h-28'
+    if lane && !lane.soc? then lane.driving? ? 'h-44' : 'h-30'
     elsif fills? then 'min-h-80 flex-1'
     else 'h-80 lg:h-auto lg:min-h-80 lg:flex-1'
     end

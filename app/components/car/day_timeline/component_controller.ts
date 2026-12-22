@@ -28,7 +28,13 @@ import {
 } from '../../chart_loader/helpers/chart_defaults';
 import { handleTouchOrClick } from '../../chart_loader/helpers/interactions';
 import DayTooltip from './day_tooltip';
-import { buildLanesPlugin, laneAt, lanesRoom, type Lane } from './lanes_plugin';
+import {
+  buildLanesPlugin,
+  laneAt,
+  laneOn,
+  lanesRoom,
+  type Lane,
+} from './lanes_plugin';
 import type { DayData, DayEvent, SocPoint } from './types';
 
 // The hover steps through the day in this pace, and stops at now
@@ -74,9 +80,10 @@ type Point = { x: number; y: number; known?: number };
 // charge below its drives and its charges as thin bars (see lanes_plugin.ts),
 // all on the hours of the day. A dashed line is an estimate.
 export default class extends Controller<HTMLElement> {
-  static readonly targets = ['canvas', 'data', 'link'];
+  static readonly targets = ['socIcons', 'canvas', 'data', 'link'];
 
   declare readonly canvasTarget: HTMLCanvasElement;
+  declare readonly socIconsTarget: HTMLTemplateElement;
   declare readonly dataTarget: HTMLScriptElement;
   declare readonly linkTargets: HTMLAnchorElement[];
 
@@ -245,11 +252,12 @@ export default class extends Controller<HTMLElement> {
         includeInvisible: true,
       },
       // Chart.js calls onHover before onClick and before the tooltip
-      onClick: () => this.open(this.pointed),
+      onClick: ({ y }) => this.open(this.clickableAt(y)),
       onHover: ({ x, y }) => {
         this.point(this.eventAt(x, y));
+        const event = this.clickableAt(y);
         this.canvasTarget.style.cursor =
-          this.pointed && this.linkOf(this.pointed) ? 'pointer' : 'default';
+          event && this.linkOf(event) ? 'pointer' : 'default';
       },
       plugins: {
         // Its line ends at the plot and is red, which means grid power here
@@ -320,20 +328,20 @@ export default class extends Controller<HTMLElement> {
     const lane = (
       title: string,
       kind: DayEvent['kind'],
-      lines: Lane['lines'],
+      details: boolean,
       quiet: DayEvent[] = [],
     ): Lane => ({
       title,
       color: this.barColor(kind),
-      lines,
+      details,
       bars: events.filter((event) => event.kind === kind),
       quiet,
     });
     const plugged = events.filter(({ kind }) => kind === 'plugged');
 
     return [
-      ...(driving ? [lane(driving, 'drive', 1)] : []),
-      lane(charging, 'charge', 2, plugged),
+      ...(driving ? [lane(driving, 'drive', false)] : []),
+      lane(charging, 'charge', true, plugged),
     ];
   }
 
@@ -379,7 +387,7 @@ export default class extends Controller<HTMLElement> {
   }
 
   private showTooltip(chart: Chart, caretX: number, x: number) {
-    const { socReadings: soc, socLabel } = this.day;
+    const { socReadings: soc } = this.day;
     const percent = soc && socAt(soc, x);
     const known = soc && knownAt(soc, x);
     const event = this.pointed;
@@ -390,10 +398,17 @@ export default class extends Controller<HTMLElement> {
       soc:
         percent === undefined
           ? undefined
-          : `${socLabel} ${known ? '' : '≈ '}${Math.round(percent)} %`,
+          : `${known ? '' : '≈ '}${Math.round(percent)} %`,
+      socIcon: percent === undefined ? undefined : this.socIcon(percent),
       event,
       color: this.barColor(event?.kind ?? 'plugged'),
     });
+  }
+
+  // The battery with the nearest quarter of its fill
+  private socIcon(percent: number): string {
+    const icons = this.socIconsTarget.content.children;
+    return icons[Math.round((percent / 100) * (icons.length - 1))].outerHTML;
   }
 
   private hideTooltip() {
@@ -467,6 +482,16 @@ export default class extends Controller<HTMLElement> {
       })
       .filter(({ distance, width }) => distance <= width / 2)
       .sort((a, b) => a.rank - b.rank || a.distance - b.distance)[0]?.event;
+  }
+
+  // The pointed event if the pointer is on its bar or its texts. The tooltip
+  // shows at each height, but a click opens only what is below the pointer.
+  private clickableAt(y: number | null): DayEvent | undefined {
+    const { chart, pointed } = this;
+    if (!chart || !pointed || y === null) return;
+
+    const lane = laneOn(chart, this.lanes(), y);
+    return lane?.bars.includes(pointed) ? pointed : undefined;
   }
 
   // The link of an event for this width: the desktop and the phone have one

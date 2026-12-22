@@ -43,7 +43,7 @@ describe Car::DayTimeline::Component, type: :component do
   it 'places the drive and the charge on the day' do
     expect(chart).to include(from: ms(at(0)), to: ms(at(0) + 1.day), today: false, zone: Time.zone.name)
     expect(events('drive').sole).to include(from: ms(at(6)), to: ms(at(9)), badge: { amount: 120.0, unit: 'km' }, estimated: false)
-    expect(events('charge').sole).to include(from: ms(at(12)), to: ms(at(18)), badge: { amount: 20.0, unit: 'kWh', detail: '75 % PV' }, estimated: false)
+    expect(events('charge').sole).to include(from: ms(at(12)), to: ms(at(18)), badge: { amount: 20.0, unit: 'kWh', detail: 'Home' }, estimated: false)
   end
 
   it 'tells the numbers of each event' do
@@ -255,8 +255,22 @@ describe Car::DayTimeline::Component, type: :component do
   context 'with an offsite session' do
     let(:session) { ChargingSession.new(id: 7, kind: :offsite, car_id: 1, started_at: at(12), ended_at: at(13), kwh: 30, address: 'Hauptstraße 1, Bensheim') }
 
-    it 'says above its bar that it charged offsite' do
-      expect(events('charge').sole[:badge]).to eq(amount: 30.0, unit: 'kWh', detail: 'Offsite')
+    it 'says below its bar that it charged offsite' do
+      expect(events('charge').sole[:badge]).to eq(amount: 30.0, unit: 'kWh', detail: 'Offsite', general: 'Offsite')
+    end
+
+    context 'with a town in its address' do
+      let(:session) { ChargingSession.new(id: 7, kind: :offsite, car_id: 1, started_at: at(12), ended_at: at(13), kwh: 30, address: 'DE-12345 Chargeville, Station Road 1') }
+
+      it 'names the town below its bar to the admin alone' do
+        allow(vc_test_controller).to receive(:admin?).and_return(true)
+        expect(events('charge').sole[:badge]).to include(detail: 'Chargeville', general: 'Offsite')
+      end
+
+      it 'hides the town from a visitor' do
+        allow(vc_test_controller).to receive(:admin?).and_return(false)
+        expect(html.to_html).not_to include('Chargeville')
+      end
     end
 
     it 'names its place to the admin alone' do
@@ -352,7 +366,7 @@ describe Car::DayTimeline::Component, type: :component do
       expect(chart).to include(charging: 'Charging')
       expect(chart).not_to include(:driving)
       expect(chart).not_to include(:soc)
-      expect(html.at_css('.h-28 canvas')).to be_present
+      expect(html.at_css('.h-30 canvas')).to be_present
     end
   end
 

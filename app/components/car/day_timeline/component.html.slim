@@ -15,6 +15,10 @@ div class=['flex flex-col gap-6 lg:gap-8', fill_class]
         - chart = capture do
           script type='application/json' data=target('data')
             == chart_data(lane).to_json
+          / For the state of charge in the tooltip
+          template data=target('socIcons')
+            - Car::DayTimeline::Component::SOC_ICONS.each do |name|
+              = icon name, class: 'text-fg-secondary'
           / The canvas follows the height of its box and never sets it. In the
             whole window, the title stands above it.
           div class='relative min-h-0 flex-1 group-data-zoomed/zoom:mt-6'

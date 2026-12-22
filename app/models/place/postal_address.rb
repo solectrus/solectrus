@@ -5,6 +5,16 @@ Place::PostalAddress = Data.define(:country_code, :postcode, :town, :street, :ho
 
 # The methods sit in a class body, like ChargingSession::Sums
 class Place::PostalAddress
+  # A postcode of four or five digits, also with a country in front of it
+  # ("DE-12345") or the letters of the Netherlands behind it ("1234 AB"), and
+  # then the town up to the next comma
+  TOWN = /(?:\A|,)\s*(?:[A-Za-z]{1,2}-)?\d{4,5}\s+(?:[A-Z]{2}\s+)?([^\d\s,][^,]*)/
+  private_constant :TOWN
+
+  # The town in an address that a user wrote, in the form of #to_s or of
+  # #domestic. Nil if the text has no such form.
+  def self.town_in(text) = text.to_s[TOWN, 1]&.strip
+
   def to_s
     code = [country_code, postcode].compact.join('-').presence
     locality = [code, town].compact.join(' ').presence

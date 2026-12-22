@@ -20,4 +20,17 @@ describe Place::PostalAddress do
       expect(described_class.new(country_code: nil, postcode: nil, town: nil, street: 'Main Street', house_number: nil).domestic).to eq('Main Street')
     end
   end
+
+  describe '.town_in' do
+    it 'finds the town behind the postcode' do
+      expect(described_class.town_in(address.to_s)).to eq('Town')
+      expect(described_class.town_in(address.domestic)).to eq('Town')
+      expect(described_class.town_in('NL-1234 AB New Town, Main Street 15')).to eq('New Town')
+    end
+
+    it 'gives nil without a postcode' do
+      expect(described_class.town_in('Main Street 15, Town')).to be_nil
+      expect(described_class.town_in(nil)).to be_nil
+    end
+  end
 end

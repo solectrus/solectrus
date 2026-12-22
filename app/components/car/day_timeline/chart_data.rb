@@ -12,7 +12,6 @@ module Car::DayTimeline::ChartData
       zone: Time.zone.name,
       charging: t('.charge'),
       driving: (t('.drive') if lane.driving?),
-      socLabel: t('.soc'),
       soc: (soc_points(soc_curve(lane)) if lane.soc?),
       socReadings: (soc_points(lane.soc_line) if lane.soc?),
       events: events(lane).map(&:chart_data),

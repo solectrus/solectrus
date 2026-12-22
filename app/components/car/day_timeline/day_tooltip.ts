@@ -16,6 +16,8 @@ interface TooltipContent {
   time: string;
   // The state of charge at this time
   soc?: string;
+  // The markup of the icon in front of it
+  socIcon?: string;
   event?: DayEvent;
   // The color of the bar of the event
   color: string;
@@ -104,11 +106,11 @@ export default class DayTooltip {
     if (event === this.event) this.redraw?.();
   }
 
-  private html({ time, soc, event, color }: TooltipContent): string {
+  private html({ time, soc, socIcon, event, color }: TooltipContent): string {
     return [
       row(
         `<span class="chart-tooltip-title">${escapeHtml(time)}</span>`,
-        soc ? escapeHtml(soc) : '',
+        soc ? `${socIcon} ${escapeHtml(soc)}` : '',
       ),
       event ? this.eventHtml(event, color) : '',
     ].join('');

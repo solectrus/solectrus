@@ -2,7 +2,7 @@ de:
   title: Tagesverlauf
   charge: Laden
   offsite: Auswärts
-  pv: '%{share} PV'
+  home: Zuhause
   soc: Ladestand
   no_soc: Kein Ladestand
   soc_label: Ladestand von %{from} % auf %{to} %

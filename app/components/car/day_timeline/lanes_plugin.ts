@@ -8,6 +8,7 @@ import type { Badge, DayEvent } from './types';
 type Size = Pick<Chart, 'height' | 'chartArea'>;
 
 const FONT_SIZE = 13;
+const DETAIL_SIZE = 12;
 const GAP = 8;
 const BAR_HEIGHT = 16;
 const LINE_HEIGHT = 16;
@@ -17,7 +18,7 @@ const RADIUS = 4;
 const TOUCH = 1.5;
 const DOT_RADIUS = 4;
 const PALE = 0.45;
-// The badge of a charge moves at most this far off the middle of its bar, to
+// The text of a charge moves at most this far off the middle of its bar, to
 // make room for its neighbor
 const MAX_SHIFT = 22;
 
@@ -26,9 +27,12 @@ const MAX_SHIFT = 22;
 const gapsFor = ({ height }: Size) =>
   height >= 450 ? { lanes: 32, plot: 64 } : { lanes: 16, plot: 34 };
 
-// From the top of a lane, which holds its badges, to the foot of its bars
-const heightOf = ({ lines }: Lane): number =>
-  lines * LINE_HEIGHT + TEXT_GAP + BAR_HEIGHT;
+// From the top of a lane, where its amounts stand, to its bars
+const BAR_TOP = LINE_HEIGHT + TEXT_GAP;
+
+// With the details below the bars
+const heightOf = ({ details }: Lane): number =>
+  BAR_TOP + BAR_HEIGHT + (details ? TEXT_GAP + LINE_HEIGHT : 0);
 
 // The room of a number of lanes with the gaps below them
 const roomOf = (lanes: Lane[], gap: number): number =>
@@ -44,8 +48,8 @@ export const lanesRoom = (chart: Size, lanes: Lane[]): number => {
 export interface Lane {
   title: string;
   color: string;
-  // The lines of its badges: the amount, and below it the detail
-  lines: 1 | 2;
+  // Whether its bars have details below them, like a town
+  details: boolean;
   bars: DayEvent[];
   // The times in a quiet color behind the bars, like the time plugged in
   quiet: DayEvent[];
@@ -67,6 +71,18 @@ export const laneAt = (
     ? lanes.filter((_, index) => y >= topOf(chart, lanes, index)).at(-1)
     : undefined;
 
+// The lane whose bars or texts are at a height on the canvas, without the gap
+// below it
+export const laneOn = (
+  chart: Size,
+  lanes: Lane[],
+  y: number,
+): Lane | undefined =>
+  lanes.find((lane, index) => {
+    const top = topOf(chart, lanes, index);
+    return y >= top && y <= top + heightOf(lane);
+  });
+
 interface LanesConfig {
   lanes: Lane[];
   // The time in which the chart shows an event
@@ -77,6 +93,7 @@ interface LanesConfig {
   color: (name: string, percent?: number) => string;
 }
 
+// One bar, or neighbors that share a text
 interface Group {
   from: number;
   to: number;
@@ -85,7 +102,6 @@ interface Group {
 
 interface Text {
   text: string;
-  detail?: string;
   left: number;
   right: number;
 }
@@ -96,10 +112,13 @@ const format = ({ amount, unit }: Badge): string =>
 
 /**
  * The lanes of the day of a car above the plot of its state of charge, one
- * below the other: thin bars for the drives and for the charges, each with a
- * badge like "17 kWh" and "6 % PV". If the badges of a lane do not fit beside
- * each other, they lose their details first. Then neighbors become one badge
- * with their sum, so the badges always add up to the figures of the day.
+ * below the other: thin bars for the drives and for the charges, each with its
+ * amount above it, like "17 kWh", and a charge with a detail below it, like
+ * a town. The two rows of texts find their places on their own. If two
+ * amounts do not fit beside each other, they become their sum, so the amounts
+ * always add up to the figures of the day. Two details become one if they are
+ * the same. If the others have no room, all towns become the general detail,
+ * like "Offsite", and two details that still have no room both go.
  */
 export function buildLanesPlugin({
   lanes,
@@ -120,29 +139,30 @@ export function buildLanesPlugin({
   ];
 
   const amountFont = `600 ${FONT_SIZE}px ${ChartJS.defaults.font.family}`;
-  const detailFont = `${FONT_SIZE}px ${ChartJS.defaults.font.family}`;
+  const detailFont = `${DETAIL_SIZE}px ${ChartJS.defaults.font.family}`;
 
   const widthOf = ({ ctx }: Chart, text: string, font: string) => {
     ctx.font = font;
     return ctx.measureText(text).width;
   };
 
-  // The texts above the middle of their bars, but within the plot
-  const place = (chart: Chart, groups: Group[], details: boolean): Text[] =>
+  // The texts at the middle of their bars, but within the plot
+  const place = (
+    chart: Chart,
+    groups: Group[],
+    font: string,
+    textOf: (badge: Badge) => string,
+  ): Text[] =>
     groups.map(({ from, to, badge }) => {
       const { chartArea } = chart;
-      const text = format(badge);
-      const detail = details ? badge.detail : undefined;
-      const width = Math.max(
-        widthOf(chart, text, amountFont),
-        widthOf(chart, detail ?? '', detailFont),
-      );
+      const text = textOf(badge);
+      const width = widthOf(chart, text, font);
       const [start, stop] = edges(chart, from, to);
       const left = Math.max(
         Math.min((start + stop - width) / 2, chartArea.right - width),
         chartArea.left,
       );
-      return { text, detail, left, right: left + width };
+      return { text, left, right: left + width };
     });
 
   // The index of the first text that has no room before the next one
@@ -178,30 +198,72 @@ export function buildLanesPlugin({
     return fits ? moved : texts;
   };
 
-  const badgesOf = (chart: Chart, bars: DayEvent[]): Text[] => {
-    const groups: Group[] = bars.flatMap((event) => {
+  const groupsOf = (bars: DayEvent[]): Group[] =>
+    bars.flatMap((event) => {
       const [from, to] = span(event);
       return event.badge ? [{ from, to, badge: event.badge }] : [];
     });
 
-    const detailed = groups.some(({ badge }) => badge.detail);
-    const full = spread(chart, place(chart, groups, true));
-    if (detailed && collision(full) < 0) return full;
+  const join = (a: Group, b: Group, badge: Badge): Group => ({
+    from: a.from,
+    to: b.to,
+    badge,
+  });
+
+  const amountsOf = (chart: Chart, { bars, details }: Lane): Text[] => {
+    const groups = groupsOf(bars);
 
     for (;;) {
-      const placed = place(chart, groups, false);
-      const texts = detailed ? spread(chart, placed) : placed;
+      const placed = place(chart, groups, amountFont, format);
+      const texts = details ? spread(chart, placed) : placed;
       const at = collision(texts);
       if (at < 0) return texts;
 
       const [a, b] = groups.slice(at, at + 2);
       const amount = a.badge.amount + b.badge.amount;
-      groups.splice(at, 2, {
-        from: a.from,
-        to: b.to,
-        badge: { amount, unit: a.badge.unit },
-      });
+      groups.splice(at, 2, join(a, b, { amount, unit: a.badge.unit }));
     }
+  };
+
+  // The details of the groups, where neighbors with the same one share it. If
+  // two others have no room, both go with `drop`, else there is no result.
+  const fitDetails = (
+    chart: Chart,
+    all: Group[],
+    drop: boolean,
+  ): Text[] | undefined => {
+    const groups = [...all];
+
+    for (;;) {
+      const texts = spread(
+        chart,
+        place(chart, groups, detailFont, ({ detail }) => detail ?? ''),
+      );
+      const at = collision(texts);
+      if (at < 0) return texts;
+
+      const [a, b] = groups.slice(at, at + 2);
+      const same = a.badge.detail === b.badge.detail;
+      if (!same && !drop) return;
+      groups.splice(at, 2, ...(same ? [join(a, b, a.badge)] : []));
+    }
+  };
+
+  // All towns, or the general detail for each of them, so a lane never mixes
+  // the two
+  const detailsOf = (chart: Chart, { bars }: Lane): Text[] => {
+    const groups = groupsOf(bars).filter(({ badge }) => badge.detail);
+    const general = groups.map((group) => {
+      const { badge } = group;
+      return {
+        ...group,
+        badge: { ...badge, detail: badge.general ?? badge.detail },
+      };
+    });
+
+    return (
+      fitDetails(chart, groups, false) ?? fitDetails(chart, general, true) ?? []
+    );
   };
 
   // The pieces of a lane, each [left, right, color, alpha]. A later one covers
@@ -256,7 +318,7 @@ export function buildLanesPlugin({
   const drawLane = (chart: Chart, lane: Lane, index: number) => {
     const { ctx, chartArea } = chart;
     const top = topOf(chart, lanes, index);
-    const y = top + heightOf(lane) - BAR_HEIGHT;
+    const y = top + BAR_TOP;
 
     drawPieces(chart, [[chartArea.left, chartArea.right, colors.track, 1]], y);
     drawPieces(chart, piecesOf(chart, lane), y);
@@ -267,22 +329,22 @@ export function buildLanesPlugin({
     ctx.textBaseline = 'middle';
     ctx.fillText(lane.title, chartArea.left - GAP, y + BAR_HEIGHT / 2);
 
-    const badges = badgesOf(chart, lane.bars);
-    // Without details, the amounts take the line next to the bars
-    const lines = badges.some(({ detail }) => detail) ? 2 : 1;
-    const amountTop = top + (lane.lines - lines) * LINE_HEIGHT;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
-    for (const { text, detail, left, right } of badges) {
-      const middle = (left + right) / 2;
-      ctx.font = amountFont;
-      ctx.fillStyle = colors.text;
-      ctx.fillText(text, middle, amountTop);
-      if (!detail) continue;
-      ctx.font = detailFont;
-      ctx.fillStyle = colors.detail;
-      ctx.fillText(detail, middle, amountTop + LINE_HEIGHT);
-    }
+    const write = (texts: Text[], font: string, fill: string, at: number) => {
+      ctx.font = font;
+      ctx.fillStyle = fill;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (const { text, left, right } of texts)
+        ctx.fillText(text, (left + right) / 2, at);
+    };
+    write(amountsOf(chart, lane), amountFont, colors.text, top);
+    if (lane.details)
+      write(
+        detailsOf(chart, lane),
+        detailFont,
+        colors.detail,
+        y + BAR_HEIGHT + TEXT_GAP,
+      );
   };
 
   const drawEnd = (chart: Chart) => {
@@ -337,7 +399,7 @@ export function buildLanesPlugin({
       if (!active) return;
 
       const { ctx, chartArea } = chart;
-      const top = topOf(chart, lanes, 0) + heightOf(lanes[0]) - BAR_HEIGHT;
+      const top = topOf(chart, lanes, 0) + BAR_TOP;
       ctx.save();
       ctx.strokeStyle = color('--chart-axis-color');
       ctx.lineWidth = 1;
