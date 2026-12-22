@@ -11,6 +11,7 @@ class Sensor::Definitions::Base # rubocop:disable Metrics/ClassLength
            :trend_aggregation,
            :trend_weight,
            :state?,
+           :reading_bounds,
            to: :class
 
   def initialize

@@ -243,12 +243,6 @@ describe Car::DayTimeline do
       expect(timeline).not_to be_charge_ruled_out
     end
 
-    it 'skips a value of the next day that is no reading' do
-      stub_soc([[at(0) - 1.hour, 50.0], [at(14), 49.0]], [[at(0) + 30.hours, 0.0], [at(0) + 31.hours, 80.0]])
-
-      expect(timeline).not_to be_charge_ruled_out
-    end
-
     it 'is false for the guest, who has no car' do
       expect(described_class.new(Timeframe.new('2025-12-28'), [], guest: true)).not_to be_charge_ruled_out
     end

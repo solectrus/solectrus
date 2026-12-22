@@ -13,8 +13,6 @@
 #   step (see CarCurves#charges). A car that reports a connection during the
 #   whole step does not drive, so a late report of the odometer does not
 #   cut a charge (see CarCurves#drive?).
-# - A value of the state of charge of 0 or less, or above 100, is no reading
-#   (see ChargingSession::Curves.soc_reading?).
 # - A rise needs MIN_OFFSITE_RISE. A smaller rise down to MIN_CONNECTED_RISE
 #   counts only while the car reports a connection, because the connection tells
 #   a short charge from noise, for example a new calibration of the battery.
@@ -155,7 +153,7 @@ class ChargingSession::OffsiteDetection
   def rises_of(car)
     car_curves = CarCurves.new(
       car:,
-      soc: curve(car, :car_battery_soc).select { ChargingSession::Curves.soc_reading?(it.last) },
+      soc: curve(car, :car_battery_soc),
       odometer: curve(car, :car_odometer),
       connected: curve(car, :car_connected),
       latitude: located.include?(car.id) ? curve(car, :car_latitude) : [],

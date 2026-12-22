@@ -197,6 +197,18 @@ value unit: :watt,              # Required: Unit type
 `#clamp_value`, so a declared bound holds without the block repeating it. A
 sensor with `unit: :percent` gets `(0..100)` even when it declares no range.
 
+### `readings` - Values That Are a Reading
+
+```ruby
+readings above: 0, up_to: 100
+```
+
+Some sources send a placeholder while they have no value, like 0 for the state of charge
+of a car that is offline. A sensor with `readings` leaves out each value outside these
+bounds. `up_to` is optional. The InfluxDB query drops the value before it aggregates (`Influx::SensorFilter`),
+so it changes no mean and hides no earlier reading. `range` is different: it clamps a value
+and keeps it.
+
 ### `state` - Value Holds Until the Next Reading
 
 ```ruby

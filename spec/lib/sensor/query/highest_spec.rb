@@ -24,5 +24,11 @@ describe Sensor::Query::Highest do
     end
 
     it { is_expected.to eq(99.0) }
+
+    it 'leaves out a value that is no reading' do
+      add_reading(255.0, 80.minutes.ago)
+
+      expect(highest).to eq(99.0)
+    end
   end
 end

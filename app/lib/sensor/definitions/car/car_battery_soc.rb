@@ -7,6 +7,10 @@ class Sensor::Definitions::CarBatterySoc < Sensor::Definitions::Base
   # so the value holds until the next reading
   state
 
+  # Some collectors send 0 while the car is offline, or a value above 100 for
+  # an error. Neither is a reading, so the last one before it holds.
+  readings above: 0, up_to: 100
+
   # The level of a state of charge: critical up to 5%, low up to 20%. The
   # color here and the fill of the battery in Car::LiveCard follow it.
   def self.level(percent)
@@ -42,7 +46,7 @@ class Sensor::Definitions::CarBatterySoc < Sensor::Definitions::Base
   # battery (see Car::Driving). It means nothing across days, so no query
   # offers it.
   aggregations stored: %i[min max avg last], meta: %i[min max avg], computed: %i[min max avg]
-  summary_version '2026-10-16'
+  summary_version '2026-12-22'
 
   # Named like the home battery, which stands next to it on the power
   # balance, with the short name of the car: "Ladestand ZOE". Without a

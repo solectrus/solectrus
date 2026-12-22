@@ -402,8 +402,7 @@ class Car::DayTimeline # rubocop:disable Metrics/ClassLength
   end
 
   # The readings of the state of charge, the last one before the day at the
-  # start of the day. A value of 0 or above 100 is no reading (see
-  # ChargingSession::Curves.soc_reading?). Empty without the sensor.
+  # start of the day. Empty without the sensor.
   def soc_readings(car) = day_points(car_curve(car, :car_battery_soc))
 
   # The readings of the plug, the last one before the day at the start of the
@@ -500,8 +499,7 @@ class Car::DayTimeline # rubocop:disable Metrics/ClassLength
 
   # [[Time, value], ...] of a role of a car, from its reading before the day,
   # without the readings that repeat a stale state (see
-  # Car::DayTimeline::StaleReadings). The state of charge keeps only its
-  # readings (see ChargingSession::Curves.soc_reading?).
+  # Car::DayTimeline::StaleReadings)
   def car_curve(car, role)
     stale = stale_of(car)
     readings_of(car, role).reject { |time, _| stale.any? { |from, to| time > from && time < to } }
@@ -510,15 +508,13 @@ class Car::DayTimeline # rubocop:disable Metrics/ClassLength
   def readings_of(car, role)
     return [] unless car.sensor?(role)
 
-    valid(role, curve(car.sensor_name(role), POSITION_ROLES.include?(role) ? position_curves : curves))
+    curve(car.sensor_name(role), POSITION_ROLES.include?(role) ? position_curves : curves)
   end
-
-  def valid(role, readings) = role == :car_battery_soc ? readings.select { ChargingSession::Curves.soc_reading?(it.last) } : readings
 
   # The readings of a car from the last one before the day to the first one
   # after it, which tells of a charge after the last reading of the day
   def around_day(car, role)
-    after = valid(role, next_day_curve(car, role)).find { it.first >= timeframe.beginning_of_next }
+    after = next_day_curve(car, role).find { it.first >= timeframe.beginning_of_next }
     [*car_curve(car, role), after].compact
   end
 

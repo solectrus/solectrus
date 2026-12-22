@@ -228,6 +228,17 @@ therefore leaves out a reading of 0 or less and a reading clearly below the read
 it. A reading that the next reading confirms stays, because then the odometer changed for
 good, for example after a new source.
 
+### State of charge
+
+Some collectors send 0 for the state of charge while the car is offline, or a value above
+100 for an error. Such a value is no reading, so the last reading before it holds. The
+sensor `car_battery_soc_<n>` declares this rule (`readings`), and each query of the sensor
+follows it. Without the rule, the jump from 0 back to the real value looks like a charge.
+`car_range_<n>` leaves out 0 too, because the maximum range divides the two values.
+
+A battery that is really empty keeps its last value above 0 until the car reports a higher
+one. This error is a few points, and a wrong 0 is an error of the full state of charge.
+
 ### Maximum range
 
 `car_max_range_<n>` is `car_range_<n> × 100 / car_battery_soc_<n>`. The summary build

@@ -61,6 +61,20 @@ module Sensor
           inherited_meta_data(:state) || false
         end
 
+        # +readings+ states which values of InfluxDB are a reading at all: above
+        # one bound and, if given, up to the other. Some sources send a placeholder while
+        # they have no value, like 0 for the state of charge of a car that is
+        # offline. Each query leaves such a value out before it aggregates
+        # (see Sensor::Query::Helpers::Influx::SensorFilter), while `range:`
+        # would only clamp it.
+        def readings(above:, up_to: nil)
+          meta_data[:reading_bounds] = [above, up_to]
+        end
+
+        def reading_bounds
+          inherited_meta_data(:reading_bounds)
+        end
+
         def color(background: nil, text: nil, border: nil, &)
           color_dsl.color(background:, text:, border:, &)
         end

@@ -69,6 +69,7 @@ Keep every section, an empty one included.
 - The menu entry of HELIOS now stays when HELIOS does not answer for a moment. Before, it could disappear for a day.
 - The day of a car now names the goal of a drive also when the car reported its position a moment after the distance. Before, the goal could be missing.
 - The day of a car now puts a drive on the right side of a charge, and two drives no longer overlap. Before, a few kilometres after a charge could show as a drive of some seconds before it.
+- The state of charge and the range of a car now keep their last value when the car is offline and its source sends 0. Before, the 0 could assign a charge to the wrong car and distort the costs per 100 km.
 - The map of the car now tells when it could not be loaded. Before, the box stayed empty.
 - The pages with the data of today now open reliably with the odometer of a car. Before, they could show an error now and then.
 - The app is now easier to use with a keyboard and a screen reader, and shows less motion when the system asks for it. Before, the keyboard focus was often invisible and some names were missing.

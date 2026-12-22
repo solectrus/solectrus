@@ -1,8 +1,7 @@
 # The curves of one car on all days of a step of
 # ChargingSession::OffsiteDetection, and what they tell about a charge. A
 # sensor of a car is a state, which holds until its next reading (see the DSL
-# `state`). A reading of the state of charge of 0 or less is no reading,
-# because some collectors send 0 while the car is offline.
+# `state`).
 ChargingSession::OffsiteDetection::CarCurves = Data.define(:car, :soc, :odometer, :connected, :latitude, :longitude)
 
 # The methods sit in a class body and not in the block of Data.define, like

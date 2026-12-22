@@ -38,6 +38,26 @@ describe Sensor::Query::Helpers::Influx::DailyStates do
     expect(values(Date.new(2024, 3, 9))).to eq(min: 40, max: 80, avg: 60, last: 40)
   end
 
+  # A car that sends 0 while it is offline, or 255 for an error. The 0 shares
+  # a bucket with a reading, so it must not lower the mean of the bucket.
+  context 'with values that are no reading' do
+    let(:readings) do
+      [
+        [Time.zone.local(2024, 3, 7, 18), 80],
+        [Time.zone.local(2024, 3, 7, 20), 0],
+        [Time.zone.local(2024, 3, 9, 6, 1), 60],
+        [Time.zone.local(2024, 3, 9, 6, 2), 0],
+        [Time.zone.local(2024, 3, 9, 12), 255],
+        [Time.zone.local(2024, 3, 9, 22), 0],
+      ]
+    end
+
+    it 'holds the last reading' do
+      expect(values(Date.new(2024, 3, 8))).to eq(min: 80, max: 80, avg: 80, last: 80)
+      expect(values(Date.new(2024, 3, 9))).to include(min: 60, max: 80, last: 60)
+    end
+  end
+
   context 'with a day before the first reading' do
     let(:dates) { [Date.new(2024, 3, 6), Date.new(2024, 3, 7)] }
 

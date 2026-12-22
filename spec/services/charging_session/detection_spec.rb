@@ -189,6 +189,29 @@ describe ChargingSession::Detection do
   # The sessions nearly hold the wallbox energy of the day, and never more.
   # The difference is the idle time: the standby power and what integral gives
   # to the edges, because it connects two points with a straight line.
+  # The state of charge of car 1 stays at 60, and its collector sends 0 while
+  # the car is offline. The jump back to 60 is no rise, so car 2 charged.
+  context 'with a second car and a car that sends 0 while it is offline' do
+    before do
+      Sensor::Config.setup(ENV.to_h.merge('INFLUX_SENSOR_CAR_ODOMETER_2' => 'Wartburg:odometer'))
+      influx_batch do
+        { 6 => 60, 7 => 0, 9.5 => 60 }.each do |hour, soc|
+          add_influx_point(
+            name: Sensor::Config.measurement(:car_battery_soc_1),
+            fields: { Sensor::Config.field(:car_battery_soc_1) => soc },
+            time: day.in_time_zone + hour.hours,
+          )
+        end
+      end
+    end
+
+    after { Sensor::Config.setup(ENV) }
+
+    it 'gives the session to the other car' do
+      expect(sessions.first.car_id).to eq(2)
+    end
+  end
+
   it 'holds the wallbox energy of the day' do
     day_wh =
       Sensor::Query::Helpers::Influx::Integral.new(%i[wallbox_power], Timeframe.new(day.iso8601)).call.wallbox_power
