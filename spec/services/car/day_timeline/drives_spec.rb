@@ -237,6 +237,18 @@ describe Car::DayTimeline::Drives do
     end
   end
 
+  # The state of charge falls for both drives in readings one after the
+  # other. The car stood from 13:14 to 13:21.
+  context 'with a fall of each of two drives one after the other' do
+    let(:readings) { [[at(12, 38), 100], [at(13, 14), 103], [at(13, 21), 103], [at(13, 27), 107]] }
+    let(:soc) { [[at(12, 38), 69], [at(13, 15), 67], [at(13, 23), 66]] }
+    let(:stops) { [[at(13, 14), at(13, 21)]] }
+
+    it 'starts the second drive after the first one' do
+      expect(spans).to eq([['12:38', '13:14', 3], ['13:21', '13:27', 4]])
+    end
+  end
+
   # The state of charge reads twice after the arrival, and falls by a point
   # between both readings
   context 'with a fall of the state of charge after the arrival' do
@@ -424,21 +436,63 @@ describe Car::DayTimeline::Drives do
     end
   end
 
-  # The odometer read a drive while the car charged
-  context 'with a drive within a recorded charge' do
+  # The odometer reported the drive only while the car charged, 7 minutes for
+  # 2 km. A charge that runs on is no different.
+  context 'with a drive that the odometer reported in a charge' do
     let(:readings) { [[at(9, 30), 100], [at(9, 45), 102]] }
 
-    it 'keeps a mark at the end of the charge' do
-      drive = described_class.new(readings, charges: [[at(9), at(10)]]).call.sole
-
-      expect([drive.started_at, drive.ended_at, drive.within_charge]).to eq([nil, at(10), true])
-    end
-
-    # The charge runs until now, so its end is not known yet
-    it 'keeps the mark at the start of a charge that runs on' do
+    it 'ends the drive where the charge starts' do
       drive = described_class.new(readings, charges: [[at(9), at(10)]], ends_at: at(10)).call.sole
 
-      expect([drive.ended_at, drive.within_charge]).to eq([at(9), true])
+      expect([drive.start.strftime('%H:%M'), drive.ended_at, drive.assumed_start?]).to eq(['08:53', at(9), true])
+    end
+  end
+
+  # The reading before is from the evening before
+  context 'with a drive after a long gap that the odometer reported in a charge' do
+    let(:before) { [at(0) - 6.hours, 100] }
+    let(:readings) { [[at(9, 45), 102]] }
+
+    it 'ends the drive where the charge starts' do
+      drive = described_class.new(readings, before:, charges: [[at(9), at(10)]]).call.sole
+
+      expect(drive.span.map { it.strftime('%H:%M') }).to eq(%w[08:53 09:00])
+    end
+  end
+
+  # The state of charge fell from the end of the charge on, and the odometer
+  # still stood in the middle of the drive, like the position up to its end
+  context 'with a fall of the state of charge from the charge on' do
+    let(:readings) { [[at(12, 7), 100], [at(12, 22), 100], [at(12, 37), 100], [at(12, 52), 100], [at(13, 7), 146]] }
+    let(:soc) { [[at(12, 7), 82], [at(12, 22), 81], [at(12, 37), 75], [at(12, 52), 70], [at(13, 7), 69]] }
+
+    it 'starts the drive at the end of the charge' do
+      drive = described_class.new(readings, soc:, stops: [[at(10), at(13, 7)]], charges: [[at(10), at(12, 15)]]).call.sole
+
+      expect(drive.span).to eq([at(12, 15), at(13, 7)])
+    end
+  end
+
+  # The state of charge wavers by a point while the car charges
+  context 'with a fall of the state of charge in a charge' do
+    let(:readings) { [[at(14, 40), 100], [at(15, 40), 100], [at(15, 57), 104]] }
+    let(:soc) { [[at(14, 40), 52], [at(14, 55), 51], [at(15, 25), 54], [at(15, 40), 56], [at(16, 10), 55]] }
+
+    it 'starts the drive after the charge' do
+      drive = described_class.new(readings, soc:, charges: [[at(12), at(15, 46)]]).call.sole
+
+      expect(drive.span.map { it.strftime('%H:%M') }).to eq(%w[15:46 15:57])
+    end
+  end
+
+  # The position came some seconds after the last reading in the charge
+  context 'with a stop that starts in the charge before the drive' do
+    let(:readings) { [[at(9, 55), 100], [at(10, 11), 104]] }
+
+    it 'starts the drive after the charge' do
+      drive = described_class.new(readings, stops: [[at(9, 56), at(10, 5)]], charges: [[at(9), at(10)]]).call.sole
+
+      expect(drive.span.map { it.strftime('%H:%M') }).to eq(%w[10:00 10:11])
     end
   end
 
@@ -447,15 +501,51 @@ describe Car::DayTimeline::Drives do
   context 'with a late reading in the charge after the drive' do
     let(:readings) { [[at(9, 5), 100], [at(9, 15), 103], [at(9, 55), 103], [at(10), 106]] }
 
-    def spans_with(charges) = described_class.new(readings, charges:).call.map { [it.ended_at.strftime('%H:%M'), it.distance, it.within_charge] }
+    def spans_with(charges) = described_class.new(readings, charges:).call.map { [it.ended_at.strftime('%H:%M'), it.distance] }
 
     it 'adds it to the drive that arrived at the charge' do
-      expect(spans_with([[at(9, 20), at(11)]])).to eq([['09:15', 6, false]])
+      expect(spans_with([[at(9, 20), at(11)]])).to eq([['09:15', 6]])
     end
 
     # The drive before ended more than ARRIVAL before the charge
     it 'keeps it apart from a drive that arrived elsewhere' do
-      expect(spans_with([[at(9, 38), at(11)]])).to eq([['09:15', 3, false], ['11:00', 3, true]])
+      expect(spans_with([[at(9, 38), at(11)]])).to eq([['09:15', 3], ['09:38', 3]])
+    end
+  end
+
+  # The odometer read before the charge and only after it again, so the last
+  # kilometres can lie on both sides
+  context 'with a charge between two readings of the odometer' do
+    let(:charges) { [[at(11), at(13)]] }
+
+    def spans_with(readings) = described_class.new(readings, soc:, charges:).call.map { [it.start.strftime('%H:%M'), it.ended_at.strftime('%H:%M'), it.distance] }
+
+    # 9 minutes for 3 km
+    it 'puts the drive after the charge where the time before is too short' do
+      expect(spans_with([[at(10, 25), 100], [at(10, 58), 134], [at(13, 12), 137]])).to eq([['10:25', '10:58', 34], ['13:03', '13:12', 3]])
+    end
+
+    it 'keeps the drive before the charge where its time is enough' do
+      expect(spans_with([[at(10, 40), 100], [at(13, 12), 103]])).to eq([['10:51', '11:00', 3]])
+    end
+
+    it 'adds the distance to the arrival where both sides are too short' do
+      expect(spans_with([[at(10, 25), 100], [at(10, 58), 134], [at(13, 1), 137]])).to eq([['10:25', '10:58', 37]])
+    end
+
+    # A charge of more than Car::Rules::MAX_ESTIMATED_GAP
+    it 'adds the distance to the arrival at a long charge' do
+      charges.replace([[at(11), at(16)]])
+
+      expect(spans_with([[at(10, 25), 100], [at(10, 58), 134], [at(16, 1), 137]])).to eq([['10:25', '10:58', 37]])
+    end
+
+    context 'with a fall of the state of charge before the charge' do
+      let(:soc) { [[at(10, 50), 50], [at(10, 55), 48], [at(13, 12), 100]] }
+
+      it 'keeps the drive before the charge' do
+        expect(spans_with([[at(10, 50), 100], [at(13, 12), 103]])).to eq([['10:50', '11:00', 3]])
+      end
     end
   end
 

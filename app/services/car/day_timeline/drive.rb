@@ -3,17 +3,16 @@
 # `started_at` is nil when nothing tells the start. `earliest_at` is then the
 # earliest time at which it can have started, the reading before a gap in the
 # readings, or nil. `assumed_at` is the start from the distance, where nothing
-# tells it or where the readings leave a longer window. `within_charge` marks
-# a drive that lies within a recorded charge, at its end, or at its start
-# where it runs on. An `ongoing` drive still runs at now on the running day,
-# and its distance is nil, because the odometer did not tell it yet.
-Car::DayTimeline::Drive = Data.define(:started_at, :ended_at, :distance, :earliest_at, :assumed_at, :within_charge, :ongoing)
+# tells it or where the readings leave a longer window. An `ongoing` drive
+# still runs at now on the running day, and its distance is nil, because the
+# odometer did not tell it yet.
+Car::DayTimeline::Drive = Data.define(:started_at, :ended_at, :distance, :earliest_at, :assumed_at, :ongoing)
 
 class Car::DayTimeline::Drive
   BUCKET = Sensor::Query::Helpers::Influx::DailyCurves::BUCKET
   private_constant :BUCKET
 
-  def initialize(earliest_at: nil, assumed_at: nil, within_charge: false, ongoing: false, **) = super
+  def initialize(earliest_at: nil, assumed_at: nil, ongoing: false, **) = super
 
   # The start: the assumed one, the one of the readings, the earliest one
   # where it is an estimate, or the end
@@ -26,7 +25,7 @@ class Car::DayTimeline::Drive
   def estimated_start? = started_at.nil? && !earliest_at.nil? && assumed_at.nil?
 
   # Whether nothing tells the start, so the start is assumed
-  def unknown_start? = started_at.nil? && earliest_at.nil? && !within_charge
+  def unknown_start? = started_at.nil? && earliest_at.nil?
 
   # Whether the start comes from the distance, not from a reading
   def assumed_start? = !assumed_at.nil?

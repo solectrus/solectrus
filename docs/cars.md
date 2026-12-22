@@ -1063,6 +1063,11 @@ drive. These are the principles of the rules:
 - A car can report the last part of a drive after the arrival. Its distance belongs to the
   drive that arrived. A car does not drive while it charges, so this applies to each
   increase within a charge.
+- If the car charged between two readings of the odometer, the distance lies before the charge
+  when the time there is enough or when the state of charge fell. Otherwise, it lies on the
+  side with more time. After a long gap in the readings, it lies after the charge. It never
+  lies there if the car had to drive too fast for it, for example if the reading comes during
+  the charge. The drive then ended where the charge starts.
 - A very short drive is no drive, like a move of the car in front of the house. This rule
   applies after the drives join, so the short parts of a slow drive stay in it.
 - A wrong reading of the odometer adds no drive, like in the distance of the day.

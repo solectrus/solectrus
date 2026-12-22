@@ -283,11 +283,11 @@ describe Car::DayTimeline do
     let(:shop) { [50.91000, 1.40000] }
     let(:work) { [50.90600, 1.40700] }
 
-    # [[Time, [latitude, longitude], km], ...]
-    def readings(*rows)
+    # [[Time, [latitude, longitude], km], ...], with the position `lag` later
+    def readings(*rows, lag: 0)
       sensors = { car_odometer_1: rows.map { [it.first, it.last] } }
-      sensors[:car_latitude_1] = rows.map { [it.first, it.second.first] }
-      sensors[:car_longitude_1] = rows.map { [it.first, it.second.last] }
+      sensors[:car_latitude_1] = rows.map { [it.first + lag, it.second.first] }
+      sensors[:car_longitude_1] = rows.map { [it.first + lag, it.second.last] }
       curves = instance_double(ChargingSession::Curves, start: nil, cars: { at(0).to_date => sensors }, wallbox: {}, wallbox_gaps: {})
       allow(ChargingSession::Curves).to receive(:new).and_return(curves)
     end
@@ -344,6 +344,14 @@ describe Car::DayTimeline do
 
         expect(route).to eq([[10.0, 'Home', 'Shop'], [10.0, 'Shop', 'Work']])
       end
+    end
+
+    # The next drive starts at the reading of the odometer at the shop, a
+    # second before the position
+    it 'finds the goal of a drive that touches the next one' do
+      readings([at(9), home, 100.0], [at(10), shop, 103.0], [at(12), work, 106.0], lag: 1.second)
+
+      expect(route.first).to eq([3.0, 'Home', 'Shop'])
     end
 
     # The first reading came at the arrival, 144 m from the shop, and the

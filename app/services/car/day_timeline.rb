@@ -131,12 +131,15 @@ class Car::DayTimeline # rubocop:disable Metrics/ClassLength
       visits.select { range.cover?(it.started_at) }
     end
 
-    # From the start of the drive before up to the start of the drive after
+    # From the start of the drive before up to the start of the drive after.
+    # Where both drives touch, the position at the goal can come some seconds
+    # after that start (see Car::Rules::REPORT_SPREAD).
     def around(drive)
       index = drives.index(drive)
       return (nil..nil) unless index
 
-      (drives[index - 1].start if index.positive?)..drives[index + 1]&.start
+      after = drives[index + 1]
+      (drives[index - 1].start if index.positive?)..(after.start + Car::Rules::REPORT_SPREAD if after)
     end
   end
   public_constant :Lane
@@ -390,7 +393,7 @@ class Car::DayTimeline # rubocop:disable Metrics/ClassLength
   # readings of its plug. A drive within a charge ends no time plugged in,
   # because the car stayed plugged in for the charge.
   def plugged_of(plug, charges, drives)
-    Plugged.new(plug, ends_at: stops_at, charges: charges.map(&:span), drives: drives.reject(&:within_charge).map(&:span)).call
+    Plugged.new(plug, ends_at: stops_at, charges: charges.map(&:span), drives: drives.map(&:span)).call
   end
 
   # The readings of the day, the last one before the day at the start of the

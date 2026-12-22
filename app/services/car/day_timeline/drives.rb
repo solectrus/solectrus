@@ -66,12 +66,19 @@
 # that arrived at the charge, also after ARRIVAL.
 #
 # A drive never overlaps a charge that the car recorded: it ends where the
-# charge starts and starts where the charge ends. A drive within a charge keeps
-# a mark at the end of the charge. A charge that runs on, like until now, has no
-# end yet, so the mark stays at its start. A drive shorter than
+# charge starts and starts where the charge ends. A drive shorter than
 # MIN_DRIVE_DISTANCE, like moving the car in front of the house, is no drive:
 # its distance shows as 0 km. It counts after the drives are joined, so the
 # short parts of a slow drive stay in it.
+#
+# Where a whole charge lies between two readings of the odometer, the distance
+# can lie on both sides of it. It lies before the charge where the time there is
+# enough at the assumed speed, or where the state of charge fell. Else it lies on
+# the side with more time. After a gap of more than MAX_ESTIMATED_GAP, it lies
+# after the charge. It never lies there where the car had to drive faster than
+# MAX_DRIVE_SPEED, like with a reading that came only in the charge: the drive
+# then ended where the charge starts, or is the rest of a drive that arrived
+# there (see #beside_charge).
 #
 # A wrong reading of the odometer, like a 0 of an offline car, is left out
 # (see Sensor::MeterReadings). A reading that steps back within the rounding
@@ -104,8 +111,8 @@ class Car::DayTimeline::Drives # rubocop:disable Metrics/ClassLength
   end
 
   def call
-    refined = [nil, *increases].each_cons(2).map { |before, increase| cut(refine(increase, after: before&.ended_at)) }
-    drives = merge(refined).select { it.distance >= Car::Rules::MIN_DRIVE_DISTANCE }.map { stood(clip(it)) }
+    refined = [nil, *increases].each_cons(2).map { |before, increase| cut(beside_charge(refine(increase, after: before&.ended_at))) }
+    drives = merge(refined).select { it.distance >= Car::Rules::MIN_DRIVE_DISTANCE }.map { stood(it) }
     ongoing([nil, *drives].each_cons(2).map { |before, drive| drive.unknown_start? ? assume(drive, before) : shorten(drive) })
   end
 
@@ -192,11 +199,53 @@ class Car::DayTimeline::Drives # rubocop:disable Metrics/ClassLength
     return drive unless last
 
     # The falls one after the other, back to the reading before the first,
-    # and not before the car arrived where the drive starts
+    # and not before the car arrived where the drive starts. A fall of the
+    # increase before stays there.
     first = last
-    first -= 1 while falls.include?(first - 1) && (arrival.nil? || @soc[first - 2].first >= arrival)
+    first -= 1 while falls.include?(first - 1) && (arrival.nil? || @soc[first - 2].first >= arrival) && later?(first - 1, after)
 
     drive.with(started_at: fall_start(first, arrival, odometer_start_within(drive, @soc[first].first)), ended_at: end_at(drive, last))
+  end
+
+  # The drive on the side of the charges in its window where it had the time
+  # (see the class)
+  def beside_charge(drive)
+    opened = opened_at(drive)
+    inside = @charges.select { |from, to| from < drive.ended_at && to > opened }
+    return drive if inside.empty?
+
+    from = inside.first.first
+    to = inside.last.last
+    return after_charge(drive, from, to) if drove_after?(drive, opened, from, to)
+
+    drove_before?(drive, opened, from) ? drive.with(ended_at: from) : drive.with(started_at: nil, earliest_at: nil, ended_at: from)
+  end
+
+  # The start of the window of the drive, or its end where nothing tells it
+  def opened_at(drive) = drive.started_at || drive.earliest_at || stood_at(drive) || drive.ended_at
+
+  # The drive after the charge. A start within the charge moves to its end.
+  # Where the whole charge lies in the window, its end is only the earliest
+  # start.
+  def after_charge(drive, from, to)
+    return drive if drive.unknown_start?
+
+    drive.started_at&.>=(from) ? drive.with(started_at: to) : drive.with(started_at: nil, earliest_at: to)
+  end
+
+  # Whether the drive took place after the charge. After a long gap, it did
+  # wherever a car can drive the distance in the time after the charge.
+  def drove_after?(drive, opened, from, to)
+    after = drive.ended_at - to
+    return false if after < (drive.distance.to_f / Car::Rules::MAX_DRIVE_SPEED).hours
+
+    drive.unknown_start? || (after > from - opened && !drove_before?(drive, opened, from))
+  end
+
+  # Whether the drive had its time between the reading and the charge, or the
+  # state of charge fell there
+  def drove_before?(drive, opened, charge_at)
+    charge_at - opened >= assumed_duration(drive.distance) || falls.any? { @soc[it].first > opened && @soc[it].first <= charge_at }
   end
 
   # The start of the falls from the index of the first one: the reading
@@ -263,7 +312,11 @@ class Car::DayTimeline::Drives # rubocop:disable Metrics/ClassLength
   # Whether the fall at the index belongs to the drive: it lies from `from`
   # up to SOC_LAG after the increase, its step starts before the increase,
   # and it lies more than SOC_LAG after the increase before, `after`
-  def fall_of?(index, drive, from, after) = (from..(drive.ended_at + Car::Rules::SOC_LAG)).cover?(@soc[index].first) && @soc[index - 1].first <= drive.ended_at && (after.nil? || @soc[index].first > after + Car::Rules::SOC_LAG)
+  def fall_of?(index, drive, from, after) = (from..(drive.ended_at + Car::Rules::SOC_LAG)).cover?(@soc[index].first) && @soc[index - 1].first <= drive.ended_at && later?(index, after)
+
+  # Whether the fall at the index lies more than SOC_LAG after the increase
+  # before, `after`
+  def later?(index, after) = after.nil? || @soc[index].first > after + Car::Rules::SOC_LAG
 
   # The last fall where the state of charge stood still after it up to the
   # increase of the odometer: the car stood, and the odometer caught up
@@ -287,14 +340,18 @@ class Car::DayTimeline::Drives # rubocop:disable Metrics/ClassLength
   # The indexes of the readings of the state of charge below the reading before
   # them, with a gap of MAX_DRIVE_GAP at most. A fall of SOC_NOISE over more
   # than SOC_NOISE_TIME is no drive, like a cold battery while the car stands:
-  # a short drive falls by a point within some minutes.
+  # a short drive falls by a point within some minutes. A fall within a charge is
+  # no drive either.
   def falls
     @falls ||= (1...@soc.size).select do |index|
       (before_time, before_value), (time, value) = @soc[index - 1], @soc[index]
-      gap = time - before_time
-      value < before_value && gap <= Car::Rules::MAX_DRIVE_GAP && !(before_value - value <= Car::Rules::SOC_NOISE && gap > Car::Rules::SOC_NOISE_TIME)
+      value < before_value && !noise?(before_value - value, time - before_time) && !charging?(before_time, time)
     end
   end
+
+  def noise?(fall, gap) = gap > Car::Rules::MAX_DRIVE_GAP || (fall <= Car::Rules::SOC_NOISE && gap > Car::Rules::SOC_NOISE_TIME)
+
+  def charging?(from, to) = @charges.any? { |started_at, ended_at| from >= started_at && to <= ended_at }
 
   # The last start of a stop before the drive, where the car arrived before
   # it drove on. A stop that starts in the last ARRIVAL of the drive is
@@ -358,7 +415,7 @@ class Car::DayTimeline::Drives # rubocop:disable Metrics/ClassLength
   # The drive up to the first stop that starts in its last ARRIVAL, and
   # after its start
   def cut(drive)
-    from = [drive.started_at, drive.ended_at - Car::Rules::ARRIVAL].compact.max
+    from = [drive.started_at || drive.earliest_at, drive.ended_at - Car::Rules::ARRIVAL].compact.max
     stop = @stops.map(&:first).select { it > from && it < drive.ended_at }.min
     stop ? drive.with(ended_at: stop) : drive
   end
@@ -373,19 +430,4 @@ class Car::DayTimeline::Drives # rubocop:disable Metrics/ClassLength
 
     drive.with(earliest_at: nil)
   end
-
-  # The drive without the time of a charge
-  def clip(drive)
-    @charges.reduce(drive) do |clipped, (from, to)|
-      if to <= clipped.start || from >= clipped.ended_at then clipped
-      elsif from > clipped.start then clipped.with(ended_at: from)
-      elsif to < clipped.ended_at then clipped.estimated_start? ? clipped.with(earliest_at: to) : clipped.with(started_at: to)
-      else clipped.with(started_at: nil, earliest_at: nil, ended_at: mark_at(from, to), within_charge: true)
-      end
-    end
-  end
-
-  # The mark of a drive within a charge: at its end, or at its start where
-  # it runs on
-  def mark_at(from, to) = @ends_at && to >= @ends_at ? from : to
 end
