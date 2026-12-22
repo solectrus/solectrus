@@ -1,7 +1,6 @@
 # How the car page and its charts show a source of the charged energy (see
 # Car::Report#sources): its color and its label. Each source has a color
-# of the car page (see sensor_colors.css), which the timeline and the
-# charts share.
+# of the car page (see sensor_colors.css).
 module Car::ChargingSource
   Style = Data.define(:color_class, :label_key) do
     # The CSS color behind the color class, for a part of a bar that paints
@@ -20,16 +19,4 @@ module Car::ChargingSource
   private_constant :STYLES
 
   def self.[](key) = STYLES[key]
-
-  # The sources of the energy of a session with their weight: PV and grid of
-  # the wallbox with the power splitter, the wallbox alone without it, or
-  # offsite. [[key, weight], ...]
-  def self.of(session)
-    return [[:offsite, 1]] if session.offsite?
-
-    pv = session.kwh_pv&.to_f
-    return [[:wallbox, 1]] if pv.nil? || session.kwh.to_f <= 0
-
-    [[:pv, pv], [:grid, session.kwh_grid.to_f]].select { |_, value| value.positive? }.presence || [[:pv, 1]]
-  end
 end

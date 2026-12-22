@@ -132,6 +132,7 @@
 #                          settings GET              /settings(.:format)                                                     settings/overviews#show
 #                              more GET              /more(.:format)                                                         more#show
 #                     cars_location GET              /cars/location/:car(.:format)                                           cars/locations#show {car: /\d+/}
+#                   cars_place_name GET              /cars/places/:place/name(.:format)                                      cars/place_names#show {place: /\d+/}
 #                cars_place_tooltip GET              /cars(/:car)/places/:place/tooltip/:timeframe(.:format)                 cars/place_tooltips#show {car: /\d/, timeframe: /\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2}|P\d{1,2}H|\d{4}-\d{2}-\d{2}|P\d{1,3}D|\d{4}-W\d{2}|\d{4}-\d{2}|P\d{1,2}M|\d{4}|P\d{1,2}Y|now|day|week|month|year|all/}
 #                    cars_place_map GET              /cars(/:car)/places/map(/:timeframe)(.:format)                          cars/place_maps#index {car: /\d/, timeframe: /\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2}|P\d{1,2}H|\d{4}-\d{2}-\d{2}|P\d{1,3}D|\d{4}-W\d{2}|\d{4}-\d{2}|P\d{1,2}M|\d{4}|P\d{1,2}Y|now|day|week|month|year|all/}
 #               cars_visited_places GET              /cars(/:car)/places(/:timeframe)(.:format)                              cars/visited_places#index {car: /\d/, timeframe: /\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2}|P\d{1,2}H|\d{4}-\d{2}-\d{2}|P\d{1,3}D|\d{4}-W\d{2}|\d{4}-\d{2}|P\d{1,2}M|\d{4}|P\d{1,2}Y|now|day|week|month|year|all/}
@@ -421,6 +422,9 @@ Rails.application.routes.draw do
         to: 'place_tooltips#show',
         as: :place_tooltip,
         constraints: { car: CarSelection::CAR, timeframe: Timeframe::REGEX }
+
+    # The name of a place without an address, for the timeline of a day
+    get 'places/:place/name', to: 'place_names#show', as: :place_name, constraints: { place: /\d+/ }
 
     # The places of the cars on a map, with the selected car in front
     get '(:car)/places/map(/:timeframe)',

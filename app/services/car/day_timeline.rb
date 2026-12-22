@@ -14,12 +14,11 @@
 # and the goal of each drive.
 class Car::DayTimeline # rubocop:disable Metrics/ClassLength
   # A charging session with the times in which the car charged (see
-  # #charge_spans). `power` is the curve of a charge at the wallbox (see
-  # Car::DayTimeline::ChargePower), empty for any other charge. `gaps` are
-  # the [from, to] within the spans in which the wallbox sent no data (see
-  # #gaps_of).
-  Charge = Data.define(:session, :spans, :power, :gaps) do
-    def initialize(power: [], gaps: [], **) = super
+  # #charge_spans). `gaps` are the [from, to] within the spans in which the
+  # wallbox sent no data (see #gaps_of). `bonus` is what a bonus of the
+  # supplier took off its cost (see Bonus::SessionDiscount).
+  Charge = Data.define(:session, :spans, :gaps, :bonus) do
+    def initialize(gaps: [], bonus: 0.0, **) = super
 
     # From the start to the end of the session, also over a pause
     def span = [spans.first.first, spans.last.last]
@@ -205,8 +204,17 @@ class Car::DayTimeline # rubocop:disable Metrics/ClassLength
   def charges
     @charges ||= sessions.map do |session|
       spans = charge_spans(session)
-      Charge.new(session:, spans:, power: power_of(session, spans), gaps: gaps_of(session, spans))
+      Charge.new(session:, spans:, gaps: gaps_of(session, spans), bonus: bonus_of(session))
     end
+  end
+
+  # An energy without a grid share counts as grid energy, as in
+  # ChargingSession::Cost
+  def bonus_of(session)
+    return 0.0 unless session.wallbox? && session.car_id && Bonus.in_use?
+
+    @discount ||= Bonus::SessionDiscount.new(Range.new(*sessions.map(&:date).minmax))
+    @discount.call(session.car_id, session.date, session.kwh.to_f, (session.kwh_grid || session.kwh).to_f)
   end
 
   # The gaps of the wallbox within the spans of a session at the wallbox. The
@@ -234,19 +242,8 @@ class Car::DayTimeline # rubocop:disable Metrics/ClassLength
     end
   end
 
-  # [[Time, W], ...] of a sensor of the wallbox on the day, from its curves or
-  # its gaps. Without the grid share, each bucket stays unsplit (see
-  # ChargePower).
-  def wallbox_curve(source, name = :wallbox_power) = source.dig(timeframe.date, name) || []
-
-  # The curve of the wallbox over the time of a session at the wallbox,
-  # split where the power splitter split its energy
-  def power_of(session, spans)
-    return [] unless session.wallbox?
-
-    grid = wallbox_curve(curves.wallbox, :wallbox_power_grid) if session.kwh_grid
-    ChargePower.new(from: spans.first.first, to: spans.last.last, power: wallbox_curve(curves.wallbox), grid:).call
-  end
+  # [[Time, W], ...] of the wallbox on the day, from its curves or its gaps
+  def wallbox_curve(source) = source.dig(timeframe.date, :wallbox_power) || []
 
   # The charging sessions of the day, a running one marked (see
   # ChargingSession::Ongoing). A session belongs to the day of its start, but
@@ -518,8 +515,7 @@ class Car::DayTimeline # rubocop:disable Metrics/ClassLength
   # from the visits, and the positions give the stays too short for a visit
   # (see #position_curves, and #current_place for the latest one). A curve of
   # a car starts with its last reading before the day, so the timeline needs
-  # no margin around the day. A session that the power splitter split adds
-  # the grid share of the wallbox (see #power_of). The readings of a car keep
+  # no margin around the day. The readings of a car keep
   # their own time, because a bucket carries the end of its 5 minutes: a car
   # that reports when it leaves would start its drive up to 5 minutes late.
   def curves
@@ -528,7 +524,7 @@ class Car::DayTimeline # rubocop:disable Metrics/ClassLength
       cars: @cars,
       roles: %i[car_battery_soc car_odometer car_connected],
       margin: 0,
-      split: sessions.any?(&:kwh_grid),
+      split: false,
       reading_time: true,
     )
   end

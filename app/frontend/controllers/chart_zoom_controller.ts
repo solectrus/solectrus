@@ -15,6 +15,10 @@ export default class extends Controller {
     // After turbo frame reload in zoom mode: restore zoom state + keyboard + resize
     if (!document.body.classList.contains('chart-zoom-active')) return;
 
+    // A chart that appears while another one is zoomed stays as it is
+    const zoomed = document.querySelector('[data-zoomed]');
+    if (zoomed && zoomed !== this.frame) return;
+
     this.markFrame('add');
     this.setKeyboardHandler(true);
     this.triggerResize();
@@ -33,7 +37,7 @@ export default class extends Controller {
     this.setKeyboardHandler(false);
 
     requestAnimationFrame(() => {
-      if (document.querySelector('turbo-frame[data-zoomed]')) return;
+      if (document.querySelector('[data-zoomed]')) return;
 
       document.body.classList.remove('chart-zoom-active');
     });
@@ -58,8 +62,10 @@ export default class extends Controller {
     this.resizeWithOverlay();
   }
 
+  // The box that the zoom marks: the frame of the chart, or for a chart
+  // without one the nearest box with data-zoom-root
   private get frame(): FrameElement | null {
-    return this.element.closest('turbo-frame') as FrameElement | null;
+    return this.element.closest<FrameElement>('[data-zoom-root], turbo-frame');
   }
 
   private markFrame(action: 'add' | 'remove') {
@@ -69,11 +75,24 @@ export default class extends Controller {
     if (action === 'add') {
       frame.setAttribute('data-zoomed', '');
       frame.classList.add('group/zoom');
+      frame.addEventListener('turbo:before-morph-attribute', this.keepZoom);
     } else {
       frame.removeAttribute('data-zoomed');
       frame.classList.remove('group/zoom');
+      frame.removeEventListener('turbo:before-morph-attribute', this.keepZoom);
     }
   }
+
+  // A refresh by a morph does not know the zoom and would end it
+  private readonly keepZoom = (event: Event) => {
+    const { attributeName } = (event as CustomEvent<{ attributeName: string }>)
+      .detail;
+    if (
+      event.target === event.currentTarget &&
+      ['class', 'data-zoomed'].includes(attributeName)
+    )
+      event.preventDefault();
+  };
 
   private setKeyboardHandler(active: boolean) {
     if (active) document.addEventListener('keydown', this.handleKeydown);

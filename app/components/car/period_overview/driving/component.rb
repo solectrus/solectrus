@@ -5,8 +5,9 @@
 # the places.
 # The tooltip of each rate has the window that the rates come from. A phone
 # keeps the rates in the sheet of the distance.
-# The comparison with a combustion car follows below the card (see
-# Car::PeriodOverview::Driving::Savings).
+# The comparison with a combustion car (see
+# Car::PeriodOverview::Driving::Savings) follows below the content, which is
+# the card of the charging.
 class Car::PeriodOverview::Driving::Component < ViewComponent::Base
   include Car::ChartLink
   include Car::PeriodOverview::Driving::Savings

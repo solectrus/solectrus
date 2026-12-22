@@ -43,8 +43,21 @@ describe 'Car overview (mobile)' do
     login_as_admin
     visit "/cars/#{day}"
 
-    expect(page).to have_css(%([role="img"][aria-label*="12:00\u202F–\u202F13:00"]))
+    expect(page).to have_css('canvas[role="img"]')
+    expect(page).to have_css('li', text: /12:00[[:space:]]–[[:space:]]13:00/, visible: :all)
     expect(page).to have_no_css("turbo-frame[src*='/cars/charts/']", visible: :all)
+  end
+
+  # The timeline has no frame of its own, so the zoom marks its box. Only a
+  # chart with a state of charge has the zoom, which the seed has for today.
+  it 'shows the timeline of a day in the whole window and back' do
+    login_as_admin
+    visit '/cars/2022-06-21'
+    find('[data-chart-zoom-target="maximizeBtn"]').click
+    expect(page).to have_css('[data-zoom-root][data-zoomed] canvas')
+
+    find('[data-action="chart-zoom#minimize"]').click
+    expect(page).to have_css('[data-zoom-root]:not([data-zoomed]) canvas')
   end
 
   # Only the admin sees the day

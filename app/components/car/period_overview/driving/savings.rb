@@ -2,7 +2,7 @@
 # as a bar below the card of the driving. Its tooltip says what the savings
 # compare, without numbers, like the badge of the heat pump. It opens the
 # comparison page. A phone shows a link in the card in its place, because a
-# bar above the timeline of a day looks like one of its lanes.
+# bar above the chart of a day looks like a part of it.
 module Car::PeriodOverview::Driving::Savings
   # The comparison below the card, which opens the comparison page. Without
   # fuel prices, there is no page to open, and the bar is a gray track (see

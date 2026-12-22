@@ -10,9 +10,9 @@ components/breakdown:
   off_scale_text: 5
   own_look: 4
 components/car:
-  raw_value: 20
+  raw_value: 13
   off_scale_text: 25
-  own_look: 40
+  own_look: 24
 components/charging_session:
   off_scale_text: 3
   own_look: 5

@@ -3,7 +3,7 @@
 # a drive is a stair of small steps (see Car::DayTimeline::SocLine). The
 # drawn line runs through the middle of each step instead, as long as the
 # next step follows within SLOPE. A longer hold stays flat, like a parked
-# car. The tooltips keep the readings.
+# car.
 module Car::DayTimeline::SocCurve
   # The longest hold between two steps that the line runs across. A slow
   # charge gains 1 % in about 15 minutes.

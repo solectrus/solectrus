@@ -1,3 +1,5 @@
-/ The comparison with a combustion car follows below the card
+/ The card of the charging comes as the content, between the card of the
+  driving and the comparison with a combustion car
 = render Car::PeriodOverview::Card::Component.new(title: t('car_breakdown.driving'), icon: 'car', timeframe:, main: distance_figure, sheet: sheet_figure, cost: cost_cell, rates:, lists: [savings_list, places_list].compact, empty:)
+= content
 = render Car::PeriodOverview::Comparison::Component.new(figure: comparison, timeframe:)

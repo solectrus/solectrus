@@ -823,8 +823,8 @@ The car page shows the savings for each timeframe but the live view, in a bar be
 cards. The whole bar is the cost of the combustion car, so the running costs of the EV and
 the savings stand side by side. The bar links to the comparison of the same timeframe.
 Without a comparison, it is an empty track, and its tooltip names the reason. A phone shows
-a link with the savings in the card of the driving in place of the bar. Above the timeline
-of a day, the bar looks like one more lane. Like the lists, the link opens the comparison in
+a link with the savings in the card of the driving in place of the bar. Above the chart
+of a day, the bar looks like a part of it. Like the lists, the link opens the comparison in
 a sheet over the car page (see the section "Sheets with pages" in [docs/ui.md](ui.md)).
 
 The comparison page (`/cars/savings`) takes each timeframe of whole days. Like the car page,
@@ -951,7 +951,8 @@ while it stands is not known.
 
 ### The overview
 
-The overview has two cards: the charging and the driving (`Car::PeriodOverview::Component`).
+The overview has two cards: the driving, and below it the charging
+(`Car::PeriodOverview::Component`).
 Below them, a bar shows the savings against a combustion car (see
 [The pages](#the-pages)). A week, a month, a year and the whole time show one chart beside
 the cards. A day shows its timeline in the place of the chart (see [The day](#the-day)).
@@ -995,29 +996,52 @@ The overview of a day shows the timeline of the day in the place of the chart
 (`Car::DayTimeline::Component`). Its axis is the local day from 0:00 to 24:00, so a day of a
 change of the clock has 23 or 25 hours on the same width. The running day ends at now.
 
-The timeline of a car has three rows:
+Each car has one chart. It has three parts on the same axis, from the top down. The
+first two are in the order of the cards beside it:
 
-- The charging sessions, and the times in which the car was plugged in but did not charge.
-  A session at the wallbox shows its power over time, split into PV and grid. All sessions
-  of a day use one scale, so a slow charge stays low beside a fast one. An offsite session,
-  or a session without the curve, stacks the shares of its sources, because parts side by
-  side read as one after the other in time.
-- The drives (see [The drives](#the-drives)).
-- The state of charge, as a line through its readings (see
-  [The line of the state of charge](#the-line-of-the-state-of-charge)).
+- The drives, as thin bars with their distance (see [The drives](#the-drives)).
+- The charging sessions, as thin bars too. The text above a bar names the energy and the
+  share of PV, or that the car charged offsite. A gray bar shows the time in which the car was
+  plugged in but did not charge, also in a pause of a session.
+- The state of charge in percent, as a line through its readings (see
+  [The line of the state of charge](#the-line-of-the-state-of-charge)). It has the most room.
 
-On "all", each car has a timeline of its own. The guest has a timeline with its charging
-alone. The tooltip of a bar names what the car did, its time, its place and its numbers.
-The admin opens the form of an offsite session with a click on its bar.
+If two charges have no room for their texts beside each other, the texts lose their details
+first. Then, like the distances of the drives, they become one text with the sum. So the texts
+always add up to the figures of the day, and a drive with a short stop reads as one trip. The
+tooltip has the numbers of each part.
 
-A session over midnight shows on both days, each day with its part, and on the next day a
-note says that it counts for the day on which it started. An offsite session without an end
-has no time of its own, so the readings of its car give it
+On a day without a state of charge, a car has the bars alone, and a tile below them says so.
+The chart does not show the charging power, because the tooltip and the texts tell what a
+charge brought.
+
+On "all", each car has a chart of its own. The guest has a chart with its charging alone. The
+tooltip names the state of charge at the time of the pointer, and below it what the car did,
+its time, its place and its numbers. An estimated state of charge has the sign ≈. If a bonus
+of the supplier lowers the cost of a session, the tooltip shows the cost without the bonus and
+the bonus too, because the cost can then be below zero.
+
+The tooltip of a drive names its start and its goal, which only the admin sees. A new place
+has no address yet. If the goal is such a place, the tooltip asks for its name when the
+pointer rests on the drive (see [Address](#address)). Without an answer, it names the start
+alone.
+
+A chart with a state of charge has the zoom of the other charts, which shows it in the whole
+window.
+
+The admin opens the form of an offsite session with a click on it. A screen reader gets the
+events of the day as a list. If a session in the list has the focus of the keyboard, the chart
+shows its tooltip.
+
+A session over midnight shows on both days, each day with its part. On the next day, its bar
+has no text, and a note in the tooltip says that it counts for the day on which it started.
+
+An offsite session without an end has no time of its own, so the readings of its car give it
 (`Car::DayTimeline::OffsiteEstimate`): first a rise of the state of charge, else the time
 plugged in, else the rest of the day. The timeline marks this time as an estimate.
 
 A session at the wallbox that pauses while the car stays plugged in, for example until the
-cheap tariff of the night, stays one bar with its pause in it. So its energy and its cost
+cheap tariff of the night, stays one session with its pause in it. So its energy and its cost
 stand once.
 
 The plug of a car tells the times in which it was plugged in, without the time of a session
@@ -1076,8 +1100,8 @@ The distance of a drive must fit its time. A very slow drive is only the window 
 readings, in which a short drive took place. A very fast drive starts too late. Some cars
 report only when they park or wake up, so a drive can fill the whole time between two
 readings. A drive without a reading within it, or without a start, therefore starts at an
-assumed speed before its end. A bar whose readings leave its time open has a jagged edge,
-and its tooltip says why.
+assumed speed before its end. If the readings leave the time of a drive open, its tooltip
+says why.
 
 On the running day, a car that reports its odometer only when it stops tells nothing of a
 drive that still runs. A fall of the state of charge up to now, without an increase of the
@@ -1102,7 +1126,8 @@ comment holds the rules:
   charged at noon and reported in the evening would rise in the evening. So a rise follows
   the charging sessions between the two readings, and a fall follows the drives.
 - If no charging session and no drive explain the change, nothing tells when the value
-  changed. The line is then a slope from one reading to the next, marked as unknown.
+  changed. The line is then a slope from one reading to the next. The chart draws such an
+  estimate dashed.
 
 A car reports whole percent, so a charge or a drive is a stair of small steps. The timeline
 draws a line through the middle of the steps (`Car::DayTimeline::SocCurve`). A longer hold
@@ -1245,8 +1270,8 @@ The address comes from Nominatim, the geocoder of OpenStreetMap (`Place::Nominat
 position of the address of an offsite session comes from it too. Its
 [usage policy](https://operations.osmfoundation.org/policies/nominatim/) allows one request
 per second and no periodic requests. So SOLECTRUS asks it only when the user asks for a
-place: the map of a car in the live view, the form or the tooltip of a place, and the form
-of an offsite session.
+place: the map of a car in the live view, the form or the tooltip of a place, the
+tooltip of a drive to a place, and the form of an offsite session.
 
 A place asks once and keeps the answer. A location without a place gets no new place. The
 build and the list of the sessions ask nothing, because the backfill asks for each charge

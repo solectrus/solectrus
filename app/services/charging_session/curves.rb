@@ -36,9 +36,9 @@ class ChargingSession::Curves
 
   # `roles` are the sensors of the cars that the curves read, `margin` how
   # far they reach into the day before and the day after. `split` adds the
-  # grid share of the wallbox, for the timeline of a day (see
-  # Car::DayTimeline), and for the detection on the running day alone, where
-  # the power splitter lags behind (see Detection#kwh_grid). `reading_time`
+  # grid share of the wallbox, which the detection needs on the running day
+  # alone, where the power splitter lags behind (see Detection#kwh_grid).
+  # The timeline of a day needs none (see Car::DayTimeline). `reading_time`
   # gives the readings of the cars at their own time instead of the buckets,
   # for the drives of the timeline (see
   # Sensor::Query::Helpers::Influx::DailyCurves).

@@ -11,7 +11,7 @@ import type {
 } from 'chart.js';
 import { Interaction, Tooltip } from 'chart.js';
 import { getRelativePosition } from 'chart.js/helpers';
-import { resolveColor } from '@/utils/color';
+import { computedColor } from '@/utils/color';
 
 declare module 'chart.js' {
   interface InteractionModeMap {
@@ -378,17 +378,4 @@ export function buildPriceStepsPlugin(
       },
     },
   ];
-}
-
-// The color that the page computes for a color of CSS, in a form that each
-// canvas draws
-function computedColor(color: string): string {
-  const probe = document.createElement('div');
-  probe.style.display = 'none';
-  probe.style.color = color;
-  document.body.append(probe);
-  const computed = getComputedStyle(probe).color;
-  probe.remove();
-
-  return resolveColor(computed) ?? computed;
 }

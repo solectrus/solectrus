@@ -128,6 +128,24 @@ describe Car::DayTimeline do
     end
   end
 
+  # The bonus of the month goes to the only session with grid energy
+  context 'with a bonus of the supplier' do
+    before do
+      stub_feature(:car, :power_splitter)
+      travel_to Time.zone.local(2026, 1, 10, 12)
+      curves = instance_double(ChargingSession::Curves, start: nil, cars: {}, wallbox: {}, wallbox_gaps: {})
+      allow(ChargingSession::Curves).to receive(:new).and_return(curves)
+      ChargingSession.create!(kind: :wallbox, origin: :detection, car:, started_at: at(8), ended_at: at(9), kwh: 10, kwh_grid: 10)
+      ChargingSession.create!(kind: :offsite, origin: :user, car:, started_at: at(16), ended_at: at(17), kwh: 7, cost: 3)
+    end
+
+    it 'gives its part to a session at the wallbox alone' do
+      create_bonus(:car, Date.new(2025, 12, 1), 4, car:)
+
+      expect(timeline.lanes.sole.charges.map(&:bonus)).to eq([4.0, 0.0])
+    end
+  end
+
   # The session paused until the night while the car stayed plugged in, so
   # it charged in two parts
   context 'with a wallbox session with a pause' do
@@ -169,16 +187,6 @@ describe Car::DayTimeline do
 
     it 'keeps the whole session as the time in which the car stood' do
       expect(timeline.lanes.sole.charges.sole.span).to eq([at(14, 40), at(23, 20)])
-    end
-
-    # The session has no split of the power splitter, so the curves need no
-    # grid share
-    it 'draws the power of the wallbox over the session, unsplit' do
-      power = timeline.lanes.sole.charges.sole.power
-
-      expect(power.values_at(0, 1, -1).map(&:time)).to eq([at(14, 40), at(14, 42) + 30.seconds, at(23, 20)])
-      expect(power.map(&:unsplit).uniq).to eq([5000.0, 0.0])
-      expect(ChargingSession::Curves).to have_received(:new).with(anything, hash_including(split: false))
     end
 
     # The build stored the session before the power of the night came

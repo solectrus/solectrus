@@ -1,84 +1,43 @@
-/ A timeline for each car, and one for the guest, each with its own axis.
-  Several timelines name their car or the guest. The spaces are those of
-  the groups of figures above.
+/ A chart for each car, and one for the guest, each with its own axis.
+  Its title names the car or the guest. The spaces are those of
+  the groups of figures beside them.
 div class=['flex flex-col gap-6 lg:gap-8', fill_class]
   - (placeholder? ? [nil] : lanes).each_with_index do |lane, index|
-    section class=['flex flex-col gap-2 lg:gap-3', fill_class(lane)] aria-label=(t('.title') unless named_lanes?) aria-labelledby=("car-day-timeline-#{index}" if named_lanes?)
-      / The timeline stands in the place of a chart and needs no title, only
-        the name of its car
-      - if named_lanes?
-        div class='flex min-h-8 items-center max-lg:px-1'
-          = render Ui::Heading::Component.new(level: :section, id: "car-day-timeline-#{index}").with_content(lane_name(lane))
+    section class=['flex flex-col gap-2 lg:gap-3', fill_class(lane)] aria-labelledby="car-day-timeline-#{index}"
+      / The zoom button stands at the right of the title
+      div class='flex min-h-8 items-center max-lg:px-1'
+        = render Ui::Heading::Component.new(level: :section, id: "car-day-timeline-#{index}").with_content(lane_title(lane))
 
       - if lane.nil?
-        / The rows of a car with drives and a state of charge, and the axis, in
-          the heights of the timeline, so the page keeps its height when it
-          comes
-        div class=['flex flex-col animate-pulse motion-reduce:animate-none', row_gap_class, fill_class] aria-hidden='true'
-          div class=['rounded-control bg-fill', row_height_class]
-          div class=['rounded-control bg-fill', row_height_class]
-          div class=['rounded-control bg-fill', growing_height_class]
-        div class='h-5' aria-hidden='true'
+        / Empty like the place of any other chart that loads, in its height
+        div class=chart_height_class(lane) aria-hidden='true'
       - else
-        / The rows of the day like a chart: the charging and the drives, each
-          on a faint lane, and the state of charge. A dotted line at each label
-          of the axis runs through all rows, so a bar reads its time. The
-          tooltips of the bars say what each one is, so the rows need no names.
-          The order is that of the cards beside them.
-        div class=['relative flex flex-col', row_gap_class, fill_class(lane)]
-          - ticks.each do |tick|
-            div class=grid_classes(tick) style="left: #{tick.position}%" aria-hidden='true'
-          / The charges, and in grey the times in which the car was plugged in
-            but did not charge
-          div class=['relative rounded-control bg-fill/50', charging_height_class(lane)]
-            - [*plugged_bars(lane), *charge_bars(lane)].each do |bar|
-              = render Car::TimelineBar::Component.new(bar:)
-          - if lane.driving?
-            div class=['relative rounded-control bg-fill/50', row_height_class]
-              - drive_bars(lane).each do |bar|
-                = render Car::TimelineBar::Component.new(bar:)
+        - chart = capture do
+          script type='application/json' data=target('data')
+            == chart_data(lane).to_json
+          / The canvas follows the height of its box and never sets it. In the
+            whole window, the title stands above it.
+          div class='relative min-h-0 flex-1 group-data-zoomed/zoom:mt-6'
+            .absolute.inset-0
+              canvas role='img' aria-label=chart_label(lane) data=target('canvas')
+          / The events of the day for a screen reader, which reads no chart
+          ul.sr-only
+            - events(lane).each_with_index do |event, event_index|
+              li
+                - if event.href
+                  = event_link(event, event_index, event.href, 'max-lg:hidden')
+                  = event_link(event, event_index, event.sheet_href || event.href, 'lg:hidden')
+                - else
+                  = event.label
+
+        / Without a state of charge, only the thin lanes are there, which gain
+          nothing in the whole window. The zoom marks the box around the frame.
+        div class=['relative flex flex-col', chart_height_class(lane)] data-zoom-root=true
           - if lane.soc?
-            / The scale from 0 to 100 % on a lane like the rows above, with a
-              dotted line at 50 %. The line of the state of charge has a soft
-              area below it. A finger that moves along the row shows the
-              tooltips one after the other, so a swipe there does not turn
-              the page.
-            div[
-              class=['relative touch-pan-y rounded-control bg-fill/50', growing_height_class]
-              role='img'
-              aria-label=soc_label(lane)
-              data-swipe-ignore=true
-              data-controller='car--day-timeline--component'
-              data-action='pointerdown->car--day-timeline--component#start pointermove->car--day-timeline--component#move pointerup->car--day-timeline--component#end pointercancel->car--day-timeline--component#end click->car--day-timeline--component#click:capture'
-            ]
-              div class='absolute inset-x-0 top-1/2 border-t border-dotted border-line'
-              - known, unknown = soc_paths(lane)
-              / In the color of the chart of the state of charge (see
-                Sensor::Definitions::CarBatterySoc)
-              svg class='absolute inset-0 size-full overflow-visible text-soc' viewBox='0 0 1000 100' preserveAspectRatio='none' aria-hidden='true'
-                defs
-                  lineargradient id="car-day-soc-#{index}" x1='0' y1='0' x2='0' y2='1'
-                    stop offset='0' stop-color='currentColor' stop-opacity='0.16'
-                    stop offset='1' stop-color='currentColor' stop-opacity='0'
-                path d=soc_area(lane) fill="url(#car-day-soc-#{index})"
-                path d=known fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke'
-                - if unknown.present?
-                  path d=unknown fill='none' stroke='currentColor' stroke-width='2' stroke-dasharray='3 4' vector-effect='non-scaling-stroke'
-              / Each piece of the line has its tooltip over the full height. The
-                label of the row tells a screen reader the start and the end.
-              - soc_bars(lane).each do |bar|
-                = render Car::TimelineBar::Component.new(bar:)
-
-          - if now
-            / The running day ends at now: the rest of the day stays empty and
-              lies in the faint shade of the charts (--chart-now-shade)
-            div class='pointer-events-none absolute inset-y-0 right-0 bg-(--chart-now-shade)' style="left: #{now}%"
-
-        / The axis of the day below the rows
-        div class='relative h-5 text-caption tabular-nums text-muted'
-          - ticks.each_with_index do |tick, tick_index|
-            span class=tick_classes(tick, tick_index) style="left: #{tick.position}%"
-              = tick.label
-          - if now
-            span class='absolute top-0 -translate-x-1/2 whitespace-nowrap font-semibold text-fg' style="left: #{now}%"
-              = t('.now')
+            = render(Ui::ZoomFrame::Component.new(title: lane_name(lane), subtitle: timeline.timeframe.localized, class: ZOOM_CLASS, data: chart_data_attributes)) { chart }
+          - else
+            = tag.div(chart, class: 'flex min-h-0 flex-1 flex-col', data: chart_data_attributes)
+        / Like a card beside it without a value
+        - unless lane.soc? || lane.guest?
+          div class=[Car::PeriodOverview::Card::Component::BOX, 'mt-2 flex items-center justify-center p-6 text-fg']
+            = render Car::EmptyNote::Component.new(icon: 'battery-half', text: t('.no_soc'))

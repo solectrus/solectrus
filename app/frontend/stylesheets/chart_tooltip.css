@@ -72,6 +72,11 @@
   @apply text-muted text-caption whitespace-nowrap tabular-nums;
 }
 
+/* A longer text, like an address, wraps at the width of the rows beside it */
+.chartjs-tooltip .chart-tooltip-wrap {
+  @apply w-0 min-w-[max(100%,14rem)] whitespace-normal;
+}
+
 .chartjs-tooltip .chart-tooltip-footer {
   @apply text-body text-right font-bold tabular-nums;
 }

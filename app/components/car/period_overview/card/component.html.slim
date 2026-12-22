@@ -4,9 +4,7 @@ section class=[BOX, 'overflow-hidden text-fg', grow_class, layout_class] aria-la
   - empty_state = capture do
     - if empty
       div class='flex flex-1 items-center justify-center gap-3 px-3 lg:flex-col lg:gap-4'
-        div class='flex max-w-full items-center gap-2 lg:gap-3'
-          = helpers.slashed_icon empty.icon, class: 'shrink-0 text-xl opacity-60 lg:text-3xl'
-          span.truncate.text-body.font-medium.opacity-80.lg:text-xl = empty.text
+        = render Car::EmptyNote::Component.new(icon: empty.icon, text: empty.text)
         - if (add = empty.add)
           - add_class = 'size-9 items-center justify-center rounded-control bg-accent text-on-accent click-animation focus-ring active:bg-accent-strong lg:size-11 lg:hover:bg-accent-strong'
           = link_to icon('plus', class: 'text-body'), add[:href], class: ['hidden lg:flex', add_class], title: add[:label], aria: { label: add[:label] }, data: Ui::TurboModal::Component.link_data(tooltip: true)

@@ -1,13 +1,19 @@
 de:
   title: Tagesverlauf
+  charge: Laden
+  offsite: Auswärts
+  pv: '%{share} PV'
   soc: Ladestand
+  no_soc: Kein Ladestand
   soc_label: Ladestand von %{from} % auf %{to} %
   soc_change: '%{from} → %{to} %'
   guest: Gast
   distance: Strecke
   energy: Geladen
   cost: Kosten
-  now: jetzt
+  cost_without_bonus: Kosten ohne Bonus
+  route_from: 'Von %{place}'
+  route_to: 'Nach %{place}'
   drive: Fahren
   charge_wallbox: Laden an der Wallbox
   charge_offsite: Auswärtsladung
@@ -18,9 +24,7 @@ de:
   estimated: 'Zeit geschätzt, da ohne Ende erfasst'
   gap: Wallbox sendete zeitweise keine Messwerte
   start_estimated: Keine Messwerte in der Stunde davor, daher Beginn geschätzt
-  soc_estimated: Keine Messwerte dazwischen, daher Verlauf geschätzt
   start_assumed: Kein Messwert zum Fahrtbeginn, daher Beginn aus der Strecke geschätzt
   window: Keine Messwerte dazwischen, Fahrt lag irgendwann in diesem Zeitraum
   too_fast: Strecke passt nicht zur Dauer, daher Zeit ungenau
   started_before: Zählt zum Tag, an dem sie begann
-  soc_value: 'Ladestand %{value} %'

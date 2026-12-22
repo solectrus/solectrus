@@ -18,13 +18,23 @@ describe 'Charging sessions' do
   # System tests are not transactional
   after { ChargingSession.delete_all }
 
-  # The bar of an offsite session in the timeline of a day opens its form
+  # An offsite session in the chart of a day opens its form
   context 'with the timeline of a day' do
-    let!(:session) { offsite(Time.zone.local(2022, 6, 10, 18), 'June trip') }
+    before { offsite(Time.zone.local(2022, 6, 10, 18), 'June trip') }
+
+    # Without an end and without readings of the car, the session lasts for
+    # the rest of the day, so it is there at 21:00. Chart.js sets the style
+    # when it draws the chart.
+    def click_session
+      canvas = find('canvas[style*="display: block"]')
+      width = canvas.evaluate_script('this.clientWidth')
+      # On the bar of the session, from the top left corner
+      canvas.click(x: (width * 0.88).round, y: 45, offset: :top_left)
+    end
 
     it 'edits the session in the modal and renders the day again' do
       visit "/cars/#{car.id}/2022-06-10"
-      find("a[href^='/cars/charging_sessions/#{session.id}/edit']", visible: :visible).click
+      click_session
 
       within '#modal' do
         fill_in 'charging_session_kwh', with: '33'
@@ -32,7 +42,20 @@ describe 'Charging sessions' do
       end
 
       expect(page).to have_no_css('#modal dialog')
-      expect(page).to have_css("a[href^='/cars/charging_sessions/#{session.id}/edit'][aria-label*='33,0 kWh']", visible: :all)
+      expect(page).to have_css('li a', text: /33,0.kWh/, visible: :all)
+    end
+
+    # The link is there for a screen reader alone, so the chart shows where
+    # the focus of the keyboard is
+    it 'shows the tooltip of the session with the focus' do
+      visit "/cars/#{car.id}/2022-06-10"
+      expect(page).to have_css('canvas[style*="display: block"]')
+
+      page.execute_script("[...document.querySelectorAll('li a[data-event]')].find((link) => getComputedStyle(link).display !== 'none').focus()")
+      expect(page).to have_css('.chartjs-tooltip', text: 'Auswärtsladung')
+
+      page.execute_script('document.activeElement.blur()')
+      expect(page).to have_no_css('.chartjs-tooltip', text: 'Auswärtsladung')
     end
   end
 

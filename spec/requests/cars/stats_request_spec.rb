@@ -190,7 +190,28 @@ describe 'Car Stats' do
 
         get(cars_stats_path(sensor_name: 'car_charging', timeframe: day.to_s), headers:)
         expect(response.body).to include("target=\"cars-timeline-#{day}\"", "target=\"cars-stats-#{day}\"")
-        expect(response.body).not_to include('Course of the day')
+      end
+
+      # Where a car was is personal data, in the tooltips as in the lists
+      it 'names the places of a day to the admin alone' do
+        start = day.in_time_zone
+        [[7, 1000], [8, 1020], [9, 1040]].each { |hour, value| add_influx_point(name: 'Trabant', fields: { 'odometer' => value }, time: start.change(hour:)) }
+        { 'Startville' => [0, 7], 'Goalville' => [9, 11] }.each_with_index do |(name, (from, to)), index|
+          PlaceVisit.create!(date: day, car_id: 1, place: Place.create!(name:, latitude: index + 1.4, longitude: 1.4), started_at: start.change(hour: from), ended_at: start.change(hour: to))
+        end
+        # A new place, whose name the tooltip can ask for
+        PlaceVisit.create!(date: day, car_id: 1, place: Place.create!(latitude: 3.4, longitude: 1.4), started_at: start.change(hour: 15), ended_at: start.change(hour: 16))
+        ChargingSession.new(kind: :offsite, origin: :user, car_id: 1, started_at: start.change(hour: 14), ended_at: start.change(hour: 15), kwh: 7, cost: 3, address: 'Station Road 1, Chargeville').save!(validate: false)
+        path = cars_stats_path(sensor_name: 'car_charging', timeframe: day.to_s)
+
+        get(path, headers:)
+        expect(response.body).to include('Startville', 'Goalville', 'Chargeville')
+
+        logout
+        get(path, headers:)
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include('car--day-timeline--component')
+        expect(response.body).not_to match(%r{Startville|Goalville|Chargeville|Station Road|/places/\d+/name})
       end
 
       # A column without a charging session or without a drive shows the
@@ -236,8 +257,8 @@ describe 'Car Stats' do
           get(cars_stats_path(sensor_name: 'car_charging', timeframe: idle_month), headers:)
 
           cards = Nokogiri::HTML5.fragment(response.body.gsub(%r{</?template>}, '')).css('section[aria-label]')
-          expect(cards.pluck('aria-label')).to eq([I18n.t('car_breakdown.charging'), I18n.t('car_breakdown.driving')])
-          expect(cards.map { it.text.squish }).to eq(['No charging sessions', 'No drives'])
+          expect(cards.pluck('aria-label')).to eq([I18n.t('car_breakdown.driving'), I18n.t('car_breakdown.charging')])
+          expect(cards.map { it.text.squish }).to eq(['No drives', 'No charging sessions'])
           expect(cards.css('a[href*="/charging_sessions/"]').pluck('href')).to all(start_with('/cars/charging_sessions/new?'))
           expect(response.body).not_to include('The data is not enough')
         end

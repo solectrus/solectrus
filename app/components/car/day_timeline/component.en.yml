@@ -1,13 +1,19 @@
 en:
   title: Course of the day
+  charge: Charging
+  offsite: Offsite
+  pv: '%{share} PV'
   soc: SOC
+  no_soc: No state of charge
   soc_label: SOC from %{from} % to %{to} %
   soc_change: '%{from} → %{to} %'
   guest: Guest
   distance: Distance
   energy: Charged
   cost: Cost
-  now: now
+  cost_without_bonus: Cost without bonus
+  route_from: 'From %{place}'
+  route_to: 'To %{place}'
   drive: Driving
   charge_wallbox: Charging at the wallbox
   charge_offsite: Offsite charging
@@ -18,9 +24,7 @@ en:
   estimated: 'Time estimated, as recorded without an end'
   gap: The wallbox sent no readings for a while
   start_estimated: No readings in the hour before, so the start is estimated
-  soc_estimated: No readings in between, so the course is estimated
   start_assumed: No reading at the start of the drive, so the start is estimated from the distance
   window: No readings in between, the drive took place at some time in this window
   too_fast: The distance does not fit the duration, so the time is inexact
   started_before: Counts for the day on which it started
-  soc_value: 'SOC %{value} %'

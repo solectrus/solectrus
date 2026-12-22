@@ -1,8 +1,7 @@
 import type { Chart, Plugin } from 'chart.js';
 import { Chart as ChartJS } from 'chart.js';
 
-// The faint shade of the time after now, as on the timeline of the car page
-// (Car::DayTimeline::Component)
+// The faint shade of the time after now
 const COLOR_VAR = '--chart-now-shade';
 
 // The label sits this far above the chart area, in this color
@@ -19,6 +18,9 @@ interface NowShadeConfig {
   step?: number;
   // A word above the start of the shade, in the padding above the chart area
   label?: string;
+  // The top of the shade on the canvas (px), for a chart that draws above its
+  // chart area, too. Without it, the shade starts at the chart area.
+  top?: number;
 }
 
 /**
@@ -59,14 +61,10 @@ export function buildNowShadePlugin(
         if (x === undefined || !chartArea || x > chartArea.right) return;
 
         const left = Math.max(x, chartArea.left);
+        const top = config.top ?? chartArea.top;
         ctx.save();
         ctx.fillStyle = color;
-        ctx.fillRect(
-          left,
-          chartArea.top,
-          chartArea.right - left,
-          chartArea.bottom - chartArea.top,
-        );
+        ctx.fillRect(left, top, chartArea.right - left, chartArea.bottom - top);
         ctx.restore();
       },
       afterDatasetsDraw(chart: Chart) {

@@ -19,6 +19,19 @@ export function resolveColor(color?: string): string | undefined {
   return `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${rgb.a})`;
 }
 
+// The color that the page computes for a color of CSS, in a form that each
+// canvas draws
+export function computedColor(color: string): string {
+  const probe = document.createElement('div');
+  probe.style.display = 'none';
+  probe.style.color = color;
+  document.body.append(probe);
+  const computed = getComputedStyle(probe).color;
+  probe.remove();
+
+  return resolveColor(computed) ?? computed;
+}
+
 export function toRgb(color?: string): RgbColor | undefined {
   if (!color) return;
   return parseColor(color);

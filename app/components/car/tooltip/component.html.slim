@@ -4,17 +4,7 @@ template data-tooltip-target='html'
   - if title || parts.any?
     .tooltip-layout.tooltip-layout-table
       - if title
-        = render Ui::Tooltip::Header::Component.new(title:) do
-          / The lines stand close below the title. The first one, like the
-            time of a bar, stands on its own line, apart from the others, like
-            an address.
-          - if lines.any?
-            span class='flex max-w-72 flex-col justify-self-center text-center text-callout font-normal'
-              span.tabular-nums.text-fg-secondary = lines.first
-              - if lines.many?
-                span.mt-2.flex.flex-col.gap-0.5
-                  - lines.drop(1).each do |line|
-                    span.text-muted = line
+        = render Ui::Tooltip::Header::Component.new(title:)
       - if colored.any?
         .tooltip-group
           - colored.each do |part|

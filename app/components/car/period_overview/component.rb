@@ -1,5 +1,5 @@
-# The overview of a period or a day of the car page: what the cars charged
-# and what they drove, each as a card across the width (see
+# The overview of a period or a day of the car page: what the cars drove
+# and what they charged, each as a card across the width (see
 # Car::PeriodOverview::Card::Component), and below them the comparison with a
 # combustion car as a bar. Both cards have one height and share the height
 # of the page. Each figure of a period loads its chart beside the overview

@@ -1,13 +1,16 @@
 div class='flex h-full min-h-0 w-full flex-1 flex-col gap-3 lg:gap-4 lg:overflow-y-auto'
   - if report
-    = render Car::PeriodOverview::Charging::Component.new(report:, all:)
+    - charging = Car::PeriodOverview::Charging::Component.new(report:, all:)
     - if driving?
-      = render Car::PeriodOverview::Driving::Component.new(report:)
+      = render Car::PeriodOverview::Driving::Component.new(report:) do
+        = render charging
+    - else
+      = render charging
   - else
     / The placeholders share the box and the height of the cards: the
-      charging has one row of figures, the driving two
-    - (driving? ? 2 : 1).times do |index|
-      div class=[Car::PeriodOverview::Card::Component::BOX, 'animate-pulse motion-reduce:animate-none', Car::PeriodOverview::Card::Component.grow_class(index + 1)]
+      driving has two rows of figures, the charging one
+    - (driving? ? [2, 1] : [1]).each do |rows|
+      div class=[Car::PeriodOverview::Card::Component::BOX, 'animate-pulse motion-reduce:animate-none', Car::PeriodOverview::Card::Component.grow_class(rows)]
     / A phone has no bar of the savings (see
       Car::PeriodOverview::Comparison::Component)
     - if driving?

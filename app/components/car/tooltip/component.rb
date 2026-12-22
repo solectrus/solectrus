@@ -1,12 +1,10 @@
 # The tooltip of a figure of the overview (see Car::PeriodOverview::Component),
-# like the charged energy or the charging cost, and of a bar of the timeline
-# of a day (see Car::TimelineBar::Component). A bar has a title, and below it
-# its `lines`: first its time, then like the address of an offsite session.
-# The parts of its value are rows with the swatch of their color, and at
-# times their share. A part without a color, like the cost of the guest, is
-# a detail below them. Details of one `group` stand together, like the cost
-# and the cost per 100 km. The notes stand at the end, smaller than the
-# rows. Without parts, the notes are the whole tooltip.
+# like the charged energy or the charging cost. The parts of its value are
+# rows with the swatch of their color, and at times their share. A part
+# without a color, like the cost of the guest, is a detail below them. Details
+# of one `group` stand together, like the cost and the cost per 100 km. The
+# notes stand at the end, smaller than the rows. Without parts, the notes are
+# the whole tooltip.
 class Car::Tooltip::Component < ViewComponent::Base
   # A part of a value with the color of its part of a bar, a CSS color like
   # "var(--color-car-pv)", and its whole share in percent. Successive details
@@ -18,15 +16,14 @@ class Car::Tooltip::Component < ViewComponent::Base
   public_constant :Part
 
   # `parts` are Parts
-  def initialize(title: nil, lines: [], parts: [], notes: [])
+  def initialize(title: nil, parts: [], notes: [])
     super()
     @title = title
-    @lines = lines
     @parts = parts
     @notes = notes
   end
 
-  attr_reader :title, :lines, :parts, :notes
+  attr_reader :title, :parts, :notes
 
   def colored = parts.select(&:color)
 
