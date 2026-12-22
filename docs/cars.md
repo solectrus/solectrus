@@ -46,6 +46,9 @@ between charging and driving, because the car drives on energy of other days. A 
 | `Car::EnergySources`                | the driven energy and its cost split into PV, grid and offsite          |
 | `Car::Report`                       | the numbers of a timeframe, for the page and for its charts             |
 | `Car::DayTimeline`                  | the drives, the charging sessions and the state of charge of a day      |
+| `Car::DayTimeline::Readings`        | the readings of the cars on a day, for the timeline                     |
+| `Car::DayTimeline::Charges`         | the charging sessions of a day with their times, pauses and gaps        |
+| `Car::DayTimeline::Stays`           | the stops of a car at the places on a day                               |
 | `Car::Live`                         | the live values of the wallbox and of each car                          |
 | `Car::RangeEstimate`                | the range of a car without a range sensor                               |
 | `Car::AdminOnlyDays`                | the days that only the admin sees: today and yesterday                  |

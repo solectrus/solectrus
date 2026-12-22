@@ -116,7 +116,7 @@ module Car::Rules
   # Readings of the odometer without a rise over this time within a pause
   # tell that the car stood, also where the stop was too short for a visit.
   # So does a position at a place where the car can have stood for this time,
-  # up to the next reading elsewhere (see Car::DayTimeline#stays_of).
+  # up to the next reading elsewhere (see Car::DayTimeline::Stays).
   MIN_STOP = 10.minutes
   public_constant :MIN_STOP
 
