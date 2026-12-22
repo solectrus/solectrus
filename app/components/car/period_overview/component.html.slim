@@ -1,6 +1,6 @@
 div class='flex h-full min-h-0 w-full flex-1 flex-col gap-3 lg:gap-4 lg:overflow-y-auto'
   - if report
-    - charging = Car::PeriodOverview::Charging::Component.new(report:, all:)
+    - charging = Car::PeriodOverview::Charging::Component.new(report:, all:, timeline:)
     - if driving?
       = render Car::PeriodOverview::Driving::Component.new(report:) do
         = render charging

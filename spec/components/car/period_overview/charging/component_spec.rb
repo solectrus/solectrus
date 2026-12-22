@@ -1,5 +1,5 @@
 describe Car::PeriodOverview::Charging::Component, type: :component do
-  subject(:html) { render_inline(described_class.new(report:, all: true)) }
+  subject(:html) { render_inline(described_class.new(report:, all: true, timeline:)) }
 
   def sums(count: 0, **) = ChargingSession::Sums.empty.with(count:, rows: count, **)
 
@@ -24,6 +24,7 @@ describe Car::PeriodOverview::Charging::Component, type: :component do
 
   let(:wallbox) { sums(count: 12, kwh: 1924.0, kwh_grid: 767.0, cost: 312.0, cost_grid: 214.0) }
   let(:offsite) { sums(count: 7, kwh: 154.0, cost: 60.0) }
+  let(:timeline) { nil }
   let(:report) do
     instance_double(
       Car::Report,
@@ -229,6 +230,15 @@ describe Car::PeriodOverview::Charging::Component, type: :component do
           ],
         )
         expect(links.pluck('data-turbo-frame')).to eq(%w[modal modal])
+      end
+
+      context 'with a day whose readings rule out a charge' do
+        let(:timeline) { instance_double(Car::DayTimeline, charge_ruled_out?: true) }
+
+        it 'offers no new session' do
+          expect(card.text.squish).to eq('No charging sessions')
+          expect(card.css('a[href*="/charging_sessions/new"]')).to be_empty
+        end
       end
     end
 

@@ -12,7 +12,7 @@
     one report: the cards, or without an odometer the card of the charging
   = turbo_stream.update scoped_frame_id('stats'), method: :morph do
     div id="stats-overview-#{timeframe.id}" class='flex h-full w-full'
-      = render Car::PeriodOverview::Component.new(report: data, all: car.nil? && !car_selection.guest?, driving: driving?)
+      = render Car::PeriodOverview::Component.new(report: data, all: car.nil? && !car_selection.guest?, driving: driving?, timeline: day_timeline)
 
   / The timeline of a day, beside the cards, refreshes with the figures
   - if day_timeline

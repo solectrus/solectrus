@@ -166,6 +166,13 @@ module Car::Rules
   MIN_OFFSITE_RISE = 5
   public_constant :MIN_OFFSITE_RISE
 
+  # The most that a drive takes from the state of charge (percentage points
+  # per km), like a car with a small battery in winter. A drive that takes
+  # more than the fall between two readings can hide a charge (see
+  # Car::DayTimeline::NoCharge).
+  MAX_DRAIN = 1
+  public_constant :MAX_DRAIN
+
   # A smaller rise counts only while the car reports a connection, which
   # tells a short charge from noise (percentage points)
   MIN_CONNECTED_RISE = 3

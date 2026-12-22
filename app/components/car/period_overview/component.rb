@@ -16,14 +16,16 @@
 class Car::PeriodOverview::Component < ViewComponent::Base
   # `all` is whether the page shows "all" and not one selected car.
   # `driving` is whether the selected cars drive (see Car::Section).
-  def initialize(report: nil, all: false, driving: true)
+  # `timeline` is the Car::DayTimeline of a day.
+  def initialize(report: nil, all: false, driving: true, timeline: nil)
     super()
     @report = report
     @all = all
     @driving = driving
+    @timeline = timeline
   end
 
-  attr_reader :report, :all
+  attr_reader :report, :all, :timeline
 
   def driving? = @driving
 end

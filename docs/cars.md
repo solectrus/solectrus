@@ -989,6 +989,10 @@ These rules are decisions:
   nothing.
 - The card of the charging keeps its figures with 0 when the numbers leave out all its
   sessions, because its link names these sessions.
+- A period without charging offers the admin the form of a new session. A day does not offer
+  it when the readings of each car rule out a charge (`Car::DayTimeline::NoCharge`): the
+  state of charge does not rise by more than its noise, and no drive in a gap of the readings
+  can hide a charge.
 
 ### The day
 

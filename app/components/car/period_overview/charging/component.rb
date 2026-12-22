@@ -13,11 +13,13 @@
 class Car::PeriodOverview::Charging::Component < ViewComponent::Base
   include Car::ChartLink
 
-  # `all` is whether the page shows "all" and not one selected car
-  def initialize(report:, all: false)
+  # `all` is whether the page shows "all" and not one selected car.
+  # `timeline` is the Car::DayTimeline of a day.
+  def initialize(report:, all: false, timeline: nil)
     super()
     @report = report
     @all = all
+    @timeline = timeline
   end
 
   attr_reader :report
@@ -103,9 +105,10 @@ class Car::PeriodOverview::Charging::Component < ViewComponent::Base
   # Car::PeriodOverview::Card::Component#empty_only?).
   def empty = (Car::PeriodOverview::Card::Component::Empty.new(icon: 'charging-station', text: t('.none'), add:) if sources.none?)
 
-  # The admin adds a charge that no detection found
+  # The admin adds a charge that no detection found, but not on a day whose
+  # readings rule out a charge
   def add
-    return unless helpers.admin?
+    return if !helpers.admin? || @timeline&.charge_ruled_out?
 
     {
       href: helpers.new_cars_charging_session_path(return_to: sessions_path('offsite')),

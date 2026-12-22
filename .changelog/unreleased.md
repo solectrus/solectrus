@@ -36,6 +36,7 @@ Keep every section, an empty one included.
 - Forecasts are now drawn as solid lines instead of dashed ones, and the charts shade the time to come.
 - The car overview of a day now shows the state of charge as a large chart, with the drives and the charging sessions above it. Each has its distance or its energy beside it, and a zoom button shows the chart in the whole window.
 - The car overview shows the costs beside the charged energy and the distance, and Driving now stands above Charging. On a phone, a tap on either figure opens Charging or Driving.
+- The car overview of a day without charging no longer offers to add a charging session if the state of charge only falls.
 - The list of the charging sessions now shows the sessions at the wallbox and offsite together, with a filter by car and place.
 - The comparisons with a combustion car and with an oil or a gas heating now show how much of the savings the PV system brings, as "Saved by PV".
 - The details of a figure on a phone are shorter and follow one order: energy, money, calendar. The grid costs are split into base fee and energy costs, as on a desktop.

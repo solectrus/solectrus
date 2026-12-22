@@ -218,6 +218,42 @@ describe Car::DayTimeline do
     end
   end
 
+  describe '#charge_ruled_out?' do
+    before { Sensor::Config.setup(ENV.to_h.merge('INFLUX_SENSOR_CAR_BATTERY_SOC_1' => 'Trabant:soc')) }
+
+    after { Sensor::Config.setup(ENV) }
+
+    def stub_soc(today, next_day = [])
+      days = { at(0).to_date => today, at(0).to_date + 1 => next_day }
+      allow(ChargingSession::Curves).to receive(:new) do |(date), **|
+        instance_double(ChargingSession::Curves, cars: { date => { car_battery_soc_1: days[date] } }, wallbox: {}, wallbox_gaps: {})
+      end
+    end
+
+    it 'is true for a day on which the state of charge only falls' do
+      stub_soc([[at(0) - 1.hour, 50.0], [at(14), 49.0]])
+
+      expect(timeline).to be_charge_ruled_out
+    end
+
+    # The curve of the next day starts with the last reading before it
+    it 'is false for a charge after the last reading of the day' do
+      stub_soc([[at(0) - 1.hour, 50.0], [at(14), 49.0]], [[at(14), 49.0], [at(0) + 31.hours, 80.0]])
+
+      expect(timeline).not_to be_charge_ruled_out
+    end
+
+    it 'skips a value of the next day that is no reading' do
+      stub_soc([[at(0) - 1.hour, 50.0], [at(14), 49.0]], [[at(0) + 30.hours, 0.0], [at(0) + 31.hours, 80.0]])
+
+      expect(timeline).not_to be_charge_ruled_out
+    end
+
+    it 'is false for the guest, who has no car' do
+      expect(described_class.new(Timeframe.new('2025-12-28'), [], guest: true)).not_to be_charge_ruled_out
+    end
+  end
+
   # The cloud of the car sent its last state again and again until 10:45
   context 'with readings that repeat a stale state' do
     before do
