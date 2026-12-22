@@ -7,6 +7,13 @@ class Summary::Builder::Component < ViewComponent::Base
 
   attr_reader :timeframe, :missing_or_stale_days
 
+  # Why the days build again, or nil (see Summary::RebuildReason)
+  def reason
+    return @reason if defined?(@reason)
+
+    @reason = Summary::RebuildReason.for(missing_or_stale_days)
+  end
+
   # One request per day would spend most of its time on the request itself, so
   # a batch of days is built at once (see Sensor::Summarizer::CHUNK_SIZE) and
   # each chunk gets one frame. The frames only carry the requests, the bar

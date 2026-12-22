@@ -36,6 +36,23 @@ describe Summary::Builder::Component, type: :component do
     )
   end
 
+  it 'counts the days that it builds' do
+    expect(rendered.css('h1').text).to include('31')
+  end
+
+  it 'gives no reason without a change' do
+    expect(rendered.css('p')).to be_empty
+  end
+
+  Summary::RebuildReason::ALL.each do |reason|
+    it "tells the reason #{reason}" do
+      Summary::RebuildReason.reset(reason)
+
+      texts = YAML.load_file(Rails.root.join("app/components/summary/builder/component.#{I18n.locale}.yml"))
+      expect(rendered.css('p').text).to eq(texts.dig(I18n.locale.to_s, 'reasons', reason.to_s)).and be_present
+    end
+  end
+
   it 'shows the percentage and the time left below the bar' do
     expect(rendered.css('[data-sequential-frames-target=percent]')).to be_present
   end

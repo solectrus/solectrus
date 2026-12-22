@@ -16,11 +16,13 @@ module Price::Invalidation
   # The summaries of the days of a price entry before and after its change
   def self.price_changed(price)
     starts = [price.starts_at, price.starts_at_before_last_save].compact
-    if relevant_change?(price, starts) || dynamic_change?(price, starts)
-      delete(days_around(price, starts))
+    if dynamic_change?(price, starts)
+      delete(days_around(price, starts), reason: :dynamic_price)
+    elsif relevant_change?(price, starts)
+      delete(days_around(price, starts), reason: :price_tiers)
     elsif price.tiered? && price.saved_change_to_holidays?
       before, after = price.saved_change_to_holidays
-      delete(Price::Holiday.dates((before - after) | (after - before), days_around(price, starts)))
+      delete(Price::Holiday.dates((before - after) | (after - before), days_around(price, starts)), reason: :price_tiers)
     end
   end
 
@@ -91,8 +93,8 @@ module Price::Invalidation
   end
   private_class_method :days_around
 
-  def self.delete(dates)
-    Summary.where(date: dates).delete_all
+  def self.delete(dates, reason:)
+    Summary.invalidate!(dates, reason:)
   end
   private_class_method :delete
 

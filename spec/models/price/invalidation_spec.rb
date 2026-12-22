@@ -33,6 +33,15 @@ describe Price::Invalidation do
     expect(summary_dates).to eq([Date.new(2026, 2, 15), Date.new(2026, 6, 15)])
   end
 
+  # The progress of the build tells it to the user
+  it 'names the price tiers or the dynamic price as the reason' do
+    tiered.update!(windows: [{ tier: 2, day_type: 'weekday', from: '00:00', to: '07:00' }])
+    last.update!(dynamic: true)
+
+    expect(Summary::RebuildReason.for([Date.new(2026, 3, 15)])).to eq(:price_tiers)
+    expect(Summary::RebuildReason.for([Date.new(2026, 6, 15)])).to eq(:dynamic_price)
+  end
+
   it 'keeps the summaries when the windows come in another order' do
     windows = [
       { tier: 2, day_type: 'weekday', from: '00:00', to: '06:00', months: [1, 2, 3] },

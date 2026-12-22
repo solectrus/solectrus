@@ -398,7 +398,7 @@ If a sensor stores another aggregation, or calculates a stored value in another 
 summary_version '2026-10-16'
 ```
 
-`Sensor::SummaryInvalidator` adds the version to the mapping of the sensor. At the next start, the installations with the sensor build their summaries again. The other installations keep their summaries. The `version` of the invalidator itself rebuilds the summaries of all installations.
+`Sensor::SummaryInvalidator` adds the version to the mapping of the sensor. At the next start, the installations with the sensor build their summaries again. The other installations keep their summaries. The `version` of the invalidator itself rebuilds the summaries of all installations. The progress of the build tells the user the reason (`Summary::RebuildReason`).
 
 ### `requires_permission` - Permission Check
 

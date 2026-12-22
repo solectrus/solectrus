@@ -19,7 +19,7 @@ class Sensor::SummaryInvalidator
 
       if relevant_changes?(normalized_stored_config, normalized_current_config)
         # Existing summaries are no longer valid. Rebuild required.
-        Summary.reset!
+        Summary.reset!(reason: rebuild_reason(normalized_stored_config, normalized_current_config))
         log_line 'Configuration changed, rebuilding summaries is required'
       else
         # New sensors without history, removed sensors or other non-critical changes
@@ -96,6 +96,35 @@ class Sensor::SummaryInvalidator
     # Normalize config for comparison by converting to JSON and parsing back
     # This ensures consistent string keys and values regardless of source format
     config ? JSON.parse(config.to_json) : nil
+  end
+
+  # What the user sees as the reason of the rebuild (see
+  # Summary::RebuildReason). The first start has none.
+  private_class_method def self.rebuild_reason(old_config, new_config)
+    return if old_config.blank?
+
+    updated?(old_config, new_config) ? :update : :config
+  end
+
+  # Whether a new version of the app calculates in another way. A
+  # configuration without steps comes from a version before them.
+  private_class_method def self.updated?(old_config, new_config)
+    old_config['version'] != new_config['version'] || !old_config.key?('steps') ||
+      changed_step?(old_config, new_config) || changed_summary_version?(old_config, new_config)
+  end
+
+  # A sensor that reads the same field as before, but has another
+  # summary_version
+  private_class_method def self.changed_summary_version?(old_config, new_config)
+    old_sensors = old_config['sensors_in_summary'] || {}
+
+    new_config['sensors_in_summary'].any? do |name, value|
+      old = old_sensors[name]
+      next if old.nil? || old == value
+
+      mapping = Sensor::Config.mapping(name.to_sym)
+      old == mapping || old.start_with?("#{mapping}@")
+    end
   end
 
   private_class_method def self.relevant_changes?(old_config, new_config)

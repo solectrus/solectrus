@@ -45,6 +45,7 @@ Keep every section, an empty one included.
 - The battery savings no longer count the grid energy that the battery loses (#4832, #6250)
 - The base fee of an electricity price can now be negative, like with a high flat reduction of the grid fee (§ 14a EnWG module 1) (#6287)
 - The costs of a long timeframe, like a year, now load faster.
+- While the daily summaries are calculated, the page now tells the number of days and the reason, like an update or a changed dynamic price.
 - AI agents can no longer add or change a price of the tariffs, because a wrong price changes every cost from its start.
 
 ## Fixes

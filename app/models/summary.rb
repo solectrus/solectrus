@@ -24,7 +24,10 @@ class Summary < ApplicationRecord
   # The records of a step that come from the build alone go too (see
   # Summary::Steps.derived). They have no foreign key to summaries, so each
   # one gets a TRUNCATE of its own.
-  def self.reset!
+  #
+  # The `reason` is one of Summary::RebuildReason, or nil when there is nothing
+  # to tell.
+  def self.reset!(reason: nil)
     transaction do
       connection.execute(
         "TRUNCATE #{SummaryValue.quoted_table_name}, #{quoted_table_name}",
@@ -32,8 +35,17 @@ class Summary < ApplicationRecord
       Summary::Steps.derived.each do |model|
         connection.execute("TRUNCATE #{model.quoted_table_name}")
       end
+      Summary::RebuildReason.reset(reason)
     end
     Rails.cache.clear
+  end
+
+  # Removes the summaries of the given days, so the next build makes them
+  # again. Each argument is a range or a list of days. Days without a summary
+  # get no reason, because the change did not remove them.
+  def self.invalidate!(*days, reason:)
+    removed = days.reject { where(date: it).delete_all.zero? }
+    Summary::RebuildReason.add(reason, removed.map { it.min..it.max })
   end
 
   # Whether every day of the dates has a summary, from the installation to

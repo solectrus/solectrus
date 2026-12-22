@@ -69,6 +69,46 @@ describe Sensor::SummaryInvalidator do
       end
     end
 
+    # The progress of the build tells it to the user
+    describe 'the reason of the rebuild' do
+      subject(:reason) do
+        validation
+        Summary::RebuildReason.for([Date.yesterday])
+      end
+
+      let(:sensors) { current_config[:sensors_in_summary] }
+
+      it 'has none at the first start' do
+        Setting.summary_config = {}
+        expect(reason).to be_nil
+      end
+
+      it 'is an update for another version of the configuration' do
+        Setting.summary_config = current_config.merge(version: '2020-01-01')
+        expect(reason).to eq(:update)
+      end
+
+      it 'is an update for another version of a step' do
+        Setting.summary_config = current_config.merge(steps: current_config[:steps].merge('charging_sessions' => -1))
+        expect(reason).to eq(:update)
+      end
+
+      it 'is an update for a sensor that had no summary_version' do
+        Setting.summary_config = current_config.merge(sensors_in_summary: sensors.merge(car_battery_soc_1: Sensor::Config.mapping(:car_battery_soc_1)))
+        expect(reason).to eq(:update)
+      end
+
+      it 'is the configuration for a sensor that reads another field' do
+        Setting.summary_config = current_config.merge(sensors_in_summary: sensors.merge(car_battery_soc_1: 'Wartburg:soc@2020-01-01'))
+        expect(reason).to eq(:config)
+      end
+
+      it 'is the configuration for another time zone' do
+        Setting.summary_config = current_config.merge(time_zone: 'Australia/Sydney')
+        expect(reason).to eq(:config)
+      end
+    end
+
     # The summaries store the money of a dynamic price at the prices of its
     # sensor
     context 'when a sensor of the spot prices reads another field' do

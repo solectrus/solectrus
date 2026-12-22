@@ -27,7 +27,7 @@ class Car::PeriodChange
 
     release_sessions
     car.place_visits.where.not(date: car.active_from..car.active_until).delete_all
-    days.each { Summary.where(date: it).delete_all }
+    Summary.invalidate!(*days, reason: :car)
   end
 
   private

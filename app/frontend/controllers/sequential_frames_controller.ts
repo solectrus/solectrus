@@ -6,17 +6,22 @@ import { appLocale } from '@/utils/locale';
 const FIRST_DAY_MS = 150;
 const FINAL_MS = 250;
 
+// Below this time left, nobody could read the reason of the build
+const REASON_MIN_SECONDS = 5;
+
 // Loads the frames of the Summary::Builder one after the other. Each frame
 // builds a chunk of days, and the bar, the percentage and the time left follow
 // the days already built. The page loads again when the last frame is done.
 export default class extends Controller {
-  static readonly targets = ['bar', 'fill', 'percent', 'remaining'];
+  static readonly targets = ['bar', 'fill', 'percent', 'remaining', 'reason'];
 
   declare readonly barTarget: HTMLElement;
   declare readonly fillTarget: HTMLElement;
   declare readonly percentTarget: HTMLElement;
   declare readonly remainingTarget: HTMLElement;
+  declare readonly reasonTarget: HTMLElement;
   declare readonly hasPercentTarget: boolean;
+  declare readonly hasReasonTarget: boolean;
 
   static readonly values = {
     reloadOnComplete: {
@@ -141,11 +146,20 @@ export default class extends Controller {
   // the estimate goes up only with a clear change. Otherwise it would go up
   // and down from frame to frame.
   showRemaining(seconds: number) {
+    if (seconds >= REASON_MIN_SECONDS) this.showReason();
+
     if (seconds > this.shownSeconds && seconds < this.shownSeconds * 1.25)
       seconds = this.shownSeconds;
     this.shownSeconds = seconds;
 
     this.remainingTarget.textContent = this.remainingText(seconds);
+  }
+
+  // The reason keeps its place while it is hidden, so nothing moves. Once
+  // shown, it stays.
+  showReason() {
+    if (this.hasReasonTarget)
+      this.reasonTarget.classList.remove('invisible', 'opacity-0');
   }
 
   remainingText(seconds: number) {

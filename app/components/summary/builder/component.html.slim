@@ -8,7 +8,13 @@
   / A page builds a day or two itself (see Sensor::Summarizer.build_few), so
     the days here are always enough for a progress bar
   .h-full.flex.flex-col.gap-8.items-center.justify-center.text-center.py-20
-    = render Ui::Heading::Component.new(level: :section, tag: :h1, id: 'summary-builder-title').with_content(t('.title'))
+    / The title counts the days of this page, because the other days build
+      when a page shows them. The reason shows only when the build takes long
+      enough to read it (see sequential_frames_controller.ts).
+    .flex.flex-col.gap-2.items-center
+      = render Ui::Heading::Component.new(level: :section, tag: :h1, id: 'summary-builder-title').with_content(t('.title', days: helpers.number_with_delimiter(missing_or_stale_days.size)))
+      - if reason
+        p class='invisible opacity-0 transition-opacity duration-300 motion-reduce:transition-none text-callout text-muted text-balance lg:text-body' data-sequential-frames-target='reason' = t(".reasons.#{reason}")
 
     .w-full.max-w-md.flex.flex-col.gap-2
       .h-2.rounded-full.overflow-hidden.bg-line[

@@ -22,6 +22,10 @@ class Setting < RailsSettings::Base
   field :operator_name, type: :string
 
   field :summary_config, type: :json, default: {}
+
+  # Why days of the summaries build again (see Summary::RebuildReason)
+  field :summary_rebuilds, type: :json, default: []
+
   field :sensor_names, type: :hash, default: {}
   field :inverter_as_total, type: :boolean, default: true
 

@@ -11,7 +11,7 @@ class SummariesController < ApplicationController
   end
 
   def reset
-    Summary.reset!
+    Summary.reset!(reason: :reset)
 
     flash.now[:notice] = t('settings.system.summaries.reset.flash')
 

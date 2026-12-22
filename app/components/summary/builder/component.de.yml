@@ -1,5 +1,13 @@
 de:
-  title: Tageszusammenfassungen berechnen…
+  title: '%{days} Tage werden berechnet…'
+  reasons:
+    update: 'Grund: Ein Update hat die Berechnung verbessert'
+    config: 'Grund: Sensoren oder Zeitzone wurden anders konfiguriert'
+    dynamic_price: 'Grund: Ein dynamischer Preis wurde in den Einstellungen geändert'
+    price_tiers: 'Grund: Die Preisstufen wurden in den Einstellungen geändert'
+    car: 'Grund: Ein Auto ist neu oder hat einen anderen Nutzungszeitraum'
+    home: 'Grund: Das Zuhause der Autos wurde geändert'
+    reset: 'Grund: Die Zusammenfassungen wurden in den Einstellungen zurückgesetzt'
   remaining:
     less_than_a_minute: Weniger als eine Minute
     minute: Etwa eine Minute

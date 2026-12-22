@@ -108,7 +108,7 @@ class Car < ApplicationRecord
           # added sensor (see Sensor::SummaryInvalidator).
           if inserted.rows.any?
             dates = ChargingSession.unassigned.where(assigned_manually: false).map(&:date).uniq
-            Summary.where(date: dates).delete_all
+            Summary.invalidate!(dates, reason: :car)
           end
           cars = where(id: numbers).ordered.to_a
         end

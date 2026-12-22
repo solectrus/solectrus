@@ -13,9 +13,9 @@
 class Place::HomeChange
   def call
     days = changed_days
-    return Summary.reset! unless days
+    return Summary.reset!(reason: :home) unless days
 
-    days.each { Summary.where(date: it).delete_all }
+    Summary.invalidate!(*days, reason: :home)
   end
 
   private

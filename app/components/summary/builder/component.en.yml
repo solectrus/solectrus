@@ -1,5 +1,13 @@
 en:
-  title: Calculating daily summaries…
+  title: 'Calculating %{days} days…'
+  reasons:
+    update: 'Reason: An update has improved the calculation'
+    config: 'Reason: The sensors or the time zone were configured differently'
+    dynamic_price: 'Reason: A dynamic price was changed in the settings'
+    price_tiers: 'Reason: The price tiers were changed in the settings'
+    car: 'Reason: A car is new or has another period of use'
+    home: 'Reason: The home of the cars was changed'
+    reset: 'Reason: The summaries were reset in the settings'
   remaining:
     less_than_a_minute: Less than a minute
     minute: About one minute
