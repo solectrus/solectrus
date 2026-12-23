@@ -24,6 +24,10 @@ module Sensor
 
           private
 
+          # The daily summaries hold the values also without the permission (see
+          # Sensor::Config#sensors_for_build)
+          def check_policy? = false
+
           def build_flux_query
             <<~FLUX
               commonQuery =

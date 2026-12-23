@@ -22,6 +22,10 @@ module Sensor
 
           private
 
+          # The daily summaries hold the values also without the permission (see
+          # Sensor::Config#sensors_for_build)
+          def check_policy? = false
+
           def parse_flux_result(flux_result)
             result = {}
 

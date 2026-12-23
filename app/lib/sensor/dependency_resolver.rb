@@ -37,9 +37,9 @@ class Sensor::DependencyResolver
   end
 
   # Check if all sensors in this resolver are available (aka "configured")
-  def available?
+  def available?(check_policy: true)
     collect_all_sensors.all? do |sensor_name|
-      Sensor::Config.exists?(sensor_name)
+      Sensor::Config.exists?(sensor_name, check_policy:)
     end
   end
 

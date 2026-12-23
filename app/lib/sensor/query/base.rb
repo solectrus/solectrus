@@ -214,8 +214,11 @@ module Sensor
       end
 
       def sensor_available?(name)
-        Sensor::DependencyResolver.new(name, context: query_type).available?
+        Sensor::DependencyResolver.new(name, context: query_type).available?(check_policy: check_policy?)
       end
+
+      # Whether the query leaves out the sensors without the permission
+      def check_policy? = true
 
       # Create a series-level accessor for a calculated sensor: the value each
       # point computed, keyed by the instant that point was built for. Series

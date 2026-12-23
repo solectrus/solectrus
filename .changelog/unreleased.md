@@ -50,6 +50,7 @@ Keep every section, an empty one included.
 
 ## Fixes
 
+- The daily summaries now also contain the grid shares of the consumers when the sponsor features are locked. Before, they were missing for these days after a later sponsorship. A reset of the summaries in the system settings adds them to past days.
 - The costs and the revenue of a timeframe of hours, like the last 24 hours, now use the right prices when a new price starts within it. Before, the prices of today applied throughout.
 - A new car now gets the wallbox charges of its whole period of use. Before, charges from the time before it was added could stay unassigned (#6256)
 - The charts of the last hour now show a consumer like a wallbox in full when its source sends a value only on a change, like Home Assistant. Before, it showed only as short peaks (#6260)
