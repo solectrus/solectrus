@@ -30,7 +30,6 @@
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
     "@size-limit/file": "^14.3.0",
     "@tailwindcss/forms": "^0.5.11",
-    "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.5",
     "@types/luxon": "^3.7.6",
     "@types/sinon": "^22.0.2",

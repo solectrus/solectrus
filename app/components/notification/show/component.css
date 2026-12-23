@@ -1,0 +1,71 @@
+/*
+ * Notification::Show::Component: the body of a notification. It is HTML from
+ * solectrus.de, so its elements carry no classes and take their look from here.
+ *
+ * The size stays at 16px on every screen, as this is the one text on the page
+ * a user reads from end to end. The line height is generous for the same
+ * reason. The line width comes from the narrow modal panel.
+ */
+.notification-body {
+  @apply text-body text-fg-secondary leading-7;
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply text-headline mt-6 mb-2 leading-snug font-semibold;
+  }
+
+  p,
+  ul,
+  ol {
+    @apply my-4;
+  }
+
+  ul,
+  ol {
+    @apply ps-6.5;
+  }
+
+  ul {
+    @apply list-disc;
+  }
+
+  ol {
+    @apply list-decimal;
+  }
+
+  li {
+    @apply marker:text-link my-1.5 ps-1.5;
+  }
+
+  a {
+    @apply text-link decoration-link/40 font-medium break-words underline underline-offset-2;
+  }
+
+  strong {
+    @apply font-semibold;
+  }
+
+  code {
+    @apply text-[0.875em] leading-none font-semibold;
+  }
+
+  pre {
+    @apply my-6 overflow-x-auto;
+  }
+
+  blockquote {
+    @apply border-line my-6 border-s-4 ps-4 italic;
+  }
+
+  hr {
+    @apply border-line my-12;
+  }
+
+  img {
+    @apply my-8;
+  }
+}

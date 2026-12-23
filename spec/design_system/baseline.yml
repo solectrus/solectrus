@@ -31,7 +31,7 @@ components/insights:
 components/nav:
   own_look: 1
 components/notification:
-  off_scale_text: 2
+  off_scale_text: 1
   own_look: 2
 components/place:
   own_look: 1
