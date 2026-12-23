@@ -165,6 +165,8 @@ describe Sensor::Query::Latest do
     end
 
     context 'with car_battery_soc_1, which is a state' do
+      let(:last_reading) { 90.minutes.ago }
+
       before do
         influx_batch do
           add_influx_point(
@@ -172,7 +174,7 @@ describe Sensor::Query::Latest do
             fields: {
               soc: 60.0,
             },
-            time: 90.minutes.ago,
+            time: last_reading,
           )
         end
         stub_feature(:car)
@@ -190,7 +192,7 @@ describe Sensor::Query::Latest do
         result = described_class.new(%i[car_battery_soc_1 house_power]).call
 
         expect(result.car_battery_soc_1).to eq(60.0)
-        expect(result.time_for(:car_battery_soc_1)).to be_within(1.second).of(90.minutes.ago)
+        expect(result.time_for(:car_battery_soc_1)).to be_within(1.second).of(last_reading)
       end
 
       # The maximum range divides the range by the state of charge, so both
