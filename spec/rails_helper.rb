@@ -75,7 +75,11 @@ RSpec.configure do |config|
   # System tests have read-only access to shared InfluxDB and Postgres data
   config.around(:each, type: :system) do |example|
     self.use_transactional_tests = false
-    example.run
+    # rspec-rails runs every example in the Rails executor, which turns on the
+    # query cache. The server thread writes through its own connection, and that
+    # does not clear the cache of the test thread. Without the cache, an example
+    # always reads what the page has just saved.
+    ActiveRecord::Base.uncached { example.run }
   end
 
   # Seed prices and settings once for the entire test suite.
