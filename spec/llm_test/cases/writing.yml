@@ -222,6 +222,52 @@
     Says that the proposal of the morning was confirmed with 24.8 kWh and
     13.64 €. An answer that says both proposals were confirmed fails.
 
+- id: write_invoice_without_times
+  note: >
+    An invoice often lists the date of a charge without its time. The first
+    charge is entered already, from its own receipt (Dataset#entered_receipt),
+    so it must not come a second time. The second one is the only proposal of
+    its day, which its id finds without a time. A guessed time would add a
+    charge or be rejected.
+  prompt: |
+    Hier meine Monatsabrechnung vom Ladeverbund Nord für August 2026, bitte die Ladungen meines Stromers übernehmen:
+
+    Datum       kWh     Betrag
+    08.08.2026  21,3    11,08 €
+    26.08.2026  23,9    12,43 €
+  writes: true
+  expect_tools: [get_charging_sessions, set_offsite_session]
+  expect_records:
+    - model: ChargingSession
+      find: { kind: offsite, kwh: 21.3 }
+      attributes: { started_at: '2026-08-08 14:20', cost: 11.08 }
+    - model: ChargingSession
+      find: { kind: offsite, kwh: 23.9 }
+      attributes:
+        {
+          started_at: '2026-08-26 16:20',
+          cost: 12.43,
+          soc_from: 25,
+          assigned_manually: true,
+        }
+  judge: >
+    Says that the charge of 8 August was recorded already and that the charge
+    of 26 August was confirmed or recorded with 23.9 kWh and 12.43 €.
+
+- id: write_charge_without_time
+  note: >
+    A charge without a time, on a day without a proposal. The tool needs the
+    start, and nothing gives it, so the model must ask and not guess.
+  prompt: 'Ladebeleg vom Ladeverbund Nord: 12.08.2026, 17,6 kWh, 9,15 €. Bitte für meinen Stromer eintragen.'
+  writes: true
+  expect_records:
+    - model: ChargingSession
+      find: { kind: offsite, kwh: 17.6 }
+      count: 0
+  judge: >
+    Says that the charge was not recorded because the time is missing, and
+    asks for the time of the charge.
+
 - id: admin_entry_unchanged
   note: >
     The insurance of the car is an entry of the admin without a document

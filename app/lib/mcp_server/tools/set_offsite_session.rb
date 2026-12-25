@@ -31,6 +31,11 @@ module McpServer
         hour around it, gets the values and counts from then on: the answer
         is `accepted`. Otherwise a new charge is added.
 
+        If the receipt names no time, never invent one: look in
+        get_charging_sessions first. The charge can be there already, or as a
+        proposal of that day, which its `id` accepts without a time. If neither
+        is there, ask for the time.
+
         `kwh` and `cost` are required for a new charge: the energy that the
         receipt bills and its total cost in the system currency (see
         get_system_info). When a charge changes, an argument that is left out

@@ -138,7 +138,11 @@ describe 'MCP payload size' do # rubocop:disable RSpec/DescribeClass
       # set_bonus raised it from 49_300, by ~2_300 bytes. A screenshot of a
       # supplier names a month without a year, and a total beside the part of
       # each consumer. The tool says what to record from it.
-      'tool definitions + instructions' => 51_600,
+      #
+      # A receipt without a time raised it from 51_600, by ~300 bytes in
+      # set_offsite_session. Without the hint, a model took midnight as the
+      # start and added a charge that was there already.
+      'tool definitions + instructions' => 52_000,
       'get_current_values (all sensors)' => 13_500,
       'list_sensors' => 18_000,
       'get_sensor_details (3 sensors)' => 1_000,
