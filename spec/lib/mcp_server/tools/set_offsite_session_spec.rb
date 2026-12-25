@@ -109,6 +109,51 @@ describe McpServer::Tools::SetOffsiteSession do
       expect(data[:entry]).to include(soc_from: 30.0, soc_to: 70.0, kwh: 31.2)
       expect(proposal.reload).to have_attributes(origin: 'mcp', assigned_manually: true, cost: 18.4)
     end
+
+    it 'accepts the proposal by its id, and a second call changes nothing' do
+      expect(answer(**receipt, id: proposal.id)).to include(result: 'accepted')
+      expect(proposal.reload).to have_attributes(origin: 'mcp', assigned_manually: true, cost: 18.4, soc_from: 30)
+
+      expect(answer(**receipt, id: proposal.id)).to include(result: 'unchanged')
+    end
+
+    it 'keeps the car and the time of the proposal when the call gives its id alone' do
+      expect(answer(id: proposal.id, kwh: 31.2, cost: 18.4)).to include(result: 'accepted')
+      expect(proposal.reload).to have_attributes(car_id: 1, started_at: Time.zone.parse('2026-06-15T07:50:00Z'), kwh: 31.2)
+    end
+
+    it 'rejects the id of a proposal at another time, and keeps each proposal' do
+      other = proposal.dup.tap { it.assign_attributes(started_at: proposal.started_at + 8.hours, ended_at: proposal.ended_at + 8.hours) }
+      other.save!(validate: false)
+      other.update_columns(assigned_manually: false) # rubocop:disable Rails/SkipsModelValidations
+
+      expect(error(**receipt, id: other.id)).to include("proposal #{other.id} is a charge of car 1 at 2026-06-15T17:50:00+02:00")
+      expect(ChargingSession.proposals).to contain_exactly(proposal, other)
+    end
+
+    it 'rejects the id of a proposal of another car' do
+      Car.create!(id: 2, active_from: Date.new(2025, 1, 1))
+      allow(Car).to receive(:configured).and_return(Car.find([1, 2]))
+
+      expect(error(**receipt, car: 2, id: proposal.id)).to include('does not fit the car or the time')
+      expect(proposal.reload).to be_proposal
+    end
+
+    it 'needs the cost to accept the proposal by its id' do
+      expect(error(id: proposal.id, kwh: 31.2)).to include("cost can't be blank")
+      expect(proposal.reload).to be_proposal
+    end
+
+    it 'does not accept a dismissed proposal by its id' do
+      proposal.dismiss!
+
+      expect(error(**receipt, id: proposal.id)).to include("No entry #{proposal.id} to change")
+    end
+
+    it 'finds the proposal by its time for an id of null' do
+      expect { described_class.input_schema.validate_arguments({ **receipt, id: nil }) }.not_to raise_error
+      expect(answer(**receipt, id: nil)).to include(result: 'accepted')
+    end
   end
 
   context 'with a charge in the time' do

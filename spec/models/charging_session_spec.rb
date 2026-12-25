@@ -1066,5 +1066,50 @@ describe ChargingSession do
       expect(session).to be_new_record
       expect(session).to have_attributes(kind: 'offsite', car:)
     end
+
+    # A record that names the proposal by its id must fit it by the same rule
+    # (see #fits_charge?)
+    describe 'the margin around a proposal' do
+      let!(:found) { proposal(at(10), at(11)) }
+
+      [
+        ['ends just within the margin before it', [8, 30], [9, 1], true],
+        ['ends at the margin before it', [8, 30], [9, 0], false],
+        ['starts just within the margin after it', [11, 59], [12, 30], true],
+        ['starts at the margin after it', [12, 0], [12, 30], false],
+      ].each do |label, from, to, fits|
+        it "#{fits ? 'fits' : 'does not fit'} a charge that #{label}" do
+          times = { started_at: at(*from), ended_at: at(*to) }
+
+          expect(found.fits_charge?(car:, **times)).to be(fits)
+          expect(described_class.for_charge(car:, **times) == found).to be(fits)
+        end
+      end
+    end
+  end
+
+  describe '#fits_charge?' do
+    let(:start) { Time.zone.local(2026, 6, 15, 10) }
+    let(:proposal) { described_class.new(kind: :offsite, origin: :detection, car:, started_at: start, ended_at: start + 1.hour) }
+
+    it 'fits without a car and a time' do
+      expect(proposal.fits_charge?).to be(true)
+    end
+
+    it 'does not fit another car' do
+      expect(proposal.fits_charge?(car: Car.new(id: 2))).to be(false)
+    end
+
+    it 'takes the end alone as the time of the charge' do
+      expect(proposal.fits_charge?(ended_at: start + 90.minutes)).to be(true)
+      expect(proposal.fits_charge?(ended_at: start + 3.hours)).to be(false)
+    end
+
+    it 'takes the start of a proposal without an end as its time' do
+      proposal.ended_at = nil
+
+      expect(proposal.fits_charge?(started_at: start + 59.minutes)).to be(true)
+      expect(proposal.fits_charge?(started_at: start + 1.hour)).to be(false)
+    end
   end
 end

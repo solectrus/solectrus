@@ -26,13 +26,14 @@ module McpServer
       # arguments that it gives. `needed` are the arguments that a call
       # without it needs, because they find or add the entry (see
       # #require_without_id). The schema cannot require them only without
-      # `id`, so the description names them.
-      def self.id_property(*needed)
+      # `id`, so the description names them. `entry` says which entries the
+      # id can name. A client that fills in each field gives null for no id.
+      def self.id_property(*needed, entry: 'an entry with origin mcp')
         {
-          type: 'integer',
+          type: %w[integer null],
           minimum: 1,
           description:
-            'The id of an entry with origin mcp, from an answer or a list: the call ' \
+            "The id of #{entry}, from an answer or a list: the call " \
             'changes only the arguments that it gives, the others keep their ' \
             "value. Without id, give #{needed.to_sentence(locale: :en)}.",
         }

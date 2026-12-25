@@ -75,6 +75,7 @@ Keep every section, an empty one included.
 - The map of the car now tells when it could not be loaded. Before, the box stayed empty.
 - The pages with the data of today now open reliably with the odometer of a car. Before, they could show an error now and then.
 - The app is now easier to use with a keyboard and a screen reader, and shows less motion when the system asks for it. Before, the keyboard focus was often invisible and some names were missing.
+- An AI agent can now confirm a proposed charging session when it names the session by its id. Before, this gave an error (#6384)
 
 ## Maintenance
 

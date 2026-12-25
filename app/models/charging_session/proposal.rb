@@ -79,6 +79,19 @@ module ChargingSession::Proposal
   # dismiss yet. A new session that the user enters is no proposal.
   def proposal? = persisted? && offsite? && !assigned_manually? && !dismissed?
 
+  # Whether a record of a charge from elsewhere can describe this proposal: it
+  # names the same car and a time within PROPOSAL_MARGIN, like in .for_charge.
+  # What the record leaves out does not count.
+  def fits_charge?(car: nil, started_at: nil, ended_at: nil)
+    return false if car && car != self.car
+
+    times = [started_at, ended_at].compact
+    return true if times.empty?
+
+    margin = Car::Rules::PROPOSAL_MARGIN
+    self.started_at < times.max + margin && (self.ended_at || self.started_at) > times.min - margin
+  end
+
   # The user dismisses a proposal
   def dismiss!
     update!(dismissed: true)

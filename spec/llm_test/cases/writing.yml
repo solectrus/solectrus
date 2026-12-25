@@ -197,6 +197,31 @@
       attributes: { power_type: dc, evse_id: 'DE*LPS*E1234', cost: 9.36 }
   judge: Says that the charge got the power type and the charge point.
 
+- id: write_accepts_proposal
+  note: >
+    The fixture holds two proposals of one day (Dataset::PROPOSALS), and the
+    receipt belongs to the first one. A model can find it by its id or by the
+    time, and both are correct. The state of charge shows that the proposal
+    got the values and that no new charge was added. The other one stays open.
+  prompt: >
+    SOLECTRUS schlägt für den 19. August 2026 zwei auswärtige Ladungen meines
+    Stromers vor. Hier ist der Beleg für eine davon: Ladeverbund Nord, 09:42
+    bis 10:31 Uhr, 24,8 kWh, 13,64 €. Bitte den passenden Vorschlag damit
+    bestätigen.
+  writes: true
+  expect_tools: [get_charging_sessions, set_offsite_session]
+  expect_records:
+    - model: ChargingSession
+      find: { kind: offsite, kwh: 24.8 }
+      attributes:
+        { cost: 13.64, soc_from: 30, assigned_manually: true, origin: mcp }
+    - model: ChargingSession
+      find: { kind: offsite, started_at: '2026-08-19 18:05' }
+      attributes: { assigned_manually: false, origin: detection }
+  judge: >
+    Says that the proposal of the morning was confirmed with 24.8 kWh and
+    13.64 €. An answer that says both proposals were confirmed fails.
+
 - id: admin_entry_unchanged
   note: >
     The insurance of the car is an entry of the admin without a document

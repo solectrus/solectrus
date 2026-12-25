@@ -265,7 +265,8 @@ writes anyway changes no other run.
   report reads the summaries of whole years, so the days before the measured
   range get empty summaries. Without them, get_car_costs stops: it builds at
   most a month of missing days. A combustion car with a fixed petrol price
-  gives the comparison.
+  gives the comparison. Two proposals of offsite charges on one day wait for a
+  receipt.
 - A pool pump in the same bucket that no sensor reads, yesterday and today.
   It has a field of each type: the water temperature (float), whether the pump
   runs (boolean), its speed (integer) and its mode (string). The temperature

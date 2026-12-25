@@ -84,7 +84,7 @@ module McpServer
             description: 'The address of the station, e.g. "Main Street 15, 12345 Town".',
           },
           note: Recording::NOTE_PROPERTY,
-          id: Recording.id_property(*NEEDED),
+          id: Recording.id_property(*NEEDED, entry: 'a proposal or of an entry with origin mcp'),
         },
       )
       writes idempotent: true, destructive: true
@@ -113,7 +113,7 @@ module McpServer
         car = car_of(args)
         times = times_of(args)
 
-        session = id ? own_entry(ChargingSession.offsite, id) : ChargingSession.for_charge(car:, **times)
+        session = id ? session_of(id, car:, **times) : ChargingSession.for_charge(car:, **times)
         proposal = session.proposal?
         previous = ChargingSessions.serialize(session) if session.persisted?
 
@@ -124,6 +124,20 @@ module McpServer
 
         { result:, entry: ChargingSessions.serialize(session), previous: (previous if result.in?(%w[updated accepted])) }.compact
       end
+
+      # The session of an id: an open proposal, which the call accepts, or a
+      # charge that an AI agent entered. The build found the car and the time
+      # of a proposal, so a call with others means another charge.
+      def self.session_of(id, **charge)
+        proposal = ChargingSession.proposals.find_by(id:)
+        return own_entry(ChargingSession.offsite, id) unless proposal
+        return proposal if proposal.fits_charge?(**charge)
+
+        raise ArgumentError,
+              "Nothing was saved: proposal #{id} is a charge of car #{proposal.car_id} at #{proposal.started_at.iso8601}, " \
+              'which does not fit the car or the time of the call. Without id, the car and the time find the charge.'
+      end
+      private_class_method :session_of
 
       # The times that the call gives
       def self.times_of(args)

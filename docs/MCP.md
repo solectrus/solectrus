@@ -370,8 +370,9 @@ The rules for the tools that write:
   it gives, also the values that find the entry, like its date or its
   category. The other values stay. This works only for an entry that a client
   wrote and the admin has not saved since, so a client can correct its own
-  mistake but not an entry that the admin checked. Without `id`, a call must
-  give the values that find an entry.
+  mistake but not an entry that the admin checked. The one exception is an open
+  proposal of a charge (see `set_offsite_session` below). Without `id`, or with
+  `null`, a call must give the values that find an entry.
 
 Three tools write a payment:
 
@@ -427,6 +428,10 @@ session (see [cars.md](cars.md#proposals)):
   the receipt. It keeps its state of charge and counts from then on. The
   answer is `accepted`.
 - Else, the tool adds a session.
+
+The `id` of an open proposal, from `get_charging_sessions`, also finds it. The
+answer is `accepted` too. If the call gives another car, or a time more than an
+hour away from the proposal, the tool rejects it and saves nothing.
 
 The address of the receipt goes through the same lookup as in the form. The
 answer gives the address and the position only when the admin allows

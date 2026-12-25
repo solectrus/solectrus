@@ -288,11 +288,13 @@ module LlmTest
     # A wallbox session of the car on each day of last month, and an offsite
     # charge that an AI agent entered in an earlier conversation. That one
     # lies two months back, so no figure of last month counts it, and the
-    # cases of cases/writing.yml correct it by its id.
+    # cases of cases/writing.yml correct it by its id. Two proposals of one
+    # day wait for a receipt.
     def seed_sessions!
       ChargingSession.delete_all
       ChargingSession.insert_all!(car_days.map { car_session(_1) })
       ChargingSession.insert_all!([own_charge])
+      ChargingSession.insert_all!(PROPOSALS.map { proposal(**_1) })
     end
 
     OWN_CHARGE = { provider: 'Ladepark Süd', kwh: 19.5, cost: 9.36 }.freeze
@@ -302,6 +304,19 @@ module LlmTest
       started_at = ((today << 2).beginning_of_month + 20).in_time_zone.change(hour: 17, min: 40)
 
       { kind: 'offsite', origin: 'mcp', assigned_manually: true, car_id: 1, started_at:, ended_at: started_at + 50.minutes, **OWN_CHARGE, created_at: now, updated_at: now }
+    end
+
+    # The day is fixed, because the receipt in cases/writing.yml names it. No
+    # other case asks for a charge of this day.
+    PROPOSALS = [
+      { from: '2026-08-19 09:35', to: '2026-08-19 10:40', soc_from: 30, soc_to: 70 },
+      { from: '2026-08-19 18:05', to: '2026-08-19 19:10', soc_from: 45, soc_to: 80 },
+    ].freeze
+    public_constant :PROPOSALS
+
+    # A charge that the build found and nobody confirmed
+    def proposal(from:, to:, **soc)
+      { kind: 'offsite', origin: 'detection', assigned_manually: false, car_id: 1, started_at: Time.zone.parse(from), ended_at: Time.zone.parse(to), **soc, created_at: now, updated_at: now }
     end
 
     # One price each week, as the collector writes them, from before the
