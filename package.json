@@ -21,7 +21,7 @@
     "chartjs-plugin-crosshair": "^2.0.0",
     "chartjs-plugin-zoom": "^3.0.2",
     "luxon": "^3.7.2",
-    "maplibre-gl": "^6.22.0"
+    "maplibre-gl": "^6.23.1"
   },
   "devDependencies": {
     "@fortawesome/fontawesome-svg-core": "^7.3.1",
