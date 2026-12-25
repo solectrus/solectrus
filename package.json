@@ -38,7 +38,7 @@
     "sinon": "^22.1.0",
     "size-limit": "^14.3.0",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.4.4",
+    "vite": "^8.4.5",
     "vite-plugin-compression2": "^2.5.4"
   },
   "size-limit": [
