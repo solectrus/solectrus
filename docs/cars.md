@@ -500,8 +500,9 @@ build.
 A receipt that an AI client enters over MCP finds its session by the car and the time
 (`ChargingSession.for_charge`). A session that counts and overlaps the time is the same
 charge. Else a proposal within `PROPOSAL_MARGIN` of the time gets the values of the receipt,
-and the client accepts it. Else the receipt gives a new session. See
-[MCP.md](MCP.md#writing).
+and the client accepts it. Else a session of the same day with the same energy and cost is
+the same charge (`ChargingSession.twin_of`), and the client adds nothing. Else the receipt
+gives a new session. See [MCP.md](MCP.md#writing).
 
 ### The position
 

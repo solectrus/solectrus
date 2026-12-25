@@ -1088,6 +1088,36 @@ describe ChargingSession do
     end
   end
 
+  describe '.twin_of' do
+    let(:start) { Time.zone.local(2026, 6, 15, 10) }
+    let!(:entered) { described_class.create!(kind: :offsite, origin: :user, car:, started_at: start, ended_at: start + 1.hour, kwh: 20, cost: 9) }
+
+    def twin(**attributes)
+      described_class.twin_of(described_class.new(kind: :offsite, car:, started_at: start.beginning_of_day, kwh: 20, cost: 9, **attributes))
+    end
+
+    it 'finds the session of the same day with the same energy and cost' do
+      expect(twin).to eq(entered)
+    end
+
+    it 'finds nothing on another day or with another value' do
+      expect(twin(started_at: start - 1.day)).to be_nil
+      expect(twin(kwh: 20.1)).to be_nil
+      expect(twin(cost: 9.01)).to be_nil
+    end
+
+    it 'finds nothing without the energy or the cost' do
+      expect(twin(kwh: nil)).to be_nil
+      expect(twin(cost: nil)).to be_nil
+    end
+
+    it 'does not count a dismissed session' do
+      entered.update!(dismissed: true)
+
+      expect(twin).to be_nil
+    end
+  end
+
   describe '#fits_charge?' do
     let(:start) { Time.zone.local(2026, 6, 15, 10) }
     let(:proposal) { described_class.new(kind: :offsite, origin: :detection, car:, started_at: start, ended_at: start + 1.hour) }

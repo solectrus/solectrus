@@ -427,6 +427,9 @@ session (see [cars.md](cars.md#proposals)):
 - Else, a proposal of the car within an hour of the time gets the values of
   the receipt. It keeps its state of charge and counts from then on. The
   answer is `accepted`.
+- Else, a session of the car that counts, on the same day with the same energy and
+  cost, is the same charge with another time. An invoice of the month often lists
+  a charge without its time. The tool adds nothing, and the answer is `exists`.
 - Else, the tool adds a session.
 
 The `id` of an open proposal, from `get_charging_sessions`, also finds it. The

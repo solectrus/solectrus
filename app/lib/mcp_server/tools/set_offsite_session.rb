@@ -113,22 +113,39 @@ module McpServer
       }.freeze
       private_constant :ARGUMENTS
 
+      EXISTS_HINT =
+        'A charge of the car on the same day with the same energy and cost ' \
+        'exists, so nothing was added. To correct it, call again with its `id`, ' \
+        'which works only for origin mcp. If this is another charge, the admin ' \
+        'adds it in the browser.'.freeze
+      private_constant :EXISTS_HINT
+
       def self.perform(id: nil, **args)
         require_without_id(id, args, NEEDED)
         car = car_of(args)
         times = times_of(args)
 
         session = id ? session_of(id, car:, **times) : ChargingSession.for_charge(car:, **times)
-        proposal = session.proposal?
         previous = ChargingSessions.serialize(session) if session.persisted?
 
         # The car too only after `previous`, so the answer shows the move
         session.assign_attributes({ car: }.compact.merge(attributes_from(args.merge(times), ARGUMENTS)))
-        result = save_entry(session, ARGUMENTS) { ChargingSession::AddressLookup.new(session).save }
-        result = 'accepted' if proposal && result == 'updated'
+        twin = ChargingSession.twin_of(session) if session.new_record?
+        return { result: 'exists', entry: ChargingSessions.serialize(twin), hint: EXISTS_HINT } if twin
 
+        result = save_session(session)
         { result:, entry: ChargingSessions.serialize(session), previous: (previous if result.in?(%w[updated accepted])) }.compact
       end
+
+      # Saves the session with the address lookup of the form, and returns what
+      # happened to it. A save accepts a proposal.
+      def self.save_session(session)
+        proposal = session.proposal?
+        result = save_entry(session, ARGUMENTS) { ChargingSession::AddressLookup.new(session).save }
+
+        proposal && result == 'updated' ? 'accepted' : result
+      end
+      private_class_method :save_session
 
       # The session of an id: an open proposal, which the call accepts, or a
       # charge that an AI agent entered. The build found the car and the time

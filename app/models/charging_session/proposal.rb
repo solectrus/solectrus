@@ -59,6 +59,16 @@ module ChargingSession::Proposal
         offsite.new(car:)
     end
 
+    # The session that counts with the car, the day, the energy and the cost
+    # of a new one, or nil. Two charges of a day do not agree in both values,
+    # so it is the same charge with another time. An invoice of the month
+    # often lists a charge without the time that its own receipt has.
+    def twin_of(session)
+      return unless session.car_id && session.started_at && session.kwh && session.cost
+
+      offsite.effective.on_dates(session.date..session.date).find_by(car_id: session.car_id, kwh: session.kwh, cost: session.cost)
+    end
+
     # The user dismisses the proposals of the scope at once, for example the
     # charges of a time without receipts. A dismissed proposal does not come
     # back (see #dismiss!). Gives the number of the dismissed proposals.

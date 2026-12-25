@@ -177,6 +177,30 @@ describe McpServer::Tools::SetOffsiteSession do
     end
   end
 
+  context 'with an equal charge at another time of the day' do
+    let!(:entered) do
+      ChargingSession.create!(kind: :offsite, origin: :user, car:, started_at: Time.zone.parse('2026-06-15T14:00:00Z'), ended_at: Time.zone.parse('2026-06-15T14:40:00Z'), kwh: 31.2, cost: 18.4)
+    end
+
+    it 'adds nothing and names the charge' do
+      data = answer(**receipt)
+
+      expect(data).to include(result: 'exists', hint: include('`id`'))
+      expect(data[:entry]).to include(id: entered.id)
+      expect(ChargingSession.sole).to have_attributes(origin: 'user', started_at: entered.started_at)
+    end
+
+    it 'adds a charge with another cost' do
+      expect(answer(**receipt, cost: 18.5)).to include(result: 'created')
+    end
+
+    it 'accepts a proposal in the time of the receipt, because that is a charge of its own' do
+      ChargingSession.insert!({ kind: 'offsite', origin: 'detection', car_id: car.id, started_at: Time.zone.parse('2026-06-15T07:50:00Z'), ended_at: Time.zone.parse('2026-06-15T08:50:00Z') }) # rubocop:disable Rails/SkipsModelValidations
+
+      expect(answer(**receipt)).to include(result: 'accepted')
+    end
+  end
+
   it 'names what a new charge needs without an id' do
     expect(error(**receipt.except(:car, :started_at))).to eq('Missing car, started_at: they are needed without `id`.')
     expect(ChargingSession.count).to eq(0)
