@@ -235,7 +235,7 @@ GEM
       uri
       yaml
     parallel (2.3.0)
-    parallel_tests (5.9.0)
+    parallel_tests (5.10.0)
       parallel
     parser (3.3.14.0)
       ast (~> 2.4.1)
