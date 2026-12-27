@@ -6,14 +6,9 @@ plugins:
   - rubocop-rspec
   - rubocop-rspec_rails
   - rubocop-thread_safety
-  - rubocop-view_component
 
 AllCops:
   TargetRubyVersion: 4.0
-  # Required by rubocop-view_component >= 0.7: its cops resolve a class to its
-  # ancestors instead of matching the file path, and they raise without the
-  # index. Every `class` node in the project errors otherwise.
-  UseProjectIndex: true
   Exclude:
     - app/frontend/**/*
     - bin/**/*
@@ -57,14 +52,6 @@ Rails/SaveBang:
   AllowedReceivers:
     - turbo_stream
     - cipher
-
-### ViewComponent
-
-ViewComponent/PreferPrivateMethods:
-  Enabled: false
-
-ViewComponent/MissingPreview:
-  Enabled: false
 
 ### Bundler
 
