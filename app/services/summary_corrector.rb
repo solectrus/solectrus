@@ -60,13 +60,10 @@ class SummaryCorrector
     pairs = {}
 
     attributes.each do |key, value|
-      base_key = key.to_s
+      base_key = key.to_s.delete_suffix('_grid').to_sym
+      type = key.end_with?('_grid') ? :grid : :consumption
 
-      if base_key.delete_suffix!('_grid')
-        (pairs[base_key.to_sym] ||= {})[:grid] = value
-      else
-        (pairs[base_key.to_sym] ||= {})[:consumption] = value
-      end
+      (pairs[base_key] ||= {})[type] = value
     end
 
     pairs
