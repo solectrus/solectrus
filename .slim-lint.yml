@@ -19,3 +19,4 @@ linters:
       - Style/Next
       - Style/RedundantLineContinuation
       - Style/NestedTernaryOperator
+      - Style/Semicolon

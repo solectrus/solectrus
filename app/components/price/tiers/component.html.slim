@@ -27,7 +27,7 @@ div data-controller="price--tiers--component" data-price--tiers--component-texts
         - amount_errors(tier).each do |message|
           p.mt-1.text-callout.text-signal-negative = message
 
-    div data-price--tiers--component-target="addTierCell" hidden=(tier_count == 1 && switched?)
+    div data-price--tiers--component-target="addTierCell" hidden=add_tier_hidden?
       button.inline-flex.items-center.gap-2.rounded-sm.text-callout.text-link.hover:underline.focus-ring type="button" data-action="price--tiers--component#addTier"
         = icon 'plus'
         = t('.add_tier')
