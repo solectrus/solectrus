@@ -182,9 +182,9 @@ module Car::Rules
   MAX_CHARGE_EDGE = 30.minutes
   public_constant :MAX_CHARGE_EDGE
 
-  # An offsite session blocks a proposal in its time and this margin around
-  # it, because an entered time is not exact and a car reports its state of
-  # charge late
+  # An offsite session without a known rise blocks a proposal in its time and
+  # this margin around it, because an entered time is not exact and a car
+  # reports its state of charge late
   PROPOSAL_MARGIN = 1.hour
   public_constant :PROPOSAL_MARGIN
 end

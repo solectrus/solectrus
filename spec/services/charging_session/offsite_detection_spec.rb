@@ -308,6 +308,47 @@ describe ChargingSession::OffsiteDetection do
     end
   end
 
+  context 'with two charges within the margin' do
+    before do
+      write(:car_battery_soc_1, [[at(8), 17], [at(10), 17], [at(11), 59], [at(11, 50), 31], [at(12, 10), 75], [at(14), 75]])
+      write(:car_odometer_1, [[at(8), 1000], [at(11), 1000], [at(11, 50), 1080], [at(14), 1080]])
+      run
+    end
+
+    let(:first) { ChargingSession.proposals.order(:started_at).first }
+    let(:second) { ChargingSession.proposals.order(:started_at).last }
+
+    it 'proposes the first one again after the second one is accepted' do
+      second.update!(cost: 9)
+
+      expect { run }.not_to(change { proposals })
+      expect(proposals.pluck(2..3)).to eq([[17.0, 59.0]])
+    end
+
+    it 'proposes the second one again after the first one is dismissed' do
+      first.dismiss!
+      run
+
+      expect(proposals.pluck(2..3)).to eq([[31.0, 75.0]])
+    end
+
+    it 'keeps the first one and the rise of the second one, accepted with a time between both' do
+      session = second
+      session.update!(cost: 9, started_at: at(11, 20), ended_at: at(11, 45))
+      run
+
+      expect(session.reload).to have_attributes(soc_from: 31, soc_to: 75)
+      expect(proposals.pluck(2..3)).to eq([[17.0, 59.0]])
+    end
+
+    it 'makes no second proposal of a charge that is entered beside its rise' do
+      second.update!(cost: 9, started_at: at(12, 20), ended_at: at(12, 40))
+      run
+
+      expect(proposals.pluck(2..3)).to eq([[17.0, 59.0]])
+    end
+  end
+
   it 'gives an entered session without an end no state of charge on a day with two rises' do
     write(:car_battery_soc_1, [[at(8), 30], [at(9), 30], [at(10), 50], [at(12), 40], [at(13), 40], [at(14), 60], [at(16), 60]])
     session = ChargingSession.create!(kind: :offsite, origin: :user, car:, started_at: at(12), kwh: 20, cost: 9)
@@ -495,6 +536,19 @@ describe ChargingSession::OffsiteDetection do
       described_class.refresh(session.destroy)
 
       expect(proposals).to eq([[at(10), at(11), 30.0, 70.0, 20.0]])
+    end
+
+    it 'keeps the proposal of the day before beside a new session after midnight' do
+      write(:car_battery_soc_1, [[at(21), 40], [at(22), 40], [at(23, 30), 70], [at(0, 5, date: day + 1), 60], [at(0, 40, date: day + 1), 90], [at(3, date: day + 1), 90]])
+      write(:car_odometer_1, [[at(8), 1000], [at(23, 30), 1000], [at(0, 5, date: day + 1), 1040], [at(3, date: day + 1), 1040]])
+      Summary.create!(date: day + 1)
+      run
+      expect(proposals.pluck(2..3)).to include([40.0, 70.0])
+
+      session = enter(started_at: at(0, 10, date: day + 1), ended_at: at(0, 40, date: day + 1))
+
+      expect(session).to have_attributes(soc_from: 60, soc_to: 90)
+      expect(proposals.pluck(2..3)).to include([40.0, 70.0])
     end
 
     it 'leaves a day without a summary to its build' do

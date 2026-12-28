@@ -6,7 +6,7 @@
 # again.
 #
 # An offsite session of a car with the mark blocks a proposal of this car in
-# its time (see #blocked_period), so the build makes no second session of an
+# its time (see #blocks?), so the build makes no second session of an
 # entered charge.
 module ChargingSession::Proposal
   extend ActiveSupport::Concern
@@ -99,7 +99,7 @@ module ChargingSession::Proposal
     return true if times.empty?
 
     margin = Car::Rules::PROPOSAL_MARGIN
-    self.started_at < times.max + margin && (self.ended_at || self.started_at) > times.min - margin
+    overlap?(times.min - margin, times.max + margin)
   end
 
   # The user dismisses a proposal
@@ -107,19 +107,50 @@ module ChargingSession::Proposal
     update!(dismissed: true)
   end
 
-  # The time in which this offsite session blocks a proposal of its car: its
-  # time with PROPOSAL_MARGIN around it, or without an end its whole day,
-  # because a session from the history often has its day alone
+  # The time in which this offsite session can block a proposal of its car
+  # (see #blocks?): its time with PROPOSAL_MARGIN around it, or without an end
+  # its whole day, because a session from the history often has its day alone
   def blocked_period
     return date.beginning_of_day...date.next_day.beginning_of_day unless ended_at
 
     (started_at - Car::Rules::PROPOSAL_MARGIN)...(ended_at + Car::Rules::PROPOSAL_MARGIN)
   end
 
+  # Whether the time of this session reaches into the given times, like the
+  # scope .overlapping
+  def overlap?(from, to) = started_at < to && (ended_at || started_at) > from
+
+  # Whether a rise of the car of this session lies in its #blocked_period.
+  # `rise` is a proposal or a ChargingSession::OffsiteDetection::Rise.
+  def near?(rise)
+    period = blocked_period
+    car_id == rise.car_id && rise.overlap?(period.begin, period.end)
+  end
+
+  # Whether a rise of the car of this session lies in its time. The session
+  # needs an end.
+  def during?(rise) = car_id == rise.car_id && rise.overlap?(started_at, ended_at)
+
+  # Whether this session has the state of charge of the rise
+  def own_rise?(rise) = soc_from == rise.soc_from.to_d && soc_to == rise.soc_to.to_d
+
+  # Whether a rise of the state of charge is the charge of this offsite
+  # session, so it gives no proposal. The margin of #blocked_period is there
+  # to find the rise of the session. A session with an end and a state of
+  # charge has its rise already, so another rise in the margin is a charge of
+  # its own, like a second stop on a trip.
+  def blocks?(rise)
+    return false unless near?(rise)
+    return true unless ended_at && soc_from
+
+    during?(rise) || own_rise?(rise)
+  end
+
   private
 
   def remove_blocked_proposals
     period = blocked_period
-    self.class.proposals.where(car_id:).where.not(id:).overlapping(period.begin, period.end).delete_all
+    nearby = self.class.proposals.where(car_id:).where.not(id:).overlapping(period.begin, period.end)
+    nearby.select { blocks?(it) }.each(&:delete)
   end
 end

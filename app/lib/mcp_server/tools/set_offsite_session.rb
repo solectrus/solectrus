@@ -134,10 +134,11 @@ module McpServer
 
         session = id ? session_of(id, car:, **times) : ChargingSession.for_charge(car:, **times)
         previous = ChargingSessions.serialize(session) if session.persisted?
+        uncertain = uncertain?(session, id:, **times)
 
         # The car too only after `previous`, so the answer shows the move
         session.assign_attributes({ car: }.compact.merge(attributes_from(args.merge(times), ARGUMENTS)))
-        twin = ChargingSession.twin_of(session) if session.new_record?
+        twin = ChargingSession.twin_of(session) if uncertain
         return { result: 'exists', entry: ChargingSessions.serialize(twin), hint: EXISTS_HINT } if twin
 
         result = save_session(session)
@@ -148,6 +149,17 @@ module McpServer
           hint: (NOT_FOUND_HINT if session.address_not_found?),
         }.compact
       end
+
+      # Whether the charge of the call can be one that was entered before (see
+      # ChargingSession.twin_of): a new session, or a proposal that only the
+      # margin around it finds, because it can be the stop beside this charge.
+      # An `id` names the charge.
+      def self.uncertain?(session, id:, started_at: nil, ended_at: started_at)
+        return false if id
+
+        session.new_record? || (session.proposal? && !session.overlap?(started_at, ended_at))
+      end
+      private_class_method :uncertain?
 
       # Saves the session with the address lookup of the form, and returns what
       # happened to it. A save accepts a proposal.

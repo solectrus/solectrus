@@ -747,6 +747,25 @@ describe ChargingSession do
       expect(described_class.proposals).to be_empty
     end
 
+    it 'stays when the user accepts another one within the margin' do
+      other = proposal
+      session = proposal(at(11) + 55.minutes, at(12) + 15.minutes, soc_from: 31, soc_to: 75)
+
+      session.update!(cost: 9)
+      session.update!(note: 'Trip')
+
+      expect(described_class.proposals).to eq([other])
+    end
+
+    it 'goes when the user accepts another one with a time that reaches into it' do
+      proposal
+      session = proposal(at(11) + 55.minutes, at(12) + 15.minutes, soc_from: 31, soc_to: 75)
+
+      session.update!(cost: 9, started_at: at(10) + 30.minutes)
+
+      expect(described_class.proposals).to be_empty
+    end
+
     it 'stays when the user enters a charge at another time' do
       proposal
 

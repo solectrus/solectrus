@@ -474,8 +474,11 @@ comment of `OffsiteDetection` holds the rules. These are the decisions behind th
 - A rise during a wallbox session of the car, or shortly after it, belongs to that session,
   because a car that is offline during the charge reports the rise late. This does not
   apply to a car away from home.
-- An offsite session of the user, or a dismissed proposal, blocks a proposal around its
-  time.
+- An offsite session of the user, or a dismissed proposal, blocks a proposal in its time.
+  While its own rise is not known, it also blocks the proposals up to `PROPOSAL_MARGIN`
+  around it. When the rise is known, another rise in the margin is a charge of its own,
+  like a second stop on a trip
+  ([#6408](https://github.com/solectrus/solectrus/issues/6408)).
 
 A dry run against an installation with all offsite sessions entered by hand confirmed the
 thresholds. A threshold of 2 points gave more proposals without a session, also with a
@@ -490,7 +493,8 @@ the car a new estimate.
 
 An entered or accepted offsite session gets the state of charge and the position of its
 rise (`OffsiteDetection::EnteredState`). A wrong value is worse than none, so a session
-gets them only when exactly one rise matches its time and no other session claims it. The
+gets them only when exactly one rise matches its time and no other session claims it. An
+accepted proposal keeps its own rise when its new time lies between two rises. The
 build writes them, and so does each save in the form and over MCP
 (`OffsiteDetection.refresh`). The save runs the step again on the days of the session, so a
 moved session gives the rise of its old time back as a proposal. A deleted session runs the
@@ -1360,7 +1364,7 @@ of that step, so that the build runs again.
 | Charges | An offsite proposal needs a rise of                                  | 5 points | `MIN_OFFSITE_RISE`                |
 | Charges | … or, with a connection, a rise of                                   | 3 points | `MIN_CONNECTED_RISE`              |
 | Charges | A step of a drive beside a charge holds no charge of its own up to   | 30 min   | `MAX_CHARGE_EDGE`                 |
-| Charges | An offsite session blocks proposals around it for                    | 1 h      | `PROPOSAL_MARGIN`                 |
+| Charges | An offsite session without a known rise blocks proposals near it for | 1 h      | `PROPOSAL_MARGIN`                 |
 
 ## MCP
 

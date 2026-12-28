@@ -33,8 +33,8 @@
 #   is that session too, because a car that is offline during the charge
 #   reports the rise late. This does not apply to a car away from home.
 # - An offsite session of the car with the mark blocks a rise in its time
-#   (see ChargingSession::Proposal#blocked_period), so the build makes no
-#   second session of an entered or a dismissed charge.
+#   (see ChargingSession::Proposal#blocks?), so the build makes no second
+#   session of an entered or a dismissed charge.
 # - An entered session gets the state of charge and the position of its
 #   rise (see ChargingSession::OffsiteDetection::EnteredState).
 #
@@ -67,13 +67,6 @@ class ChargingSession::OffsiteDetection
     def located? = !latitude.nil?
 
     def overlap?(from, to) = started_at < to && ended_at > from
-
-    # Whether the rise lies in the time of an offsite session of its car
-    # with the mark (see ChargingSession::Proposal#blocked_period)
-    def blocked_by?(session)
-      period = session.blocked_period
-      session.car_id == car_id && overlap?(period.begin, period.end)
-    end
   end
   public_constant :Rise
 
@@ -99,12 +92,14 @@ class ChargingSession::OffsiteDetection
   # or deleted. So the session gets the state of charge and the position of
   # its rise at once, and not only on the next build (see EnteredState). The
   # day that a moved or a deleted session left gets the proposal of its rise
-  # back. A day without a summary waits for its build, because the rises need
-  # the wallbox sessions of the day. InfluxDB is read before the transaction.
+  # back. A session near midnight also reaches the proposals of the day beside
+  # it (see .days_around). A day without a summary waits for its build, because
+  # the rises need the wallbox sessions of the day. InfluxDB is read before the
+  # transaction.
   def self.refresh(session)
     return unless enabled?
 
-    dates = Summary.where(date: [session.started_at_before_last_save, session.started_at].compact.map { it.in_time_zone.to_date }).pluck(:date)
+    dates = Summary.where(date: days_around(session)).pluck(:date)
     return if dates.empty?
 
     step = new(dates)
@@ -112,6 +107,18 @@ class ChargingSession::OffsiteDetection
     ChargingSession.transaction { step.persist(results) }
     session.reload unless session.destroyed?
   end
+
+  # The days that the old and the new time of a session reach, with
+  # PROPOSAL_MARGIN around them. The save removes each proposal there while the
+  # rise of the session is not known (see ChargingSession::Proposal#blocks?), so
+  # the step gives back the proposals of other charges.
+  def self.days_around(session)
+    times = [session.started_at_before_last_save, session.ended_at_before_last_save, session.started_at, session.ended_at].compact
+    margin = Car::Rules::PROPOSAL_MARGIN
+
+    times.flat_map { [it - margin, it + margin] }.map { it.in_time_zone.to_date }.uniq
+  end
+  private_class_method :days_around
 
   # `curves` are the curves of the cars, which the detection of the wallbox
   # sessions reads as well (see ChargingSession::Curves)
@@ -142,7 +149,7 @@ class ChargingSession::OffsiteDetection
     EnteredState.new(ChargingSession.offsite.effective.where(started_at: dates.map(&:all_day)).to_a, rises).call
 
     blocking = nearby(rises, ChargingSession.offsite.where(assigned_manually: true))
-    rows = rises.reject { |rise| blocking.any? { rise.blocked_by?(it) } }.map { row(it) }
+    rows = rises.reject { |rise| blocking.any? { it.blocks?(rise) } }.map { row(it) }
     ChargingSession.insert_all(rows) if rows.any? # rubocop:disable Rails/SkipsModelValidations
   end
 

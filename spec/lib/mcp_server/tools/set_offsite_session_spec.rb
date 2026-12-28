@@ -228,6 +228,24 @@ describe McpServer::Tools::SetOffsiteSession do
     end
   end
 
+  # Both charges of a trip can stand within PROPOSAL_MARGIN (see
+  # ChargingSession::Proposal#blocks?)
+  context 'with an equal charge beside a proposal that only the margin reaches' do
+    before do
+      ChargingSession.create!(kind: :offsite, origin: :user, car:, started_at: Time.zone.parse('2026-06-15T07:20:00Z'), ended_at: Time.zone.parse('2026-06-15T07:55:00Z'), kwh: 31.2, cost: 18.4)
+      ChargingSession.insert!({ kind: 'offsite', origin: 'detection', car_id: car.id, started_at: Time.zone.parse('2026-06-15T06:20:00Z'), ended_at: Time.zone.parse('2026-06-15T07:10:00Z'), soc_from: 30, soc_to: 70, kwh: 28 }) # rubocop:disable Rails/SkipsModelValidations
+    end
+
+    it 'names the charge, and keeps the proposal' do
+      expect(answer(**receipt)).to include(result: 'exists')
+      expect(ChargingSession.proposals.sole).to have_attributes(kwh: 28, cost: nil)
+    end
+
+    it 'accepts the proposal for a charge with another cost' do
+      expect(answer(**receipt, cost: 18.5)).to include(result: 'accepted')
+    end
+  end
+
   it 'names what a new charge needs without an id' do
     expect(error(**receipt.except(:car, :started_at))).to eq('Missing car, started_at: they are needed without `id`.')
     expect(ChargingSession.count).to eq(0)

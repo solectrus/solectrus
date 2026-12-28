@@ -8,7 +8,8 @@
 # 1. A session with an end takes the rises in its time.
 # 2. A session with an end and no rise in its time takes the rises in its
 #    time with Car::Rules::PROPOSAL_MARGIN around it, because an
-#    entered time is not exact.
+#    entered time is not exact. If it has the state of charge of one of them
+#    already, like an accepted proposal, it takes this one.
 # 3. A session without an end takes the rises of its day.
 #
 # In each stage, a session gets a rise when it finds exactly one rise and no
@@ -41,9 +42,10 @@ class ChargingSession::OffsiteDetection::EnteredState
     claimed = []
     found = {}
 
-    in_time = stage(timed, claimed, found) { |session, rise| rise.car_id == session.car_id && rise.overlap?(session.started_at, session.ended_at) }
-    stage(timed - in_time.keys, claimed, found) { |session, rise| rise.blocked_by?(session) }
-    stage(untimed, claimed, found) { |session, rise| rise.blocked_by?(session) }
+    in_time = stage(timed, claimed, found) { |session, rise| session.during?(rise) }
+    known = stage(timed - in_time.keys, claimed, found) { |session, rise| session.near?(rise) && session.own_rise?(rise) }
+    stage(timed - in_time.keys - known.keys, claimed, found) { |session, rise| session.near?(rise) }
+    stage(untimed, claimed, found) { |session, rise| session.near?(rise) }
 
     sessions.each { write(it, found[it]) }
   end
