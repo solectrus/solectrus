@@ -926,20 +926,26 @@ describe ChargingSession do
       end
     end
 
-    it 'refuses a new address without its position' do
+    it 'refuses a new address that nobody looked up' do
       expect(session.update(address: 'DE-12345 Town, Main Street 1')).to be(false)
-      expect(session.errors[:address]).to include('was not found')
+      expect(session.errors[:address]).to include('cannot be checked right now, because OpenStreetMap does not answer')
+    end
+
+    it 'refuses a new address that nobody looked up also after one that is not found' do
+      session.update_columns(address: 'A1 --, 12345 Town', address_not_found: true) # rubocop:disable Rails/SkipsModelValidations
+
+      expect(session.update(address: 'DE-12345 Town, Main Street 1')).to be(false)
+    end
+
+    it 'takes a new address that Nominatim does not find' do
+      session.address = 'A1 --, 12345 Town'
+      session.address_not_found = true
+
+      expect(session.save).to be(true)
     end
 
     it 'takes a new address with the position that the form carries for it' do
       expect(session.update(address: 'DE-12345 Town, Main Street 1', address_of_position: 'DE-12345 Town, Main Street 1')).to be(true)
-    end
-
-    it 'names the problem of the lookup' do
-      session.address_problem = :unavailable
-
-      expect(session.update(address: 'DE-12345 Town, Main Street 1')).to be(false)
-      expect(session.errors[:address]).to include('cannot be checked right now, because OpenStreetMap does not answer')
     end
 
     it 'takes a new address without a position when Nominatim is turned off' do
@@ -951,16 +957,8 @@ describe ChargingSession do
     describe 'an address from before without a position' do
       before { session.update_columns(address: 'DE-12345 Town, Main Street 1', latitude: nil, longitude: nil) } # rubocop:disable Rails/SkipsModelValidations
 
-      it 'lets the user change the rest while Nominatim gives no answer' do
-        session.address_problem = :unavailable
-
+      it 'lets the user change the rest without an answer of Nominatim' do
         expect(session.update(cost: 6)).to be(true)
-      end
-
-      it 'refuses the rest when Nominatim does not find the address' do
-        session.address_problem = :not_found
-
-        expect(session.update(cost: 6)).to be(false)
       end
     end
 

@@ -1021,6 +1021,18 @@ describe 'Charging sessions' do
       expect(response).to redirect_to(page('offsite'))
       expect(recent.reload.cost).to eq(7.5)
     end
+
+    it 'tells in the sheet that the address of the saved session was not found' do
+      allow(Place).to receive(:search).and_return(nil)
+
+      patch "/cars/charging_sessions/#{recent.id}",
+            params: { charging_session: { address: 'Nowhere' }, return_to: page('offsite') },
+            headers: { 'Turbo-Frame' => 'sheet-page' },
+            as: :turbo_stream
+      get response.location, headers: { 'Turbo-Frame' => 'sheet-page' }
+
+      expect(sheet_page.at_css('[role="status"]').text.squish).to eq('Saved. The address was not found.')
+    end
   end
 
   describe 'DELETE /cars/charging_sessions/:id' do
@@ -1230,6 +1242,17 @@ describe 'Charging sessions' do
       expect(Place).not_to have_received(:search)
     end
 
+    it 'saves the note of a session whose saved address is not found' do
+      recent.update_columns(address: 'A1 --, 12345 Town') # rubocop:disable Rails/SkipsModelValidations
+      allow(Place).to receive(:search).and_return(nil)
+
+      patch "/cars/charging_sessions/#{recent.id}",
+            params: { charging_session: { address: 'A1 --, 12345 Town', address_of_position: '', latitude: '', longitude: '', note: 'Trip' } },
+            as: :turbo_stream
+
+      expect(recent.reload).to have_attributes(note: 'Trip', address: 'A1 --, 12345 Town', location: nil)
+    end
+
     it 'shows a point that does not move without an address' do
       recent.update_columns(latitude: 51.0, longitude: 7.0) # rubocop:disable Rails/SkipsModelValidations
 
@@ -1238,6 +1261,16 @@ describe 'Charging sessions' do
       map = response.parsed_body.at_css('#charging_session_map [data-controller="car--map--component"]')
       expect(map['data-car--map--component-live-value']).to eq('true')
       expect(map['data-car--map--component-movable-value']).to be_nil
+    end
+
+    it 'tells that the point of an address that is not found is the car, and does not move it' do
+      recent.update_columns(address: 'A1 --, 12345 Town', address_not_found: true, latitude: 51.0, longitude: 7.0) # rubocop:disable Rails/SkipsModelValidations
+
+      get "/cars/charging_sessions/#{recent.id}/edit"
+
+      body = response.parsed_body
+      expect(body.at_css('#charging_session_map_message').text.squish).to eq('The address was not found. The map shows the position of the car during the charge.')
+      expect(body.at_css('#charging_session_map [data-controller="car--map--component"]')['data-car--map--component-movable-value']).to be_nil
     end
 
     it 'shows a point that does not move without Nominatim' do
@@ -1256,14 +1289,14 @@ describe 'Charging sessions' do
       expect(response.parsed_body.at_css('[data-controller="car--map--component"]')).to be_nil
     end
 
-    it 'refuses to save an address that Nominatim does not find' do
+    it 'saves an address that Nominatim does not find, and tells it' do
       allow(Place).to receive(:search).and_return(nil)
 
       patch "/cars/charging_sessions/#{recent.id}", params: { charging_session: { address: 'Nowhere' } }, as: :turbo_stream
 
-      expect(response).to have_http_status(:unprocessable_content)
-      expect(response.body).to include('was not found')
-      expect(recent.reload.address).to be_nil
+      expect(response).to have_http_status(:ok)
+      expect(flash[:notice]).to eq('Saved. The address was not found.')
+      expect(recent.reload.address).to eq('Nowhere')
     end
 
     it 'offers to dismiss a proposal beside its hint, not as a button of the form' do

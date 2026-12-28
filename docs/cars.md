@@ -507,19 +507,29 @@ gives a new session. See [MCP.md](MCP.md#writing).
 ### The position
 
 An offsite session has one position: where the car charged (`ChargingSession::Location`).
-The position always fits the address:
+The position belongs to the address or to the car:
 
 - A session with an address has the position of its address, from Nominatim (see
   [Address](#address)). Only a street or a building is precise enough.
-- A session without an address has the position of its car during its rise, or none.
+- A session without an address, or with an address that is not found, has the position of
+  its car during its rise, or none.
 
 Without Nominatim (an empty `NOMINATIM_URL`), an address keeps the text of the user and has
 no position of its own. Each session then gets the position of its car.
 
-An address that Nominatim does not find is an error, and the form does not save it. A
-request to Nominatim takes seconds, so the lookup runs before the save and outside its
+A request to Nominatim takes seconds, so the lookup runs before the save and outside its
 transaction (`ChargingSession::AddressLookup`). Each caller that saves a new address must
 run the lookup first.
+
+An address that Nominatim does not find is no error, in the form and over MCP. The receipt
+of a station at a motorway often names no street, so nobody can correct it. The form and the
+MCP answer say that the address was not found, so the user can see a typing error. The
+session keeps the text and gets the position of its car during its rise, or none. It does
+not get the position of the town, because that can be kilometers away and looks exact on
+the map. The column `address_not_found` marks such a session, because its position belongs to
+the car and not to the address: the form tells it beside the map, the point does not move,
+and each build writes the position again. If Nominatim does not answer, a new address is an
+error, because a later save can succeed.
 
 An address keeps the text of the user, as the receipt shows it. Nominatim gives only the
 position. The address parts of OpenStreetMap are not reliable enough to replace the text.

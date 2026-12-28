@@ -243,6 +243,15 @@ describe ChargingSession::OffsiteDetection do
           expect(session.reload).to have_attributes(latitude: 50.0, longitude: 8.0)
         end
 
+        it 'writes the position of the rise again for an address that is not found' do
+          session = ChargingSession.create!(kind: :offsite, origin: :user, car:, started_at: at(10), ended_at: at(11), kwh: 20, cost: 9)
+          session.update_columns(address: 'A1 --, 12345 Town', address_not_found: true, latitude: 51.0, longitude: 7.0) # rubocop:disable Rails/SkipsModelValidations
+
+          run
+
+          expect(session.reload.location).to eq([50.0, 8.0])
+        end
+
         it 'gives an address without a position the position of its rise' do
           allow(Place::Nominatim).to receive(:enabled?).and_return(false)
           session = ChargingSession.create!(kind: :offsite, origin: :user, car:, started_at: at(10, 5), ended_at: at(11), kwh: 20, cost: 9, address: 'DE-12345 Town, Main Street 1')

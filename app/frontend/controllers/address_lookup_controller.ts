@@ -4,9 +4,9 @@ import { metaContent } from '@/utils/metaContent';
 
 // Checks the address of an offsite charging session after the user changed
 // it. The server answers with streams: the address with the address that
-// Nominatim found for it, its position and its map, or with an error (see
-// Cars::ChargingSessionAddressesController). The save checks the address
-// again, so a failed request changes nothing.
+// Nominatim found for it, its position and its map, or with a hint or an
+// error (see Cars::ChargingSessionAddressesController). The save checks the
+// address again, so a failed request changes nothing.
 //
 // It asks once for each change, when the field loses the focus, and never
 // while the user types: the usage policy of Nominatim forbids an

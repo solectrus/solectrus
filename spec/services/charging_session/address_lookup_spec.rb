@@ -69,13 +69,33 @@ describe ChargingSession::AddressLookup do
       expect(inside).to eq(outside)
     end
 
-    it 'refuses an address that Nominatim does not find, and keeps the position' do
+    it 'keeps an address that Nominatim does not find as text, without the old position' do
       allow(Place).to receive(:search).and_return(nil)
-      session.address = 'Nowhere'
+      session.address = 'A1 --, 12345 Town'
 
-      expect(lookup.save).to be(false)
-      expect(session.errors[:address]).to include('was not found')
-      expect(session.reload.location).to eq([50.0, 8.0])
+      expect(lookup.save).to be(true)
+      expect(session.reload).to have_attributes(address: 'A1 --, 12345 Town', location: nil, address_not_found: true)
+    end
+
+    it 'keeps the position of the car of an address that is not found, and takes the mark away with a found one' do
+      session.update_columns(address: 'A1 --, 12345 Town', address_not_found: true) # rubocop:disable Rails/SkipsModelValidations
+      session.note = 'Trip'
+
+      expect(lookup.save).to be(true)
+      expect(session.reload).to have_attributes(location: [50.0, 8.0], address_not_found: true)
+      expect(Place).not_to have_received(:search)
+
+      session.address = 'main street 1, 12345 Town'
+      expect(described_class.new(session).save).to be(true)
+      expect(session.reload).to have_attributes(location: [51.0, 7.0], address_not_found: false)
+    end
+
+    it 'takes the mark away when the form carries the position that it found later' do
+      session.update_columns(address: 'A1 --, 12345 Town', address_not_found: true, latitude: nil, longitude: nil) # rubocop:disable Rails/SkipsModelValidations
+      session.assign_attributes(address_of_position: 'A1 --, 12345 Town', latitude: 51.0, longitude: 7.0)
+
+      expect(lookup.save).to be(true)
+      expect(session.reload).to have_attributes(location: [51.0, 7.0], address_not_found: false)
     end
 
     it 'refuses a new address that Nominatim cannot check' do
@@ -135,8 +155,20 @@ describe ChargingSession::AddressLookup do
       offsite = ChargingSession.new(kind: :offsite, address: 'Nowhere', latitude: 50.0, longitude: 8.0)
       described_class.new(offsite).check
 
-      expect(offsite.errors[:address]).to be_present
+      expect(offsite).to be_address_not_found
+      expect(offsite.errors).to be_empty
       expect(offsite.location).to be_nil
+    end
+  end
+
+  describe 'a change back to a saved address that is not found' do
+    it 'carries no position of the address checked before' do
+      session.update_columns(address: 'A1 --, 12345 Town', address_not_found: true) # rubocop:disable Rails/SkipsModelValidations
+      # The form carries the position of another address that it checked
+      session.assign_attributes(address_of_position: 'main street 1, 12345 Town', latitude: 51.0, longitude: 7.0)
+      lookup.check
+
+      expect(session).to have_attributes(location: [50.0, 8.0], address_of_position: nil, address_not_found: true)
     end
   end
 
@@ -150,6 +182,14 @@ describe ChargingSession::AddressLookup do
       expect(lookup).not_to be_pending
       expect(Place).not_to have_received(:search)
       expect(Place).not_to have_received(:address_at)
+    end
+
+    it 'does not carry the position of the car for an address that is not found' do
+      session.update_columns(address: 'A1 --, 12345 Town', address_not_found: true) # rubocop:disable Rails/SkipsModelValidations
+      lookup.prepare
+
+      expect(session.address_of_position).to be_nil
+      expect(lookup).not_to be_pending
     end
 
     it 'leaves an address from before without a position to the form' do
@@ -191,7 +231,7 @@ describe ChargingSession::AddressLookup do
         allow(Place).to receive(:search).and_return(nil)
         lookup.complete
 
-        expect(session.errors[:address]).to be_present
+        expect(session).to be_address_not_found
         expect(session.reload.address).to eq('Main Street 1, 12345 Town')
       end
     end

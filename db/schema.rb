@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -92,6 +92,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_120000) do
     t.string "origin", null: false
     t.jsonb "kwh_tiers", default: {}, null: false
     t.jsonb "kwh_grid_tiers", default: {}, null: false
+    t.boolean "address_not_found", default: false, null: false
     t.index ["car_id", "started_at"], name: "index_charging_sessions_on_car_id_and_started_at"
     t.index ["kind", "started_at"], name: "index_charging_sessions_on_kind_and_started_at"
     t.index ["started_at"], name: "index_charging_sessions_on_wallbox_start", unique: true, where: "(((kind)::text = 'wallbox'::text) AND ((origin)::text = 'detection'::text))"

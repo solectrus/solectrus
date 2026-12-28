@@ -3,8 +3,9 @@
 # lookup before the save, and no transaction of the database waits for it.
 #
 # It gives an address that waits for its position (see
-# ChargingSession::Location#position_pending?) its position. Else it notes
-# the problem in the session, and the validation of the session reports it.
+# ChargingSession::Location#position_pending?) its position. Else it marks
+# an address that is not found. Without an answer of Nominatim, a new address
+# is an error (see ChargingSession::Location#validate_address).
 # The form carries the position for the address, so a save after the check of
 # the form asks Nominatim no second time.
 #
@@ -38,7 +39,7 @@ class ChargingSession::AddressLookup
   # position for the address. If the form needs Nominatim (see #pending?),
   # it asks once it opened (see #complete).
   def prepare
-    session.address_of_position = session.address if session.location
+    carry_position
   end
 
   # Whether the form asks Nominatim once it opened: for an address from
@@ -56,30 +57,43 @@ class ChargingSession::AddressLookup
     return unless session.location
 
     session.address = Place.address_at(*session.location) if session.address.blank?
-    session.address_of_position = session.address
+    carry_position
   end
 
   private
 
   attr_reader :session
 
+  # The form carries the position for the address only when it belongs to it,
+  # and else for none, also not for an address that it checked before
+  def carry_position
+    session.address_of_position = (session.address if session.location && session.position_of_address?)
+  end
+
   def look_up
-    session.address_problem = session.found_address = nil
+    session.found_address = nil
+    # The form carries a position only for an address that is found, also for
+    # a saved one that was not found before
+    session.address_not_found = false if session.position_carried?
     restore_position
     # Without Nominatim, the session keeps the position of its car (see
     # ChargingSession::Location)
     return unless session.position_pending? && Place::Nominatim.enabled?
 
     session.assign_attributes(latitude: nil, longitude: nil, address_of_position: nil)
-    return unless session.address
+    locate if session.address
+  end
 
+  def locate
     place = Place.search(session.address)
-    return session.address_problem = :not_found unless place
+    session.address_not_found = place.nil?
+    return unless place
 
     session.found_address = place.postal_address unless place.postal_address == session.address
     session.assign_attributes(latitude: place.latitude, longitude: place.longitude, address_of_position: session.address)
   rescue Place::Nominatim::Unavailable
-    session.address_problem = :unavailable
+    # The validation refuses a new address without an answer
+    nil
   end
 
   # The saved address has its saved position. The form can carry the
@@ -90,6 +104,6 @@ class ChargingSession::AddressLookup
     return if session.will_save_change_to_address? || session.position_carried?
 
     session.restore_attributes(%i[latitude longitude])
-    session.address_of_position = session.address if session.location
+    carry_position
   end
 end

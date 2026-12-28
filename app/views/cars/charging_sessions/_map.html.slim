@@ -4,8 +4,9 @@
   the other positions (see ChargingSession::Location). On a wide
   screen it takes the height that the window leaves, so the form fits a small
   laptop. Without a position, the space stays, so the form does not jump when
-  the address-lookup controller shows the map. The space names the error of
-  the address, which the field leaves to it (see the partial address).
+  the address-lookup controller shows the map. The space tells that the
+  address was not found, or names its error, which the field leaves to it
+  (see the partial address).
 #charging_session_map class=['flex h-56 lg:h-[clamp(8rem,100dvh-42rem,20rem)] overflow-hidden rounded-tile', ('items-center justify-center gap-2 px-4 text-center text-callout text-muted bg-fill' unless charging_session.location)] data-address-lookup-target='map' data-action='car--map--component:moved->address-lookup#move'
   - if charging_session.location
     / A live map, also when the point does not move: one marker, without a tooltip
@@ -13,5 +14,8 @@
   - elsif charging_session.errors[:address].any?
     = icon 'location-dot', class: 'text-signal-negative'
     span.text-signal-negative#charging_session_map_message = charging_session.errors.full_messages_for(:address).to_sentence
+  - elsif charging_session.address_not_found?
+    = icon 'location-dot', class: 'text-attention-strong'
+    span#charging_session_map_message = t('charging_sessions.address_not_found')
   - else
     = render Ui::EmptyState::Component.new(icon: 'location-dot', title: t('charging_sessions.map_empty'), size: :small)

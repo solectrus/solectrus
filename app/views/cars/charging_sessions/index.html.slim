@@ -14,6 +14,9 @@
     - if @missing_or_stale_summary_days.blank? && list_box.map_path
       - page.with_action(href: list_box.map_path, icon: 'map', label: list_box.map_label, frame: Car::MapOverlay::Component::FRAME_ID)
     - page.with_action(**add_entry, icon: 'plus') if add_entry
+    / The flash of the page lies outside the sheet, so a message stands here
+    - if notice
+      = render Ui::Notice::Component.new(tone: :attention, class: 'mb-4').with_content(notice)
     = list
 - else
   = render 'sub_nav'

@@ -53,7 +53,7 @@ describe 'The address check of the form of a charging session' do
     check(address: 'Nowhere', latitude: '50.0', longitude: '8.0')
 
     body = html
-    expect(body.at_css('#charging_session_map').text.squish).to eq('Address was not found')
+    expect(body.at_css('#charging_session_map').text.squish).to eq('The address was not found.')
     expect(body.at_css('#charging_session_address_field').text).not_to include('was not found')
     expect(field(:address)['aria-describedby']).to eq('charging_session_map_message')
     expect(body.at_css('input[name="charging_session[latitude]"]')['value']).to be_nil
@@ -117,7 +117,7 @@ describe 'The address check of the form of a charging session' do
 
       check(id: session.id, opened: '1', address: 'Main Street 1, 12345 Town')
 
-      expect(field(:address)['class']).to include('input-error')
+      expect(field(:address)['aria-describedby']).to eq('charging_session_map_message')
     end
   end
 

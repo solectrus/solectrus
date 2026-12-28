@@ -4,6 +4,7 @@
 #
 #  id                :bigint           not null, primary key
 #  address           :string
+#  address_not_found :boolean          default(FALSE), not null
 #  assigned_manually :boolean          default(FALSE), not null
 #  cost              :decimal(10, 2)
 #  cost_grid         :decimal(10, 2)
@@ -116,10 +117,9 @@ class ChargingSession < ApplicationRecord
     'car_id',
     'guest',
     '(ARRAY_AGG(origin ORDER BY started_at))[1] AS origin',
-    'BOOL_OR(assigned_manually) AS assigned_manually',
+    *%w[assigned_manually dismissed address_not_found].map { "BOOL_OR(#{it}) AS #{it}" },
     'MIN(started_at) AS started_at',
     'MAX(ended_at) AS ended_at',
-    'BOOL_OR(dismissed) AS dismissed',
     # The state of charge at the start of the first part and at the end of
     # the last part
     '(ARRAY_AGG(soc_from ORDER BY started_at))[1] AS soc_from',

@@ -1,12 +1,16 @@
-# The position of an offsite session, where the car charged. It always fits
-# the address:
+# The position of an offsite session, where the car charged. It belongs to
+# the address or to the car:
 #
 # - A session with an address has the position of its address, from
 #   Nominatim (see ChargingSession::AddressLookup). The address keeps the
-#   text of the user. A new address without its position is an error, so a
-#   caller that saves a new address runs the lookup first. The build does
-#   not change the position (see
+#   text of the user. The build does not change the position (see
 #   ChargingSession::OffsiteDetection::EnteredState).
+# - An address that Nominatim does not find is no error, because the receipt
+#   of a station at a motorway often names no street. The session keeps the
+#   text and the mark `address_not_found`, and it has the position of its car,
+#   like a session without an address. The form and the MCP answer tell it.
+#   A new address that nobody looked up is an error, so a caller that saves
+#   a new address runs the lookup first.
 # - A session without an address has the position of its car during its
 #   rise, which the build writes, or none. An address without a position
 #   gets this position too.
@@ -22,9 +26,6 @@ module ChargingSession::Location
     # position of the car (see Place.address_at), or the address that the
     # lookup found. A save with this address keeps the position.
     attribute :address_of_position, :string
-
-    # Why the lookup gave the address no position: :not_found or :unavailable
-    attr_accessor :address_problem
 
     # The address that Nominatim found, after a lookup and only when it
     # differs from the address. It is not saved: the form and the MCP answer
@@ -42,11 +43,20 @@ module ChargingSession::Location
     before_save :forget_rise, if: -> { offsite? && persisted? && (will_save_change_to_car_id? || other_day?) }
   end
 
+  # The mark of an address that is not found belongs to its text, so it goes
+  # with a new one
+  def address=(value)
+    before = address
+    super
+    self.address_not_found = false if address != before
+  end
+
   def location = ([latitude, longitude] if latitude && longitude)
 
   # Whether the position belongs to the address and not to the rise. Without
-  # Nominatim, an address has no position of its own.
-  def position_of_address? = Place::Nominatim.enabled? && address.present?
+  # Nominatim, and when it does not find the address, an address has no
+  # position of its own.
+  def position_of_address? = Place::Nominatim.enabled? && address.present? && !address_not_found?
 
   # Whether the form carries the position for the address
   def position_carried? = address.present? && !location.nil? && address == address_of_position
@@ -58,18 +68,13 @@ module ChargingSession::Location
     offsite? && !position_carried? && (will_save_change_to_address? || unlocated?)
   end
 
-  # A new address needs its position. An address from before that Nominatim
-  # does not find is an error too. Without an answer of Nominatim, only a new
-  # address is an error, so the user can still change the rest of a session
-  # from before.
+  # A new address needs an answer of Nominatim, because a later save can get
+  # it. A saved address does not, so the user can still change the rest of the
+  # session.
   def validate_address
-    return unless address.present? && position_pending?
+    return unless will_save_change_to_address? && position_of_address? && position_pending?
 
-    if will_save_change_to_address?
-      errors.add(:address, address_problem || :not_found) if Place::Nominatim.enabled?
-    elsif address_problem == :not_found
-      errors.add(:address, :not_found)
-    end
+    errors.add(:address, :unavailable)
   end
 
   private

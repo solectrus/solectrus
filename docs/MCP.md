@@ -436,10 +436,11 @@ The `id` of an open proposal, from `get_charging_sessions`, also finds it. The
 answer is `accepted` too. If the call gives another car, or a time more than an
 hour away from the proposal, the tool rejects it and saves nothing.
 
-The address of the receipt goes through the same lookup as in the form. The
-answer gives the address and the position only when the admin allows
-[locations](#locations). The position of a proposal comes from the car, so it
-stays hidden otherwise.
+The address of the receipt goes through the same lookup as in the form. If the
+lookup finds no street or building, the tool still saves the charge with the
+address as text, and a `hint` in the answer says so. The answer gives the
+address and the position only when the admin allows [locations](#locations). The
+position of a proposal comes from the car, so it stays hidden otherwise.
 
 ### Raw InfluxDB data
 

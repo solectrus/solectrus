@@ -92,6 +92,33 @@ describe McpServer::Tools::SetOffsiteSession do
       it 'gives no found address while locations are not allowed' do
         expect(answer(**receipt)[:entry]).not_to include(:found_address)
       end
+
+      it 'gives no hint for an address that is found' do
+        expect(answer(**receipt)).not_to include(:hint)
+      end
+
+      it 'keeps an address that is not found as text, and tells it' do
+        allow(Place).to receive(:search).and_return(nil)
+        data = answer(**receipt, address: 'A1 --, 12345 Town')
+
+        expect(data).to include(result: 'created', hint: include('no street or building was found'))
+        expect(ChargingSession.offsite.sole).to have_attributes(address: 'A1 --, 12345 Town', location: nil)
+      end
+
+      it 'changes the rest of a charge with an address that is not found' do
+        allow(Place).to receive(:search).and_return(nil)
+        id = answer(**receipt)[:entry][:id]
+
+        expect(answer(id:, cost: 20)).to include(result: 'updated')
+        expect(ChargingSession.find(id)).to have_attributes(cost: 20, address: receipt[:address])
+      end
+
+      it 'saves nothing while Nominatim does not answer' do
+        allow(Place).to receive(:search).and_raise(Place::Nominatim::Unavailable)
+
+        expect(error(**receipt)).to include('Nothing was saved', 'OpenStreetMap does not answer')
+        expect(ChargingSession.count).to eq(0)
+      end
     end
   end
 

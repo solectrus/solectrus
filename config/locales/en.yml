@@ -467,6 +467,9 @@ en:
     edit: Edit charging session
     new: New charging session
     map_empty: The map shows the place once the address is found.
+    address_not_found: The address was not found.
+    address_not_found_at_car: The address was not found. The map shows the position of the car during the charge.
+    saved_address_not_found: Saved. The address was not found.
     suggested_address: 'Suggestion: %{address}'
     adopt_address: Use
     guest: Guest
@@ -933,7 +936,6 @@ en:
             evse_id:
               invalid: may contain only A–Z, 0–9, *, + and - (48 characters at most)
             address:
-              not_found: was not found
               unavailable: cannot be checked right now, because OpenStreetMap does not answer
       messages:
         must_be_negative: must be negative for this category (outflow)

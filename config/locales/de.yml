@@ -467,6 +467,9 @@ de:
     edit: Ladevorgang bearbeiten
     new: Neuer Ladevorgang
     map_empty: Die Karte zeigt den Ort, sobald die Adresse gefunden ist.
+    address_not_found: Die Adresse wurde nicht gefunden.
+    address_not_found_at_car: Die Adresse wurde nicht gefunden. Die Karte zeigt die Position des Autos beim Laden.
+    saved_address_not_found: Gespeichert. Die Adresse wurde nicht gefunden.
     suggested_address: 'Vorschlag: %{address}'
     adopt_address: Übernehmen
     guest: Gast
@@ -933,7 +936,6 @@ de:
             evse_id:
               invalid: darf nur A–Z, 0–9, *, + und - enthalten (höchstens 48 Zeichen)
             address:
-              not_found: wurde nicht gefunden
               unavailable: kann gerade nicht geprüft werden, weil OpenStreetMap nicht antwortet
       messages:
         must_be_negative: muss für diese Kategorie negativ sein (Auszahlung)

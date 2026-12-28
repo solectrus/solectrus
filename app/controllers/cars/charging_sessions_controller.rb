@@ -94,6 +94,18 @@ class Cars::ChargingSessionsController < ApplicationController
     render ChargingSession::Rows::Component.new(sessions:, pagy:, timeframe:, previous_started_at:, **row_options, frame: true), layout: false
   end
 
+  # The list tells when the address of the saved session was not found, also
+  # to a user who saved before the check of the form answered. The sheet of a
+  # phone gets its list by a redirect without a message, so the flash carries
+  # this one to it (see the view index).
+  def respond_to_save(session, saved)
+    return super unless saved && session.address_not_found?
+
+    notice = t('charging_sessions.saved_address_not_found')
+    flash[:notice] = notice if sheet_page?
+    respond_with_list(notice:)
+  end
+
   # The days of the timeframe without a fresh summary, and so without their
   # sessions (see Summary::Builder::Component). Without a state of charge,
   # the offsite sessions come from the user alone.

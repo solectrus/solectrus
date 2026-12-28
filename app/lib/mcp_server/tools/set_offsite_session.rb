@@ -6,10 +6,11 @@ module McpServer
     # charge, and a proposal of the build gets the values of the receipt and
     # counts from then on. The tool deletes nothing.
     #
-    # The address goes through the same lookup as in the form. A position
-    # tells where a person was, so the answer gives the address, the found
-    # address and the position only while the admin allows locations (see
-    # McpServer::Sensors).
+    # The address goes through the same lookup as in the form. A hint tells
+    # an address that Nominatim does not find, which the charge keeps as text
+    # (see ChargingSession::Location). A position tells where a person was, so
+    # the answer gives the address, the found address and the position only
+    # while the admin allows locations (see McpServer::Sensors).
     class SetOffsiteSession < Base
       extend Recording
 
@@ -120,6 +121,12 @@ module McpServer
         'adds it in the browser.'.freeze
       private_constant :EXISTS_HINT
 
+      NOT_FOUND_HINT =
+        'The charge is saved with the address as text, but no street or building ' \
+        'was found for it, so the address gives no position. Tell the user, and ' \
+        'do not try other spellings.'.freeze
+      private_constant :NOT_FOUND_HINT
+
       def self.perform(id: nil, **args)
         require_without_id(id, args, NEEDED)
         car = car_of(args)
@@ -134,7 +141,12 @@ module McpServer
         return { result: 'exists', entry: ChargingSessions.serialize(twin), hint: EXISTS_HINT } if twin
 
         result = save_session(session)
-        { result:, entry: ChargingSessions.serialize(session), previous: (previous if result.in?(%w[updated accepted])) }.compact
+        {
+          result:,
+          entry: ChargingSessions.serialize(session),
+          previous: (previous if result.in?(%w[updated accepted])),
+          hint: (NOT_FOUND_HINT if session.address_not_found?),
+        }.compact
       end
 
       # Saves the session with the address lookup of the form, and returns what

@@ -22,7 +22,8 @@ class ChargingSession::OffsiteDetection::EnteredState
 
   # A session with an address and a position has the position of its
   # address (see ChargingSession::Location), so it gets the state of charge
-  # alone. An address without a position gets the position of the rise.
+  # alone. An address without a position, or one that is not found, gets the
+  # position of the rise.
   # Without Nominatim, an address has no position of its own, so each build
   # writes the position of the rise.
   ADDRESSED_COLUMNS = (COLUMNS - %i[latitude longitude]).freeze
