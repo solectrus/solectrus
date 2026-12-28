@@ -69,7 +69,7 @@
           = helpers.icon 'chevron-down', class: 'shrink-0 text-caption text-faint'
 
     - if details?
-      div id=details_id class=['flex flex-col divide-y divide-line border-t', ((map? || teaser?) ? 'border-fg/15' : 'border-line'), ('max-lg:flex-1' if fill?), ('lg:flex-1' if grow?), ('max-lg:group-data-[open=false]/live-card:hidden' if fold?)]
+      div id=details_id class=['flex flex-col divide-y divide-line border-t', (map? || teaser? ? 'border-fg/15' : 'border-line'), ('max-lg:flex-1' if fill?), ('lg:flex-1' if grow?), ('max-lg:group-data-[open=false]/live-card:hidden' if fold?)]
         / The map names the place, and loads once it shows, so a folded card
           loads none. A car without a position is on the road.
         - if map?
