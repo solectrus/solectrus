@@ -25,6 +25,14 @@ export default class extends Controller<HTMLElement> {
   private changed = false;
 
   connect(): void {
+    // A link inside the sheet leaves the page with the sheet open, and Turbo
+    // caches it like that. On the way back, the dialog is open but not modal,
+    // and showModal() fails on it. The page shows without the sheet instead.
+    if (this.dialogTarget.open) {
+      this.element.remove();
+      return;
+    }
+
     this.sheet = new BottomSheet(this.dialogTarget, {
       onClosed: () => {
         this.element.remove();

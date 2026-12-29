@@ -271,6 +271,26 @@ describe 'Charging sessions' do
       expect(page.document).to have_no_css('#car_map dialog')
     end
 
+    # Turbo caches the list with the open timeframe select
+    it 'returns to the list without the timeframe select' do
+      visit '/cars/charging_sessions/offsite/2022-06'
+      click_on 'Juni 2022'
+      click_on 'Anderer Zeitraum'
+      click_button '2022', exact: true
+      expect(page).to have_current_path('/cars/charging_sessions/offsite/2022')
+      expect(page).to have_no_css('#modal-sheet')
+
+      # The address changes before the page. The list of the year also has the
+      # session and a link to June, so only the timeframe tells the page.
+      page.go_back
+      timeframe = find('a[aria-haspopup="dialog"]', text: 'Juni 2022')
+      expect(page).to have_current_path('/cars/charging_sessions/offsite/2022-06')
+      expect(page).to have_no_css('#modal-sheet')
+
+      timeframe.click
+      expect(page).to have_css('#modal-sheet:modal')
+    end
+
     # The save goes back to the entry of the list in the history, so the next
     # way back leaves the list
     it 'returns to the list as its address shows it' do
