@@ -29,10 +29,15 @@ describe McpServer::Tools::SensorDetails do
     # which. Naming it is what lets a client commit to a unit before the call
     # rather than reading it back off the answer.
     it 'names the aggregation get_totals will apply' do
-      expect(details('house_power').first).to include(
+      expect(details('grid_import_power').first).to include(
         aggregations: %w[sum max],
         default_aggregation: 'sum',
       )
+    end
+
+    # The house is calculated without the heat pump, so its peak is not known
+    it 'leaves out a maximum that the summaries do not know' do
+      expect(details('house_power').first).to include(aggregations: %w[sum], default_aggregation: 'sum')
     end
 
     it 'returns one entry per requested sensor, in order' do

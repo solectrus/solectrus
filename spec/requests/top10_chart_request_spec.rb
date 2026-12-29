@@ -24,6 +24,15 @@ describe 'Top 10 Chart' do
       end
     end
 
+    # The summaries hold the peak of the house with the heat pump, which the
+    # configuration excludes
+    it 'tells that the maximum of the house is not known' do
+      create_summary(date: 1.day.ago.to_date, values: [[:house_power, :max, 5_000]])
+
+      get '/top10-chart/day/house_power/max/desc'
+      expect(response.body).to include('The maximum house consumption cannot be calculated')
+    end
+
     # The chart offers only the rankings the installation permits
     context 'with a sensor that needs a sponsorship' do
       it 'returns not found without it' do

@@ -161,8 +161,11 @@ module McpServer
     # once and neither of them well: get_ranking does rank a forecast sensor,
     # with the aggregation the list denied it had. Whether get_totals answers
     # for a sensor is what the `t` flag says; this field says what to pass.
+    #
+    # A maximum that the summaries do not know is left out, as in the web app
+    # (see Sensor::Definitions::Base#unknown_maximum?).
     def aggregations(sensor)
-      sensor.allowed_aggregations
+      sensor.unknown_maximum? ? sensor.allowed_aggregations - [:max] : sensor.allowed_aggregations
     end
 
     # The one of them get_totals applies when it is not told otherwise, and

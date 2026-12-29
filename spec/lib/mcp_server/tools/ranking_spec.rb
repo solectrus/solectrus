@@ -33,6 +33,17 @@ describe McpServer::Tools::Ranking do
 
   let(:range) { '2024-01-01..2024-01-31' }
 
+  # The summaries hold the peak of the reading alone, so the web app has no such
+  # ranking either
+  describe 'a maximum that is not known' do
+    it 'rejects the house power without the excluded consumers' do
+      response = described_class.call(sensors: %w[house_power], timeframe: range, aggregation: 'max')
+
+      expect(response.error?).to be(true)
+      expect(response.content.first[:text]).to include('no maximum for house_power')
+    end
+  end
+
   # Both optional axis fields reach the client, and a field it receives
   # without a word about it is a field it has to guess at. `indices` is the
   # guess that silently reorders a ranking: read as positions in `values`

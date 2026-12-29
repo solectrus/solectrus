@@ -52,6 +52,8 @@ class Sensor::Definitions::HousePower < Sensor::Definitions::Base
     Sensor::Config.house_power_excluded_sensors.any?
   end
 
+  def unknown_maximum? = calculated?
+
   def costs_grid_sensor_name
     :house_costs_grid
   end

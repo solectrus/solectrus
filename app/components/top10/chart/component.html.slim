@@ -5,8 +5,8 @@
 - elsif top10_for_period.blank?
   = render Ui::EmptyState::Component.new(icon: 'trophy', title: t('.blank'))
 
-- elsif sensor_name == :house_power && calc.max? && Sensor::Config.house_power_excluded_sensors.present?
-  = render Ui::EmptyState::Component.new(icon: 'trophy', title: t('.house_power_max_not_possible'))
+- elsif unknown_maximum?
+  = render Ui::EmptyState::Component.new(icon: 'trophy', title: t(".#{sensor_name}_max_not_possible"))
 
 - else
   .table.w-full id= "chart-#{period}"

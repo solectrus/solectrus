@@ -328,6 +328,11 @@ class Sensor::Definitions::Base # rubocop:disable Metrics/ClassLength
     store_in_summary? || sql_calculated?
   end
 
+  # Whether the maximum of the summaries is the peak of the reading alone,
+  # because other sensors correct the value of this sensor. So nobody knows its
+  # real peak.
+  def unknown_maximum? = false
+
   def configured?
     Sensor::Config.exists?(name)
   end

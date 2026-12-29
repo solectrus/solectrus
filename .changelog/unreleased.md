@@ -76,6 +76,7 @@ Keep every section, an empty one included.
 - The pages with the data of today now open reliably with the odometer of a car. Before, they could show an error now and then.
 - The app is now easier to use with a keyboard and a screen reader, and shows less motion when the system asks for it. Before, the keyboard focus was often invisible and some names were missing.
 - An AI agent can now confirm a proposed charging session when it names the session by its id. Before, this gave an error (#6384)
+- An AI agent no longer gets a ranking of the maximum house consumption when it is calculated without a consumer like the heat pump. Before, the answer was the maximum with this consumer.
 - An AI agent now recognizes a charging session that was entered before, by its day, energy and cost. Before, an invoice without the times could add it twice.
 - A charging session can now have an address that is not found, like a station at a motorway without a street. The address stays as text, and a hint says so, in the form and for an AI agent. Before, this gave an error (#6407)
 - A proposed charging session now stays when another one within an hour of it is confirmed or dismissed. Before, it disappeared (#6408)

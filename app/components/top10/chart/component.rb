@@ -33,6 +33,8 @@ class Top10::Chart::Component < ViewComponent::Base # rubocop:disable Metrics/Cl
   # the latest public day, like the car page (see Car::AdminOnlyDays)
   def stop = (Car::AdminOnlyDays.last_public_date if sensor.category == :car && !helpers.admin?)
 
+  def unknown_maximum? = calc.max? && sensor.unknown_maximum?
+
   def top10_for_period
     @top10_for_period ||= ranking.call
   end

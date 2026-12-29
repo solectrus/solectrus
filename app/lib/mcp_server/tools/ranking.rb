@@ -137,6 +137,7 @@ module McpServer
                 'instance has.',
           )
         enforce_supported!(definitions, :ranking, unknown)
+        reject_unknown_maximum(definitions) if aggregation.to_s == 'max'
 
         tf = parse_timeframe(timeframe)
 
@@ -166,6 +167,19 @@ module McpServer
           results: definitions.map { |definition| rank(definition, options) },
         }
       end
+
+      # The summaries hold the peak of the reading alone, so a ranking would name
+      # a wrong day
+      def self.reject_unknown_maximum(definitions)
+        names = definitions.filter_map { it.name if it.unknown_maximum? }
+        return if names.empty?
+
+        raise ArgumentError,
+              "There is no maximum for #{names.join(', ')}: the value is calculated from more than one reading, " \
+                'and the summaries hold the peak of a single one. Rank by "sum", ' \
+                'or ask get_series for the curve of a day.'
+      end
+      private_class_method :reject_unknown_maximum
 
       # `sort` used to choose between a value ranking and a chronological list,
       # and get_periods answers the second question now. The schema no longer
