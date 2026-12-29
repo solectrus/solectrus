@@ -294,6 +294,10 @@ that we ship, byte for byte, without an HTTP server or an OAuth token.
 Every run starts with `--tools ""`, so Claude Code brings no tool of its own.
 The model has our MCP tools and nothing else.
 
+Claude Code tells the model the path of its working directory. Every run
+therefore starts in `/tmp/solectrus-llm-test`, so the name of a worktree cannot
+change a result.
+
 One Ruby process answers all the parallel runs, so a tool call waits for the
 others. The MCP timeouts of the CLI assume a server per client, and the harness
 does not raise them. A busy bridge therefore shows up as a rejected

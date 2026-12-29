@@ -27,6 +27,12 @@ module LlmTest
     }.freeze
     private_constant :ISOLATED
 
+    # The CLI tells the model the path of its working directory. The path of a
+    # worktree can name the feature under test, so every run starts here. The
+    # path is fixed, because the CLI keeps a folder for each directory it saw.
+    DIRECTORY = '/tmp/solectrus-llm-test'.freeze
+    private_constant :DIRECTORY
+
     ToolCall = Struct.new(:name, :arguments, :error)
     public_constant :ToolCall
 
@@ -62,8 +68,9 @@ module LlmTest
     def run(prompt, system)
       command = base_command + tool_arguments + ['--system-prompt', system, '--', prompt]
       events = []
+      FileUtils.mkdir_p(DIRECTORY)
 
-      Open3.popen3(ISOLATED, *command) do |stdin, stdout, stderr, wait|
+      Open3.popen3(ISOLATED, *command, chdir: DIRECTORY) do |stdin, stdout, stderr, wait|
         stdin.close
         stdout.each_line { |line| events << parse(line) }
         status = wait.value
@@ -121,7 +128,10 @@ module LlmTest
         mcpServers: {
           SERVER => {
             type: 'stdio',
-            command: Rails.root.join('spec', 'llm_test', 'shim.rb').to_s,
+            # The Ruby of this process: a version manager picks another one
+            # outside the repository.
+            command: RbConfig.ruby,
+            args: [Rails.root.join('spec', 'llm_test', 'shim.rb').to_s],
             env: {
               'LLM_TEST_MCP_SOCKET' => @socket,
             },
