@@ -4,14 +4,15 @@
  * the page (.page-card). A page chooses its kind in the layout, as
  * a class on .page.
  *
- * On desktop, every card is at least 480px high and grows with its content.
+ * On desktop, every card is at least 480px high, or what a lower window leaves
+ * beside the header and the footer (12rem), and grows with its content.
  * A max height with min-height: fit-content would let it fit a short window,
  * but Firefox reads fit-content as auto there and caps the card at the max.
  * The scroll padding keeps a focused element off the edge, so the keyboard
  * shows it with its ring and the rest of its row.
  */
 .page {
-  @apply relative -mt-32 flex min-h-0 flex-auto scroll-pt-4 scroll-pb-20 lg:landscape:min-h-120 lg:landscape:flex-none;
+  @apply relative -mt-32 flex min-h-0 flex-auto scroll-pt-4 scroll-pb-20 lg:landscape:min-h-[min(30rem,100dvh-12rem)] lg:landscape:flex-none;
 }
 
 .page-body {
@@ -27,6 +28,13 @@
    setupPageGlide.ts). */
 .page-full-height {
   @apply lg:landscape:max-h-175 lg:landscape:min-h-0 lg:landscape:flex-auto;
+}
+
+/* A growing page is as high as a page of full height, and higher if its
+   content needs more, so the window scrolls. The 12rem are the header and the
+   footer. */
+.page-growing {
+  @apply lg:landscape:min-h-[min(--spacing(175),100dvh-12rem)];
 }
 
 /* A page of full height whose charts stand below each other, like the

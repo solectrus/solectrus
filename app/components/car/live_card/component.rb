@@ -122,7 +122,7 @@ class Car::LiveCard::Component < ViewComponent::Base
   def grow? = map? || teaser?
 
   # The class names stay literal, so Tailwind finds them
-  def map_classes = ['flex lg:flex-1 lg:min-h-56 border-fg/15 *:rounded-none', fill? ? 'min-h-56 max-lg:flex-1' : 'h-56 lg:h-auto']
+  def map_classes = ['flex lg:flex-1 lg:min-h-28 border-fg/15 *:rounded-none', fill? ? 'min-h-56 max-lg:flex-1' : 'h-56 lg:h-auto']
 
   # The map loads the location of the car. A move of the car changes the
   # address, so the map loads again (see component_controller.ts).

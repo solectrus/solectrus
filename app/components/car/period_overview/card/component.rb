@@ -63,7 +63,7 @@ class Car::PeriodOverview::Card::Component < ViewComponent::Base
   # The box of a card, which its placeholder shares while the figures load:
   # the ground of a tile, like the figures of the heat pump. On a wider
   # screen, each card starts from its least height, which holds its content.
-  BOX = 'min-h-0 flex-1 rounded-tile bg-tile lg:min-h-52 lg:basis-52 lg:rounded-card'.freeze
+  BOX = 'min-h-0 flex-1 rounded-tile bg-tile lg:min-h-44 lg:basis-44 lg:rounded-card'.freeze
   public_constant :BOX
 
   # The room left over goes to the cards by their rows of figures, so each
