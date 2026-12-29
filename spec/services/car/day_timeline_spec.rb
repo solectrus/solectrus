@@ -243,6 +243,22 @@ describe Car::DayTimeline do
       expect(timeline).not_to be_charge_ruled_out
     end
 
+    context 'when the car sent nothing since the day before' do
+      before { stub_soc([[at(0) - 1.hour, 50.0]]) }
+
+      it 'is true on the running day' do
+        travel_to at(8)
+
+        expect(timeline).to be_charge_ruled_out
+      end
+
+      it 'is false on a past day' do
+        travel_to at(0) + 3.days
+
+        expect(timeline).not_to be_charge_ruled_out
+      end
+    end
+
     it 'is false for the guest, who has no car' do
       expect(described_class.new(Timeframe.new('2025-12-28'), [], guest: true)).not_to be_charge_ruled_out
     end

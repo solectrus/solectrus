@@ -1,7 +1,7 @@
 describe Car::DayTimeline::NoCharge do
   def at(hour, minute = 0) = Time.zone.local(2026, 6, 15, hour, minute)
 
-  def ruled_out?(soc, odometer = [[at(0), 100]]) = described_class.new(soc:, odometer:).call
+  def ruled_out?(soc, odometer = [[at(0), 100]], **) = described_class.new(soc:, odometer:, **).call
 
   it 'rules out a charge where the state of charge only falls' do
     expect(ruled_out?([[at(0), 33], [at(14), 33], [at(14, 10), 30]])).to be true
@@ -22,6 +22,12 @@ describe Car::DayTimeline::NoCharge do
   it 'rules out nothing without two readings' do
     expect(ruled_out?([])).to be false
     expect(ruled_out?([[at(0), 33]])).to be false
+  end
+
+  it 'needs only one reading on the running day' do
+    expect(ruled_out?([], today: true)).to be false
+    expect(ruled_out?([[at(0), 33]], today: true)).to be true
+    expect(ruled_out?([[at(0), 33], [at(14), 60]], today: true)).to be false
   end
 
   context 'with a drive in a gap of the readings' do

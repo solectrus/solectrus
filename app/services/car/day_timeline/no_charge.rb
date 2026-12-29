@@ -10,19 +10,23 @@
 # a charge of MIN_OFFSITE_RISE, the smallest one that counts without a
 # connection. Without the odometer, each fall in such a gap can be a drive.
 #
-# Without two readings, nothing is ruled out.
+# Without two readings, nothing is ruled out. On the running day one is enough:
+# nothing tells of a charge yet, and the next reading shows one.
 class Car::DayTimeline::NoCharge
   # `soc` and `odometer` are [[Time, value], ...], from the last reading
   # before the day to the first one after it. `odometer` is nil without the
-  # sensor.
-  def initialize(soc:, odometer:)
+  # sensor. `today` is whether the day still runs.
+  def initialize(soc:, odometer:, today: false)
     @soc = soc
     @odometer = odometer && Sensor::MeterReadings.new(odometer).call
+    @today = today
   end
 
-  def call = @soc.many? && !rise? && @soc.each_cons(2).none? { |before, after| hidden?(before, after) }
+  def call = enough_readings? && !rise? && @soc.each_cons(2).none? { |before, after| hidden?(before, after) }
 
   private
+
+  def enough_readings? = @today ? @soc.any? : @soc.many?
 
   def rise?
     lowest = Float::INFINITY

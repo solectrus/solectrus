@@ -1021,7 +1021,8 @@ These rules are decisions:
 - A period without charging offers the admin the form of a new session. A day does not offer
   it when the readings of each car rule out a charge (`Car::DayTimeline::NoCharge`): the
   state of charge does not rise by more than its noise, and no drive in a gap of the readings
-  can hide a charge.
+  can hide a charge. This needs two readings, but on the running day one is enough: a car
+  that sent nothing since the day before gives no sign of a charge.
 
 ### The day
 

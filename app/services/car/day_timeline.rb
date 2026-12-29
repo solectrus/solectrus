@@ -84,7 +84,7 @@ class Car::DayTimeline
 
   def no_charge?(car)
     odometer = readings.around_day(car, :car_odometer) if car.sensor?(:car_odometer)
-    NoCharge.new(soc: readings.around_day(car, :car_battery_soc), odometer:).call
+    NoCharge.new(soc: readings.around_day(car, :car_battery_soc), odometer:, today: today?).call
   end
 
   # The end of the data: now on the running day, the same now for the whole
