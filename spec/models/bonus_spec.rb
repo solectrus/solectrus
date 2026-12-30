@@ -1,3 +1,26 @@
+# == Schema Information
+#
+# Table name: bonuses
+#
+#  id           :bigint           not null, primary key
+#  amount       :decimal(10, 2)   not null
+#  category     :string           not null
+#  note         :string
+#  origin       :string           default("user"), not null
+#  period_end   :date             not null
+#  period_start :date             not null
+#  created_at   :datetime         not null
+#  updated_at   :datetime         not null
+#  car_id       :integer
+#
+# Indexes
+#
+#  index_bonuses_on_car_id  (car_id)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (car_id => cars.id)
+#
 describe Bonus do
   before do
     stub_feature(:heatpump, :car, :power_splitter)

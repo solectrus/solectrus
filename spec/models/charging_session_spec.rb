@@ -4,6 +4,7 @@
 #
 #  id                :bigint           not null, primary key
 #  address           :string
+#  address_not_found :boolean          default(FALSE), not null
 #  assigned_manually :boolean          default(FALSE), not null
 #  cost              :decimal(10, 2)
 #  cost_grid         :decimal(10, 2)
