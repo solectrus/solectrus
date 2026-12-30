@@ -36,6 +36,7 @@ Tier 1 applies outside of all windows. Each tier above 1 needs at least one wind
 The grid operator lowers the grid fee by a flat amount per year for a controllable consumer (§14a EnWG module 1). The admin enters this amount in an entry of the grid fee, in `reduction_per_year`. It lowers the base fee of each day by its part of the year, because the grid operator bills the reduction by the day ([BK8-22/010-A](https://www.bundesnetzagentur.de/DE/Beschlusskammern/1_GZ/BK8-GZ/2022/2022_4-Steller/BK8-22-0010/BK8-22-0010-A_Festlegung_DL_BF.html), no. 100). The base fee can fall below zero, also in a tariff without a base fee.
 
 - The amount belongs to the grid fee and not to the electricity price. The grid operator sets it, often for January 1, and a new supplier does not change it.
+- The amount is gross, like the prices. The price sheet of a grid operator often gives it without VAT, so the form asks for the gross amount.
 - The entry applies to the time in which the reduction is valid. The day on which the supplier refunds it does not count.
 - An entry with the reduction alone needs no amount per kWh. Only tiers need one. With module 1 and module 3, one entry holds both.
 - An amount of zero in a later entry ends the reduction.

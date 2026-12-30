@@ -591,7 +591,7 @@ de:
         grid_fee: Neues Netzentgelt
       form:
         base_fee_hint: Die Reduzierung nach § 14a Modul 1 gehört zum Netzentgelt.
-        reduction_hint: Pauschale nach § 14a Modul 1. Senkt den Grundpreis, auf die Tage des Jahres verteilt.
+        reduction_hint: Pauschale nach § 14a Modul 1, brutto. Senkt den Grundpreis, auf die Tage des Jahres verteilt.
         spot_sensor_hint:
           electricity: Liefert den Preis jeder Viertelstunde. Jeder Eintrag kann einen anderen Sensor nutzen. Tage ohne Preise bleiben ohne Kosten. Der Börsenpreis reicht weiter zurück als der Sensor eines Lieferanten und bildet mit Faktor und Aufschlag auch den Tarif vieler Lieferanten ab.
           feed_in: Liefert den Preis jeder Viertelstunde. Jeder Eintrag kann einen anderen Sensor nutzen. Tage ohne Preise bleiben ohne Ertrag. Eine Marktprämie ist nicht enthalten. Mit Marktprämie liegt ein fester Preis meist näher.
