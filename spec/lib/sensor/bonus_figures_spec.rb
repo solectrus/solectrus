@@ -95,6 +95,59 @@ describe 'Finance sensors with a bonus' do # rubocop:disable RSpec/DescribeClass
     expect(figures('2024-01-31', [:grid_base_fee])).to eq(grid_base_fee: 0)
   end
 
+  # 336 per year are 28 per month, so 1 for each day of February
+  describe 'with a flat reduction of the grid fee' do
+    let(:names) { %i[grid_base_fee grid_fee_reduction contract_bonus] }
+
+    it 'lowers the base fee, and so the costs of the house, but not the savings' do
+      before = figures
+      Price.grid_fee.create!(starts_at: '2025-01-01', reduction_per_year: 365)
+      changes = figures.to_h { |name, value| [name, (value.to_f - before[name].to_f).round(4)] }.reject { |_, change| change.zero? }
+
+      expect(changes).to eq(grid_costs: -28, total_costs: -28, solar_price: -28, traditional_costs: -28, house_costs: -28, house_without_custom_costs: -28)
+    end
+
+    it 'applies from its start and adds up with a bonus of the contract' do
+      Price.grid_fee.create!(starts_at: '2025-02-15', reduction_per_year: 365)
+      create_bonus(:contract, february, 28)
+
+      expect(figures('2025-02', names).transform_values { it.round(4) }).to eq(grid_base_fee: 14 - 14 - 28, grid_fee_reduction: 14, contract_bonus: 28)
+    end
+
+    it 'shares the amount out over the days of a leap year' do
+      Price.grid_fee.create!(starts_at: '2024-01-01', reduction_per_year: 366)
+      create_summary(date: Date.new(2024, 2, 1), values: [[:grid_import_power, :sum, 1000]])
+
+      expect(figures('2024-02-01', %i[grid_fee_reduction])[:grid_fee_reduction]).to be_within(0.0001).of(1)
+    end
+
+    it 'applies without a base fee' do
+      Price.electricity.sole.update!(amount_per_month: nil)
+      Price.grid_fee.create!(starts_at: '2025-01-01', reduction_per_year: 365)
+
+      expect(figures('2025-02', names).transform_values { it.round(4) }).to eq(grid_base_fee: -28, grid_fee_reduction: 28, contract_bonus: 0)
+    end
+
+    # An entry with the reduction alone has no amount per kWh
+    it 'keeps the energy costs next to the tiers of an earlier entry' do
+      Price.grid_fee.create!(starts_at: '2024-01-01', amount_per_kwh: 0.08, tier_amounts: [0.02], windows: [{ tier: 2, day_type: 'weekday', from: '00:00', to: '06:00' }])
+      Price.grid_fee.create!(starts_at: '2025-01-01', reduction_per_year: 365)
+
+      expect(Price::Schedule.new.electricity_amount_at(february.in_time_zone)).to eq(0.30)
+      # The end of the tiers deletes the summaries from its day on
+      create_summary(date: february, values: [[:grid_import_power, :sum, 10_000]])
+      expect(figures(february.iso8601, %i[grid_energy_costs grid_base_fee])).to match(grid_energy_costs: be_within(0.001).of(3), grid_base_fee: be_within(0.001).of(-0.5))
+    end
+
+    it 'has its part in the last hours' do
+      travel_to Time.zone.local(2025, 2, 10)
+      Price.grid_fee.create!(starts_at: '2025-01-01', reduction_per_year: 365)
+      add_influx_point(name: Sensor::Config.measurement(:grid_import_power), fields: { Sensor::Config.field(:grid_import_power) => 2000.0 }, time: 1.hour.ago)
+
+      expect(figures('P24H', %i[grid_base_fee grid_fee_reduction])).to match(grid_base_fee: be_within(0.001).of(-0.5), grid_fee_reduction: be_within(0.001).of(1))
+    end
+  end
+
   # The month, its days and a range over its end give the same costs
   it 'gives the same costs for a month and for the sum of its days' do
     names = %i[grid_costs house_costs house_without_custom_costs custom_01_costs heatpump_costs wallbox_costs battery_savings]

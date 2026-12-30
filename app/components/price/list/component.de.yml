@@ -1,9 +1,8 @@
 de:
   per_kwh: /kWh
+  per_year: '%{amount} im Jahr'
   seasons: Andere Beträge in einigen Monaten
   dynamic: Dynamisch
   # Only the grid fee can have no entry (see Price#destroyable?)
-  empty_title: Nur nötig, wenn das Netzentgelt je nach Uhrzeit wechselt
-  empty:
-    - Zum Beispiel mit Modul 3 nach § 14a EnWG.
-    - Das normale Netzentgelt steckt schon im Strompreis.
+  empty_title: Kein besonderes Netzentgelt
+  empty: Nur nötig für § 14a EnWG Modul 1 (pauschal reduziert) oder Modul 3 (zeitvariabel). Das normale Netzentgelt steckt schon im Strompreis.

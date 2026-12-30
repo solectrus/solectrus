@@ -55,6 +55,7 @@ class Settings::PricesController < ApplicationController
         :starts_at,
         :amount_per_kwh,
         :amount_per_month,
+        :reduction_per_year,
         :spot_factor,
         :spot_surcharge,
         :spot_sensor,

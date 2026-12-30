@@ -38,7 +38,7 @@ module Sensor
                   starts_at,
                   LEAD(starts_at, 1, 'infinity'::date) OVER (PARTITION BY name#{', month' if seasons?} ORDER BY starts_at) AS next_start,
                   #{'month, ' if seasons?}#{season_amount(0, 'value')} AS money_per_kwh,
-                  #{tier_amounts_sql}#{spot_terms_sql}amount_per_month::numeric AS money_per_month
+                  #{tier_amounts_sql}#{spot_terms_sql}#{reduction_sql}amount_per_month::numeric AS money_per_month
                 FROM prices#{' CROSS JOIN generate_series(1, 12) AS months(month)' if seasons?}
                 WHERE name IN (#{price_names})
               ),
@@ -83,9 +83,12 @@ module Sensor
           # The grid fee is a layer of tiers on the electricity price (see
           # PriceTiers), so a query with the electricity price reads it while
           # a grid fee has tiers
-          def grid_fee?
+          def grid_fee_tiers?
             tiers? && Sensor::SummaryTiers.in_use.keys.any? { |name, _| name == :grid_fee }
           end
+
+          # The flat reduction of the grid fee lowers the base fee as well
+          def grid_fee? = grid_fee_tiers? || reduction?
 
           def price_names_of_cte = grid_fee? ? [*required_prices, :grid_fee] : required_prices
 

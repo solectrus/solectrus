@@ -793,7 +793,7 @@ The bonus of a consumer (see [tariffs.md](tariffs.md#bonus-of-the-supplier)) fol
 
 The tooltips of the costs show the amount as a row of its own, next to the energy costs without it. A power sensor names the bonus of its costs with `bonus_sensor_name`. The sensors with an amount share the module `BonusAmount`, and each one names the costs that hold its bonus with `costs_sensor_name`.
 
-The bonus of the contract is not a part of these sensors. It lowers the base fee of each day, in `pb_base_fee_per_day` and in `BaseFee`, so each sensor that carries the fee carries the bonus too. `contract_bonus` gives the amount on its own, also in the InfluxDB paths. The tooltips add it to the fee again, so they show the base fee of the tariff and the bonus in a row of its own.
+The bonus of the contract is not a part of these sensors. It lowers the base fee of each day, in `pb_base_fee_per_day` and in `BaseFee`, so each sensor that carries the fee carries the bonus too. `contract_bonus` gives the amount on its own, also in the InfluxDB paths. The tooltips add it to the fee again, so they show the base fee of the tariff and the bonus in a row of its own. The flat reduction of the grid fee lowers the base fee in the same way, with the amount on its own in `grid_fee_reduction`.
 
 ### Helper Methods
 

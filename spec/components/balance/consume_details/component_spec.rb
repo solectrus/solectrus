@@ -122,6 +122,18 @@ describe Balance::ConsumeDetails::Component, type: :component do
     end
   end
 
+  # The reduction is a part of the base fee of the query as well
+  context 'with a flat reduction of the grid fee' do
+    let(:base_fee) { 5.0 }
+    let(:values) { super().merge(%i[grid_fee_reduction sum] => 10.0) }
+
+    it 'shows the base fee of the tariff and the reduction' do
+      expect(page).to have_css('.sensor-grid-energy-costs .sensor-value-number', text: '45')
+      expect(page).to have_css('.sensor-grid-base-fee .sensor-value-number', text: '15')
+      expect(page).to have_css('.sensor-grid-fee-reduction.text-signal-positive .sensor-value-number', text: '10')
+    end
+  end
+
   # A reduced grid fee (section 14a EnWG, module 1) can turn the base fee
   # into a credit
   context 'with a negative base fee' do

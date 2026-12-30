@@ -123,6 +123,15 @@ describe McpServer::Tools::Prices do
       end
     end
 
+    it 'reports the flat reduction of the grid fee, without a value' do
+      Price.create!(name: :grid_fee, starts_at: '2025-01-01', reduction_per_year: 121)
+      grid_fee = prices(date: '2025-06-15').find { it[:name] == 'grid_fee' }
+
+      expect(grid_fee).to include(effective: nil, effective_reduction_per_year: 121)
+      expect(grid_fee[:history].sole).to include(value: nil, reduction_per_year: 121)
+      expect(electricity(date: '2025-06-15')).not_to have_key(:effective_reduction_per_year)
+    end
+
     # "current" claimed today's tariff for a value that follows `date`, so a
     # question about 2024 came back labelled as the price now.
     it 'names the value after the date it belongs to, not after today' do

@@ -53,6 +53,11 @@ class Insights # rubocop:disable Metrics/ClassLength
     data.grid_base_fee if costs_grid && sensor.costs_carry_base_fee?
   end
 
+  # The flat reduction of the grid fee that #base_fee is already lower by
+  def fee_reduction
+    data.try(:grid_fee_reduction) if costs_grid && sensor.costs_carry_base_fee?
+  end
+
   # The bonus of the supplier that #costs_grid is already lower by
   def bonus
     data.public_send(bonus_sensor) if costs_grid && bonus_sensor
@@ -324,7 +329,7 @@ class Insights # rubocop:disable Metrics/ClassLength
   def grid_import_cost_sensors
     return [] unless sensor.name == :grid_import_power && !timeframe.now?
 
-    [:grid_energy_costs, :grid_base_fee, *(%i[grid_bonus contract_bonus] & Bonus.sensor_names)]
+    [:grid_energy_costs, *BaseFee.sensor_names, *(%i[grid_bonus contract_bonus] & Bonus.sensor_names)]
   end
 
   def cost_sensors
@@ -334,7 +339,7 @@ class Insights # rubocop:disable Metrics/ClassLength
       return []
     end
 
-    [costs_sensor_name, *(:grid_base_fee if sensor.costs_carry_base_fee?)]
+    [costs_sensor_name, *(BaseFee.sensor_names if sensor.costs_carry_base_fee?)]
   end
 
   # Nil without a bonus for the sensor

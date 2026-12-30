@@ -19,7 +19,7 @@ class Balance::ConsumeDetails::Component < ViewComponent::Base
       )
   end
 
-  # The grid costs split into base fee, bonus and energy costs
+  # The grid costs split into its parts (see GridCosts::Split)
   def import_costs
     @import_costs ||= RoundedSum.new(grid_cost_parts, unit: :money, **shared_precision)
   end

@@ -21,6 +21,7 @@ module Sensor
               columns.concat(tier_price_columns)
               columns << base_fee_column
               columns << "contract.amount AS #{Sensor::Definitions::ContractBonus::COLUMN}" if contract_bonus?
+              columns << "#{reduction_share} AS #{Sensor::Definitions::GridFeeReduction::COLUMN}" if reduction?
               columns.concat(Bonus::ENERGY_SENSORS.keys.map { "bonus_#{it}" }) if bonus?
             end
             if required_prices.include?(:feed_in)
@@ -34,7 +35,7 @@ module Sensor
           def tier_price_columns
             return [] unless tiers?
 
-            columns = grid_fee? ? ['pg.money_per_kwh AS pg_money_per_kwh'] : []
+            columns = grid_fee_tiers? ? ['pg.money_per_kwh AS pg_money_per_kwh'] : []
             columns + Sensor::SummaryTiers.in_use.keys.map do |name, tier|
               alias_name = PRICE_ALIASES[name]
               "#{alias_name}.money_per_kwh_#{tier} AS #{alias_name}_money_per_kwh_#{tier}"
@@ -45,12 +46,30 @@ module Sensor
           # monthly amount divided by the length of its month. Over a full
           # month the shares add up to exactly the monthly amount, over a
           # partial one they prorate by day. A bonus of the contract takes its
-          # part off, also on a day without a fee. BaseFee applies the same rules in
-          # the InfluxDB path.
+          # part off, also on a day without a fee, and so does the flat reduction
+          # of the grid fee. BaseFee applies the same rules in the InfluxDB path.
           def base_fee_column
-            fee = "pb.money_per_month / EXTRACT(DAY FROM (date_trunc('month', dv.date) + INTERVAL '1 month - 1 day'))"
-            fee = "COALESCE(#{fee} - contract.amount, #{fee}, -contract.amount)" if contract_bonus?
+            fee = fee_share
+            credits = [('contract.amount' if contract_bonus?), (reduction_share if reduction?)].compact
+            credits.each { fee = "COALESCE(#{fee} - #{it}, #{fee}, -#{it})" }
             "#{fee} AS #{Sensor::Definitions::FinanceBase::BASE_FEE_COLUMN}"
+          end
+
+          # The part of the monthly fee that falls on the day
+          def fee_share
+            "pb.money_per_month / EXTRACT(DAY FROM (date_trunc('month', dv.date) + INTERVAL '1 month - 1 day'))"
+          end
+
+          # The part of the yearly reduction that falls on the day
+          def reduction_share
+            "pg.reduction_per_year / EXTRACT(DOY FROM (date_trunc('year', dv.date) + INTERVAL '1 year - 1 day'))"
+          end
+
+          # The flat reduction of the grid fee (see Price), while there is one
+          def reduction? = required_prices.include?(:electricity) && Price.reduction_in_use?
+
+          def reduction_sql
+            'reduction_per_year, ' if reduction?
           end
 
           def contract_bonus? = required_prices.include?(:electricity) && Bonus.contract_in_use?

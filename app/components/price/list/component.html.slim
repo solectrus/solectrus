@@ -1,7 +1,7 @@
 / A table from lg up, every row a subgrid of the list, so the columns line
   up. Below, the same cells form a grouped list: the date and the
   note at the left, the price per kWh and its change at the right. The base
-  fee shows in the form.
+  fee and the reduction of the grid fee show in the form.
 - if prices.any?
   .grid.gap-x-4.lg:select-text.text-fg.max-lg:block.ui-list-card class=grid_columns
     / The header sticks to the top while the list scrolls. It has the
@@ -13,9 +13,9 @@
       .text-right
         = amount_label
       div
-      - if base_fee_column?
+      - if fixed_amount
         .text-right
-          = Price.human_attribute_name(:amount_per_month)
+          = Price.human_attribute_name(fixed_amount)
 
     - prices.each_with_index do |price, index|
       = render Ui::TableRow::Component.new(href: edit_settings_price_path(price), form_sheet: true, css_class: 'lg:p-2 lg:tabular-nums max-lg:gap-y-0.5') do |row|
@@ -42,14 +42,17 @@
             / The amounts of some months stay in the form, the list names them
             - if price.season_amounts.present?
               .col-span-2.text-caption.text-muted = t('.seasons')
+          - elsif price.amount_per_kwh.nil?
+            / An entry with the reduction alone, whose column shows only from
+              lg up
+            span.lg:hidden = t('.per_year', amount: fixed_amount_text(price))
           - else
             = amount_text(price.amount_per_kwh)
             = unit
         .whitespace-nowrap.text-callout.min-w-10.text-right.max-lg:col-start-2.max-lg:row-start-2.max-lg:empty:hidden
           = render Price::List::Change::Component.new(price:, previous: prices[index + 1])
-        - if base_fee_column?
+        - if fixed_amount
           .whitespace-nowrap.text-right.max-lg:hidden
-            - if price.amount_per_month
-              = number_to_currency(price.amount_per_month, precision: 2, unit: Currency.symbol)
+            = fixed_amount_text(price)
 - else
   = render Ui::EmptyState::Component.new(icon: 'plug', title: t('.empty_title'), text: t('.empty'))

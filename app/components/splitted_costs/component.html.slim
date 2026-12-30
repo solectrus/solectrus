@@ -35,6 +35,13 @@
             = t('sensors.grid_bonus_short')
           = render Sensor::Value::Component.new(bonus, :total_costs, sign: :value_based_reverse, precision:)
 
+      - if fee_reduction?
+        .label-value-row
+          span
+            = operator('−')
+            = t('sensors.grid_fee_reduction_short')
+          = render Sensor::Value::Component.new(fee_reduction, :total_costs, sign: :value_based_reverse, precision:)
+
       - if grid_costs
         .label-value-row
           span

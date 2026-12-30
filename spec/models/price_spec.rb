@@ -2,24 +2,25 @@
 #
 # Table name: prices
 #
-#  id               :bigint           not null, primary key
-#  amount_per_month :decimal(8, 2)
-#  dynamic          :boolean          default(FALSE), not null
-#  holidays         :string           default([]), not null, is an Array
-#  name             :string           not null
-#  note             :string
-#  origin           :string           default("user"), not null
-#  season_amounts   :jsonb            not null
-#  spot_factor      :decimal(6, 4)    default(1.0), not null
-#  spot_sensor      :integer          default(0), not null
-#  spot_surcharge   :decimal(8, 5)    default(0.0), not null
-#  starts_at        :date             not null
-#  tier_amounts     :decimal(8, 5)    default([]), not null, is an Array
-#  tier_labels      :string           default([]), not null, is an Array
-#  tier_windows     :jsonb            not null
-#  value            :decimal(8, 5)
-#  created_at       :datetime         not null
-#  updated_at       :datetime         not null
+#  id                 :bigint           not null, primary key
+#  amount_per_month   :decimal(8, 2)
+#  dynamic            :boolean          default(FALSE), not null
+#  holidays           :string           default([]), not null, is an Array
+#  name               :string           not null
+#  note               :string
+#  origin             :string           default("user"), not null
+#  reduction_per_year :decimal(8, 2)
+#  season_amounts     :jsonb            not null
+#  spot_factor        :decimal(6, 4)    default(1.0), not null
+#  spot_sensor        :integer          default(0), not null
+#  spot_surcharge     :decimal(8, 5)    default(0.0), not null
+#  starts_at          :date             not null
+#  tier_amounts       :decimal(8, 5)    default([]), not null, is an Array
+#  tier_labels        :string           default([]), not null, is an Array
+#  tier_windows       :jsonb            not null
+#  value              :decimal(8, 5)
+#  created_at         :datetime         not null
+#  updated_at         :datetime         not null
 #
 # Indexes
 #
@@ -694,6 +695,36 @@ describe Price do
       it 'does not create duplicates or raise' do
         expect { described_class.seed! }.not_to change(described_class, :count)
       end
+    end
+  end
+
+  describe 'the flat reduction of the grid fee' do
+    let(:windows) { [{ tier: 2, day_type: 'weekday', from: '00:00', to: '06:00' }] }
+
+    it 'needs no amount per kWh' do
+      expect(described_class.grid_fee.new(starts_at: Date.current, reduction_per_year: 121)).to be_valid
+      expect(described_class.grid_fee.new(starts_at: Date.current)).not_to be_valid
+    end
+
+    it 'needs the amounts of tiers' do
+      expect(described_class.grid_fee.new(starts_at: Date.current, reduction_per_year: 121, tier_amounts: [0.02], windows:)).not_to be_valid
+      expect(described_class.grid_fee.new(starts_at: Date.current, reduction_per_year: 121, amount_per_kwh: 0.08, tier_amounts: [0.02], windows:)).to be_valid
+    end
+
+    it 'belongs to the grid fee alone and is not negative' do
+      expect(described_class.electricity.new(starts_at: Date.current, amount_per_kwh: 0.3, reduction_per_year: 121)).not_to be_valid
+      expect(described_class.grid_fee.new(starts_at: Date.current, reduction_per_year: -1)).not_to be_valid
+    end
+
+    it 'is in use with an amount above zero' do
+      entry = described_class.grid_fee.create!(starts_at: Date.current, reduction_per_year: 0)
+      expect(described_class).not_to be_reduction_in_use
+
+      entry.update!(reduction_per_year: 121)
+      expect(described_class).to be_reduction_in_use
+
+      entry.destroy!
+      expect(described_class).not_to be_reduction_in_use
     end
   end
 

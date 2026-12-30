@@ -10,10 +10,17 @@
 # takes the same part off. So the fee can fall below zero, also where the tariff
 # has none.
 #
+# The flat reduction of the grid fee (see Price) lowers the fee in the same way,
+# by its yearly amount, shared out over the days of the year.
+#
 # The SQL backend says the same in one column of the daily CTE (see
-# Sensor::Query::Helpers::Sql::CteBuilder#base_fee_column). This is its
+# Sensor::Query::Helpers::Sql::PriceColumns#base_fee_column). This is its
 # counterpart for the InfluxDB paths, which have no prices table to join.
 class BaseFee
+  # What lowers the fee, each a finance sensor of its own as well
+  CREDITS = %i[contract_bonus grid_fee_reduction].freeze
+  public_constant :CREDITS
+
   # The fee that falls on a timeframe.
   def self.for(timeframe)
     new(timeframe).amount
@@ -29,8 +36,12 @@ class BaseFee
   # into fee and energy asks this first: without a fee there is nothing to
   # split off, and a second segment would stay empty at every point.
   def self.any?(schedule = fee_schedule)
-    Bonus.contract_in_use? || schedule.any? { |_, monthly| monthly&.nonzero? }
+    Bonus.contract_in_use? || Price.reduction_in_use? || schedule.any? { |_, monthly| monthly&.nonzero? }
   end
+
+  # The sensors that a breakdown of the fee needs. The bonus of the contract comes
+  # with the other bonuses (see Bonus.sensor_names).
+  def self.sensor_names = [:grid_base_fee, *(:grid_fee_reduction if Price.reduction_in_use?)]
 
   # Every electricity record, newest first: the first one starting on or before
   # a date is the one that applies. Records without an amount are kept, because
@@ -51,12 +62,12 @@ class BaseFee
   # chart add up to the fee that falls on the part of it they cover.
   def per_hour = rate(amount)
 
-  # The bonuses of a contract that #amount is already lower by
-  def contract_bonus
-    any_fee? ? sum_of_days { contract_bonus_on(it) } : 0
+  # One of the CREDITS, which #amount is already lower by
+  def credit(name)
+    any_fee? ? sum_of_days { credit_on(name, it) } : 0
   end
 
-  def contract_bonus_per_hour = rate(contract_bonus)
+  def credit_per_hour(name) = rate(credit(name))
 
   private
 
@@ -98,12 +109,24 @@ class BaseFee
     from && to && self.class.any?(schedule)
   end
 
+  # Not date.end_of_month.day: this runs once per day of the window, and the
+  # lookup allocates no Date.
   def fee_on(date)
-    monthly = schedule.find { |starts_at, _| starts_at <= date }&.last || 0
+    (amount_in_force(schedule, date) / Time.days_in_month(date.month, date.year)) - CREDITS.sum { credit_on(it, date) }
+  end
 
-    # Not date.end_of_month.day: this runs once per day of the window, and the
-    # lookup allocates no Date.
-    (monthly / Time.days_in_month(date.month, date.year)) - contract_bonus_on(date)
+  def amount_in_force(entries, date) = entries.find { |starts_at, _| starts_at <= date }&.last || 0
+
+  def credit_on(name, date)
+    name == :contract_bonus ? contract_bonus_on(date) : grid_fee_reduction_on(date)
+  end
+
+  # The grid operator bills the reduction by the day (BK8-22/010-A, no. 100)
+  def grid_fee_reduction_on(date) = amount_in_force(reductions, date) / Time.days_in_year(date.year)
+
+  # [[starts_at, amount per year], ...], newest first
+  def reductions
+    @reductions ||= Price.reduction_in_use? ? Price.list_for(:grid_fee).pluck(:starts_at, :reduction_per_year) : []
   end
 
   def contract_bonus_on(date)

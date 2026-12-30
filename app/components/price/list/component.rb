@@ -10,10 +10,16 @@ class Price::List::Component < ViewComponent::Base
 
   attr_reader :prices, :name
 
-  # Only the electricity tariff can carry a base fee, so only it needs the
-  # column. Price enforces the same rule.
-  def base_fee_column?
-    name.to_s == 'electricity'
+  # The amount beside the one per kWh: the base fee of the electricity price, or
+  # the flat reduction of the grid fee. Price enforces the same rule.
+  FIXED_AMOUNTS = { 'electricity' => :amount_per_month, 'grid_fee' => :reduction_per_year }.freeze
+  private_constant :FIXED_AMOUNTS
+
+  def fixed_amount = FIXED_AMOUNTS[name.to_s]
+
+  def fixed_amount_text(price)
+    amount = price.public_send(fixed_amount)
+    number_to_currency(amount, precision: 2, unit: Currency.symbol) if amount
   end
 
   # The per-kWh column means the opposite thing in the two tables: what a kWh
@@ -44,6 +50,6 @@ class Price::List::Component < ViewComponent::Base
   end
 
   def grid_columns
-    base_fee_column? ? 'grid-cols-[auto_1fr_auto_auto_auto]' : 'grid-cols-[auto_1fr_auto_auto]'
+    fixed_amount ? 'grid-cols-[auto_1fr_auto_auto_auto]' : 'grid-cols-[auto_1fr_auto_auto]'
   end
 end

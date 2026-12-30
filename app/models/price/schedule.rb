@@ -288,7 +288,7 @@ class Price::Schedule # rubocop:disable Metrics/ClassLength
   # 1 at a time (see PriceTiers)
   def with_grid_fee(amount, time)
     grid_fee = amounts(:grid_fee, time.in_time_zone.to_date)
-    return amount unless amount && grid_fee
+    return amount unless amount && grid_fee&.first
 
     amount + grid_fee[tier_at(:grid_fee, time) - 1] - grid_fee.first
   end

@@ -23,6 +23,7 @@ Keep every section, an empty one included.
 ## New features
 
 - An electricity price can have up to three price tiers per day, such as HT and NT, with time windows by day of the week, month and holiday. A time-variable grid fee (§ 14a EnWG module 3) can add its own price tiers on top (#4832, #6250)
+- The flat reduction of the grid fee (§ 14a EnWG module 1) can be entered per year in the settings of the grid fee. It lowers the base fee, shared out over the days of the year (#6420)
 - An electricity price or a feed-in price can be dynamic, with a price for each quarter hour, like the one of Tibber or aWATTar. The price comes from public exchange data or from a sensor. HELIOS sets up the exchange data for the currency euro, except in countries with several bidding zones, like Italy (#2150, #4947)
 - The balance offers a chart of the electricity price in the group Finance, from the quarter hours of a day to the mean price paid per kWh of each month or year (#2150)
 - With a dynamic price or price tiers, the outlook shows the price of each quarter hour below the PV forecast, from green for cheap to red for expensive (#2150)
@@ -43,7 +44,7 @@ Keep every section, an empty one included.
 - The settings on a desktop list their sections in a column at the side, and the access for AI agents has a page of its own.
 - The page More on a phone is shorter. Language, theme, color palette and fullscreen moved to the page Appearance.
 - The battery savings no longer count the grid energy that the battery loses (#4832, #6250)
-- The base fee of an electricity price can now be negative, like with a high flat reduction of the grid fee (§ 14a EnWG module 1). The form tells how to enter such a reduction (#6287, #6420)
+- The base fee of an electricity price can now be negative (#6287)
 - The costs of a long timeframe, like a year, now load faster.
 - While the daily summaries are calculated, the page now tells the number of days and the reason, like an update or a changed dynamic price.
 - AI agents can no longer add or change a price of the tariffs, because a wrong price changes every cost from its start.

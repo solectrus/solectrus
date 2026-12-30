@@ -195,6 +195,8 @@ de:
     grid_bonus: Bonus des Stromanbieters
     grid_bonus_short: Bonus
     contract_bonus: Bonus für den Vertrag
+    grid_fee_reduction: Reduzierung des Netzentgelts
+    grid_fee_reduction_short: Netzentgeltreduzierung
     wallbox_bonus: Bonus E-Auto
     heatpump_bonus: Bonus Wärmepumpe
     grid_energy_costs: Verbrauchspreis Netzbezug
@@ -532,7 +534,7 @@ de:
       electricity: Preis für den Strom aus dem Netz
       feed_in: Vergütung für die Einspeisung
       bonuses: Bonus des Stromanbieters
-      grid_fee: Zeitvariables Netzentgelt
+      grid_fee: Reduziertes oder zeitvariables Netzentgelt
       generators: Erzeugung und Prognose
       consumers: Verbraucher im Haus
       battery: Batteriespeicher
@@ -588,7 +590,8 @@ de:
         feed_in: Neue Einspeisevergütung
         grid_fee: Neues Netzentgelt
       form:
-        base_fee_hint: Bei § 14a Modul 1 abzüglich 1/12 der jährlichen Reduzierung. Darf negativ sein.
+        base_fee_hint: Die Reduzierung nach § 14a Modul 1 gehört zum Netzentgelt.
+        reduction_hint: Pauschale nach § 14a Modul 1. Senkt den Grundpreis, auf die Tage des Jahres verteilt.
         spot_sensor_hint:
           electricity: Liefert den Preis jeder Viertelstunde. Jeder Eintrag kann einen anderen Sensor nutzen. Tage ohne Preise bleiben ohne Kosten. Der Börsenpreis reicht weiter zurück als der Sensor eines Lieferanten und bildet mit Faktor und Aufschlag auch den Tarif vieler Lieferanten ab.
           feed_in: Liefert den Preis jeder Viertelstunde. Jeder Eintrag kann einen anderen Sensor nutzen. Tage ohne Preise bleiben ohne Ertrag. Eine Marktprämie ist nicht enthalten. Mit Marktprämie liegt ein fester Preis meist näher.
@@ -845,6 +848,7 @@ de:
         amount_per_month: Grundpreis
         note: Notiz
         electricity_amount_per_month: Grundpreis im Monat
+        reduction_per_year: Reduzierung im Jahr
         feed_in_amount: Vergütungssatz pro kWh
         tier_amounts: Arbeitspreis
         tier_windows: Zeitfenster
@@ -1001,9 +1005,10 @@ de:
     grid_quote: 'Bezugsquote: Anteil des Verbrauchs, der aus dem Netz gedeckt wird.'
     autarky: 'Autarkie: Anteil des Verbrauchs, der nicht aus dem Netz bezogen wurde. Netzstrom zählt beim Bezug, auch wenn er erst später aus dem Hausakku entnommen wird.'
     grid_costs: 'Kosten für den aus dem Netz bezogenen Strom, einschließlich des monatlichen Grundpreises.'
-    grid_base_fee: 'Monatlicher Grundpreis für den Netzanschluss, tagesanteilig verteilt. Ein Bonus des Stromanbieters für den Vertrag ist bereits abgezogen. Er ist Teil der Netzbezugskosten.'
+    grid_base_fee: 'Monatlicher Grundpreis für den Netzanschluss, tagesanteilig verteilt. Ein Bonus des Stromanbieters für den Vertrag und eine pauschale Reduzierung des Netzentgelts sind bereits abgezogen. Er ist Teil der Netzbezugskosten.'
     grid_bonus: 'Boni des Stromanbieters für E-Autos, Wärmepumpe und Stromspeicher, auf die Tage ihres Zeitraums verteilt. In den Netzbezugskosten sind sie bereits abgezogen.'
     contract_bonus: 'Bonus des Stromanbieters für den Vertrag, etwa für Neukunden, auf die Tage seines Zeitraums verteilt. Im Grundpreis ist er bereits abgezogen.'
+    grid_fee_reduction: 'Pauschale Reduzierung des Netzentgelts (§ 14a EnWG, Modul 1), auf die Tage verteilt. Im Grundpreis ist sie bereits abgezogen.'
     wallbox_bonus: 'Bonus des Stromanbieters für das Laden des E-Autos, auf die Tage seines Zeitraums verteilt. In den Ladekosten ist er bereits abgezogen.'
     heatpump_bonus: 'Bonus des Stromanbieters für die Wärmepumpe, auf die Tage seines Zeitraums verteilt. In den Kosten der Wärmepumpe ist er bereits abgezogen.'
     grid_energy_costs: 'Verbrauchspreis-Anteil der Netzbezugskosten: Kosten für die aus dem Netz bezogene Energie, ohne den Grundpreis und abzüglich eines Bonus des Stromanbieters. Beide zusammen ergeben die Netzbezugskosten.'

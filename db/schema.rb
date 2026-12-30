@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -180,6 +180,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_100000) do
     t.decimal "spot_factor", precision: 6, scale: 4, default: "1.0", null: false
     t.decimal "spot_surcharge", precision: 8, scale: 5, default: "0.0", null: false
     t.integer "spot_sensor", default: 0, null: false
+    t.decimal "reduction_per_year", precision: 8, scale: 2
     t.index ["name", "starts_at"], name: "index_prices_on_name_and_starts_at", unique: true
   end
 

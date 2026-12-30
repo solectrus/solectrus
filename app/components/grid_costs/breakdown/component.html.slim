@@ -19,6 +19,13 @@
           = t('sensors.grid_bonus_short')
         = render Sensor::Value::Component.new(costs.parts.second, :grid_bonus, sign: :value_based_reverse, **costs.options)
 
+    - if fee_reduction?
+      .label-value-row
+        span
+          |&minus;&nbsp;
+          = t('sensors.grid_fee_reduction_short')
+        = render Sensor::Value::Component.new(costs.parts.third, :grid_fee_reduction, sign: :value_based_reverse, **costs.options)
+
     .label-value-row.label-value-separator.tooltip-total
       strong.font-semibold
         |&#61;&nbsp;

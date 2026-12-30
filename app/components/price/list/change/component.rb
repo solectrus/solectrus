@@ -4,7 +4,7 @@
 #
 # Nothing either where a price has tiers (see PriceTiers) or is dynamic (see
 # PriceDynamic): what a kWh costs then depends on the time of the energy, so
-# the amounts tell no change.
+# the amounts tell no change. An entry of the grid fee can have no amount.
 class Price::List::Change::Component < ViewComponent::Base
   def initialize(price:, previous:)
     super()
@@ -13,7 +13,7 @@ class Price::List::Change::Component < ViewComponent::Base
   end
 
   def render?
-    @previous && [@price, @previous].none? { it.tiered? || it.dynamic? } && !@previous.amount_per_kwh.zero?
+    @previous && [@price, @previous].none? { it.tiered? || it.dynamic? || it.amount_per_kwh.nil? } && !@previous.amount_per_kwh.zero?
   end
 
   def call

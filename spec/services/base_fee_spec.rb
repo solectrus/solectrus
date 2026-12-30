@@ -180,15 +180,66 @@ describe BaseFee do
     it 'gives the bonus on its own' do
       create_price('2024-01-01', 31)
 
-      expect(described_class.new(Timeframe.new('2025-05')).contract_bonus).to be_within(0.001).of(31)
-      expect(described_class.new(Timeframe.new('2025-05')).contract_bonus_per_hour).to be_within(0.0001).of(1 / 24.0)
-      expect(described_class.new(Timeframe.new('2026-02')).contract_bonus).to eq(0)
+      expect(described_class.new(Timeframe.new('2025-05')).credit(:contract_bonus)).to be_within(0.001).of(31)
+      expect(described_class.new(Timeframe.new('2025-05')).credit_per_hour(:contract_bonus)).to be_within(0.0001).of(1 / 24.0)
+      expect(described_class.new(Timeframe.new('2026-02')).credit(:contract_bonus)).to eq(0)
     end
 
     it 'falls below zero without a fee' do
       create_price('2024-01-01')
 
       expect(base_fee('2025-05')).to be_within(0.001).of(-31)
+      expect(described_class).to be_any
+    end
+  end
+
+  # 365 per year are 1 per day, except in a leap year
+  describe 'with a flat reduction of the grid fee' do
+    before { Price.grid_fee.create!(starts_at: '2025-02-01', reduction_per_year: 365) }
+
+    it 'lowers the fee of each day of the year from its start' do
+      create_price('2024-01-01', 62)
+
+      expect(base_fee('2025-01')).to be_within(0.001).of(62)
+      expect(base_fee('2025-02')).to be_within(0.001).of(62 - 28)
+      expect(base_fee('2026')).to be_within(0.001).of((12 * 62) - 365)
+    end
+
+    it 'gives the full amount in a leap year as well' do
+      create_price('2024-01-01', 62)
+
+      expect(base_fee('2028')).to be_within(0.001).of((12 * 62) - 365)
+      expect(base_fee('2028-02')).to be_within(0.001).of(62 - (29 * 365 / 366.0))
+    end
+
+    it 'keeps its amount when the electricity price changes' do
+      create_price('2024-01-01', 62)
+      create_price('2025-05-01', 93)
+
+      expect(base_fee('2025-05')).to be_within(0.001).of(62)
+    end
+
+    it 'ends with an entry of zero' do
+      create_price('2024-01-01', 62)
+      Price.grid_fee.create!(starts_at: '2025-04-01', reduction_per_year: 0)
+
+      expect(base_fee('2025-04')).to be_within(0.001).of(62)
+    end
+
+    it 'adds up with a bonus of the contract' do
+      create_price('2024-01-01', 62)
+      create_bonus(:contract, Date.new(2025, 3, 1), 31)
+
+      expect(base_fee('2025-03')).to be_within(0.001).of(0)
+    end
+
+    it 'gives the reduction on its own, also without a fee' do
+      create_price('2024-01-01')
+      may = described_class.new(Timeframe.new('2025-05'))
+
+      expect(may.amount).to be_within(0.001).of(-31)
+      expect(may.credit(:grid_fee_reduction)).to be_within(0.001).of(31)
+      expect(may.credit_per_hour(:grid_fee_reduction)).to be_within(0.0001).of(1 / 24.0)
       expect(described_class).to be_any
     end
   end

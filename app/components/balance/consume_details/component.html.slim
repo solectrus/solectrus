@@ -2,8 +2,8 @@
   = render Ui::Tooltip::Header::Component.new(title: t('.title'), sheet_only: true)
 
   - if breakdown?
-    / A step of its own: the grid costs, split into energy costs, bonus and
-      base fee
+    / A step of its own: the grid costs, split into energy costs, bonus,
+      base fee and the reduction of the grid fee
     dl.tooltip-group
       div
         = render Ui::Tooltip::CalcRow::Component.new(label: t('sensors.grid_energy_costs_short')) do
@@ -18,6 +18,10 @@
       - if base_fee?
         = render Ui::Tooltip::CalcRow::Component.new(label: t('sensors.grid_base_fee_short'), operator: :plus) do
           = render Sensor::Value::Component.new(import_costs.parts.first, :grid_base_fee, sign: :value_based_reverse, **import_costs.options)
+
+      - if fee_reduction?
+        = render Ui::Tooltip::CalcRow::Component.new(label: t('sensors.grid_fee_reduction_short'), operator: :minus) do
+          = render Sensor::Value::Component.new(import_costs.parts.third, :grid_fee_reduction, sign: :value_based_reverse, **import_costs.options)
 
       = render Ui::Tooltip::CalcRow::Component.new(label: t('.grid.import_costs'), operator: :equals) do
         = render Sensor::Value::Component.new(costs.parts.first, :grid_costs, sign: :value_based_reverse, minus: true, **costs.options)

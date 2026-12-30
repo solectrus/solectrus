@@ -2,24 +2,25 @@
 #
 # Table name: prices
 #
-#  id               :bigint           not null, primary key
-#  amount_per_month :decimal(8, 2)
-#  dynamic          :boolean          default(FALSE), not null
-#  holidays         :string           default([]), not null, is an Array
-#  name             :string           not null
-#  note             :string
-#  origin           :string           default("user"), not null
-#  season_amounts   :jsonb            not null
-#  spot_factor      :decimal(6, 4)    default(1.0), not null
-#  spot_sensor      :integer          default(0), not null
-#  spot_surcharge   :decimal(8, 5)    default(0.0), not null
-#  starts_at        :date             not null
-#  tier_amounts     :decimal(8, 5)    default([]), not null, is an Array
-#  tier_labels      :string           default([]), not null, is an Array
-#  tier_windows     :jsonb            not null
-#  value            :decimal(8, 5)
-#  created_at       :datetime         not null
-#  updated_at       :datetime         not null
+#  id                 :bigint           not null, primary key
+#  amount_per_month   :decimal(8, 2)
+#  dynamic            :boolean          default(FALSE), not null
+#  holidays           :string           default([]), not null, is an Array
+#  name               :string           not null
+#  note               :string
+#  origin             :string           default("user"), not null
+#  reduction_per_year :decimal(8, 2)
+#  season_amounts     :jsonb            not null
+#  spot_factor        :decimal(6, 4)    default(1.0), not null
+#  spot_sensor        :integer          default(0), not null
+#  spot_surcharge     :decimal(8, 5)    default(0.0), not null
+#  starts_at          :date             not null
+#  tier_amounts       :decimal(8, 5)    default([]), not null, is an Array
+#  tier_labels        :string           default([]), not null, is an Array
+#  tier_windows       :jsonb            not null
+#  value              :decimal(8, 5)
+#  created_at         :datetime         not null
+#  updated_at         :datetime         not null
 #
 # Indexes
 #
@@ -59,22 +60,35 @@ class Price < ApplicationRecord
               allow_nil: true,
             }
   # A dynamic price has no amount of its own (see PriceDynamic)
-  validates :amount_per_kwh, presence: { unless: :dynamic? }
+  validates :amount_per_kwh, presence: { unless: -> { dynamic? || amount_optional? } }
   validates :amount_per_kwh,
             numericality: {
               greater_than_or_equal_to: 0,
               allow_nil: true,
             }
   # A base fee belongs to the grid connection, so only the electricity tariff
-  # can carry one. It can be negative: the reduced grid fee for a controllable
-  # consumer (section 14a EnWG, module 1) can exceed the fixed charges of the
-  # tariff.
+  # can carry one. It can be negative, like with a monthly credit of the
+  # supplier that exceeds the fixed charges.
   validates :amount_per_month,
             numericality: {
               allow_nil: true,
             },
             absence: {
               unless: :electricity?,
+            }
+
+  # The flat reduction of the grid fee (section 14a EnWG, module 1). The grid
+  # operator sets it for a year, so it belongs to the grid fee and not to the
+  # tariff of the supplier. It lowers the base fee of each day of the year (see
+  # BaseFee). Zero ends the reduction of an earlier entry.
+  validates :reduction_per_year,
+            numericality: {
+              greater_than_or_equal_to: 0,
+              less_than: 1_000_000,
+              allow_nil: true,
+            },
+            absence: {
+              unless: :grid_fee?,
             }
 
   # The grid fee is a layer of tiers on top of the electricity price (see
@@ -97,6 +111,14 @@ class Price < ApplicationRecord
         price.amount_per_kwh = amount
       end
     end
+  end
+
+  # Whether an entry of the grid fee has a flat reduction. Every SQL query of
+  # the base fee asks, and without a reduction it stays as it is. Read once per
+  # request or job.
+  def self.reduction_in_use?
+    Current.reduction_in_use = grid_fee.exists?(reduction_per_year: 0.01..) if Current.reduction_in_use.nil?
+    Current.reduction_in_use
   end
 
   # A tariff always keeps at least one price, so its last one cannot go. The
@@ -133,6 +155,10 @@ class Price < ApplicationRecord
   end
 
   private
+
+  # An entry of the grid fee with a flat reduction needs no amount per kWh. Only
+  # tiers need one.
+  def amount_optional? = grid_fee? && reduction_per_year.present? && tier_count_choice == 1
 
   # A change of an amount or of the start changes the cost of the
   # sessions. A change of the windows changes their energy per tier, which

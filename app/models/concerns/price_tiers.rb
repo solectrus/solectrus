@@ -132,12 +132,13 @@ module PriceTiers
 
   private
 
-  # The number of tiers in use and the summaries of the days of the price
-  # depend on its tiers
+  # What Current holds of the prices and the summaries of the days of the price
+  # depend on the change
   def tiers_changed
     Current.tier_count_in_use = nil
     Current.seasons_in_use = nil
     Current.dynamic_names = nil
+    Current.reduction_in_use = nil
     Price::Invalidation.price_changed(self)
   end
 

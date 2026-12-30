@@ -80,8 +80,8 @@ module Sensor
         BaseFee.per_hour(timeframe)
       end
 
-      def contract_bonus_for(timeframe)
-        BaseFee.new(timeframe).contract_bonus_per_hour
+      def base_fee_credit_for(name, timeframe)
+        BaseFee.new(timeframe).credit_per_hour(name)
       end
 
       def fetch_aggregated_series(interpolate: false)

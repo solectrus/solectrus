@@ -123,6 +123,7 @@ class Insights::Component < ViewComponent::Base
         show_power_breakdown: false,
         costs: insights.costs,
         base_fee: insights.base_fee,
+        fee_reduction: insights.fee_reduction,
         **cost_parts,
       )
     costs if costs.costs?

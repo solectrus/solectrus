@@ -53,7 +53,9 @@ module McpServer
         it is never added on top. Each other tier changes the electricity
         price by its difference to tier 1, a cheap tier lowers it. get_totals
         contains these differences. Without an entry, the electricity price
-        stands alone.
+        stands alone. `reduction_per_year` of an entry is the flat reduction
+        of module 1: it lowers the base fee of each day, and get_totals
+        contains it. Such an entry can have no `value`.
 
         `dynamic: true`: no `value`, rate per quarter hour = `price_sensor`
         (get_series) x `spot_factor` + `spot_surcharge`; `effective` null.
@@ -130,6 +132,7 @@ module McpServer
               effective:
                 Precision.round(effective&.amounts_in(on.month)&.first, :money_per_kwh),
               **base_fee_of(effective, key: :effective_base_fee_per_month),
+              **reduction_of(effective, key: :effective_reduction_per_year),
               **price_sensor_of(effective, key: :effective_price_sensor),
               **tiers_of(effective, prefix: 'effective_', month: on.month),
               history: sort_history(records.map { serialize(it) }, sort:, order:),
@@ -186,6 +189,7 @@ module McpServer
           starts_at: price.starts_at&.iso8601,
           value: Precision.round(price.amount_per_kwh, :money_per_kwh),
           **base_fee_of(price),
+          **reduction_of(price),
           **dynamic_of(price),
           **tiers_of(price),
           note: price.note,
@@ -204,6 +208,13 @@ module McpServer
         { key => Precision.round(amount, :money) }
       end
       private_class_method :base_fee_of
+
+      # The flat reduction of the grid fee, left out where an entry has none
+      def self.reduction_of(price, key: :reduction_per_year)
+        amount = price&.reduction_per_year
+        amount ? { key => Precision.round(amount, :money) } : {}
+      end
+      private_class_method :reduction_of
 
       # A dynamic price with its sensor and the terms of its rate (see
       # PriceDynamic), left out for a fixed price

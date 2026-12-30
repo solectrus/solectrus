@@ -130,6 +130,26 @@ describe GridCosts::Breakdown::Component, type: :component do
     end
   end
 
+  # The reduction is a part of the base fee of the query as well
+  context 'with a flat reduction of the grid fee' do
+    let(:base_fee) { 5.0 }
+    let(:values) { super().merge(%i[grid_fee_reduction sum] => 10.0) }
+
+    it 'shows the base fee of the tariff and the reduction' do
+      expect(page.text).to match(/Base fee.*Energy costs.*−[[:space:]]*Grid fee reduction.*=[[:space:]]*Grid costs/m)
+      expect(page).to have_no_text('Bonus')
+      expect(numbers).to eq(%w[15 45 10 50])
+    end
+
+    context 'with a bonus of the contract' do
+      let(:values) { super().merge(%i[contract_bonus sum] => 20.0) }
+
+      it 'keeps them apart' do
+        expect(numbers).to eq(%w[35 45 20 10 50])
+      end
+    end
+  end
+
   # An install without a grid meter has neither half
   context 'without the halves' do
     let(:base_fee) { 0.0 }

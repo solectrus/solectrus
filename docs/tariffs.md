@@ -1,10 +1,10 @@
 # Tariffs
 
-The electricity price, the feed-in price and the grid fee of SOLECTRUS ([#4832](https://github.com/solectrus/solectrus/issues/4832), [#6250](https://github.com/solectrus/solectrus/issues/6250)). An electricity price can have up to three price tiers per day, such as HT and NT. It can also be dynamic, with a price for each quarter hour from the spot market, like the one of Tibber or aWATTar ([#2150](https://github.com/solectrus/solectrus/issues/2150)). The feed-in price has one tier, or it is dynamic under direct marketing ([#4947](https://github.com/solectrus/solectrus/issues/4947)). The grid fee is an optional layer with up to three tiers of its own on top of the electricity price. A [bonus of the supplier](#bonus-of-the-supplier) lowers the costs in its period. The interface says "Preisstufe" in German and "price tier" in English.
+The electricity price, the feed-in price and the grid fee of SOLECTRUS ([#4832](https://github.com/solectrus/solectrus/issues/4832), [#6250](https://github.com/solectrus/solectrus/issues/6250)). An electricity price can have up to three price tiers per day, such as HT and NT. It can also be dynamic, with a price for each quarter hour from the spot market, like the one of Tibber or aWATTar ([#2150](https://github.com/solectrus/solectrus/issues/2150)). The feed-in price has one tier, or it is dynamic under direct marketing ([#4947](https://github.com/solectrus/solectrus/issues/4947)). The grid fee is an optional layer with up to three tiers of its own on top of the electricity price, and it can have a flat reduction per year. A [bonus of the supplier](#bonus-of-the-supplier) lowers the costs in its period. The interface says "Preisstufe" in German and "price tier" in English.
 
 ## Price entries
 
-A price entry is valid from its start date until the start date of the next entry of the same name. The entry has an amount per kWh, an optional base fee per month and a note. Only the electricity price has a base fee. It can be negative, like with a high flat reduction of the grid fee (§14a EnWG module 1). The start date lies between January 1, 2000 and two years after today. The name of an entry stays as it was created, because the summaries and the charging sessions hold their energy and their cost by the name of the price.
+A price entry is valid from its start date until the start date of the next entry of the same name. The entry has an amount per kWh, an optional base fee per month and a note. Only the electricity price has a base fee. It can be negative. The grid fee can have a [flat reduction](#the-flat-reduction) per year. The start date lies between January 1, 2000 and two years after today. The name of an entry stays as it was created, because the summaries and the charging sessions hold their energy and their cost by the name of the price.
 
 An electricity price or a grid fee has one tier or up to three tiers. Each tier has an amount and an optional label. The amount of tier 1 is the column `value`, which an older version reads alone. The amounts of tier 2 and up follow in order in the list `tier_amounts`, so the number of tiers is one more than the length of the list. Each of these tiers needs its amount.
 
@@ -30,6 +30,18 @@ Tier 2 and up have time windows. A window has a type of day, a start, an end and
 - Without months, a window applies all year. Many grid operators use the windows of §14a EnWG module 3 in some quarters only.
 
 Tier 1 applies outside of all windows. Each tier above 1 needs at least one window. Two windows of the same type of day must not overlap in a month that both have. Fewer tiers in the form drop the amounts, the labels, the windows and the amounts of some months of the other tiers.
+
+### The flat reduction
+
+The grid operator lowers the grid fee by a flat amount per year for a controllable consumer (§14a EnWG module 1). The admin enters this amount in an entry of the grid fee, in `reduction_per_year`. It lowers the base fee of each day by its part of the year, because the grid operator bills the reduction by the day ([BK8-22/010-A](https://www.bundesnetzagentur.de/DE/Beschlusskammern/1_GZ/BK8-GZ/2022/2022_4-Steller/BK8-22-0010/BK8-22-0010-A_Festlegung_DL_BF.html), no. 100). The base fee can fall below zero, also in a tariff without a base fee.
+
+- The amount belongs to the grid fee and not to the electricity price. The grid operator sets it, often for January 1, and a new supplier does not change it.
+- The entry applies to the time in which the reduction is valid. The day on which the supplier refunds it does not count.
+- An entry with the reduction alone needs no amount per kWh. Only tiers need one. With module 1 and module 3, one entry holds both.
+- An amount of zero in a later entry ends the reduction.
+- The reduction cannot lower the grid fee below zero, but SOLECTRUS does not check this limit. It does not know the fixed fee of the grid operator, and the amount per kWh is optional. With a very low grid import, the admin enters the amount that the supplier credits.
+- The tooltips of the costs show the reduction in a row of its own, and the base fee as the contract states it (`grid_fee_reduction`).
+- Like the base fee, the reduction changes neither the savings of the PV system nor the amortization, and the summaries hold no part of it.
 
 ## Amounts of some months
 
@@ -184,7 +196,7 @@ The amount does not depend on the energy, so it does not change the price per kW
 - The start can be today at the latest, and the end can be in the future. The bonus counts for the period, not for the day of its payment.
 - The period does not depend on the price entries. A new entry in this time does not end the bonus. If the contract ends early, the admin changes the end.
 - A lower base fee in the price entry gives the same costs. But then the admin shares out the amount by hand, ends it with one more entry, and repeats it in each new entry. And the list of the prices no longer shows the tariff.
-- The bonus of the contract is for a one-time credit. The flat reduction of the grid fee (§14a EnWG module 1) applies each year, so it belongs in the base fee, also when the supplier refunds it later.
+- The bonus of the contract is for a one-time credit. The flat reduction of the grid fee applies each year, so it has a [field of its own](#the-flat-reduction).
 - The tooltips of the costs show the base fee of the tariff and the bonus in a row of its own. The charts show the base fee less the bonus, like the energy costs.
 - The bonus changes neither the savings of the PV system nor the amortization, as the base fee.
 

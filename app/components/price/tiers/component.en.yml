@@ -7,6 +7,8 @@ en:
     electricity: Energy price
     grid_fee: Grid fee
   grid_fee_footer: |-
+    Only needed for a time-variable grid fee, like the one of § 14a module 3.
+
     Standard is the usual grid fee from the price sheet of the grid operator. The electricity price holds it already, and here it is the reference.
 
     Each other price tier, like off-peak or peak, changes the electricity price in its time windows by its difference to the standard. The amounts are gross, with VAT.

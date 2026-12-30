@@ -160,7 +160,7 @@ describe 'Settings of the price tiers' do
       get '/settings/prices/grid_fee'
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include('Only needed when the grid fee changes by the time of day')
+      expect(response.body).to include('No special grid fee')
     end
 
     it 'offers its tiers with a note on tier 1, and no base fee' do
@@ -181,6 +181,19 @@ describe 'Settings of the price tiers' do
       grid_fee = Price.grid_fee.sole
       expect(grid_fee.tier_amounts).to eq([0.02])
       expect(grid_fee.windows_of(2).map(&:to_h)).to eq([{ 'tier' => 2, 'day_type' => 'weekday', 'from' => '22:00', 'to' => '24:00', 'months' => [] }])
+    end
+
+    it 'saves a flat reduction alone and lists it' do
+      post '/settings/prices', params: { price: { name: 'grid_fee', starts_at: '2026-01-01', reduction_per_year: '121', amount_per_kwh: '', tier_count: '1', tier_amounts: ['', ''] } }
+      expect(Price.grid_fee.sole).to have_attributes(reduction_per_year: 121, amount_per_kwh: nil)
+      Price.create!(name: :grid_fee, starts_at: '2027-01-01', reduction_per_year: 130)
+
+      get '/settings/prices/grid_fee'
+      expect(response.body).to include('121.00', '130.00 per year')
+
+      get "/settings/prices/#{Price.grid_fee.first.id}/edit"
+      expect(response.parsed_body.at_css('input#price_reduction_per_year')['value']).to eq('121.00')
+      expect(response.parsed_body.at_css('input#price_amount_per_kwh')['value']).to be_blank
     end
 
     it 'deletes the last grid fee' do
