@@ -7,7 +7,7 @@ de:
     electricity: Arbeitspreis
     grid_fee: Netzentgelt
   grid_fee_footer: |-
-    Nur für ein zeitvariables Netzentgelt nötig, etwa nach § 14a Modul 3.
+    Nur für ein zeitvariables Netzentgelt nötig, etwa nach § 14a Modul 3.
 
     Standard ist das normale Netzentgelt vom Preisblatt des Netzbetreibers. Es steckt schon im Strompreis und dient hier als Bezug.
 

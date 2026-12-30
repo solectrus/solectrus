@@ -590,8 +590,8 @@ en:
         feed_in: Add feed-in tariff
         grid_fee: Add grid fee
       form:
-        base_fee_hint: The reduction of § 14a module 1 belongs to the grid fee.
-        reduction_hint: Flat amount of § 14a module 1, gross. Lowers the base fee, shared out over the days of the year.
+        base_fee_hint: The reduction of § 14a module 1 belongs to the grid fee.
+        reduction_hint: Flat amount of § 14a module 1, gross. Lowers the base fee, shared out over the days of the year.
         spot_sensor_hint:
           electricity: Provides the price of each quarter hour. Each entry can use another sensor. Days without prices get no costs. The exchange price reaches further back than the sensor of a supplier, and with a factor and a surcharge it gives the tariff of many suppliers as well.
           feed_in: Provides the price of each quarter hour. Each entry can use another sensor. Days without prices get no revenue. A market premium is not included. With a market premium, a fixed price usually comes closer.
@@ -1008,7 +1008,7 @@ en:
     grid_base_fee: 'Fixed monthly charge for the grid connection, prorated by day and already lower by a contract bonus and a grid fee reduction. It is part of the grid import costs.'
     grid_bonus: 'Bonuses of the electricity supplier for EVs, heat pump and battery, shared out over the days of their period. The grid import costs are already lower by them.'
     contract_bonus: 'Bonus of the electricity supplier for the contract, for example for new customers, shared out over the days of its period. The base fee is already lower by it.'
-    grid_fee_reduction: 'Flat reduction of the grid fee (§ 14a EnWG, module 1). The base fee is already lower by it.'
+    grid_fee_reduction: 'Flat reduction of the grid fee (§ 14a EnWG, module 1). The base fee is already lower by it.'
     wallbox_bonus: 'Bonus of the electricity supplier for EV charging, shared out over the days of its period. The EV charging costs are already lower by it.'
     heatpump_bonus: 'Bonus of the electricity supplier for the heat pump, shared out over the days of its period. The heat pump costs are already lower by it.'
     grid_energy_costs: 'Cost of the energy imported from the grid, without the base fee and less a bonus of the electricity supplier. The two together make up the grid import costs.'

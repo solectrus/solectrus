@@ -7,7 +7,7 @@ en:
     electricity: Energy price
     grid_fee: Grid fee
   grid_fee_footer: |-
-    Only needed for a time-variable grid fee, like the one of § 14a module 3.
+    Only needed for a time-variable grid fee, like the one of § 14a module 3.
 
     Standard is the usual grid fee from the price sheet of the grid operator. The electricity price holds it already, and here it is the reference.
 

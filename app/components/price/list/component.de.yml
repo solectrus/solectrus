@@ -5,5 +5,5 @@ de:
   dynamic: Dynamisch
   # Only the grid fee can have no entry (see Price#destroyable?)
   empty_title: Kein besonderes Netzentgelt
-  empty: Nur nötig für § 14a EnWG Modul 1 (pauschal reduziert) oder Modul 3 (zeitvariabel). Das normale Netzentgelt steckt schon im Strompreis.
+  empty: Nur nötig für § 14a EnWG Modul 1 (pauschal reduziert) oder Modul 3 (zeitvariabel). Das normale Netzentgelt steckt schon im Strompreis.
   empty_action: Netzentgelt erfassen

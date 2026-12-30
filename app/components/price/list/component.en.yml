@@ -5,5 +5,5 @@ en:
   dynamic: Dynamic
   # Only the grid fee can have no entry (see Price#destroyable?)
   empty_title: No special grid fee
-  empty: Only needed for § 14a EnWG module 1 (flat reduction) or module 3 (time-variable). The usual grid fee is part of the electricity price.
+  empty: Only needed for § 14a EnWG module 1 (flat reduction) or module 3 (time-variable). The usual grid fee is part of the electricity price.
   empty_action: Enter grid fee
