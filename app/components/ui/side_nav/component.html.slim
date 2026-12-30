@@ -32,12 +32,14 @@
                       = link_to page[:name], page[:href], class: page_class(page), 'aria-current': ('page' if current?(page))
 
   / A column, so a page form can fill it (see FormPageHelper#page_form_class)
-  .flex-1.min-w-0.lg:pt-4.lg:flex.lg:flex-col
+  .flex-1.min-w-0.lg:pt-4.lg:flex.lg:flex-col class='group/page'
     / The head is as high as its buttons, also without them, so the content
       starts at the same height on each page. The title names the page, as
-      the notifications name theirs.
+      the notifications name theirs. Content with data-hides-page-head,
+      like an empty list with a button of its own, hides the head. It returns
+      when a stream fills the list.
     - if title || actions?
-      .hidden.lg:flex.min-h-10.items-center.justify-between.gap-4.mx-2.mb-6
+      .hidden.lg:flex.min-h-10.items-center.justify-between.gap-4.mx-2.mb-6 class='lg:group-has-data-hides-page-head/page:hidden'
         = render Ui::Heading::Component.new(level: :page).with_content(title)
         = actions
     = content

@@ -4,5 +4,8 @@
       - if year && grouped?
         = render Ui::GroupHeader::Component.new(title: year.to_s, href: year_path(year))
       = render Bonus::List::Row::Component.new(bonus:, filter:, car_column: car_column?)
+- elsif filter.active?
+  = render Ui::EmptyState::Component.new(icon: 'filter', title: t('.empty_filtered'))
 - else
-  = render empty_state
+  / An empty list without a filter introduces the bonuses
+  = render Ui::EmptyState::Component.new(icon: 'gift', title: t('.empty_title'), text: t('.empty'), action: { href: new_settings_bonus_path, label: t('.empty_action') })

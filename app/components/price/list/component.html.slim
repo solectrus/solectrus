@@ -55,4 +55,4 @@
           .whitespace-nowrap.text-right.max-lg:hidden
             = fixed_amount_text(price)
 - else
-  = render Ui::EmptyState::Component.new(icon: 'plug', title: t('.empty_title'), text: t('.empty'))
+  = render Ui::EmptyState::Component.new(icon: 'plug', title: t('.empty_title'), text: t('.empty'), action: { href: new_settings_price_path(price: { name: }), label: t('.empty_action') })

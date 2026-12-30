@@ -1,4 +1,4 @@
-.flex.flex-1.flex-col.items-center.justify-center.px-4.py-12.text-center class=classes(:root)
+.flex.flex-1.flex-col.items-center.justify-center.px-4.py-12.text-center class=classes(:root) data-hides-page-head=action.present?
   .flex.shrink-0.items-center.justify-center.rounded-full.bg-fill class=classes(:circle) aria-hidden='true'
     - if slashed?
       = helpers.slashed_icon icon_name, class: "text-faint #{classes(:icon)}"
@@ -6,9 +6,11 @@
       = helpers.icon icon_name, class: "text-faint #{classes(:icon)}"
   p.max-w-prose.text-fg-secondary class=classes(:title)
     = title
-  - Array(text).each do |paragraph|
-    p.max-w-prose.text-muted class=classes(:text)
-      = paragraph
+  - if text.present?
+    p.max-w-prose.text-balance.text-muted class=classes(:text)
+      = text
+  - if action
+    = render Ui::Button::Component.new(**action, icon: 'plus', class: 'mt-6 max-lg:hidden', data: Ui::TurboModal::Component.link_data)
   - if content.present?
     .mt-2
       = content

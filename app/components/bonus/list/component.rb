@@ -34,14 +34,4 @@ class Bonus::List::Component < ViewComponent::Base
 
   # The header of a year narrows the list to it
   def year_path(year) = helpers.filter_path(filter.with_year(Date.new(year)))
-
-  # An empty list without a filter introduces the bonuses. With a filter, it
-  # only says that nothing matches.
-  def empty_state
-    if filter.active?
-      Ui::EmptyState::Component.new(icon: 'filter', title: t('.empty_filtered'))
-    else
-      Ui::EmptyState::Component.new(icon: 'gift', title: t('.empty_title'), text: t('.empty'))
-    end
-  end
 end

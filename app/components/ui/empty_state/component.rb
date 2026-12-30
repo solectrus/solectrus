@@ -1,9 +1,14 @@
 # The place of a list, a map or a chart without content: an icon in a circle,
-# a title and an optional text below it, or a list of texts for paragraphs.
+# a title and an optional text below it.
 # With `slashed: true`, the icon is crossed out, for a state that is normal,
 # like a day without a drive. A
 # chart takes `size: :small`, so the note does not outweigh the cards beside
 # it. The content of the block comes last, for example a link to the settings.
+#
+# `action: { href:, label: }` adds a button for the first entry, which opens the
+# form in the modal. It replaces the head of the page on the desktop, with its
+# title and its plus (see Ui::SideNav::Component). A phone has the action in the
+# title bar, so the button hides itself below lg.
 class Ui::EmptyState::Component < ViewComponent::Base
   SIZES = {
     large: {
@@ -23,16 +28,17 @@ class Ui::EmptyState::Component < ViewComponent::Base
   }.freeze
   private_constant :SIZES
 
-  def initialize(icon:, title:, text: nil, slashed: false, size: :large)
+  def initialize(icon:, title:, text: nil, slashed: false, size: :large, action: nil)
     super()
     @icon_name = icon
     @title = title
     @text = text
     @slashed = slashed
     @size = size
+    @action = action
   end
 
-  attr_reader :icon_name, :title, :text
+  attr_reader :icon_name, :title, :text, :action
 
   def slashed? = @slashed
 
