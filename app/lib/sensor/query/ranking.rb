@@ -205,7 +205,8 @@ module Sensor
         if date == ending && date < Date.current
           ending
         else
-          ending - 1.public_send(period)
+          # Not `ending` minus a period: June 30 minus a month is May 30
+          period_beginning(date) - 1
         end
       end
 

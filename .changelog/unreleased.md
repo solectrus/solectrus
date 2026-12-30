@@ -82,6 +82,7 @@ Keep every section, an empty one included.
 - A charging session can now have an address that is not found, like a station at a motorway without a street. The address stays as text, and a hint says so, in the form and for an AI agent. Before, this gave an error (#6407)
 - A proposed charging session now stays when another one within an hour of it is confirmed or dismissed. Before, it disappeared (#6408)
 - The way back to a comparison or to the list of the charging sessions now shows the page alone. Before, the timeframe selection could still cover it and not close.
+- A ranking of the lowest months or of monthly averages now counts the last month in full. Before, its last day could be missing.
 - The live view and the day of a car now fit the window of a small laptop. Before, the page scrolled without need.
 
 ## Maintenance

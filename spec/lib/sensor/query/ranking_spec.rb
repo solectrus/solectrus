@@ -189,6 +189,24 @@ describe Sensor::Query::Ranking do
           end
         end
 
+        # June has 30 days, May has 31
+        context 'when the current month is shorter than the last one' do
+          let(:start) { Date.new(2024, 5, 1) }
+          let(:stop) { nil }
+
+          before do
+            travel_to Date.new(2024, 6, 10)
+
+            [Date.new(2024, 5, 30), Date.new(2024, 5, 31)].each do |date|
+              create_summary(date:, values: [[:heatpump_power, :sum, 1000]])
+            end
+          end
+
+          it 'includes the last day of the last month' do
+            expect(call).to eq([{ date: Date.new(2024, 5, 1), value: 2000 }])
+          end
+        end
+
         context 'when installation date is in first month' do
           let(:start) { nil }
           let(:stop) { nil }
