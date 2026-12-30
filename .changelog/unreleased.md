@@ -43,7 +43,7 @@ Keep every section, an empty one included.
 - The settings on a desktop list their sections in a column at the side, and the access for AI agents has a page of its own.
 - The page More on a phone is shorter. Language, theme, color palette and fullscreen moved to the page Appearance.
 - The battery savings no longer count the grid energy that the battery loses (#4832, #6250)
-- The base fee of an electricity price can now be negative, like with a high flat reduction of the grid fee (§ 14a EnWG module 1) (#6287)
+- The base fee of an electricity price can now be negative, like with a high flat reduction of the grid fee (§ 14a EnWG module 1). The form tells how to enter such a reduction (#6287, #6420)
 - The costs of a long timeframe, like a year, now load faster.
 - While the daily summaries are calculated, the page now tells the number of days and the reason, like an update or a changed dynamic price.
 - AI agents can no longer add or change a price of the tariffs, because a wrong price changes every cost from its start.

@@ -588,6 +588,7 @@ en:
         feed_in: Add feed-in tariff
         grid_fee: Add grid fee
       form:
+        base_fee_hint: With § 14a module 1, less 1/12 of the yearly reduction. Can be negative.
         spot_sensor_hint:
           electricity: Provides the price of each quarter hour. Each entry can use another sensor. Days without prices get no costs. The exchange price reaches further back than the sensor of a supplier, and with a factor and a surcharge it gives the tariff of many suppliers as well.
           feed_in: Provides the price of each quarter hour. Each entry can use another sensor. Days without prices get no revenue. A market premium is not included. With a market premium, a fixed price usually comes closer.
@@ -633,7 +634,7 @@ en:
       name: Bonus
       new: New bonus
       edit: Edit bonus
-      contract_hint: For example for new customers. Lowers the base fee, spread evenly over the period.
+      contract_hint: For a one-time credit, for example for new customers. Lowers the base fee, spread evenly over the period.
       consumer_hint: Makes the grid energy for it cheaper in the whole period.
       amount_hint: Total for the period, including VAT
     heatpump_payments:

@@ -588,6 +588,7 @@ de:
         feed_in: Neue Einspeisevergütung
         grid_fee: Neues Netzentgelt
       form:
+        base_fee_hint: Bei § 14a Modul 1 abzüglich 1/12 der jährlichen Reduzierung. Darf negativ sein.
         spot_sensor_hint:
           electricity: Liefert den Preis jeder Viertelstunde. Jeder Eintrag kann einen anderen Sensor nutzen. Tage ohne Preise bleiben ohne Kosten. Der Börsenpreis reicht weiter zurück als der Sensor eines Lieferanten und bildet mit Faktor und Aufschlag auch den Tarif vieler Lieferanten ab.
           feed_in: Liefert den Preis jeder Viertelstunde. Jeder Eintrag kann einen anderen Sensor nutzen. Tage ohne Preise bleiben ohne Ertrag. Eine Marktprämie ist nicht enthalten. Mit Marktprämie liegt ein fester Preis meist näher.
@@ -633,7 +634,7 @@ de:
       name: Bonus
       new: Neuer Bonus
       edit: Bonus bearbeiten
-      contract_hint: Etwa für Neukunden. Senkt den Grundpreis, gleichmäßig über den Zeitraum verteilt.
+      contract_hint: Für einmalige Gutschriften, etwa für Neukunden. Senkt den Grundpreis, gleichmäßig über den Zeitraum verteilt.
       consumer_hint: Macht den Netzstrom dafür im gesamten Zeitraum günstiger.
       amount_hint: Gesamtbetrag für den Zeitraum, brutto
     heatpump_payments:

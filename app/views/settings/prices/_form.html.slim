@@ -24,7 +24,8 @@
                              in: -999..999,
                              step: '0.01',
                              label: t('activerecord.attributes.price.electricity_amount_per_month'),
-                             currency: true
+                             currency: true,
+                             hint: t('.base_fee_hint')
           - elsif price.feed_in?
             fieldset.ui-form-contents data-price-kind-target='other' hidden=price.dynamic? disabled=price.dynamic?
               = f.number_field :amount_per_kwh,

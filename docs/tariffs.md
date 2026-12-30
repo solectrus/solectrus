@@ -184,6 +184,7 @@ The amount does not depend on the energy, so it does not change the price per kW
 - The start can be today at the latest, and the end can be in the future. The bonus counts for the period, not for the day of its payment.
 - The period does not depend on the price entries. A new entry in this time does not end the bonus. If the contract ends early, the admin changes the end.
 - A lower base fee in the price entry gives the same costs. But then the admin shares out the amount by hand, ends it with one more entry, and repeats it in each new entry. And the list of the prices no longer shows the tariff.
+- The bonus of the contract is for a one-time credit. The flat reduction of the grid fee (§14a EnWG module 1) applies each year, so it belongs in the base fee, also when the supplier refunds it later.
 - The tooltips of the costs show the base fee of the tariff and the bonus in a row of its own. The charts show the base fee less the bonus, like the energy costs.
 - The bonus changes neither the savings of the PV system nor the amortization, as the base fee.
 
