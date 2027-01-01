@@ -1198,8 +1198,9 @@ or when someone is away from home:
   A period of such days alone, like a week on its first day, has the same note.
 - A longer period, like a week, ends with the day before yesterday for a visitor: its
   figures, its charts, its insights, the savings and the Top 10 of a car sensor. Their
-  amounts tell the same as their times. A lock with a tooltip says that the latest days are
-  missing: in the corner of the chart, and beside the savings.
+  amounts tell the same as their times. The rate of an earlier day comes from a window that
+  ends there too. A lock with a tooltip says that the latest days are missing: in the corner
+  of the chart, and beside the savings.
 - The list of the charging sessions leaves out the sessions of such a day, also in its sums.
   A large offsite charge tells that the car is far away. The lock shows whenever
   the list holds such a day, also without a session there, so it tells nothing itself.

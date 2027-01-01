@@ -19,7 +19,7 @@ class Trend
   def self.compared_timeframe(timeframe)
     return timeframe if timeframe.all? || !timeframe.current?
 
-    Timeframe.new("#{timeframe.effective_beginning_date}..#{[timeframe.effective_ending_date, Date.yesterday].min}")
+    Timeframe.new("#{timeframe.effective_beginning_date}..#{[timeframe.effective_ending_date, Date.yesterday].min}", max_date: timeframe.max_date)
   end
 
   # The same days one step earlier (see .compared_timeframe), a past month
@@ -33,10 +33,10 @@ class Trend
       compared = compared_timeframe(timeframe)
       from = compared.effective_beginning_date - step
       to = compared.effective_ending_date - step
-      Timeframe.new(from == to ? from.to_s : "#{from}..#{to}")
+      Timeframe.new(from == to ? from.to_s : "#{from}..#{to}", max_date: timeframe.max_date)
     else
       day = timeframe.date - step
-      Timeframe.new(timeframe.year_like? ? day.year.to_s : day.strftime('%Y-%m'))
+      Timeframe.new(timeframe.year_like? ? day.year.to_s : day.strftime('%Y-%m'), max_date: timeframe.max_date)
     end
   end
   private_class_method :shift

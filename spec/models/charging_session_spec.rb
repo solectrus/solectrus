@@ -400,7 +400,7 @@ describe ChargingSession do
   end
 
   describe '.kwh_per_percent' do
-    subject(:kwh_per_percent) { described_class.kwh_per_percent([car])[car.id] }
+    subject(:kwh_per_percent) { described_class.kwh_per_percent([car], max_date: Date.current)[car.id] }
 
     let(:start) { 30.days.ago }
 
@@ -422,6 +422,14 @@ describe ChargingSession do
       wallbox(5, 13)
 
       expect(kwh_per_percent).to eq(0.6)
+    end
+
+    it 'leaves out the sessions after the last day' do
+      wallbox(5, 13)
+      max_date = (start + 4.days).to_date
+
+      expect(described_class.kwh_per_percent([car], max_date:)).to eq(car.id => nil)
+      expect(described_class.kwh_per_percent([car], max_date: max_date + 1)).to eq(car.id => 0.6)
     end
 
     # The state of charge has whole percents

@@ -17,7 +17,7 @@ class Car::RangeEstimate
   def km_per_percent(car)
     return if [car.active_from, min_date].compact.max > today - Car::Driving::MARGIN_DAYS
 
-    kwh = ledger.kwh_per_percent(car)
+    kwh = ledger.kwh_per_percent(car, max_date: today)
     rate = driving.rate(car, today) if kwh
     kwh * 1000 / rate.energy_wh if rate
   end
@@ -31,10 +31,10 @@ class Car::RangeEstimate
   def min_date = Rails.application.config.x.installation_date
 
   def ledger
-    @ledger ||= Car::Ledger.new(cars, Car::Driving.window_reach(today..today, min_date:))
+    @ledger ||= Car::Ledger.new(cars, Car::Driving.window_reach(today..today, min_date:, max_date: today))
   end
 
   def driving
-    @driving ||= Car::Driving.new(ledger, min_date:)
+    @driving ||= Car::Driving.new(ledger, min_date:, max_date: today)
   end
 end

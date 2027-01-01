@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 describe Car::Driving do
-  subject(:driving) { described_class.new(Car::Ledger.new(cars, described_class.reach(quarter, min_date:)), min_date:) }
+  subject(:driving) { described_class.new(Car::Ledger.new(cars, described_class.reach(quarter, min_date:, max_date: today)), min_date:, max_date: today) }
 
   let(:car) { Car.create!(id: 1) }
   let(:cars) { [car] }
@@ -361,7 +361,7 @@ describe Car::Driving do
         ChargingSession.on_dates(Date.new(2026, 2, 2)..Date.new(2026, 2, 28)).delete_all
         before = month(2).cost
         bonus(10)
-        after = described_class.new(Car::Ledger.new(cars, described_class.reach(quarter, min_date:)), min_date:).totals(Date.new(2026, 2, 1).all_month).cost
+        after = described_class.new(Car::Ledger.new(cars, described_class.reach(quarter, min_date:, max_date: today)), min_date:, max_date: today).totals(Date.new(2026, 2, 1).all_month).cost
 
         expect(after).to be_within(0.001).of(before - 10)
       end
@@ -373,7 +373,7 @@ describe Car::Driving do
         ChargingSession.reprice(quarter)
         before = driving.sources(car, Date.new(2026, 2, 28))
         bonus(28)
-        after = described_class.new(Car::Ledger.new(cars, described_class.reach(quarter, min_date:)), min_date:).sources(car, Date.new(2026, 2, 28))
+        after = described_class.new(Car::Ledger.new(cars, described_class.reach(quarter, min_date:, max_date: today)), min_date:, max_date: today).sources(car, Date.new(2026, 2, 28))
 
         expect(before.grid.cost).to be_within(0.001).of(0)
         expect(after.pv.cost).to be_within(0.001).of(before.pv.cost)
@@ -389,8 +389,8 @@ describe Car::Driving do
 
       it 'takes the same bonus off without the PV system' do
         bonus(42)
-        ledger = Car::Ledger.new(cars, described_class.reach(quarter, min_date:))
-        without_pv = described_class.new(ledger.without_pv, min_date:)
+        ledger = Car::Ledger.new(cars, described_class.reach(quarter, min_date:, max_date: today))
+        without_pv = described_class.new(ledger.without_pv, min_date:, max_date: today)
 
         expect(without_pv.totals(Date.new(2026, 2, 1).all_month).cost).to be_within(0.001).of(0)
         expect(without_pv.totals(Date.new(2026, 3, 1).all_month).cost).to be_within(0.001).of(46.5)
@@ -421,26 +421,43 @@ describe Car::Driving do
     end
   end
 
+  # The rate of a day tells nothing about the days after max_date
+  describe 'with a last day of the data' do
+    def rate(max_date)
+      reach = described_class.reach(quarter, min_date:, max_date:)
+      described_class.new(Car::Ledger.new(cars, reach), min_date:, max_date:).rate(car, Date.new(2026, 1, 12))
+    end
+
+    it 'ends the window of a day there' do
+      before = rate(Date.new(2026, 1, 20))
+      charge(Date.new(2026, 1, 21), 50_000)
+
+      expect(before.window.end).to eq(Date.new(2026, 1, 20))
+      expect(rate(Date.new(2026, 1, 20))).to eq(before)
+      expect(rate(today)).not_to eq(before)
+    end
+  end
+
   describe '.reach' do
     # The year of the dates, less 42 days and the day before the first window
     it 'reads the calendar years of the dates, with the widest margin before them' do
-      expect(described_class.reach(Date.new(2026, 2, 10)..Date.new(2026, 2, 12), min_date:)).to eq(Date.new(2025, 11, 19)..today)
+      expect(described_class.reach(Date.new(2026, 2, 10)..Date.new(2026, 2, 12), min_date:, max_date: today)).to eq(Date.new(2025, 11, 19)..today)
     end
 
     it 'ends today' do
-      expect(described_class.reach(Date.new(2026, 9, 1)..today, min_date:).end).to eq(today)
+      expect(described_class.reach(Date.new(2026, 9, 1)..today, min_date:, max_date: today).end).to eq(today)
     end
 
     # The end of 2025 and 42 days
     it 'starts at the installation date' do
-      expect(described_class.reach(Date.new(2025, 1, 1)..Date.new(2025, 1, 31), min_date:)).to eq(min_date..Date.new(2026, 2, 11))
+      expect(described_class.reach(Date.new(2025, 1, 1)..Date.new(2025, 1, 31), min_date:, max_date: today)).to eq(min_date..Date.new(2026, 2, 11))
     end
   end
 
   # The rate of a date needs its windows alone, not the factors of its month
   describe '.window_reach' do
     it 'adds the widest margin on each side, and the day before the first window' do
-      expect(described_class.window_reach(quarter, min_date:)).to eq(Date.new(2025, 11, 19)..Date.new(2026, 5, 12))
+      expect(described_class.window_reach(quarter, min_date:, max_date: today)).to eq(Date.new(2025, 11, 19)..Date.new(2026, 5, 12))
     end
   end
 end

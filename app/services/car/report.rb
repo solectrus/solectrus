@@ -32,7 +32,7 @@ class Car::Report # rubocop:disable Metrics/ClassLength
   end
 
   # The days that a report of the timeframe reads
-  def self.reach(timeframe) = Car::Driving.reach(timeframe.effective_dates, min_date: timeframe.min_date)
+  def self.reach(timeframe) = Car::Driving.reach(timeframe.effective_dates, min_date: timeframe.min_date, max_date: timeframe.max_date)
 
   # The sources of the Sums of the wallbox and the offsite sessions, from the
   # bottom of a column up: the `parts` of the wallbox (see
@@ -51,7 +51,7 @@ class Car::Report # rubocop:disable Metrics/ClassLength
     @cars = cars
     @guest = guest
     @dates = timeframe.effective_dates
-    @ledger = Car::Ledger.new(cars, Car::Driving.reach(dates, min_date: timeframe.min_date), guest:)
+    @ledger = Car::Ledger.new(cars, self.class.reach(timeframe), guest:)
   end
 
   attr_reader :timeframe, :cars, :dates
@@ -269,8 +269,8 @@ class Car::Report # rubocop:disable Metrics/ClassLength
     days.max_by(&:last)
   end
 
-  def rates = @rates ||= Car::Driving.new(ledger, min_date: timeframe.min_date)
-  def rates_without_pv = @rates_without_pv ||= Car::Driving.new(ledger.without_pv, min_date: timeframe.min_date)
+  def rates = @rates ||= Car::Driving.new(ledger, min_date: timeframe.min_date, max_date: timeframe.max_date)
+  def rates_without_pv = @rates_without_pv ||= Car::Driving.new(ledger.without_pv, min_date: timeframe.min_date, max_date: timeframe.max_date)
 
   # The daily summary of the odometer of each car holds its distance
   def odometer_fields = cars.map { it.sensor_name(:car_odometer).to_s }

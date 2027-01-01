@@ -65,20 +65,23 @@ class Car::Driving # rubocop:disable Metrics/ClassLength
   # The dates that the driving of the given dates reads: the windows of
   # their calendar years, for the factors of their months (see
   # #month_factors)
-  def self.reach(dates, min_date:) = window_reach(dates.begin.beginning_of_year..dates.end.end_of_year, min_date:)
+  def self.reach(dates, min_date:, max_date:) = window_reach(dates.begin.beginning_of_year..dates.end.end_of_year, min_date:, max_date:)
 
   # The dates that the windows of the given dates read, enough for #rate:
   # MAX_MARGIN_DAYS more on each side, from the first date of the
-  # installation to today. The day before the first window gives the state
-  # of charge at its start.
-  def self.window_reach(dates, min_date:)
-    [dates.begin - MAX_MARGIN_DAYS - 1, min_date].compact.max..[dates.end + MAX_MARGIN_DAYS, Date.current].min
+  # installation to `max_date`, which is today or earlier. The day before the
+  # first window gives the state of charge at its start.
+  def self.window_reach(dates, min_date:, max_date:)
+    [dates.begin - MAX_MARGIN_DAYS - 1, min_date].compact.max..[dates.end + MAX_MARGIN_DAYS, max_date].min
   end
 
-  # The ledger must hold the reach of each date to ask for
-  def initialize(ledger, min_date:)
+  # The ledger must hold the reach of each date to ask for. No window holds a
+  # day after `max_date`, so the rates of a visitor tell nothing about the days
+  # that only the admin sees (see Car::AdminOnlyDays).
+  def initialize(ledger, min_date:, max_date:)
     @ledger = ledger
     @min_date = min_date
+    @max_date = max_date
   end
 
   # The driving of the given cars of the ledger on the given dates. A car
@@ -155,7 +158,7 @@ class Car::Driving # rubocop:disable Metrics/ClassLength
 
   private
 
-  attr_reader :ledger, :min_date
+  attr_reader :ledger, :min_date, :max_date
 
   # [energy, cost]: the factors that scale the days of a calendar month. A
   # past month inside the bounds of the car scales to its balance with the
@@ -317,7 +320,7 @@ class Car::Driving # rubocop:disable Metrics/ClassLength
   # last day], nil without one of them. A percent is k of the energy (see
   # ChargingSession.kwh_per_percent).
   def battery_ends(car, dates)
-    ends = [ledger.kwh_per_percent(car)&.*(1000), ledger.daily_soc(car, dates.begin - 1), ledger.daily_soc(car, dates.end)]
+    ends = [ledger.kwh_per_percent(car, max_date:)&.*(1000), ledger.daily_soc(car, dates.begin - 1), ledger.daily_soc(car, dates.end)]
     ends if ends.all?
   end
 
@@ -336,12 +339,12 @@ class Car::Driving # rubocop:disable Metrics/ClassLength
   def price(car, date) = rate(car, date)&.then { it.cost / it.energy_wh if it.cost }
 
   # The days that a window of the car can hold: from the first date of the
-  # installation to today, inside the period of use of the car. So the rate
+  # installation to `max_date`, inside the period of use of the car. So the rate
   # of a new car holds no energy of the car before it. A window starts at
   # the first distance too, because the charges before an odometer have no
   # kilometers.
   def bounds(car)
-    (@bounds ||= {})[car.id] ||= [min_date, car.active_from, ledger.distance_since(car)].compact.max..[Date.current, car.active_until].compact.min
+    (@bounds ||= {})[car.id] ||= [min_date, car.active_from, ledger.distance_since(car)].compact.max..[max_date, car.active_until].compact.min
   end
 
   def window(car, date, margin)

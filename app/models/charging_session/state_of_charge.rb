@@ -45,10 +45,12 @@ module ChargingSession::StateOfCharge
     # with fewer than MIN_SESSIONS. It holds the capacity and the loss of a
     # charge in one number, so it needs no capacity. An offsite session with
     # the estimate of its rise as its energy has no loss, so it does not
-    # count (see ChargingSession::Proposal.estimate).
-    def kwh_per_percent(cars)
+    # count (see ChargingSession::Proposal.estimate). The sessions after
+    # `max_date` do not count, so a visitor gets no number that depends on them
+    # (see Car::AdminOnlyDays).
+    def kwh_per_percent(cars, max_date:)
       rows =
-        where(car: cars).effective.where.not(soc_from: nil).where.not(soc_to: nil).where(kwh: 0.001..)
+        where(car: cars, started_at: ..max_date.end_of_day).effective.where.not(soc_from: nil).where.not(soc_to: nil).where(kwh: 0.001..)
           .pluck(:car_id, :kind, :kwh, :soc_from, :soc_to)
 
       cars.to_h do |car|

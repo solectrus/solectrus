@@ -126,9 +126,12 @@ class Car::Ledger
   end
 
   # The charged energy (kWh) of a percentage point of a car, nil without
-  # enough sessions (see ChargingSession.kwh_per_percent)
-  def kwh_per_percent(car)
-    (@kwh_per_percent ||= ChargingSession.kwh_per_percent(cars))[car.id]
+  # enough sessions (see ChargingSession.kwh_per_percent). It comes from all
+  # sessions up to `max_date` and not from the dates of the ledger, so it is
+  # the same for each timeframe.
+  def kwh_per_percent(car, max_date:)
+    (@kwh_per_percent ||= {})[max_date] ||= ChargingSession.kwh_per_percent(cars, max_date:)
+    @kwh_per_percent[max_date][car.id]
   end
 
   # The same ledger as if the grid gave all the energy of the wallbox (see

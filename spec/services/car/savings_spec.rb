@@ -7,7 +7,7 @@ describe Car::Savings do
   let(:report) { report_of(dates) }
 
   def report_of(dates)
-    timeframe = instance_double(Timeframe, effective_dates: dates, min_date: nil)
+    timeframe = instance_double(Timeframe, effective_dates: dates, min_date: nil, max_date: Date.current)
     instance_double(Car::Report, timeframe:, dates:, cars: [car], guest?: false, comparison:)
   end
 

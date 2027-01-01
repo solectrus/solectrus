@@ -41,7 +41,8 @@ class Car::Savings
   # its month and year (see Car::Driving.reach), so the summaries count over
   # that reach. The rates of the charged energy come from all sessions of
   # the cars. Today is part of the key, because a relative timeframe like
-  # the current week covers other days tomorrow.
+  # the current week covers other days tomorrow. The last day with data is part
+  # of it too, because no later session counts for a visitor.
   def cache_key
     dates = report.dates
     cars = report.cars
@@ -50,6 +51,7 @@ class Car::Savings
     [
       'car_savings',
       Date.current,
+      report.timeframe.max_date,
       dates.begin,
       dates.end,
       cars.map(&:id),
