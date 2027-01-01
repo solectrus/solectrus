@@ -142,7 +142,7 @@ Contact: Georg Ledermann — <info@solectrus.de>
 
 ---
 
-© 2020–2026 Georg Ledermann. The SOLECTRUS source code is licensed under
+© 2020–2027 Georg Ledermann. The SOLECTRUS source code is licensed under
 [AGPL-3.0](https://github.com/solectrus/solectrus/blob/main/LICENSE). The
 SOLECTRUS name is the work title of the SOLECTRUS project and is used as its
 trademark; the logo is the project's mark. Neither is licensed under the AGPL.
