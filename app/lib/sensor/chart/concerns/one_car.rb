@@ -29,7 +29,7 @@ module Sensor
         def driven?
           return @driven if defined?(@driven)
 
-          @driven = Car::Report.new(timeframe, [car]).driven?
+          @driven = Car::Report.new(timeframe, cars).driven?
         end
 
         # The sensor of the car with the given role, for #chart_sensor_names

@@ -187,6 +187,16 @@ describe 'Charts' do
     end
   end
 
+  # The route admits each number of a car, also one without a configuration
+  describe 'a chart of a car that is not configured' do
+    it 'says that there is no data to show' do
+      get_chart(balance_charts_path(sensor_name: 'car_battery_soc_2', timeframe: '2024-05-10'))
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(I18n.t('data.car_no_driving'))
+    end
+  end
+
   # A chart behind a sponsorship shows the teaser, and its demo link opens
   # the same chart in the demo.
   describe 'a chart behind a sponsorship' do
