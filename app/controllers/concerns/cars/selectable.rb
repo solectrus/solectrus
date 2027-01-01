@@ -33,26 +33,14 @@ module Cars::Selectable
     # one: for "all", because the select names no car then
     helper_method def day_timeline_named? = car_select? && car.nil? && !car_selection.guest?
 
-    # Whether the day is one that a visitor does not see (see Car::AdminOnlyDays)
-    helper_method def admin_only_day? = !admin? && timeframe.present? && Car::AdminOnlyDays.cover?(timeframe)
+    # Whether a visitor sees nothing of the timeframe, like today or a week
+    # that starts today (see Car::AdminOnlyDays)
+    helper_method def admin_only? = timeframe.present? && car_days_hidden?(timeframe)
 
-    # Whether a longer period of a visitor leaves out such days, because its
-    # data ends with the latest public day (see #data_timeframe)
-    helper_method def admin_only_days_left_out?
-      !admin? && timeframe.present? && !timeframe.now? && !timeframe.day? && Car::AdminOnlyDays.overlap?(timeframe)
-    end
-
-    # The timeframe of the data: the report, the charts and the spans. A
-    # visitor sees the data of a period up to the latest public day (see
-    # Timeframe#max_date). The navigation keeps the timeframe of the address,
-    # so the day of a visitor is still today, with its note.
-    helper_method def data_timeframe
-      @data_timeframe ||=
-        if admin? || timeframe.nil? || timeframe.now?
-          timeframe
-        else
-          Car::AdminOnlyDays.public_timeframe(timeframe)
-        end
+    # The timeframe of the report (see CarDaysVisibility). The charts end
+    # their data themselves (see ChartLoader::Component).
+    def data_timeframe
+      @data_timeframe ||= (visible_car_timeframe(timeframe) if timeframe)
     end
 
     # The columns of the overview of the car page (see Car::Section). A

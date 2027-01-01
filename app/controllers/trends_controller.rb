@@ -24,7 +24,7 @@ class TrendsController < ApplicationController
   helper_method def timeframe
     @timeframe ||= begin
       frame = Timeframe.new(params[:timeframe])
-      page == :cars && !admin? ? Car::AdminOnlyDays.public_timeframe(frame) : frame
+      page == :cars ? visible_car_timeframe(frame) : frame
     end
   end
 

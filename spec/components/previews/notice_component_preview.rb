@@ -19,9 +19,9 @@ class NoticeComponentPreview < ViewComponent::Preview
   # @label Playground
   # @param text textarea
   # @param tone select [info, attention, danger, positive, neutral]
-  # @param banner select [no, yes, desktop]
+  # @param banner select [no, yes]
   # @display max_width 560px
   def playground(text: 'The request comes from this device.', tone: 'info', banner: 'no')
-    render Ui::Notice::Component.new(tone: tone.to_sym, banner: { 'no' => false, 'yes' => true, 'desktop' => :desktop }[banner]).with_content(text)
+    render Ui::Notice::Component.new(tone: tone.to_sym, banner: banner == 'yes').with_content(text)
   end
 end

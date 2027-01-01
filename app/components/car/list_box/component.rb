@@ -45,9 +45,9 @@ class Car::ListBox::Component < ViewComponent::Base
   # A separated part of the card below its head, like a row above the list
   renders_many :notes
 
-  # A banner over the full width below the head, like the note of a visitor
-  # that the list leaves out the latest days (see Car::AdminOnlyNotice)
-  renders_one :banner
+  # A small icon before the sums, like the lock that tells a visitor that the
+  # list leaves out the latest days (see Car::AdminOnlyDays)
+  renders_one :notice
 
   # A filter of the list, like the pill of a place (see Ui::FilterBar::Pill).
   # On a phone the switch, the filter and the sums each take a line of their
@@ -67,7 +67,7 @@ class Car::ListBox::Component < ViewComponent::Base
 
   # Whether the head has something at its right, before the button for a new
   # entry
-  def summary? = totals.present? || map_button? || switch?
+  def summary? = totals.present? || map_button? || switch? || notice?
 
   def map_button? = @map_button && map_path.present?
 

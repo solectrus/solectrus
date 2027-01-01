@@ -23,10 +23,25 @@ describe 'Car Stats' do
     end
 
     # The page shows a visitor a note instead (see Car::AdminOnlyDays)
-    it 'refuses the figures of a day that only the admin sees to a visitor' do
+    it 'sends a visitor from a day that only the admin sees to the page' do
       get cars_stats_path(sensor_name: 'car_charging', timeframe: Date.current.iso8601), headers: { 'Turbo-Frame' => 'random-turbo-frame' }
 
-      expect(response).to have_http_status(:forbidden)
+      expect(response).to redirect_to(cars_home_path(timeframe: Date.current.iso8601))
+    end
+
+    # A page that stays open over the start of a week asks for the new week. The
+    # page has no frame of the figures then, so the browser opens it.
+    it 'sends a visitor from a new week to the page with the note' do
+      stub_feature(:car)
+      allow(Car::Report).to receive(:pending_days).and_return([])
+      allow(Sensor).to receive(:data?).and_return(true)
+      travel_to Time.zone.local(2026, 9, 21, 12)
+      get cars_stats_path(sensor_name: 'car_charging', timeframe: 'week'), headers: { 'Turbo-Frame' => 'cars-stats' }
+      expect(response).to redirect_to(cars_home_path(timeframe: 'week'))
+
+      follow_redirect!
+      expect(response.body).to include('Admin only')
+      expect(response.body).not_to include('id="cars-stats')
     end
 
     # A period of a visitor ends with the latest public day

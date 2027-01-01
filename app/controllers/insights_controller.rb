@@ -17,14 +17,14 @@ class InsightsController < ApplicationController
 
   private
 
-  # The insights of a chart of the car page show a visitor its data up to the
-  # latest public day, like the chart (see Car::AdminOnlyDays)
+  # The insights of a sensor of a car show a visitor its data up to the latest
+  # public day, like the chart (see Car::AdminOnlyDays)
   helper_method def timeframe
     return if permitted_params[:timeframe].blank?
 
     @timeframe ||= begin
       frame = Timeframe.new(permitted_params[:timeframe])
-      admin? || frame.now? || !sensor.is_a?(Sensor::Definitions::CarPageChart) ? frame : Car::AdminOnlyDays.public_timeframe(frame)
+      Car::AdminOnlyDays.apply_to?(sensor) ? visible_car_timeframe(frame) : frame
     end
   end
 

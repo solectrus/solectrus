@@ -1,5 +1,7 @@
 - if !permitted?
   = render DemoLink::Component.new(feature: permitted_feature_name, url: demo_url)
+- elsif admin_only?
+  = render Car::AdminOnlyDay::Component.new
 - elsif blank? && !empty_axes?
   / A chart that lacks data says so. A chart that is empty as a normal
     state, like a day without a drive, draws its empty axes below.
@@ -41,3 +43,8 @@
 
   - if show_forecast_comment?
     = render Forecast::Comment::Component.new(chart:, timeframe:)
+
+/ In the corner across from the zoom button, also with an empty chart, whose
+  data can be in the days left out
+- if permitted? && days_left_out?
+  = render Ui::InfoIcon::Component.new(text: t('car_breakdown.admin_only_days_left_out'), icon_name: 'lock', position: 'absolute left-0 top-0 z-6 flex h-8 items-center px-2')

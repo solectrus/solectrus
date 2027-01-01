@@ -4,7 +4,7 @@
   admin sees has a note in the middle instead (see Car::AdminOnlyDays).
   While the daily summaries build, a day has the progress bar in the middle
   as well, so the card does not wait for the frames of the progress bar.
-- growing = timeframe&.now? || (timeframe&.day? && !admin_only_day? && @missing_or_stale_summary_days.blank?)
+- growing = timeframe&.now? || (timeframe&.day? && !admin_only? && @missing_or_stale_summary_days.blank?)
 - content_for (growing ? :growing : :full_height), true
 / The live view of a phone is a grouped list on gray (see Car::LiveCard)
 - content_for :grouped, true if timeframe&.now?
@@ -37,8 +37,9 @@
       = render StatsWithChart::Component.new(sensor_name:, timeframe:, chart: false, min_interval: 30.seconds)
 
     / A recent day shows when the cars drove and charged, so a visitor gets a
-      note in its place (see Car::AdminOnlyDays)
-    - elsif admin_only_day?
+      note in its place, also for a period of such days alone, like a new
+      week (see Car::AdminOnlyDays)
+    - elsif admin_only?
       .flex-1.flex.items-center.justify-center.ui-card.px-4
         = render Car::AdminOnlyDay::Component.new
 
@@ -51,13 +52,6 @@
       the chart below the figures. A day has its timeline in the place of the
       chart.
     - else
-      / A period of a visitor ends with the latest public day, which a note
-        above the figures says (see Car::AdminOnlyDays)
-      - if admin_only_days_left_out?
-        / On the desktop the banner undoes the padding of the card (see the
-          layout)
-        .mb-4.lg:-mx-6.lg:-mt-5.lg:mb-6
-          = render Car::AdminOnlyNotice::Component.new(text: t('car_breakdown.admin_only_days_left_out'), banner: true)
       = render StatsWithChart::Component.new(sensor_name: chart_name, timeframe:, chart: chart_name.present?) do |pair|
         / On a phone, a period scrolls in itself. It reaches to the edges of
           the screen, so the touch target of the zoom fits in.

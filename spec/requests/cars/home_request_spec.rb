@@ -100,6 +100,8 @@ describe 'Car Home' do
     # The overview says so instead of its columns
     context 'with a period without a car in use' do
       before do
+        # At the start of a year, a visitor sees nothing of it
+        travel_to Time.zone.local(2026, 9, 23, 12)
         stub_feature(:car)
         Car.create!(id: 1, active_from: Date.current)
         allow(Car::Report).to receive(:pending_days).and_return([])
@@ -157,11 +159,21 @@ describe 'Car Home' do
         allow(Sensor).to receive(:data?).and_return(true)
       end
 
-      it 'shows a visitor a note with the login' do
+      it 'shows a visitor a note' do
         get cars_home_path(timeframe: Date.yesterday.iso8601, car: 1)
 
         expect(response).to have_http_status(:ok)
-        expect(response.body).to include('Administrator only', '/login?return_to=')
+        expect(response.body).to include('Admin only')
+        expect(response.body).not_to include('id="cars-stats-')
+      end
+
+      # A new week has no public day, so one note takes the place of the page
+      it 'shows a visitor one note in place of a week of such days' do
+        travel_to Time.zone.local(2026, 9, 21, 12)
+        get cars_home_path(timeframe: 'week', car: 1)
+
+        expect(response.body).to include('Admin only')
+        expect(response.body).not_to include(I18n.t('car_breakdown.admin_only_days_left_out'))
         expect(response.body).not_to include('id="cars-stats-')
       end
 
@@ -170,30 +182,14 @@ describe 'Car Home' do
         allow(Sensor).to receive(:data?).and_return(true)
         get cars_home_path(timeframe: Date.yesterday.iso8601, car: 1)
 
-        expect(response.body).not_to include('Administrator only')
+        expect(response.body).not_to include('Admin only')
         expect(response.body).to include('id="cars-stats-')
       end
 
       it 'shows a visitor an older day' do
         get cars_home_path(timeframe: (Date.current - 2).iso8601, car: 1)
 
-        expect(response.body).not_to include('Administrator only')
-      end
-
-      # The data of the period ends with the day before yesterday
-      it 'tells a visitor that a period leaves out these days, with the login' do
-        get cars_home_path(timeframe: 'all', car: 1)
-
-        notice = response.parsed_body.at_css('[role="note"]')
-        expect(notice.text).to include('Only the admin sees the latest days.')
-        expect(notice.at_css('a')['href']).to start_with('/login')
-      end
-
-      it 'tells the admin nothing' do
-        login_as_admin
-        get cars_home_path(timeframe: 'all', car: 1)
-
-        expect(response.body).not_to include('Only the admin sees the latest days.')
+        expect(response.body).not_to include('Admin only')
       end
     end
 

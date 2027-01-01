@@ -48,19 +48,26 @@ class Car::ComparisonPage::Component < ViewComponent::Base
   # `car` is the parameter of the selected car, nil for "all", which each
   # link to the car page keeps. `expanded` shows the details of the
   # calculation (see .expanded?), `without_pv` the column without PV (see
-  # .without_pv?).
-  def initialize(report:, car:, expanded: false, without_pv: false)
+  # .without_pv?). `days_left_out` is whether the report ends before the days
+  # that only the admin sees (see Car::AdminOnlyDays).
+  def initialize(report:, car:, expanded: false, without_pv: false, days_left_out: false)
     super()
     @report = report
     @car = car
     @expanded = expanded
     @without_pv = without_pv
+    @days_left_out = days_left_out
   end
 
   attr_reader :report
 
   def expanded? = @expanded
   def without_pv? = @without_pv
+
+  # A lock whose tooltip tells a visitor that the latest days are missing
+  def days_left_out_icon
+    Ui::InfoIcon::Component.new(text: t('car_breakdown.admin_only_days_left_out'), icon_name: 'lock', position: 'relative') if @days_left_out
+  end
 
   delegate :comparison, :timeframe, to: :report
 

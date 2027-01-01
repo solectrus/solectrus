@@ -88,7 +88,7 @@ describe SensorPathHelper do
       stub_feature(:trends)
       allow(helper).to receive_messages(controller_name:, controller_namespace:, selection_params: {})
       helper.define_singleton_method(:sensor_name) { :house_power }
-      helper.define_singleton_method(:admin?) { false }
+      helper.define_singleton_method(:visible_car_timeframe) { Car::AdminOnlyDays.public_timeframe(it) }
     end
 
     it { is_expected.to eq('/trends/2026-01') }
@@ -135,7 +135,7 @@ describe SensorPathHelper do
       it { is_expected.to be_nil }
 
       it 'offers the trends to the admin' do
-        helper.define_singleton_method(:admin?) { true }
+        helper.define_singleton_method(:visible_car_timeframe) { it }
 
         expect(path).to eq('/trends/2026-03')
       end

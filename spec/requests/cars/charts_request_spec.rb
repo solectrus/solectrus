@@ -28,8 +28,8 @@ describe 'Car Charts' do
     end
   end
 
-  # Only the frame of the car page ends the data of a visitor with the latest
-  # public day (see Car::AdminOnlyDays). A frame of another page must not
+  # Only the frame of the car page has the selected cars (see
+  # Cars::Selectable). A frame of another page must not
   # draw a chart of the car page.
   describe 'a chart of the car page in the frame of another page' do
     let(:headers) { { 'Turbo-Frame' => 'random-turbo-frame' } }

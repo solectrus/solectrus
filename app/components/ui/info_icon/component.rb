@@ -17,18 +17,22 @@ class Ui::InfoIcon::Component < ViewComponent::Base
   DEFAULT_ICON_CLASS = 'text-muted'.freeze
   public_constant :DEFAULT_ICON_CLASS
 
+  # `icon_name` takes another icon, like a lock for data that only the admin
+  # sees
   def initialize(
     text:,
     position: 'absolute bottom-2 right-2',
-    icon_class: DEFAULT_ICON_CLASS
+    icon_class: DEFAULT_ICON_CLASS,
+    icon_name: 'circle-info'
   )
     super()
     @text = text
     @position = position
     @icon_class = icon_class
+    @icon_name = icon_name
   end
 
-  attr_reader :text, :position, :icon_class
+  attr_reader :text, :position, :icon_class, :icon_name
 
   # cursor-help rather than the caller's cursor: this is a hover target, never
   # a click target, whatever shape it is given.

@@ -5,7 +5,7 @@ class TilesController < ApplicationController
   before_action { head(:not_found) if Sensor::Config.withheld?(sensor.name) }
   before_action { head(:not_found) if timeframe&.relative? && !ApplicationPolicy.relative_timeframe? }
 
-  # A chart of the car page tells when the cars drove and charged, so only the
+  # A sensor of a car tells when the cars drove and charged, so only the
   # admin sees its total of a period with today or yesterday (see
   # Car::AdminOnlyDays). An older period stays public, like on the car page.
   before_action { head(:not_found) if admin_only_days? }
@@ -16,7 +16,7 @@ class TilesController < ApplicationController
   private
 
   def admin_only_days?
-    !admin? && sensor.is_a?(Sensor::Definitions::CarPageChart) && !timeframe.now? &&
+    !admin? && Car::AdminOnlyDays.apply_to?(sensor) && !timeframe.now? &&
       Car::AdminOnlyDays.overlap?(timeframe)
   end
 

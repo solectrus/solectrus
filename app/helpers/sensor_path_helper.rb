@@ -18,7 +18,7 @@ module SensorPathHelper
   def page_trends_path(timeframe:)
     return unless home_page_request? && timeframe
 
-    shown = controller_namespace == 'cars' && !admin? ? Car::AdminOnlyDays.public_timeframe(timeframe) : timeframe
+    shown = controller_namespace == 'cars' ? visible_car_timeframe(timeframe) : timeframe
     return unless TrendOverview.page_period?(page: controller_namespace, timeframe: shown)
 
     trends_path(timeframe:, **selection_params)

@@ -6,4 +6,4 @@
   div class='flex flex-col flex-auto min-h-20 max-lg:gap-1 sm:gap-2 relative'
     - unless timeframe.out_of_scope?
       = render ChartDropdown::Car::Component.new(sensor_name:, timeframe:)
-      = render ChartLoader::Component.new(sensor_name:, timeframe: data_timeframe, interval:)
+      = render ChartLoader::Component.new(sensor_name:, timeframe:, interval:)

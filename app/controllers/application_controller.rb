@@ -3,6 +3,7 @@ class ApplicationController < ActionController::Base
   include AutoLocale
   include MainNavigation
   include BrowserCheck
+  include CarDaysVisibility
 
   default_form_builder TailwindFormBuilder
 

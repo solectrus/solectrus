@@ -40,9 +40,8 @@ module SponsoredFrame
       sensor.nil? || !Sensor::Config.withheld?(sensor.name)
     end
 
-    # A chart of the car page answers only in a frame of the car page. That
-    # frame ends the data of a visitor with the latest public day (see
-    # Car::AdminOnlyDays), a frame of another page would draw it in full.
+    # A chart of the car page answers only in a frame of the car page, which
+    # gives it the selected cars (see Cars::Selectable).
     def own_sensor?
       !sensor.is_a?(Sensor::Definitions::CarPageChart) || frame_page_key == :cars
     end

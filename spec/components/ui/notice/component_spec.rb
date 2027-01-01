@@ -30,10 +30,4 @@ describe Ui::Notice::Component, type: :component do
       expect(page).to have_link('Settings', href: '/settings')
     end
   end
-
-  it 'keeps its corners on a phone as a banner of the desktop' do
-    render_inline(described_class.new(banner: :desktop).with_content('Text'))
-
-    expect(page).to have_css('.rounded-tile.lg\:rounded-none')
-  end
 end

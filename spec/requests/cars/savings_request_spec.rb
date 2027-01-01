@@ -88,6 +88,13 @@ describe 'Cars Savings' do
       expect(response.body).not_to include('Only the admin sees the latest days.', 'No distance to compare')
     end
 
+    it 'has a note in place of a day that only the admin sees' do
+      get_comparison cars_savings_path(timeframe: '2026-09-22')
+
+      expect(response.body).to include('Admin only')
+      expect(rows).to be_empty
+    end
+
     it 'warns of a gap without a link' do
       get_comparison cars_savings_path(timeframe: '2026')
 

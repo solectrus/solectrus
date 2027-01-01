@@ -197,6 +197,74 @@ describe 'Charts' do
     end
   end
 
+  # A visitor sees a sensor of a car up to the latest public day (see
+  # Car::AdminOnlyDays), also on the power balance
+  describe 'the state of charge of a car' do
+    before do
+      travel_to Time.zone.local(2026, 9, 23, 12)
+      create_summary(date: Date.new(2026, 9, 21), values: [[:car_battery_soc_1, :min, 41], [:car_battery_soc_1, :max, 43]])
+      create_summary(date: Date.new(2026, 9, 22), values: [[:car_battery_soc_1, :min, 11], [:car_battery_soc_1, :max, 53]])
+    end
+
+    let(:admin_only) { 'Only the admin sees the car data' }
+
+    def get_soc(timeframe, prefix: nil)
+      get_chart("#{prefix}/charts/car_battery_soc_1/#{timeframe}")
+    end
+
+    %w[day 2026-09-22 P24H 2026-09-22..2026-09-23].each do |timeframe|
+      it "has a note for a visitor with #{timeframe}" do
+        get_soc(timeframe)
+
+        expect(response.body).to include(admin_only)
+        expect(response.body).not_to include('"datasets"')
+      end
+    end
+
+    %w[week 2026-09 2026 all].each do |timeframe|
+      it "ends with the latest public day for a visitor with #{timeframe}" do
+        get_soc(timeframe)
+
+        expect(response.body).to include('"datasets"', '41.0', I18n.t('car_breakdown.admin_only_days_left_out'))
+        expect(response.body).not_to include('11.0')
+      end
+    end
+
+    it 'follows the rule on the other pages' do
+      get_soc('day', prefix: '/house')
+
+      expect(response.body).to include(admin_only)
+    end
+
+    it 'shows a visitor an older day without a note' do
+      get_soc('2026-09-21')
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).not_to include(admin_only)
+      expect(response.body).not_to include(I18n.t('car_breakdown.admin_only_days_left_out'))
+    end
+
+    it 'keeps the live chart of a visitor' do
+      get_soc('now')
+
+      expect(response.body).not_to include(admin_only)
+    end
+
+    it 'shows the admin each day' do
+      login_as_admin
+      get_soc('week')
+
+      expect(response.body).to include('11.0')
+      expect(response.body).not_to include(I18n.t('car_breakdown.admin_only_days_left_out'))
+    end
+
+    it 'does not affect another sensor' do
+      get_chart(balance_charts_path(sensor_name: 'house_power', timeframe: 'day'))
+
+      expect(response.body).not_to include(admin_only)
+    end
+  end
+
   # A chart behind a sponsorship shows the teaser, and its demo link opens
   # the same chart in the demo.
   describe 'a chart behind a sponsorship' do

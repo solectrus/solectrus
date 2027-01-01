@@ -38,12 +38,8 @@ class Cars::SavingsController < ApplicationController
   # to the latest public day, so the savings are the same as below its
   # driving (see Cars::Selectable#data_timeframe)
   helper_method def report
-    @report ||= Car::Report.new(admin? ? timeframe : Car::AdminOnlyDays.public_timeframe(timeframe), car_selection.cars)
+    @report ||= Car::Report.new(visible_car_timeframe(timeframe), car_selection.cars)
   end
-
-  # Whether the report of such a visitor leaves out the days that only the
-  # admin sees, which a note above the comparison says
-  helper_method def admin_only_days_left_out? = !admin? && Car::AdminOnlyDays.overlap?(timeframe)
 
   # Like Cars::Selectable, but without its selection_params, which would
   # change the timeframe navigation and the frame id of the comparison

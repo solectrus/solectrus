@@ -47,6 +47,7 @@ Keep every section, an empty one included.
 - The base fee of an electricity price can now be negative (#6287)
 - The costs of a long timeframe, like a year, now load faster.
 - While the daily summaries are calculated, the page now tells the number of days and the reason, like an update or a changed dynamic price.
+- Without a login, the state of charge of a car on the balance now ends with the day before yesterday, like the car page. The live view stays visible.
 - AI agents can no longer add or change a price of the tariffs, because a wrong price changes every cost from its start.
 
 ## Fixes

@@ -1193,21 +1193,25 @@ or when someone is away from home:
 - The name and the short name of a car are personal data. A visitor sees the default name
   ("Car 2").
 - Only the admin sees today and yesterday (`Car::AdminOnlyDays`). Such a day shows when the
-  cars drove and charged. A visitor gets a note with the login. An older day stays public,
+  cars drove and charged. A visitor gets a note in its place. An older day stays public,
   so a visitor of the demo sees the page some days back.
+  A period of such days alone, like a week on its first day, has the same note.
 - A longer period, like a week, ends with the day before yesterday for a visitor: its
   figures, its charts, its insights, the savings and the Top 10 of a car sensor. Their
-  amounts tell the same as their times. A note says so, with the login, so someone who only
-  forgot to log in sees why the latest days are missing.
+  amounts tell the same as their times. A lock with a tooltip says that the latest days are
+  missing: in the corner of the chart, and beside the savings.
 - The list of the charging sessions leaves out the sessions of such a day, also in its sums.
-  A large offsite charge tells that the car is far away. A note names the hidden days
-  whenever the list holds them, also without a session there, so the note tells nothing
-  itself.
+  A large offsite charge tells that the car is far away. The lock shows whenever
+  the list holds such a day, also without a session there, so it tells nothing itself.
 - A visitor sees no session to review, no address of an offsite session and no form.
 - The location is the admin's alone (see [Location](#location)).
 
-The live view stays public, because it shows no time of a drive. The state of charge of a
-car on the power balance stays public too.
+The rule belongs to the sensors of a car (`Car::AdminOnlyDays.apply_to?`), not to the car page.
+The chart of the state of charge on the power balance therefore follows it too. A visitor gets
+a note in place of today, yesterday and the last hours.
+
+The live view stays public, because it shows no time of a drive. This includes the state of
+charge on the power balance, with its chart of the last hour.
 
 ## Location
 

@@ -6,7 +6,9 @@
 - when :no_prices
   = render Ui::EmptyState::Component.new(icon: 'car', title: t('.no_prices_title'), text: t('.no_prices'), slashed: true)
 - when :no_distance
-  = render Ui::EmptyState::Component.new(icon: 'car', title: t('.no_distance_title'), text: t('.no_distance'), slashed: true)
+  = render Ui::EmptyState::Component.new(icon: 'car', title: t('.no_distance_title'), text: t('.no_distance'), slashed: true) do
+    - if days_left_out_icon
+      = render days_left_out_icon
 - else
   / A desktop shows the sections without a card, apart by space. The page
     renders the car without PV too, and a button shows it. The charts read
@@ -36,6 +38,8 @@
             div class="flex items-center gap-2 #{FIGURE_LABEL} text-callout md:text-body"
               = label
               = render info_icon(savings_notes)
+              - if days_left_out_icon
+                = render days_left_out_icon
             div class="mt-1 text-4xl md:text-5xl font-bold tabular-nums #{color}" = value
           div class=WITHOUT_PV_OPEN
             .min-h-0.overflow-hidden

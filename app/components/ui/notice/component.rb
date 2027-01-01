@@ -4,9 +4,8 @@
 # a judgment, like the development mode. Each tone brings its
 # icon, `icon:` takes another one. `:attention` colors its icon alone, on a
 # neutral ground. `banner: true` spans the full width without
-# corners, above the content of a page. `banner: :desktop` does so only on a
-# wide screen, and a phone keeps the corners. The `action` slot stands at the right,
-# like a link to the settings.
+# corners, above the content of a page. The `action` slot stands
+# at the right, like a link to the settings.
 #
 #   = render Ui::Notice::Component.new(tone: :attention) { t('.days_left_out') }
 class Ui::Notice::Component < ViewComponent::Base
@@ -28,13 +27,6 @@ class Ui::Notice::Component < ViewComponent::Base
 
   # The icon of a tone, for a message in the same tone (see Ui::Flash)
   def self.tone_icon(tone) = TONES[tone][:icon]
-
-  BANNERS = {
-    false => 'rounded-tile',
-    true => '',
-    desktop: 'rounded-tile lg:rounded-none lg:px-6 lg:py-4',
-  }.freeze
-  private_constant :BANNERS
 
   renders_one :action
 
@@ -61,6 +53,6 @@ class Ui::Notice::Component < ViewComponent::Base
   private
 
   def css_class
-    ['flex items-start gap-3 px-4 py-3 text-subhead', @tone[:css], BANNERS[@banner]]
+    ['flex items-start gap-3 px-4 py-3 text-subhead', @tone[:css], ('rounded-tile' unless @banner)]
   end
 end

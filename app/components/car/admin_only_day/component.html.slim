@@ -1,11 +1,7 @@
-= render Ui::Message::Component.new do |c|
-  - c.with_icon(name: 'lock')
-
-  = c.with_title { t('.headline') }
-
-  = c.with_body { t('.reason') }
-
-  = c.with_footer do
-    = render Ui::Button::Component.new href: login_path,
-                                       label: t('layout.login'),
-                                       data: { turbo: false }
+/ The lock is a picture above the text, so its size is a ratio to it. The
+  chart of a phone is low, so the lock is smaller there.
+.flex-1.flex.flex-col.items-center.justify-center.gap-2.lg:gap-4.px-4.text-center.text-body
+  = helpers.icon 'lock', class: 'text-[2.25em] lg:text-[4.5em] text-faint'
+  div
+    p.text-body.lg:text-title.font-medium.text-fg-secondary = t('.headline')
+    p.mt-1.max-w-prose.text-balance.text-callout.lg:text-body.text-muted = t('.reason')

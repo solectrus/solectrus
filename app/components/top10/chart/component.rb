@@ -31,7 +31,7 @@ class Top10::Chart::Component < ViewComponent::Base # rubocop:disable Metrics/Cl
 
   # A sensor of a car tells when it drove, so a visitor sees its ranking up to
   # the latest public day, like the car page (see Car::AdminOnlyDays)
-  def stop = (Car::AdminOnlyDays.last_public_date if sensor.category == :car && !helpers.admin?)
+  def stop = (Car::AdminOnlyDays.last_public_date if Car::AdminOnlyDays.apply_to?(sensor) && !helpers.admin?)
 
   def unknown_maximum? = calc.max? && sensor.unknown_maximum?
 

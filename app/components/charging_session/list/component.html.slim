@@ -18,8 +18,8 @@
           = icon 'xmark', class: 'text-caption'
 
   - if admin_only_note?
-    - box.with_banner do
-      = render Car::AdminOnlyNotice::Component.new(text: t('.admin_only_days'), banner: true)
+    - box.with_notice do
+      = render Ui::InfoIcon::Component.new(text: t('.admin_only_days'), icon_name: 'lock', position: 'relative')
 
   / The sessions to review alone say what to do with them. Their proposals
     go at once, for a time without receipts. The time of the list keeps a

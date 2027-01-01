@@ -6,9 +6,11 @@ class Cars::StatsController < ApplicationController
   include Cars::Selectable
   include Cars::FrameNavigation
 
-  # The page shows a visitor a note instead of a day that only the admin sees,
-  # so its figures never load
-  before_action { head :forbidden if admin_only_day? }
+  # The page shows a visitor a note in place of a period that only the admin
+  # sees. An open page can get there, like "week" at the start of a new week.
+  # Its frame then goes to the page with the note, because an empty answer
+  # would keep the old figures.
+  before_action { redirect_to(cars_home_path(timeframe:, **selection_params)) if admin_only? }
   before_action :refresh_summaries_if_needed
 
   def index
