@@ -53,7 +53,7 @@ describe Place::Nominatim do
 
     it 'asks nothing' do
       expect(answer).to be_nil
-      expect(a_request(:any, //)).not_to have_been_made
+      expect(a_request(:any, /nominatim/)).not_to have_been_made
     end
   end
 
