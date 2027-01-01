@@ -401,7 +401,7 @@ GEM
       activesupport (>= 7.2)
     simplecov (1.4.0)
       prism (>= 1.5, < 3)
-    simpleidn (0.3.0)
+    simpleidn (0.3.1)
     slim (5.2.2)
       temple (~> 0.10.0)
       tilt (>= 2.1.0)
