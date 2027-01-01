@@ -21,8 +21,8 @@ describe 'MCP' do
 
   # The same request on the stateless lifecycle of MCP 2026-07-28: the version
   # and the client capabilities ride in the `_meta` envelope, and the mirror
-  # headers repeat the version and the method so an intermediary can route
-  # without parsing the body.
+  # headers repeat the version, the method and the tool so an intermediary can
+  # route without parsing the body.
   def post_mcp_modern(payload, token: access_token)
     meta = {
       'io.modelcontextprotocol/protocolVersion' => modern_protocol_version,
@@ -39,7 +39,20 @@ describe 'MCP' do
            'Authorization' => "Bearer #{token}",
            'MCP-Protocol-Version' => modern_protocol_version,
            'Mcp-Method' => payload[:method],
-         }
+           'Mcp-Name' => payload.dig(:params, :name),
+         }.compact
+  end
+
+  def tool_call(name, arguments = {})
+    {
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'tools/call',
+      params: {
+        name:,
+        arguments:,
+      },
+    }
   end
 
   describe 'GET /mcp' do
@@ -349,6 +362,22 @@ describe 'MCP' do
           expect(capabilities.values).to all(satisfy { !it.key?('listChanged') })
         end
 
+        # A client can keep a tool list from before a release that removed a
+        # tool, so the answer names the way out. It stays an error to report.
+        it 'names the outdated tool list to a client that calls an unknown tool' do
+          allow(MCP.configuration.exception_reporter).to receive(:call)
+
+          post_mcp_modern(tool_call('removed_tool'))
+
+          expect(response).to have_http_status(:bad_request)
+          error = response.parsed_body['error']
+          expect(error['code']).to eq(-32_602)
+          expect(error['message']).to start_with('Tool not found: removed_tool. ').and include(
+            'refresh or reconnect',
+          )
+          expect(MCP.configuration.exception_reporter).to have_received(:call).once
+        end
+
         it 'refuses the listen stream as an unknown method' do
           post_mcp_modern(
             {
@@ -379,18 +408,6 @@ describe 'MCP' do
       callback = ->(event) { payload = event.payload }
       ActiveSupport::Notifications.subscribed(callback, 'process_action.action_controller', &)
       payload
-    end
-
-    def tool_call(name, arguments = {})
-      {
-        jsonrpc: '2.0',
-        id: 1,
-        method: 'tools/call',
-        params: {
-          name:,
-          arguments:,
-        },
-      }
     end
 
     it 'names the JSON-RPC method' do

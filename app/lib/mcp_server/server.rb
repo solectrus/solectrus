@@ -176,7 +176,7 @@ module McpServer
     # around_request wraps the handling of each request and receives the data
     # the gem gathers about it (method, tool, error), see MCP::Instrumentation.
     def self.build(server_context: {}, around_request: nil)
-      MCP::Server.new(
+      RpcServer.new(
         configuration: MCP::Configuration.new(around_request:),
         name: 'solectrus',
         title: 'SOLECTRUS',
