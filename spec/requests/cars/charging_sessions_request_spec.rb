@@ -3,6 +3,9 @@ describe 'Charging sessions' do
   def totals = response.parsed_body.at_css('.ui-keep-lit span.text-fg-secondary.tabular-nums').text
 
   before do
+    # A fixed day within a year, so the recent sessions are in the current year
+    travel_to Time.zone.local(2026, 10, 13, 12)
+
     login_as_admin
 
     # The list of the offsite sessions waits for the proposals of the build.
@@ -861,7 +864,7 @@ describe 'Charging sessions' do
            },
            as: :turbo_stream
 
-      expect(ChargingSession.order(:created_at).last).to have_attributes(kind: 'offsite', origin: 'user', car_id: car.id, kwh: 12)
+      expect(ChargingSession.where(kwh: 12).sole).to have_attributes(kind: 'offsite', origin: 'user', car_id: car.id)
     end
 
     it 'names an end before the start in the form' do
@@ -1048,7 +1051,20 @@ describe 'Charging sessions' do
     let(:started_at) { 1.day.ago.change(hour: 10) }
     let!(:proposal) do
       ChargingSession.insert!( # rubocop:disable Rails/SkipsModelValidations
-        { kind: 'offsite', origin: 'detection', car_id: car.id, started_at:, ended_at: started_at + 1.hour, soc_from: 30, soc_to: 70, kwh: 20, latitude: 50.0, longitude: 8.0 },
+        {
+          kind: 'offsite',
+          origin: 'detection',
+          car_id: car.id,
+          started_at:,
+          ended_at: started_at + 1.hour,
+          soc_from: 30,
+          soc_to: 70,
+          kwh: 20,
+          latitude: 50.0,
+          longitude: 8.0,
+          created_at: Time.current,
+          updated_at: Time.current,
+        },
       )
       ChargingSession.proposals.sole
     end

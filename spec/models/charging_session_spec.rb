@@ -447,6 +447,9 @@ describe ChargingSession do
   end
 
   describe '.list_for' do
+    # A fixed day within a year, so the recent sessions are in the current year
+    before { travel_to Time.zone.local(2026, 10, 13, 12) }
+
     let!(:recent_offsite) { described_class.create!(kind: :offsite, origin: :user, car:, started_at: 2.days.ago, kwh: 10, cost: 5) }
     let!(:old_offsite) { described_class.create!(kind: :offsite, origin: :user, car:, started_at: 2.years.ago, kwh: 20, cost: 10) }
     let!(:guest) do
